@@ -1,4 +1,4 @@
-celda: piloto-02      # corrida descartable (no cuenta para el 2x2)
+celda: piloto-02b     # corrida descartable (no cuenta para el 2x2); pareja de piloto-02a, lanzadas en paralelo
 harness: b            # smoke de B: developer_instructions, sandbox, costo estimado
 modelo: gpt-5.6-sol
 effort: medium        # ADR-027 (las oficiales corren en medium)

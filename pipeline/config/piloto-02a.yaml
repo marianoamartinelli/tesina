@@ -1,0 +1,6 @@
+celda: piloto-02a     # corrida descartable (no cuenta para el 2x2); pareja de piloto-02b, lanzadas en paralelo
+harness: a            # A con RAG bajo ADR-027: comparable con piloto-01 (misma celda, pipeline nuevo)
+modelo: claude-opus-5
+effort: medium        # ADR-027
+rag: true
+etapas: ../comun/etapas.yaml
