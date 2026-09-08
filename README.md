@@ -127,6 +127,7 @@ de claude.ai:
 
 | | Artifact | Descripción |
 |---|---|---|
+| 🚀 | [Corrida piloto-01](https://claude.ai/code/artifact/8903ffb3-77cd-479c-9d16-08ce42166b76) | Hallazgos, resultados y capturas de los clientes web y mobile de `piloto-01` (harness A, spec completa, 2026-09-07/08); evaluación parcial por el pool de Grok. |
 | 🎓 | [Avance para directores](https://claude.ai/code/artifact/080ad423-0e1c-4238-abf0-f77769208a9b) | Estado del proyecto para la dirección (2026-09-07): diseño 2×2, método, lo que midieron las dos pre-pilotos y las decisiones abiertas. Reemplaza al artifact de julio, que ya no es accesible desde esta cuenta. |
 | 🧭 | [Roadmap y protocolo (hub)](https://claude.ai/code/artifact/064ea0c6-f229-4a71-b998-3d9bef9d719b) | Página central: enlaza el roadmap de hitos y el protocolo experimental. |
 | 🧊 | [H1 — Spec freeze](https://claude.ai/code/artifact/13d3543f-2fa3-4144-991e-fbf625daf04e) | Snapshot del freeze de la especificación (`spec-v1.1`): alcance, convenciones y auditoría. |
