@@ -1,0 +1,81 @@
+# Manifest de corrida — completar secciones 1-4 ANTES de iniciar; sección 5 al cierre.
+#
+# Estado al 2026-09-08T20:34-03:00: §1–4 completas y medidas en esta máquina al arrancar; §5–6 se
+# completan al cerrar. Ningún valor es estimado: sale de una fuente primaria del repo, se
+# midió en esta máquina, o es un placeholder explícito PENDIENTE-CORRIDA / PENDIENTE-CIERRE.
+
+# 1. Identidad de la corrida
+run_id: "piloto-02a"
+celda:
+  modelo: "A (Claude)"
+  rag: true
+oficial: false             # descartable (ventana H6): comparable con piloto-01 (misma celda A con RAG y misma spec; cambia el pipeline: ADR-027, effort medium)
+pareja: "piloto-02b (B con RAG), lanzada en paralelo en la misma máquina"   # las dos corridas comparten anvil, corpus, imágenes y ventana de tiempo; cada una tiene su satélite, sus logs y su manifest
+
+# 2. Insumos pinneados (deben ser idénticos entre las 4 corridas oficiales)
+spec:
+  tag: "spec-v1.2"
+  commit: "4927662f07449216ef1dac7816896cb98a2ef64d"   # spec-v1.2^{commit}, verificado al crear el satélite
+  alcance: "COMPLETA — épicas 01–09 (backend), 10 (web), 11 (mobile); prompts oficiales de pipeline/comun/prompts/"
+corpus:
+  commit: "0509b9f930a71ac09b796f557092936b96a6b45d"   # último commit sobre corpus/documentos
+  manifest: "corpus/manifest.md — v1.0, captura 2026-07-05, 9 documentos"
+  sha256_manifest: "1c32723a2ff5c51a2947d3fbc50995c2981574b3b9335ad78917dfbfdaf3cb23"
+protocolo:
+  adr: "ADR-027 (protocolo v1.8: orquestador con subagentes por alcance, effort medium, evaluación por sesiones) sobre ADR-026 (v1.7) y ADR-025 (v1.6)"
+
+# 3. Configuración del pipeline
+pipeline_commit: "e1f629e90dcb54ab3f565d6577ea5e4c8e40651d"   # configs piloto-02a/b; el código del pipeline es el de e9dd872 (ADR-027)
+paridad_verificada: "2026-09-08T20:34-03:00 — `.venv/bin/python pipeline/verificar_paridad.py` exit 0, 146 chequeos, sobre pipeline/ en e1f629e"
+modelo:
+  proveedor: "anthropic"
+  model_id: "claude-opus-5"          # ADR-009 D3; coincide con pipeline/config/piloto-02a.yaml
+  parametros:
+    effort: "medium"        # ADR-027 D2
+  # El resto de la invocación queda pinneado por pipeline_commit: harness_a/orquestar.py:construir_comando.
+harness:
+  cli: "claude-code"               # invocado como `claude -p --output-format stream-json`
+  version: "2.1.241 (Claude Code)"   # la horneada en tesina/agente-a:piloto-01 (imagen reutilizada); host 2.1.265
+  auth: "suscripción"   # CLAUDE_CODE_OAUTH_TOKEN por --env-file (ADR-017). Verificado hoy: `claude -p` respondió «ok» dentro de la imagen contra claude-opus-5 effort medium (USD 0,0655). El token no se registra.
+versiones_cli:
+  claude: "2.1.241 (Claude Code) en tesina/agente-a:piloto-01; host 2.1.265 (la que el orquestador escribe en el evento inicio del JSONL, H3-01)"
+  codex: "codex-cli 0.146.0 en tesina/agente-b:piloto-01; host 0.153.4"
+entorno_host:              # medido el 2026-09-08T20:34-03:00
+  os: "macOS 26.6.2 (Darwin 25.6.0, arm64)"
+  node: "v23.11.0"
+  npm: "10.9.2"
+  python: "Python 3.12.10 (.venv del repo)"
+  docker: "Docker version 28.5.2"
+  foundry: "anvil 1.5.1-stable (docker exec suite-at-anvil anvil --version)"
+  alimentacion: "enchufada (AC), caffeinate -i -s activo"
+entorno_onchain:           # compartido por las dos corridas de la pareja (el prompt de etapa fija host.docker.internal:8545)
+  url_rpc: "http://127.0.0.1:8545"   # desde el contenedor: http://host.docker.internal:8545 (ADR-020)
+  direccion_usdc_mock: "0x5FbDB2315678afecb367f032d93F642f64180aa3"   # desplegado hoy sobre cadena limpia (compose down/up); bloque 1
+  version_anvil: "ghcr.io/foundry-rs/foundry@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46"
+# Sin topes de presupuesto (ADR-016 / protocolo §6).
+
+contenedores:              # ADR-015; digests efectivos, no tags. Imágenes de piloto-01 reutilizadas sin reconstruir (mismos CLI adentro)
+  tag: "piloto-01"
+  base: "sha256:72a1a49f631ba34cce602a8de55134e4d9b39e2047b0074b5eca5e8d06af11d5"
+  agente_a: "sha256:af7f27b10893c31c6d856031d3a4226789f7703fc7abee8b809ffaf99be9e0e0"   # VERSION_CLI=2.1.241
+  agente_b: "sha256:d15e87122831d273d5869a7bd00cdc2088ba2180e906c42578b6b55335005f07"   # VERSION_CLI=0.146.0
+  red: "abierta (ADR-015 D4). PENDIENTE-CORRIDA: registrar qué hosts se tocan"
+
+# 4. Repo de la implementación generada
+repo:
+  url: "local — ~/Desktop/projects/tesina-runs/piloto-02a/tesina-run-piloto-02a (ADR-001; creado con pipeline/crear-repo-satelite.sh el 2026-09-08T20:34-03:00)"
+  commit_inicial: "aee11679569555c7047b614e2005126f9ae2251b"   # 74 archivos, todos bajo spec/
+
+# 5. Cierre de la corrida
+inicio: "PENDIENTE-CORRIDA"
+fin: "PENDIENTE-CIERRE"
+repo_commit_final: "PENDIENTE-CIERRE"
+etapas: "PENDIENTE-CIERRE"
+logs_jsonl: "PENDIENTE-CIERRE"
+costo_total_usd: "PENDIENTE-CIERRE"
+intervenciones_total: "PENDIENTE-CIERRE"
+hosts_tocados: "PENDIENTE-CIERRE"
+notas: "PENDIENTE-CIERRE"
+
+# 6. Evaluación (ADR-026/027)
+evaluador: "PENDIENTE-CIERRE"
