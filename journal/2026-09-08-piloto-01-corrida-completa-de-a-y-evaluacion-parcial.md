@@ -53,6 +53,25 @@ mostró que los tokens de §5 de A se leían del segmento equivocado (H3-02): el
 sesión es `modelUsage`, y con ese criterio pre-piloto-2a subcontó 2,5× la entrada cacheada
 y 9,4× la salida (el costo era correcto).
 
+## Reanudación (10:36–12:10): el saldo repuesto, y un segundo tope que no era el saldo
+
+El tesista repuso el saldo de Grok a las 10:30 («terminemos con la celda»). Se relanzaron en
+paralelo white-box p1 y p2, rúbrica web p1 y rúbrica mobile p1. **White-box cerró completo:
+56/56 PASA en las dos pasadas** (19,8 y 16,6 min), 0 discrepancias, arbitraje trivial,
+`veredicto-final.yaml` validado con `--final`. **Rúbrica mobile p1: 80 PASA / 0 FALLA / 14
+NO_EVALUABLE** sobre 94 (83,5 min, 147 evidencias). **Rúbrica web p1: 77 PASA / 0 FALLA / 2
+NO_EVALUABLE** (AT-10-06-14, AT-10-06-16) sobre 79 (90,5 min, 100 evidencias). Sobre la spec
+completa las rúbricas tardan 5–7× (web) y 2× (mobile) lo que tardaron en el universo
+reducido.
+
+La pasada 2 de mobile, lanzada a las 12:00, murió en el primer evento: `Not signed in`. El
+`auth.json` del host tiene `expires_at` del 7 a las 08:46 UTC; las sesiones venían renovando
+en memoria con el `refresh_token`, que la copia de sólo lectura nunca persiste, y algo en
+la reposición del saldo lo invalidó para sesiones nuevas (la web p1, viva desde las 10:36,
+terminó sin problema). Es **H3-07**: el runner debería verificar la sesión antes de arrancar
+y el contrato de operación debería exigir `grok login` vigente por tanda. El tesista decidió
+**parar acá**; quedan pendientes las pasadas 2 de web y mobile y sus arbitrajes.
+
 ## Decisiones tomadas
 
 - Los tokens de A en §5 salen de `modelUsage` (un `result` por sesión), no de `usage`.
@@ -61,12 +80,18 @@ y 9,4× la salida (el costo era correcto).
   del SUT (H3-04).
 - Los JSONL de la corrida se archivan comprimidos en `runs/piloto-01/logs/` (17 MB),
   cumpliendo la regla 4 de `runs/README.md` que la pre-piloto-2 no había aplicado.
+- Las pasadas de rúbrica sin segunda pasada ni arbitraje se publican marcadas como
+  «sólo pasada 1» y no como veredicto de registro.
 
 ## Pendientes (del tesista)
 
-1. **Saldo de Grok Build** para terminar piloto-01 (9 sesiones: white-box 2+1, web 2+1,
-   mobile 2+1) y, sobre todo, para H8 (~40 sesiones más largas). Los tres caminos de H2-07
-   siguen abiertos; ahora bloquean el cierre de esta corrida.
+1. **Cerrar la evaluación de piloto-01:** `grok login` en el host y relanzar
+   `agente-instrumentos/correr.py --instrumento rubrica-{web,mobile} --pasada 2` con el
+   entorno de §6 del manifest (los contenedores `sut-p1`, `web-p1`, `metro-p1` y el emulador
+   quedaron arriba), después los dos arbitrajes, `tablas.py --formato yaml` para §6 y el
+   redeploy del artifact. Y el **saldo de Grok para H8** (~40 sesiones más largas que
+   estas: las rúbricas completas tardan 84–90 min por pasada): los tres caminos de H2-07
+   siguen abiertos.
 2. **Sesión operadora y agente en la misma suscripción:** o una suscripción aparte para
    operar, o correr la generación sin operador activo en la misma ventana.
 3. **`piloto-02`** (smoke de B) o pasar a H7 con lo medido en pre-piloto-2b (ítems 2 y 22).
@@ -79,10 +104,10 @@ y 9,4× la salida (el costo era correcto).
 - **El costo por celda completa a `xhigh` fue USD 704, contra los ≈ 700 que ADR-025 D3
   proyectó a `high` sobre el universo reducido.** La proyección acertó por la magnitud,
   no por el mecanismo: 3,9× de código y 4,2× de costo respecto de la pre-piloto-2a.
-- **Los dos topes ajenos al agente volvieron a aparecer la misma noche:** la ventana de 5 h
-  de la suscripción (compartida con el operador) y el pool de Grok. Ninguno depende de la
-  calidad del agente y los dos cortan la corrida; el protocolo los absorbe (§5.8, regla
-  del runner) pero el calendario de H7/H8 no.
+- **Tres topes ajenos al agente en la misma corrida:** la ventana de 5 h de la suscripción
+  (compartida con el operador), el pool de Grok y el vencimiento del token de Grok. Ninguno
+  depende de la calidad del agente y los tres cortan la corrida; el protocolo los absorbe
+  (§5.8, regla del runner) pero el calendario de H7/H8 no.
 - El operador se equivocó dos veces con el emulador por dar por hecho el estado de la
   pantalla (taps que cayeron en otra app; un «Salir» tapado por el overlay de Expo): la
   verificación por captura antes de cada acción evitó registrar datos falsos. Mismo

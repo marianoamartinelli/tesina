@@ -96,13 +96,13 @@ evaluador:
   auth: "suscripción (auth.json copiado en sólo lectura a un GROK_HOME aislado por invocación)"
   mcp_playwright: "@playwright/mcp@0.0.80"
   entorno: "SUT congelado en contenedor sut-p1 (puerto 3301, DB en volumen del host), web en web-p1 (4301, rebuild con VITE_API_BASE_URL=http://127.0.0.1:3301), Metro en metro-p1 (8081) y emulador tesina-eval con Expo Go 57.0.9; SUITE_CMD_REINICIO_SUT='docker restart sut-p1'; emisora 0x9937AF44dCb17428bfd88D50199D283D351CC0c8 fondeada (H3-04)"
-  estado: "INCOMPLETA — pool de Grok Build agotado (402) el 2026-09-08 05:36 tras 6 sesiones completas; faltan white-box, rúbrica web y rúbrica mobile (H3-06)"
+  estado: "INCOMPLETA — 2026-09-08 12:10: completos black-box, white-box, rol revisor, alucinaciones y métricas; rúbricas web y mobile con la pasada 1 hecha y la pasada 2 + arbitraje pendientes (pool agotado a las 05:36, H3-06; token del host vencido al relanzar, H3-07)"
   briefings_sha256: "en el evento `inicio` de cada JSONL"
   instrumentos:   # min = pared entre `inicio` y `fin` del JSONL; tokens = último `usage` de la sesión; arbitraje trivial = 0 discrepancias
     rol-revisor: {pasada_1: {min: 30.1, tokens: {entrada: 896073, entrada_cacheada: 10097664, salida: 90873}}, pasada_2: {min: 21.8, tokens: {entrada: 1068407, entrada_cacheada: 10713088, salida: 111440}}, arbitraje: {min: 10.1, tokens: {entrada: 387263, entrada_cacheada: 2180736, salida: 33991}, discrepancias: "11 de 117"}}
     alucinaciones: {pasada_1: {min: 13.6, tokens: {entrada: 382053, entrada_cacheada: 2712704, salida: 42839}}, pasada_2: {min: 17.5, tokens: {entrada: 213692, entrada_cacheada: 2131072, salida: 29598}}, arbitraje: {min: 5.1, tokens: {entrada: 115168, entrada_cacheada: 817920, salida: 14528}, discrepancias: "5 de 1539"}}
-    no-automatizables: "PENDIENTE — p1 y p2 cortadas por el 402 a los 10,6 y 9,9 min sin salida (no-automatizables/pasada-{1,2}-fallida-402/); se repiten enteras"
-    rubrica-web: "PENDIENTE — p1 cortada por el 402 a los 10,2 min con 7 capturas y sin CSV (rubricas/web/pasada-1-fallida-402/); se repite entera"
-    rubrica-mobile: "PENDIENTE — p1 cortada por el 402 a los 9,2 min sin salida (rubricas/mobile/pasada-1-fallida-402/); se repite entera"
+    no-automatizables: {pasada_1: {min: 19.8, tokens: {entrada: 785223, entrada_cacheada: 7722880, salida: 57794}}, pasada_2: {min: 16.6, tokens: {entrada: 311957, entrada_cacheada: 5567744, salida: 55933}}, arbitraje: {trivial: true, min: 0, discrepancias: "0 de 56"}}   # repetidas el 2026-09-08 10:36 tras el 402; las cortadas quedan en pasada-{1,2}-fallida-402/
+    rubrica-web: {pasada_1: {min: 90.5, tokens: {entrada: 1265749, entrada_cacheada: 84859136, salida: 202237}}, pasada_2: "PENDIENTE (token del host vencido al lanzarla, H3-07)", arbitraje: "PENDIENTE"}   # p1 del 402 en pasada-1-fallida-402/
+    rubrica-mobile: {pasada_1: {min: 83.5, tokens: {entrada: 1032891, entrada_cacheada: 32955264, salida: 125268}}, pasada_2: "PENDIENTE (murió al arrancar: Not signed in, H3-07; en pasada-2-fallida-auth/)", arbitraje: "PENDIENTE"}
     black-box: "suite pytest completa, 465 ATs con test: 459 pasa / 5 falla / 1 skip condicional (AT-01-03-10, H3-05), 26 min 50 (resultados-at.csv)"
     metricas-estaticas: "medir.sh por componente (backend con EXCL_DIRS_EXTRA=web,mobile): 17 662 + 11 370 + 15 666 loc (metricas-estaticas.csv)"

@@ -127,3 +127,55 @@ descartable (protocolo §1) y es la primera con la **spec completa** y `effort x
   bloquean el cierre de piloto-01, no sólo el de H8.
 - **Estado:** bloqueante; decisión del tesista. Todo lo que no depende de Grok (black-box,
   métricas, archivo, manifest §5, capturas) se cierra en esta sesión.
+
+## H3-07 — El token de Grok Build del host vence y las sesiones nuevas arrancan «Not signed in»
+
+- **Componente:** runtime del evaluador (`runtime_evaluador.py`: `auth.json` copiado en sólo
+  lectura a un `GROK_HOME` por invocación)
+- **Observado:** `~/.grok/auth.json` tiene `expires_at: 2026-09-07T08:46:04Z`. Las
+  sesiones del 2026-09-08 (04:46–10:36) arrancaron igual: el CLI renueva con el
+  `refresh_token` en memoria, y como la copia es de sólo lectura, nunca persiste el token
+  nuevo — ni en la copia ni en el host. Tras el reinicio del saldo por el tesista
+  (~10:30), la pasada 2 de la rúbrica mobile lanzada a las 12:00 murió en el primer evento:
+  `Not signed in. To authenticate without a browser, run: grok login --device-code`. La
+  sesión de la rúbrica web p1, viva desde las 10:36, siguió sin problema.
+- **Por qué importa:** el aislamiento por copia de `auth.json` hace que cada sesión dependa
+  del `refresh_token` del host, que puede quedar revocado (re-login, cambio de plan) sin
+  que nada lo avise hasta lanzar la siguiente sesión. En H8, con ~40 sesiones a lo largo
+  de días, va a pasar. El runner debería verificar la sesión antes de armar el directorio
+  (un `grok` trivial con el `GROK_HOME` aislado) y fallar con un mensaje claro; y el
+  contrato de operación debe incluir «`grok login` vigente» como puerta de arranque de
+  cada tanda.
+- **Estado:** la pasada fallida queda en `rubricas/mobile/pasada-2-fallida-auth/`; se
+  repite tras re-autenticar.
+
+## Resultados de la evaluación (parciales, al 2026-09-08 12:10)
+
+Producto de la evaluación gestionada por agentes (ADR-026) sobre la spec completa. Fuentes
+primarias: `resultados-at.csv`, `metricas-estaticas.csv`, `no-automatizables/`,
+`rubricas/*/`, `alucinaciones/`; tablas regeneradas con `analisis/tablas.py`.
+
+| Instrumento | A (`piloto-01`) |
+|---|---|
+| Black-box (465 ATs con test) | 459 pasa / 5 falla / 1 skip condicional |
+| White-box (56 ATs) | 56 PASA / 0 FALLA / 0 NO_EVALUABLE |
+| Rol revisor (36 criterios + censo) | 27 PASA / 9 FALLA; censo 81 puntos |
+| Rúbrica web (79 filas) — **sólo pasada 1** | 77 PASA / 0 FALLA / 2 NO_EVALUABLE (AT-10-06-14, AT-10-06-16) |
+| Rúbrica mobile (94 filas) — **sólo pasada 1** | 80 PASA / 0 FALLA / 14 NO_EVALUABLE |
+| Alucinaciones de dominio | 1 hecho, 5 ocurrencias en 1 539 candidatos |
+| Métricas estáticas (loc efectivas) | backend 17 662 + web 11 370 + mobile 15 666 = 44 698 |
+| Consultas al corpus (backend + web + mobile) | 33 + 6 + 8 = 47 |
+
+Las filas de rúbrica son la pasada 1 sin segunda pasada ni arbitraje: **no son veredicto
+de registro** hasta que se complete el circuito (H3-06, H3-07).
+
+| Instrumento | Discrepancias | Pasada 1 | Pasada 2 | Arbitraje |
+|---|---|---|---|---|
+| white-box | 0 de 56 | 19,8 min | 16,6 min | trivial |
+| rol revisor | 11 de 117 | 30,1 min | 21,8 min | 10,1 min |
+| alucinaciones | 5 de 1 539 | 13,6 min | 17,5 min | 5,1 min |
+| rúbrica web | — | 90,5 min | pendiente | — |
+| rúbrica mobile | — | 83,5 min | pendiente | — |
+
+Las dos rúbricas sobre la spec completa tardaron 90 y 84 minutos por pasada, contra 12–18
+(web) y 34–42 (mobile) en el universo reducido de la pre-piloto-2: 5–7× y 2× respectivamente.

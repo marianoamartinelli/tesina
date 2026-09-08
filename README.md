@@ -99,9 +99,10 @@ corte por el límite de 5 h de la suscripción en el revisor web, continuado con
 `--desde-paso` (primer corte real de A: el CLI no pausa, cierra con `is_error` y exit 1).
 **7 h 33 de pared, USD 704,07 nativos, 44 698 loc, 47 consultas al corpus**; el protocolo
 había proyectado ≈ USD 700 por celda. Evaluado: black-box **459 pasa / 5 falla / 1 skip**
-sobre 465, rol revisor 27/9, alucinaciones 1 hecho en 1 539 candidatos, métricas
-estáticas. **Sin evaluar** white-box y rúbricas web/mobile: el pool de Grok Build se agotó a
-los 50 minutos (H3-06). Seis hallazgos (H3-01..06), checklist H6 en **22 de 24** (abiertos
+sobre 465, white-box 56/56, rol revisor 27/9, alucinaciones 1 hecho en 1 539 candidatos,
+métricas estáticas; rúbricas web y mobile con la pasada 1 hecha (77/0/2 y 80/0/14) y la
+pasada 2 pendiente: el pool de Grok Build se agotó a los 50 minutos (H3-06) y el token del
+host venció al relanzar (H3-07). Siete hallazgos (H3-01..07), checklist H6 en **22 de 24** (abiertos
 2 y 22, que sólo mide B); capturas de los dos clientes en el artifact «Corrida piloto-01».
 
 ## Mapa del repositorio
@@ -127,7 +128,7 @@ de claude.ai:
 
 | | Artifact | Descripción |
 |---|---|---|
-| 🚀 | [Corrida piloto-01](https://claude.ai/code/artifact/8903ffb3-77cd-479c-9d16-08ce42166b76) | Hallazgos, resultados y capturas de los clientes web y mobile de `piloto-01` (harness A, spec completa, 2026-09-07/08); evaluación parcial por el pool de Grok. |
+| 🚀 | [Corrida piloto-01](https://claude.ai/code/artifact/8903ffb3-77cd-479c-9d16-08ce42166b76) | Hallazgos, resultados y capturas de los clientes web y mobile de `piloto-01` (harness A, spec completa, 2026-09-07/08); rúbricas web/mobile con la pasada 2 pendiente. |
 | 🎓 | [Avance para directores](https://claude.ai/code/artifact/080ad423-0e1c-4238-abf0-f77769208a9b) | Estado del proyecto para la dirección (2026-09-07): diseño 2×2, método, lo que midieron las dos pre-pilotos y las decisiones abiertas. Reemplaza al artifact de julio, que ya no es accesible desde esta cuenta. |
 | 🧭 | [Roadmap y protocolo (hub)](https://claude.ai/code/artifact/064ea0c6-f229-4a71-b998-3d9bef9d719b) | Página central: enlaza el roadmap de hitos y el protocolo experimental. |
 | 🧊 | [H1 — Spec freeze](https://claude.ai/code/artifact/13d3543f-2fa3-4144-991e-fbf625daf04e) | Snapshot del freeze de la especificación (`spec-v1.1`): alcance, convenciones y auditoría. |

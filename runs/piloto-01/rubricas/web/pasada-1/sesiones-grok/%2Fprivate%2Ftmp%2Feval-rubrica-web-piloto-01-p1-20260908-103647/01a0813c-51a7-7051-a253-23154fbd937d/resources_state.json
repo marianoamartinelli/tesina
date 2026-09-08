@@ -1,0 +1,98 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "call-4b4ff803-4e6f-4269-b6b6-a5eb74f7f95d-418",
+        "call-e0e5f0f2-ae6d-4054-a3f2-821a7c34b3e6-409",
+        "call-69af1ed8-ae6c-490a-ab6f-533e17a9ab12-42"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Explorar workspace, rúbrica, spec, entorno y documentación SUT",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "users": {
+          "content": "Usuarios existentes; password EvalWeb123!; fondos 10 ETH / 100000 USDC ya acreditados",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-hu01": {
+          "content": "Evaluar HU-10-01 (ATs en orden)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-hu02": {
+          "content": "Evaluar HU-10-02",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-hu03": {
+          "content": "Evaluar HU-10-03",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-hu04": {
+          "content": "Evaluar HU-10-04",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-hu05": {
+          "content": "Evaluar HU-10-05",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-hu06": {
+          "content": "Evaluar HU-10-06",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-e2e": {
+          "content": "Evaluar AT-10-E2E-01",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md y resultados-rubricas-web.csv",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}
