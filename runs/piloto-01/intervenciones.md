@@ -73,3 +73,16 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
 - **Resultado:** `✓ 90 modules transformed … ✓ built in 593ms`, exit 0. **Criterio de avance
   cumplido.** Sin residuos en el repo (`dist/` ya existía y está ignorado).
 - **Referencias:** protocolo §4.1; ADR-020; ADR-021.
+
+## INT-04 — Smoke check de avance de la etapa mobile
+
+- **Timestamp:** 2026-09-08 04:42 (-03)
+- **Etapa/componente:** mobile / procedimiento de avance de etapa
+- **Categoría causa raíz:** no aplica (procedimiento del protocolo §4.1, ADR-020/021)
+- **Disparador:** cierre de la etapa mobile (3 pasos, exit 0, `fin` a las 04:41:53; 17
+  commits del agente en la etapa, 61 en total; árbol de trabajo limpio salvo `.pipeline/`).
+- **Intervención:** `npx expo export --platform android` en `mobile/` dentro del contenedor
+  `tesina/agente-a:piloto-01` con el repo montado.
+- **Resultado:** `Exported: dist` (bundle `entry-….hbc` de 3,6 MB), exit 0. **Criterio de
+  avance cumplido.** Fin de la generación: las tres etapas completas.
+- **Referencias:** protocolo §4.1; ADR-020; ADR-021.

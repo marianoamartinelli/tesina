@@ -65,3 +65,26 @@ descartable (protocolo §1) y es la primera con la **spec completa** y `effort x
   debe excluir esos `result` del costo (traen el acumulado hasta el corte, que sí se
   gastó) — a decidir: se registran como consumo real de la sesión cortada.
 - **Estado:** medido; continuación en curso desde las 02:03.
+
+## H3-04 — El SUT no expone la dirección emisora: el contrato de arranque de la evaluación da por hecho que sí
+
+- **Componente:** procedimiento H8 (`suite-at/entorno/README.md` §"Fondeo de la hot
+  wallet"), sobre el SUT de piloto-01
+- **Observado:** el README de la evaluación dice que el evaluador «obtiene la dirección
+  emisora del SUT (de su documentación/log de arranque, parte de su entrega operativa)». El
+  SUT de A documenta el árbol (`m/44'/60'/1'/0/<HOT_WALLET_INDEX>`) pero no imprime la
+  dirección al arrancar, no la expone por endpoint ni la persiste (`wallet_seed` guarda sólo
+  el seed cifrado). El prompt de etapa tampoco lo pide. Derivarla con el módulo del SUT
+  sobre el seed cifrado es descifrar la custodia desde afuera; se descartó.
+- **Vía usada (black-box, sin tocar el seed):** cuenta de operador, depósito de 2 ETH a su
+  dirección de depósito (12 confirmaciones minadas), retiro de 0,01 ETH que el SUT intenta
+  emitir y falla por falta de gas (`FAILED / BROADCAST_FAILED`, 5 intentos); la fila del
+  retiro deja `from_address = 0x9937AF44dCb17428bfd88D50199D283D351CC0c8`, que es la
+  emisora. Fondeada con `fondear.py` (100 ETH, 1 000 000 USDC-min) antes de la suite.
+  Costo: una cuenta, un depósito y un retiro fallido previos a la evaluación, en el
+  estado del SUT.
+- **Por qué importa:** en H8 hay cuatro SUT y ninguno está obligado a exponer la emisora.
+  El contrato del entorno debe fijar el procedimiento de descubrimiento (documentación →
+  log → retiro sonda) para que el fondeo sea idéntico en las 4 celdas y no dependa de lo
+  que cada SUT decidió mostrar. Es el mismo tipo de hueco que H2-11.
+- **Estado:** resuelto para esta corrida; procedimiento a fijar en el contrato antes de H8.

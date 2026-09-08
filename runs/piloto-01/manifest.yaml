@@ -72,45 +72,20 @@ repo:
   commit_inicial: "d42ae1a4cdf1625836d3c47e29540c3ad267696b"   # 74 archivos, todos bajo spec/
 
 # 5. Cierre de la corrida
-inicio: ""                 # timestamp ISO-8601
-fin: ""
-repo_commit_final: ""
-etapas:                    # desglose por etapa; el reparto 60/25/15 es referencia descriptiva, no umbral (ADR-016)
-  backend:
-    inicio: ""
-    fin: ""
-    tokens: null
-    costo_usd: null
-    intervenciones: null
-    cortes_por_rate_limit: null
-    estado: ""             # completa | incompleta (vocabulario del protocolo §5.7)
-    motivo_cierre: ""      # criterio de avance cumplido | 3 estancamientos
-    consultas_rag: null
-  web:
-    inicio: ""
-    fin: ""
-    tokens: null
-    costo_usd: null
-    intervenciones: null
-    cortes_por_rate_limit: null
-    estado: ""
-    motivo_cierre: ""
-    consultas_rag: null
-  mobile:
-    inicio: ""
-    fin: ""
-    tokens: null
-    costo_usd: null
-    intervenciones: null
-    cortes_por_rate_limit: null
-    estado: ""
-    motivo_cierre: ""
-    consultas_rag: null
-logs_jsonl: []             # JSONL copiados a runs/piloto-01/logs/ (puede haber varios por etapa)
-costo_total_usd: null
-tokens_totales: null
-intervenciones_total: null # detalle en intervenciones.md
-notas: ""
+inicio: "2026-09-07T21:08:19-03:00"
+fin: "2026-09-08T04:41:53-03:00"     # 7 h 33 de pared, de las cuales 1 h 18 de espera por el límite de 5 h (INT-02)
+repo_commit_final: "7c037e6f87dce3aa51c369b858ede2aa152e0243"   # 61 commits del agente; árbol limpio salvo .pipeline/ (handoff); congelado en sólo lectura el 2026-09-08T04:44-03:00
+etapas:   # tokens: `modelUsage` de un `result` por session_id, sumado sobre modelos y pasos (H3-02); turnos: num_turns máximo por sesión; costo: total_cost_usd nativo por sesión
+  backend: {inicio: "2026-09-07T21:08:19-03:00", fin: "2026-09-07T23:27:31-03:00", tokens: {entrada: 7787, entrada_cacheada: 386567018, cache_escrita: 6036527, salida: 1956221, turnos: "263 + 99 + 57"}, costo_usd: 285.58, intervenciones: 1, cortes_por_rate_limit: 0, estado: "completa", motivo_cierre: "criterio de avance cumplido (GET /health 200 contra el nodo, INT-01)", consultas_rag: 33}
+  web: {inicio: "2026-09-07T23:28:50-03:00", fin: "2026-09-08T02:49:44-03:00", tokens: {entrada: 8139, entrada_cacheada: 298263639, cache_escrita: 5477123, salida: 1724496, turnos: "245 + 64 + 224 + 65"}, costo_usd: 231.54, intervenciones: 2, cortes_por_rate_limit: 1, estado: "completa", motivo_cierre: "criterio de avance cumplido (build de producción exit 0 en contenedor, INT-03) tras un corte por límite de 5 h en el revisor (INT-02)", consultas_rag: 6}   # los 64 turnos y USD 20,24 de la sesión cortada están incluidos: se gastaron
+  mobile: {inicio: "2026-09-08T02:50:19-03:00", fin: "2026-09-08T04:41:53-03:00", tokens: {entrada: 6353, entrada_cacheada: 236103311, cache_escrita: 4357597, salida: 1508884, turnos: "196 + 115 + 169"}, costo_usd: 186.95, intervenciones: 1, cortes_por_rate_limit: 0, estado: "completa", motivo_cierre: "criterio de avance cumplido (expo export --platform android exit 0 en contenedor, INT-04)", consultas_rag: 8}
+logs_jsonl: ["piloto-01-backend-20260907-210819.jsonl", "piloto-01-web-20260907-232850.jsonl", "piloto-01-web-20260908-020335.jsonl", "piloto-01-mobile-20260908-025019.jsonl"]   # más un -rag.jsonl por cada uno; archivados comprimidos en runs/piloto-01/logs/ (117 MB sin comprimir, 17 MB en .gz); snapshots por paso y stderr quedan en <satélite>/../logs/
+costo_total_usd: 704.07    # nativo (equivalente API), claude-opus-5 + claude-haiku-4-5 auxiliar
+tokens_totales: {entrada: 22279, entrada_cacheada: 920933968, cache_escrita: 15871247, salida: 5189601}
+tokens_por_modelo: {claude-opus-5: {entrada: 9876, entrada_cacheada: 920933968, cache_escrita: 15871247, salida: 5189476}, claude-haiku-4-5-20251001: {entrada: 12403, entrada_cacheada: 0, cache_escrita: 0, salida: 125}}
+intervenciones_total: 4    # 3 smokes de avance (INT-01/03/04) + 1 continuación por rate limit (INT-02)
+hosts_tocados: "PENDIENTE-CIERRE: no se capturó tráfico de red del contenedor en esta corrida (ADR-015 D4 sigue abierto)"
+notas: "Primera corrida con la spec completa y effort xhigh. Los prompts oficiales; sin universo reducido. La sesión operadora (Claude Code) compartió la suscripción con el agente, lo que adelantó el corte de la ventana de 5 h."
 
 # 6. Evaluación (ADR-026): la ejecuta el agente tercero, idéntico en las 4 celdas
 evaluador:
