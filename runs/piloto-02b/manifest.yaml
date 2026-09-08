@@ -67,7 +67,7 @@ repo:
   commit_inicial: "bc722d39266e2babd023827294d90e34b5e79b06"   # 74 archivos, todos bajo spec/
 
 # 5. Cierre de la corrida
-inicio: "PENDIENTE-CORRIDA"
+inicio: "2026-09-08T20:35:02-03:00"
 fin: "PENDIENTE-CIERRE"
 repo_commit_final: "PENDIENTE-CIERRE"
 etapas: "PENDIENTE-CIERRE"
