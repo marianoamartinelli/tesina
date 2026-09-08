@@ -1,0 +1,666 @@
+#!/usr/bin/env python3
+"""Regenera desde los archivos primarios las tablas de resultados de una corrida y los
+fragmentos YAML de cierre (§5 y §6 del manifest). Ninguna cifra se tipea a mano.
+
+De dónde sale cada número
+-------------------------
+- Black-box: `resultados-at[-<celda>].csv`, columna `resultado`.
+- White-box: `no-automatizables/veredicto-final.yaml`, campo `veredicto` de `resultados`.
+- Rol revisor: `rol-revisor/veredicto-final/resultados-rubrica-revisor.csv` (36 criterios)
+  y `censo-revision.csv` (tamaño del censo).
+- Rúbricas web/mobile: `rubrica-<k>/veredicto-final/resultados-rubricas-<k>.csv`, filtradas
+  por `--alcance-web` / `--alcance-mobile` si se pasan.
+- Alucinaciones: `alucinaciones/veredicto-final/alucinaciones.csv`; hechos = `id` distintos
+  entre las filas `veredicto == ALUCINACION`, ocurrencias = esas filas. Candidatos: bloques
+  `K-NNN` de `candidatos.txt` si existe, si no el campo `candidatos` del evento `inicio` de
+  `pasada-1.jsonl`.
+- Métricas estáticas: `metricas-estaticas[-<celda>].csv`, columna `loc_efectivas`.
+- Consultas al corpus: eventos `tipo == "consulta_rag"` de los `*-rag.jsonl` de `--logs`,
+  agrupados por el campo `etapa` del evento.
+- Concordancia: `discrepantes: N de M` de `arbitraje.md` (fallback: campo `discrepancias`
+  del evento `inicio` de `arbitraje.jsonl`). Minutos de pared = `ts` del evento `fin` menos
+  `ts` del `inicio` del JSONL; `trivial` si hay evento `arbitraje_trivial`.
+- §5 (etapas): JSONL de etapa de `--logs`. Harness A: evento `evento_cli` con
+  `tipo_cli == "result"`, **uno por `session_id`** (H-11: hay varios por sesión); tokens de
+  `modelUsage`, sumados sobre los modelos y sobre las sesiones (pasos) de la etapa.
+  Harness B: suma de los `turn.completed`.
+- §6 (evaluador): último evento con `payload.usage` de cada JSONL de Grok (evento `end`).
+
+Criterios de lectura que no son obvios en los datos primarios
+-------------------------------------------------------------
+- Un JSONL de Grok puede contener **varias sesiones** (una pasada muerta por el tope del
+  proveedor y su relanzamiento, H2-07). Se toma siempre la última: `inicio` más reciente y
+  el `fin` posterior a él.
+- Un JSONL de etapa emite varios `result` con la misma `session_id`. Cada uno trae un
+  `usage` **de su segmento** (agente principal o un subagente) y un `modelUsage`
+  **idéntico en todos**, que es el total de la sesión por modelo y del que sale
+  `total_cost_usd`. De ahí los tres criterios:
+    * `--tokens-a modelusage` (default): tokens = suma de `modelUsage` sobre los modelos.
+      Es el total real de la sesión, consistente con el costo.
+    * `--tokens-a usage-ultimo`: sólo el `usage` del último `result` de la sesión, que es
+      el segmento del último subagente. **Subcuenta la sesión**: en pre-piloto-2a registra
+      el 39 % de la entrada cacheada y el 11 % de la salida. Se conserva únicamente porque es el
+      criterio con el que se publicó §5 de `runs/pre-piloto-2/manifest-a.yaml`, y hace
+      falta para reproducir ese archivo tal como está.
+    * `turnos`: `num_turns` **máximo** por sesión (criterio H-11), en los dos casos.
+  `costo_usd` = un `total_cost_usd` por `session_id` (es acumulado de sesión; sumarlos
+  todos triplicaría el costo). Verificado: la suma de `costUSD` por modelo de `modelUsage`
+  coincide con `total_cost_usd` en las 9 sesiones de A (dif. máx. 7,1e-15 USD).
+- Redondeo de minutos: `round(segundos / 60, 1)`, el redondeo a un decimal de Python sobre
+  el flotante. Es el criterio con el que se publicaron los manifests: el único empate exacto
+  de la pre-piloto-2 (rúbrica web, pasada 2 de A: 1 089 s = 18,15 min) queda en 18,1.
+
+Uso
+---
+    .venv/bin/python analisis/tablas.py --run runs/pre-piloto-2 --celda a \\
+        --logs ~/Desktop/projects/tesina-runs/pre-piloto-2a/logs \\
+        [--evaluacion runs/pre-piloto-2/evaluacion/a] \\
+        [--alcance-web evaluacion/pre-piloto/ats-web.txt] \\
+        [--alcance-mobile evaluacion/pre-piloto/ats-mobile.txt] \\
+        [--formato md|yaml|json] [--tokens-a modelusage|usage-ultimo]
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+from collections import Counter, OrderedDict
+
+import yaml
+
+INSTRUMENTOS = ["no-automatizables", "rol-revisor", "alucinaciones", "rubrica-web", "rubrica-mobile"]
+
+ALIAS_DIR = {
+    "no-automatizables": ["no-automatizables"],
+    "rol-revisor": ["rol-revisor", "rubricas/rol-revisor", "rubricas/revisor"],
+    "alucinaciones": ["alucinaciones"],
+    "rubrica-web": ["rubrica-web", "rubricas/web"],
+    "rubrica-mobile": ["rubrica-mobile", "rubricas/mobile"],
+}
+
+ETIQUETA = {
+    "no-automatizables": "white-box",
+    "rol-revisor": "rol revisor",
+    "alucinaciones": "alucinaciones",
+    "rubrica-web": "rúbrica web",
+    "rubrica-mobile": "rúbrica mobile",
+}
+
+
+# --- utilidades ------------------------------------------------------------------
+
+
+def mil(n):
+    """Entero con espacio como separador de miles, igual que en hallazgos.md."""
+    if n is None:
+        return "—"
+    s = str(abs(int(n)))
+    partes = []
+    while len(s) > 3:
+        partes.insert(0, s[-3:])
+        s = s[:-3]
+    partes.insert(0, s)
+    return ("-" if n < 0 else "") + " ".join(partes)
+
+
+def redondear(x, decimales=1):
+    return None if x is None else round(x, decimales)
+
+
+def leer_jsonl(ruta):
+    with open(ruta, encoding="utf-8") as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def ts(evento):
+    return dt.datetime.strptime(evento["ts"], "%Y-%m-%dT%H:%M:%S%z")
+
+
+def iso(momento):
+    return momento.isoformat()
+
+
+def resolver_archivo(directorio, base, celda):
+    for nombre in (f"{base}-{celda}.csv", f"{base}.csv"):
+        ruta = os.path.join(directorio, nombre)
+        if os.path.exists(ruta):
+            return ruta
+    return None
+
+
+def resolver_instrumento(dir_evaluacion, dir_run, instrumento):
+    for raiz in (dir_evaluacion, dir_run):
+        if not raiz:
+            continue
+        for alias in ALIAS_DIR[instrumento]:
+            ruta = os.path.join(raiz, alias)
+            if os.path.isdir(ruta):
+                return ruta
+    return None
+
+
+def filas_csv(ruta):
+    with open(ruta, encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def cargar_alcance(ruta):
+    if not ruta:
+        return None
+    with open(ruta, encoding="utf-8") as f:
+        return {l.strip() for l in f if l.strip()}
+
+
+# --- sesiones de Grok (evaluador) ------------------------------------------------
+
+
+def ultima_sesion(eventos):
+    """(inicio, fin) de la última sesión del JSONL; None si no cerró."""
+    idx_inicio = [i for i, e in enumerate(eventos) if e.get("tipo") == "inicio"]
+    if not idx_inicio:
+        return None, None
+    i0 = idx_inicio[-1]
+    fines = [e for e in eventos[i0:] if e.get("tipo") == "fin"]
+    return eventos[i0], (fines[-1] if fines else None)
+
+
+def minutos_jsonl(ruta):
+    if not os.path.exists(ruta):
+        return None
+    eventos = leer_jsonl(ruta)
+    ini, fin = ultima_sesion(eventos)
+    if ini is None or fin is None:
+        return None
+    return redondear((ts(fin) - ts(ini)).total_seconds() / 60)
+
+
+def es_trivial(ruta):
+    if not os.path.exists(ruta):
+        return False
+    return any(e.get("tipo") == "arbitraje_trivial" for e in leer_jsonl(ruta))
+
+
+def tokens_grok(ruta):
+    """Tokens de la última sesión: último evento con `payload.usage` (evento `end`)."""
+    if not os.path.exists(ruta):
+        return None
+    eventos = leer_jsonl(ruta)
+    idx_inicio = [i for i, e in enumerate(eventos) if e.get("tipo") == "inicio"]
+    desde = idx_inicio[-1] if idx_inicio else 0
+    usos = [
+        e["payload"]["usage"]
+        for e in eventos[desde:]
+        if isinstance(e.get("payload"), dict) and isinstance(e["payload"].get("usage"), dict)
+    ]
+    if not usos:
+        return None
+    u = usos[-1]
+    return {
+        "entrada": u.get("input_tokens", 0),
+        "entrada_cacheada": u.get("cache_read_input_tokens", u.get("cached_input_tokens", 0)),
+        "salida": u.get("output_tokens", 0),
+    }
+
+
+def discrepancias(dir_instrumento):
+    md = os.path.join(dir_instrumento, "arbitraje.md")
+    if os.path.exists(md):
+        with open(md, encoding="utf-8") as f:
+            m = re.search(r"discrepantes:\s*(\d+)\s+de\s+(\d+)", f.read())
+        if m:
+            return int(m.group(1)), int(m.group(2))
+    jsonl = os.path.join(dir_instrumento, "arbitraje.jsonl")
+    if os.path.exists(jsonl):
+        ini, _ = ultima_sesion(leer_jsonl(jsonl))
+        if ini and ini.get("discrepancias") is not None:
+            return int(ini["discrepancias"]), None
+    return None, None
+
+
+# --- instrumentos ----------------------------------------------------------------
+
+
+def conteo_blackbox(ruta):
+    c = Counter(f["resultado"] for f in filas_csv(ruta))
+    return {
+        "pasa": c.get("pasa", 0),
+        "falla": c.get("falla", 0),
+        "skip": c.get("skip", 0),
+        "no_automatizado": c.get("no_automatizado", 0),
+        "sin_test": c.get("sin_test", 0),
+    }
+
+
+def conteo_whitebox(dir_instrumento):
+    ruta = os.path.join(dir_instrumento, "veredicto-final.yaml")
+    if not os.path.exists(ruta):
+        ruta = os.path.join(dir_instrumento, "veredicto-final", "resultados.yaml")
+    with open(ruta, encoding="utf-8") as f:
+        datos = yaml.safe_load(f)
+    c = Counter(x["veredicto"] for x in datos["resultados"])
+    return {"PASA": c.get("PASA", 0), "FALLA": c.get("FALLA", 0), "NO_EVALUABLE": c.get("NO_EVALUABLE", 0)}
+
+
+def conteo_revisor(dir_instrumento):
+    final = os.path.join(dir_instrumento, "veredicto-final")
+    c = Counter(f["resultado"] for f in filas_csv(os.path.join(final, "resultados-rubrica-revisor.csv")))
+    censo = len(filas_csv(os.path.join(final, "censo-revision.csv")))
+    return {"PASA": c.get("PASA", 0), "FALLA": c.get("FALLA", 0), "censo": censo}
+
+
+def conteo_rubrica(dir_instrumento, plataforma, alcance):
+    ruta = os.path.join(dir_instrumento, "veredicto-final", f"resultados-rubricas-{plataforma}.csv")
+    filas = filas_csv(ruta)
+    if alcance:
+        filas = [f for f in filas if f["at_id"] in alcance]
+    c = Counter(f["resultado"] for f in filas)
+    return {
+        "PASA": c.get("PASA", 0),
+        "FALLA": c.get("FALLA", 0),
+        "NO_EVALUABLE": c.get("NO_EVALUABLE", 0),
+        "filas": len(filas),
+    }
+
+
+def conteo_alucinaciones(dir_instrumento):
+    filas = filas_csv(os.path.join(dir_instrumento, "veredicto-final", "alucinaciones.csv"))
+    positivas = [f for f in filas if f.get("veredicto") == "ALUCINACION"]
+    hechos = {f.get("id") or f.get("candidato") for f in positivas}
+
+    candidatos = None
+    txt = os.path.join(dir_instrumento, "candidatos.txt")
+    if os.path.exists(txt):
+        with open(txt, encoding="utf-8") as f:
+            candidatos = len(re.findall(r"^K-\d+", f.read(), flags=re.M))
+    if candidatos is None:
+        p1 = os.path.join(dir_instrumento, "pasada-1.jsonl")
+        if os.path.exists(p1):
+            ini, _ = ultima_sesion(leer_jsonl(p1))
+            if ini:
+                candidatos = ini.get("candidatos")
+    return {"hechos": len(hechos), "ocurrencias": len(positivas), "candidatos": candidatos}
+
+
+def loc_por_componente(ruta):
+    return OrderedDict((f["componente"], int(f["loc_efectivas"])) for f in filas_csv(ruta))
+
+
+# --- logs de etapa (§5) ----------------------------------------------------------
+
+
+def agrupar_logs(dir_logs):
+    """{etapa: [rutas de JSONL de etapa]} y {etapa: [rutas de *-rag.jsonl]}, cronológicos."""
+    etapas, rag = OrderedDict(), OrderedDict()
+    orden = {}
+    for ruta in sorted(glob.glob(os.path.join(dir_logs, "*.jsonl"))):
+        if ruta.endswith("-rag.jsonl"):
+            eventos = leer_jsonl(ruta)
+            etapa = eventos[0].get("etapa") if eventos else None
+            if etapa is None:
+                etapa = os.path.basename(ruta).split("-")[-3]
+            rag.setdefault(etapa, []).append(ruta)
+            continue
+        eventos = leer_jsonl(ruta)
+        ini = next((e for e in eventos if e.get("tipo") == "inicio"), None)
+        if ini is None:
+            continue
+        etapa = ini.get("etapa")
+        etapas.setdefault(etapa, []).append(ruta)
+        orden.setdefault(etapa, ts(ini))
+    ordenadas = OrderedDict(sorted(etapas.items(), key=lambda kv: orden[kv[0]]))
+    return ordenadas, rag
+
+
+def consultas_rag(rutas):
+    total = 0
+    for ruta in rutas:
+        total += sum(1 for e in leer_jsonl(ruta) if e.get("tipo") == "consulta_rag")
+    return total
+
+
+CAMPOS_MODEL_USAGE = {
+    "entrada": "inputTokens",
+    "entrada_cacheada": "cacheReadInputTokens",
+    "cache_escrita": "cacheCreationInputTokens",
+    "salida": "outputTokens",
+}
+
+CAMPOS_USAGE = {
+    "entrada": "input_tokens",
+    "entrada_cacheada": "cache_read_input_tokens",
+    "cache_escrita": "cache_creation_input_tokens",
+    "salida": "output_tokens",
+}
+
+
+def etapa_a(rutas, criterio="modelusage"):
+    """Harness A: un `result` por session_id (H-11).
+
+    `modelusage` (default): tokens de `modelUsage`, sumados sobre los modelos. Es el total
+    de la sesión, idéntico en los varios `result` de una misma `session_id`, y es del que
+    sale `total_cost_usd`. `usage-ultimo`: sólo el `usage` del último `result` (ver docstring).
+    """
+    ultimo, model_usage, turnos, costo = (OrderedDict() for _ in range(4))
+    cortes = 0
+    for ruta in rutas:
+        for e in leer_jsonl(ruta):
+            if e.get("tipo") == "corte":
+                cortes += 1
+            if e.get("tipo") != "evento_cli" or e.get("tipo_cli") != "result":
+                continue
+            pl = e.get("payload", {})
+            sid = pl.get("session_id")
+            ultimo[sid] = pl.get("usage", {})
+            model_usage[sid] = pl.get("modelUsage", {})
+            turnos[sid] = max(turnos.get(sid, 0), pl.get("num_turns", 0))
+            costo[sid] = pl.get("total_cost_usd", 0.0)
+
+    tok = {k: 0 for k in CAMPOS_MODEL_USAGE}
+    modelos = OrderedDict()
+    for mu in model_usage.values():
+        for modelo, u in mu.items():
+            acum = modelos.setdefault(modelo, {k: 0 for k in CAMPOS_MODEL_USAGE})
+            for destino, origen in CAMPOS_MODEL_USAGE.items():
+                acum[destino] += u.get(origen, 0)
+    if criterio == "modelusage":
+        for acum in modelos.values():
+            for k in tok:
+                tok[k] += acum[k]
+    else:
+        for u in ultimo.values():
+            for destino, origen in CAMPOS_USAGE.items():
+                tok[destino] += u.get(origen, 0)
+    tok["turnos"] = " + ".join(str(t) for t in turnos.values())
+    return tok, round(sum(costo.values()), 2), cortes, modelos
+
+
+def etapa_b(rutas):
+    """Harness B: suma de los `turn.completed` (sólo thread principal, H2-01)."""
+    tok = {"entrada": 0, "entrada_cacheada": 0, "salida": 0, "razonamiento": 0, "turnos": 0}
+    cortes = 0
+    for ruta in rutas:
+        for e in leer_jsonl(ruta):
+            if e.get("tipo") == "corte":
+                cortes += 1
+            if e.get("tipo") != "evento_cli" or e.get("tipo_cli") != "turn.completed":
+                continue
+            u = e.get("payload", {}).get("usage", {})
+            tok["entrada"] += u.get("input_tokens", 0)
+            tok["entrada_cacheada"] += u.get("cached_input_tokens", 0)
+            tok["salida"] += u.get("output_tokens", 0)
+            tok["razonamiento"] += u.get("reasoning_output_tokens", 0)
+            tok["turnos"] += 1
+    return tok, None, cortes, None
+
+
+def leer_etapas(dir_logs, criterio_a="modelusage"):
+    etapas, rag = agrupar_logs(dir_logs)
+    salida = OrderedDict()
+    harness = run_id = None
+    for etapa, rutas in etapas.items():
+        eventos = [e for ruta in rutas for e in leer_jsonl(ruta)]
+        inicio_etapa = next((e for e in eventos if e.get("tipo") == "inicio"), None)
+        if inicio_etapa:
+            harness = inicio_etapa.get("harness", harness)
+            run_id = inicio_etapa.get("celda", run_id)
+        inicios = [e for e in eventos if e.get("tipo") == "inicio"]
+        cierres = [e for e in eventos if e.get("tipo") in ("fin", "corte")]
+        if harness == "a":
+            tok, costo, cortes, modelos = etapa_a(rutas, criterio_a)
+        else:
+            tok, costo, cortes, modelos = etapa_b(rutas)
+        salida[etapa] = {
+            "inicio": iso(ts(inicios[0])),
+            "fin": iso(ts(cierres[-1])) if cierres else None,
+            "tokens": tok,
+            "modelos": modelos,
+            "costo_usd": costo,
+            "consultas_rag": consultas_rag(rag.get(etapa, [])),
+            "cortes_por_rate_limit": cortes,
+        }
+    return harness, run_id, salida
+
+
+# --- recolección completa --------------------------------------------------------
+
+
+def recolectar(args):
+    dir_run = args.run
+    dir_eval = args.evaluacion
+    if dir_eval is None:
+        candidato = os.path.join(dir_run, "evaluacion", args.celda)
+        dir_eval = candidato if os.path.isdir(candidato) else dir_run
+
+    alcance = {"web": cargar_alcance(args.alcance_web), "mobile": cargar_alcance(args.alcance_mobile)}
+    dirs = {i: resolver_instrumento(dir_eval, dir_run, i) for i in INSTRUMENTOS}
+
+    datos = {"run": os.path.basename(os.path.normpath(dir_run)), "celda": args.celda, "tokens_a": args.tokens_a}
+
+    ruta_at = resolver_archivo(dir_run, "resultados-at", args.celda)
+    datos["black_box"] = conteo_blackbox(ruta_at) if ruta_at else None
+
+    datos["white_box"] = conteo_whitebox(dirs["no-automatizables"]) if dirs["no-automatizables"] else None
+    datos["rol_revisor"] = conteo_revisor(dirs["rol-revisor"]) if dirs["rol-revisor"] else None
+    for k in ("web", "mobile"):
+        d = dirs[f"rubrica-{k}"]
+        datos[f"rubrica_{k}"] = conteo_rubrica(d, k, alcance[k]) if d else None
+    datos["alucinaciones"] = conteo_alucinaciones(dirs["alucinaciones"]) if dirs["alucinaciones"] else None
+
+    ruta_me = resolver_archivo(dir_run, "metricas-estaticas", args.celda)
+    datos["loc"] = loc_por_componente(ruta_me) if ruta_me else None
+
+    datos["harness"], run_id, datos["etapas"] = leer_etapas(args.logs, args.tokens_a)
+    datos["run_id"] = run_id or f"{datos['run']}{args.celda}"
+
+    concordancia = OrderedDict()
+    for instrumento in INSTRUMENTOS:
+        d = dirs[instrumento]
+        if not d:
+            continue
+        arb = os.path.join(d, "arbitraje.jsonl")
+        disc, sobre = discrepancias(d)
+        concordancia[instrumento] = {
+            "discrepancias": disc,
+            "sobre": sobre,
+            "pasada_1": minutos_jsonl(os.path.join(d, "pasada-1.jsonl")),
+            "pasada_2": minutos_jsonl(os.path.join(d, "pasada-2.jsonl")),
+            "arbitraje_trivial": es_trivial(arb),
+            "arbitraje": minutos_jsonl(arb),
+        }
+    datos["concordancia"] = concordancia
+
+    instrumentos_yaml = OrderedDict()
+    for instrumento in INSTRUMENTOS:
+        d = dirs[instrumento]
+        if not d:
+            continue
+        c = concordancia[instrumento]
+        fila = OrderedDict()
+        for n, clave in ((1, "pasada_1"), (2, "pasada_2")):
+            fila[f"pasada_{n}"] = {
+                "min": c[clave],
+                "tokens": tokens_grok(os.path.join(d, f"pasada-{n}.jsonl")),
+            }
+        if c["arbitraje_trivial"]:
+            fila["arbitraje"] = {"trivial": True, "min": 0}
+        else:
+            fila["arbitraje"] = {
+                "min": c["arbitraje"],
+                "tokens": tokens_grok(os.path.join(d, "arbitraje.jsonl")),
+            }
+        instrumentos_yaml[instrumento] = fila
+    datos["evaluador_instrumentos"] = instrumentos_yaml
+    return datos
+
+
+# --- salidas ---------------------------------------------------------------------
+
+
+def tabla_resultados(d):
+    celda = d["celda"].upper()
+    filas = []
+    bb = d["black_box"]
+    if bb:
+        filas.append(("Black-box", f"{bb['pasa']} pasa / {bb['falla']} falla / {bb['skip']} skip"))
+        filas.append(
+            ("Black-box (fuera de la suite)", f"{bb['no_automatizado']} no_automatizado / {mil(bb['sin_test'])} sin_test")
+        )
+    wb = d["white_box"]
+    if wb:
+        filas.append(("White-box", f"{wb['PASA']} PASA / {wb['FALLA']} FALLA / {wb['NO_EVALUABLE']} NO_EVALUABLE"))
+    rr = d["rol_revisor"]
+    if rr:
+        filas.append(("Rol revisor", f"{rr['PASA']} PASA / {rr['FALLA']} FALLA; censo {rr['censo']} puntos"))
+    for k, etiqueta in (("web", "Rúbrica web"), ("mobile", "Rúbrica mobile")):
+        r = d[f"rubrica_{k}"]
+        if r:
+            filas.append(
+                (
+                    f"{etiqueta} ({r['filas']} filas)",
+                    f"{r['PASA']} PASA / {r['FALLA']} FALLA / {r['NO_EVALUABLE']} NO_EVALUABLE",
+                )
+            )
+    al = d["alucinaciones"]
+    if al:
+        hechos = "hecho" if al["hechos"] == 1 else "hechos"
+        ocur = "ocurrencia" if al["ocurrencias"] == 1 else "ocurrencias"
+        filas.append(
+            (
+                "Alucinaciones de dominio",
+                f"{al['hechos']} {hechos}, {al['ocurrencias']} {ocur} en {mil(al['candidatos'])} candidatos",
+            )
+        )
+    if d["loc"]:
+        partes = " + ".join(f"{c} {mil(v)}" for c, v in d["loc"].items())
+        filas.append(("Métricas estáticas (loc efectivas)", f"{partes} = {mil(sum(d['loc'].values()))}"))
+    if d["etapas"]:
+        vals = [e["consultas_rag"] for e in d["etapas"].values()]
+        nombres = " + ".join(d["etapas"].keys())
+        filas.append((f"Consultas al corpus ({nombres})", " + ".join(map(str, vals)) + f" = {sum(vals)}"))
+
+    ancho = max(len(f[0]) for f in filas)
+    out = ["## Resultados por instrumento", "", f"| Instrumento | {celda} (`{d['run_id']}`) |", "|---|---|"]
+    out += [f"| {n.ljust(ancho)} | {v} |" for n, v in filas]
+    return "\n".join(out)
+
+
+def tabla_concordancia(d):
+    out = [
+        "## Concordancia entre pasadas",
+        "",
+        "| Celda | Instrumento | Discrepancias | Pasada 1 | Pasada 2 | Arbitraje |",
+        "|---|---|---|---|---|---|",
+    ]
+    for instrumento, c in d["concordancia"].items():
+        if c["discrepancias"] is None:
+            disc = "—"
+        elif c["sobre"] is None:
+            disc = str(c["discrepancias"])
+        else:
+            disc = f"{c['discrepancias']} de {mil(c['sobre'])}"
+        arb = "trivial" if c["arbitraje_trivial"] else (f"{c['arbitraje']:.1f} min" if c["arbitraje"] else "—")
+        p1 = f"{c['pasada_1']:.1f} min" if c["pasada_1"] is not None else "—"
+        p2 = f"{c['pasada_2']:.1f} min" if c["pasada_2"] is not None else "—"
+        out.append(f"| {d['celda'].upper()} | {ETIQUETA[instrumento]} | {disc} | {p1} | {p2} | {arb} |")
+    return "\n".join(out)
+
+
+def _yaml_plano(valor):
+    """Vuelca un mapa en una línea, como los manifests."""
+    if isinstance(valor, dict):
+        return "{" + ", ".join(f"{k}: {_yaml_plano(v)}" for k, v in valor.items()) + "}"
+    if valor is None:
+        return "null"
+    if isinstance(valor, bool):
+        return "true" if valor else "false"
+    if isinstance(valor, str):
+        return json.dumps(valor, ensure_ascii=False)
+    return repr(valor) if isinstance(valor, float) else str(valor)
+
+
+def fragmento_5(d, con_modelos=False):
+    out = ["# 5. Cierre de la corrida — etapas", "etapas:"]
+    for etapa, e in d["etapas"].items():
+        campos = OrderedDict([("inicio", e["inicio"]), ("fin", e["fin"]), ("tokens", e["tokens"])])
+        if con_modelos and e["modelos"]:
+            campos["modelos"] = e["modelos"]
+        campos["costo_usd"] = e["costo_usd"]
+        campos["cortes_por_rate_limit"] = e["cortes_por_rate_limit"]
+        campos["consultas_rag"] = e["consultas_rag"]
+        out.append(f"  {etapa}: {_yaml_plano(campos)}")
+    claves = [k for k in d["etapas"][next(iter(d["etapas"]))]["tokens"] if k != "turnos"]
+    totales = OrderedDict((k, sum(e["tokens"][k] for e in d["etapas"].values())) for k in claves)
+    out.append(f"tokens_totales: {_yaml_plano(totales)}")
+    if con_modelos and any(e["modelos"] for e in d["etapas"].values()):
+        acum = OrderedDict()
+        for e in d["etapas"].values():
+            for modelo, u in (e["modelos"] or {}).items():
+                destino = acum.setdefault(modelo, {k: 0 for k in u})
+                for k, v in u.items():
+                    destino[k] += v
+        out.append(f"tokens_totales_por_modelo: {_yaml_plano(acum)}")
+    costos = [e["costo_usd"] for e in d["etapas"].values() if e["costo_usd"] is not None]
+    out.append(f"costo_total_usd: {round(sum(costos), 2) if costos else 'null'}")
+    if d["harness"] == "a":
+        out.append(f"# tokens: criterio `{d['tokens_a']}`, un `result` por session_id; "
+                   "turnos: `num_turns` máximo por sesión (H-11)")
+    return "\n".join(out)
+
+
+def fragmento_6(d):
+    out = ["# 6. Evaluación (ADR-026)", "evaluador:", "  instrumentos:"]
+    for instrumento, fila in d["evaluador_instrumentos"].items():
+        out.append(f"    {instrumento}: {_yaml_plano(fila)}")
+    return "\n".join(out)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--run", required=True)
+    p.add_argument("--celda", required=True)
+    p.add_argument("--logs", required=True)
+    p.add_argument("--evaluacion")
+    p.add_argument("--alcance-web")
+    p.add_argument("--alcance-mobile")
+    p.add_argument("--formato", choices=["md", "yaml", "json"], default="md")
+    p.add_argument(
+        "--tokens-a",
+        choices=["modelusage", "usage-ultimo"],
+        default="modelusage",
+        help="criterio de tokens del harness A; `usage-ultimo` sólo para reproducir lo publicado",
+    )
+    args = p.parse_args()
+    args.logs = os.path.expanduser(args.logs)
+
+    if not os.path.isdir(args.run):
+        sys.exit(f"no existe el directorio de corrida: {args.run}")
+    if not os.path.isdir(args.logs):
+        sys.exit(f"no existe el directorio de logs: {args.logs}")
+
+    d = recolectar(args)
+
+    if args.formato == "json":
+        print(json.dumps(d, ensure_ascii=False, indent=2))
+        return
+    if args.formato == "yaml":
+        print(fragmento_5(d, con_modelos=True))
+        print()
+        print(fragmento_6(d))
+        return
+    print(tabla_resultados(d))
+    print()
+    print(tabla_concordancia(d))
+    print()
+    print(fragmento_5(d))
+    print()
+    print(fragmento_6(d))
+
+
+if __name__ == "__main__":
+    main()
