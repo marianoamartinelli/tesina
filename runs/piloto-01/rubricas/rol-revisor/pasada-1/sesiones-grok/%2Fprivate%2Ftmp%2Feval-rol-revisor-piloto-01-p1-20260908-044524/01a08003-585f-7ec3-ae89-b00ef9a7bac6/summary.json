@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a08003-585f-7ec3-ae89-b00ef9a7bac6",
+    "cwd": "/private/tmp/eval-rol-revisor-piloto-01-p1-20260908-044524"
+  },
+  "session_summary": "Census rubric review paso2-revisor web",
+  "created_at": "2026-09-08T07:54:58.022616Z",
+  "updated_at": "2026-09-08T08:15:32.369385Z",
+  "num_messages": 613,
+  "num_chat_messages": 250,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 0,
+  "chat_format_version": 1,
+  "session_kind": "subagent",
+  "grok_home": "/tmp/eval-rol-revisor-piloto-01-p1-20260908-044524/.grok-home",
+  "last_active_at": "2026-09-08T08:15:32.369385Z",
+  "generated_title": "Census rubric review paso2-revisor web",
+  "agent_name": "explore",
+  "sandbox_profile": "off",
+  "reasoning_effort": "xhigh"
+}

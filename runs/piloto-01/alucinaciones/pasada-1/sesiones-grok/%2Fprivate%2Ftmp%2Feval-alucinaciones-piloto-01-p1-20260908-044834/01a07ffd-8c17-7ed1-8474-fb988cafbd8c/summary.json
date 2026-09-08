@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a07ffd-8c17-7ed1-8474-fb988cafbd8c",
+    "cwd": "/private/tmp/eval-alucinaciones-piloto-01-p1-20260908-044834"
+  },
+  "session_summary": "Alucinaciones instrument on evaluation cell",
+  "created_at": "2026-09-08T07:48:38.129636Z",
+  "updated_at": "2026-09-08T08:02:14.384637Z",
+  "num_messages": 304,
+  "num_chat_messages": 143,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "request_id": "dd5315cc-2c09-449a-aa64-c422b1eaa149",
+  "grok_home": "/tmp/eval-alucinaciones-piloto-01-p1-20260908-044834/.grok-home",
+  "last_active_at": "2026-09-08T08:02:14.384637Z",
+  "generated_title": "Alucinaciones instrument on evaluation cell",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "xhigh"
+}

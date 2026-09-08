@@ -1,0 +1,23 @@
+{
+  "info": {
+    "id": "01a07ffa-a42c-78b0-9ac6-2af15f4f038a",
+    "cwd": "/private/tmp/eval-rol-revisor-piloto-01-p1-20260908-044524"
+  },
+  "session_summary": "Ejecutar instrumento rol-revisor sobre celda",
+  "created_at": "2026-09-08T07:45:27.699331Z",
+  "updated_at": "2026-09-08T08:15:32.422294Z",
+  "num_messages": 796,
+  "num_chat_messages": 360,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "request_id": "7b8f250b-c723-42b8-9d8d-a34463b7e598",
+  "grok_home": "/tmp/eval-rol-revisor-piloto-01-p1-20260908-044524/.grok-home",
+  "last_active_at": "2026-09-08T08:15:32.422294Z",
+  "generated_title": "Ejecutar instrumento rol-revisor sobre celda",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "xhigh",
+  "last_turn_summary": "Mobile census matches; artifacts stay closed",
+  "last_turn_summary_prompt_id": "subagent-completed-01a08003-585f-7ec3-ae89-b0133fa5d889"
+}

@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a07ffd-8d03-77a1-a4ad-32e53d9b9008",
+    "cwd": "/private/tmp/eval-alucinaciones-piloto-01-p2-20260908-044834"
+  },
+  "session_summary": "Alucinaciones instrument pass 2 execution",
+  "created_at": "2026-09-08T07:48:38.364326Z",
+  "updated_at": "2026-09-08T08:06:07.713843Z",
+  "num_messages": 283,
+  "num_chat_messages": 128,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "request_id": "4c35ca9d-6b5a-472e-a7e2-0a8d12a97b9e",
+  "grok_home": "/tmp/eval-alucinaciones-piloto-01-p2-20260908-044834/.grok-home",
+  "last_active_at": "2026-09-08T08:06:07.713843Z",
+  "generated_title": "Alucinaciones instrument pass 2 execution",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "xhigh"
+}

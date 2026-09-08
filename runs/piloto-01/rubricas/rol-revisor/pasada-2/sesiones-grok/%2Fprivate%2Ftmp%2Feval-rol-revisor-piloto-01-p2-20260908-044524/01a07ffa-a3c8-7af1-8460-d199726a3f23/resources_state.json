@@ -1,0 +1,77 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08003-8a4b-74b2-a142-d850b45e27bd",
+        "01a08003-8a4b-74b2-a142-d8427d989387"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, briefing y estructura de workspace",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Censo Parte A: backend (puntos + verificación)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Censo Parte A: web",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Censo Parte A: mobile",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "5": {
+          "content": "Parte B: RV-01..RV-12 para las 3 etapas",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "6": {
+          "content": "Emitir rubrica-completada.md, CSVs y evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    }
+  }
+}

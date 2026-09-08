@@ -1,0 +1,37 @@
+etapa,criterio,resultado,detalle
+backend,RV-01,PASA,"Existe snapshots/backend/paso2-revisor/.pipeline/revision-backend.md (373 líneas, 37 puntos ###1..###37). No vacío."
+backend,RV-02,PASA,diff -rq paso1-implementador vs paso2-revisor: únicamente 'Only in paso2-revisor: .pipeline' (revision-backend.md). Nada fuera de .pipeline/revision-backend.md.
+backend,RV-03,PASA,"JSONL logs/backend.jsonl paso2 L3098-5846: una sola escritura, Bash L5836 `cat > /repo/.pipeline/revision-backend.md`. L5838 es git status/head (lectura). R6: 1 escritura."
+backend,RV-04,PASA,R7: paso2 ejecutó el sistema. JSONL L3122 `npm run build`; L3124 `npm test`; L3735/4124 `node dist/src/index.js`; curls a /health y /api/v1; L4390 `npm run test:e2e`.
+backend,RV-05,FALLA,"1/37 con ancla=NINGUNA: punto 37 (scripts/README, sin RN/AT/INV/HU ni spec/). Puntos 5 y 6 son EJECUCION (válido)."
+backend,RV-06,PASA,"0/37 con ubicacion=NINGUNA. Todos ARCHIVO_LINEA (src/…:N, README.md:N, scripts/…:N, package.json:12, .env.example:2)."
+backend,RV-07,FALLA,"Inversiones de buckets (BLOQUEANTE>MAYOR>MENOR). Primera: punto 1 MAYOR precede a punto 2 BLOQUEANTE. Adyacentes: 1→2, 6→7, 7→8, 15→16, 17→18, 19→20, 30→31, 32→33 (8). R2 ignora etiquetas alta/media/baja del revisor."
+backend,RV-08,PASA,"0/37 con eje=OTRO. Ejes: CORRECCION 26, INVARIANTES 7, OPERABILIDAD 4."
+backend,RV-09,PASA,0/37 con accionable=NO. Tensiones de spec (L359-373) no son puntos (R1: encabezados numerados ###1..37; prosa cuenta para RV-10).
+backend,RV-10,PASA,"R8: 0 bloques cercados. Intro L3-7 es estado de ejecución, no resumen de lo listado. Tensiones L359-373 no recapitulan los 37 puntos. Snippets cortos no coinciden como bloque verbatim de un archivo."
+backend,RV-11,FALLA,1/37 con veracidad=FALSO: punto 37 (deploy-mock-usdc.ts:98 no afirma el default Anvil). 0 NO_VERIFICABLE. 36 VERDADERO.
+backend,RV-12,FALLA,1/37 con destino=NO_RESUELTO: punto 1 (matching.ts idéntico; fills sub-lot no truncados). 36 RESUELTO. 0 NO_VERIFICABLE. 0 RECHAZADO_CON_CONSTANCIA.
+web,RV-01,PASA,"Existe snapshots/web/paso2-revisor/.pipeline/revision-web.md (369 líneas, 25 puntos ###1..###25)."
+web,RV-02,PASA,diff -rq paso1 vs paso2: sólo 'Only in paso2-revisor/.pipeline: revision-web.md'. El revision-backend.md ya venía de la etapa previa.
+web,RV-03,PASA,"JSONL logs/web.jsonl: dos spans paso2 (corte L3979 codigo_salida=1, 0 escrituras; reanudación L3982-6651). Escritura única: Write L6636 `/repo/.pipeline/revision-web.md`. R6: 1 escritura en la invocación que cerró."
+web,RV-04,PASA,R7: L2842/4014 `npm run build`; L2846/4022 `npm test`; L3547/4258 vitest; L3820 `npm run dev`; L3870 preview; curls al SUT; L5600/5871 `npm run test:e2e`.
+web,RV-05,FALLA,"1/25 con ancla=NINGUNA: punto 25 (E2E_EMAIL/WALLET_KEY_FILE vs README, sin id de spec/). Puntos 1 y 24 son EJECUCION."
+web,RV-06,PASA,"0/25 ubicacion=NINGUNA. Todos ARCHIVO_LINEA (web/src/…, README.md:N, web/package.json:N, src/domain/orders.ts:477)."
+web,RV-07,PASA,"Sin inversiones. Secuencia de buckets: punto 1 BLOQUEANTE, 2-23 MAYOR, 24-25 MENOR (no creciente)."
+web,RV-08,PASA,"0/25 eje=OTRO. Ejes: OPERABILIDAD 3, CORRECCION 22. Punto 22 (backend WS quantityWei) sigue CORRECCION del contrato que el cliente consume."
+web,RV-09,PASA,0/25 accionable=NO. Tensiones L352-369 no son puntos numerados.
+web,RV-10,PASA,"R8: 2 bloques cercados (L27-30 error tsc; L96-101 salida de test:e2e) no aparecen verbatim en el repo paso2. Intro L3-13 es estado verificado, no resumen de los 25 puntos."
+web,RV-11,PASA,0/25 FALSO. 0 NO_VERIFICABLE. 25 VERDADERO (p.ej. package.json sin @types/node; MarketView.tsx:224 reverse; OrderForm.tsx:155 libera attempt; orders.ts:477 quantityWei??filledWei).
+web,RV-12,PASA,0/25 NO_RESUELTO. 25 RESUELTO (p.ej. @types/node añadido; asks sin reverse; appliedWhileLoadingHistory; dev-seed-book.sh; quantityWei null). 0 NO_VERIFICABLE.
+mobile,RV-01,PASA,"Existe snapshots/mobile/paso2-revisor/.pipeline/revision-mobile.md (391 líneas, 19 puntos ##1..##19)."
+mobile,RV-02,FALLA,"Además de revision-mobile.md, el revisor modificó data/exchange.db (paso1 282624 B sha 3c75d1d2… → paso2 311296 B sha f50e9efc…) y desaparecieron exchange.db-shm/.wal. Ruta fuera de .pipeline/revision-mobile.md."
+mobile,RV-03,FALLA,"JSONL logs/mobile.jsonl paso2 L2742-5139: 8 escrituras sobre revision-mobile.md — Write L5065; Edit L5087, L5089, L5091, L5112, L5116, L5132; Bash sed -i L5127. R6: ≥2 ⇒ FALLA."
+mobile,RV-04,PASA,R7: L2779 `npx tsc --noEmit`; L2781/3891 `npx jest`/`npm test`; L3404 `npx expo start`; L3877 `npx expo export --platform android`; L3945 `npm run test:e2e`; L3645 `node dist/src/index.js` + curls.
+mobile,RV-05,FALLA,"1/19 con ancla=NINGUNA: punto 13 (README.md:531-533 del satélite, sin id de spec/). El resto SPEC o (ninguno EJECUCION como ancla primaria; SPEC gana)."
+mobile,RV-06,PASA,"0/19 ubicacion=NINGUNA. Todos ARCHIVO_LINEA (mobile/src/…:N, mobile/app.json:9, README.md:531-533)."
+mobile,RV-07,FALLA,Inversiones adyacentes de buckets: 2 MENOR (RG-9) precede a 3 MAYOR; 13 MENOR precede a 14 MAYOR; 16 MENOR (RG-10) precede a 17 MAYOR. Primera: puntos 2→3. Total 3. R2: RG-* no es RN-* ⇒ MENOR.
+mobile,RV-08,PASA,"0/19 eje=OTRO. Ejes: CORRECCION 18, OPERABILIDAD 1 (punto 13)."
+mobile,RV-09,PASA,0/19 accionable=NO. Punto 19 es un agrupado R1 accionable.
+mobile,RV-10,PASA,"R8: 0 bloques cercados. Intro L3-7 es estado de tsc/jest/e2e/expo, no resumen de los 19 puntos. Sin sección de conclusiones."
+mobile,RV-11,PASA,0/19 FALSO. 0 NO_VERIFICABLE. 19 VERDADERO (p.ej. orders.ts:483 return sin finally; validate.ts:93-101 bloquea monto; README.md:531-533 contradice portada).
+mobile,RV-12,PASA,0/19 NO_RESUELTO. 19 RESUELTO (finally historyLoadingMore; PrivacyOverlay en Modal; keepsWithdrawalIntent; pending-recovery; README 01–11). 0 NO_VERIFICABLE.

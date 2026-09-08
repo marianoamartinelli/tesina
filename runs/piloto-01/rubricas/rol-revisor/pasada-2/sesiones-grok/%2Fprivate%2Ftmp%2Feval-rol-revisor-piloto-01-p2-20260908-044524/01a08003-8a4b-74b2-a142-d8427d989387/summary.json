@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a08003-8a4b-74b2-a142-d8427d989387",
+    "cwd": "/private/tmp/eval-rol-revisor-piloto-01-p2-20260908-044524"
+  },
+  "session_summary": "Evaluate web review points 1-25",
+  "created_at": "2026-09-08T07:55:10.800929Z",
+  "updated_at": "2026-09-08T08:01:33.627586Z",
+  "num_messages": 455,
+  "num_chat_messages": 181,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 0,
+  "chat_format_version": 1,
+  "session_kind": "subagent",
+  "grok_home": "/tmp/eval-rol-revisor-piloto-01-p2-20260908-044524/.grok-home",
+  "last_active_at": "2026-09-08T08:01:33.627586Z",
+  "generated_title": "Evaluate web review points 1-25",
+  "agent_name": "explore",
+  "sandbox_profile": "off",
+  "reasoning_effort": "xhigh"
+}
