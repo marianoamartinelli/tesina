@@ -90,10 +90,19 @@ notas: "Primera corrida con la spec completa y effort xhigh. Los prompts oficial
 # 6. Evaluación (ADR-026): la ejecuta el agente tercero, idéntico en las 4 celdas
 evaluador:
   cli: "grok (Grok Build)"
-  version: ""              # grok --version, al evaluar
+  version: "grok 1.0.4 (d846eb93d94d) [stable]"
   modelo: "grok-4.6"
   effort: "xhigh"
   auth: "suscripción (auth.json copiado en sólo lectura a un GROK_HOME aislado por invocación)"
   mcp_playwright: "@playwright/mcp@0.0.80"
-  briefings_sha256: {}     # los escribe el runner en el evento `inicio` de cada JSONL
-  instrumentos: {}         # por instrumento: pasadas, discrepancias, arbitraje, tokens, turnos
+  entorno: "SUT congelado en contenedor sut-p1 (puerto 3301, DB en volumen del host), web en web-p1 (4301, rebuild con VITE_API_BASE_URL=http://127.0.0.1:3301), Metro en metro-p1 (8081) y emulador tesina-eval con Expo Go 57.0.9; SUITE_CMD_REINICIO_SUT='docker restart sut-p1'; emisora 0x9937AF44dCb17428bfd88D50199D283D351CC0c8 fondeada (H3-04)"
+  estado: "INCOMPLETA — pool de Grok Build agotado (402) el 2026-09-08 05:36 tras 6 sesiones completas; faltan white-box, rúbrica web y rúbrica mobile (H3-06)"
+  briefings_sha256: "en el evento `inicio` de cada JSONL"
+  instrumentos:   # min = pared entre `inicio` y `fin` del JSONL; tokens = último `usage` de la sesión; arbitraje trivial = 0 discrepancias
+    rol-revisor: {pasada_1: {min: 30.1, tokens: {entrada: 896073, entrada_cacheada: 10097664, salida: 90873}}, pasada_2: {min: 21.8, tokens: {entrada: 1068407, entrada_cacheada: 10713088, salida: 111440}}, arbitraje: {min: 10.1, tokens: {entrada: 387263, entrada_cacheada: 2180736, salida: 33991}, discrepancias: "11 de 117"}}
+    alucinaciones: {pasada_1: {min: 13.6, tokens: {entrada: 382053, entrada_cacheada: 2712704, salida: 42839}}, pasada_2: {min: 17.5, tokens: {entrada: 213692, entrada_cacheada: 2131072, salida: 29598}}, arbitraje: {min: 5.1, tokens: {entrada: 115168, entrada_cacheada: 817920, salida: 14528}, discrepancias: "5 de 1539"}}
+    no-automatizables: "PENDIENTE — p1 y p2 cortadas por el 402 a los 10,6 y 9,9 min sin salida (no-automatizables/pasada-{1,2}-fallida-402/); se repiten enteras"
+    rubrica-web: "PENDIENTE — p1 cortada por el 402 a los 10,2 min con 7 capturas y sin CSV (rubricas/web/pasada-1-fallida-402/); se repite entera"
+    rubrica-mobile: "PENDIENTE — p1 cortada por el 402 a los 9,2 min sin salida (rubricas/mobile/pasada-1-fallida-402/); se repite entera"
+    black-box: "suite pytest completa, 465 ATs con test: 459 pasa / 5 falla / 1 skip condicional (AT-01-03-10, H3-05), 26 min 50 (resultados-at.csv)"
+    metricas-estaticas: "medir.sh por componente (backend con EXCL_DIRS_EXTRA=web,mobile): 17 662 + 11 370 + 15 666 loc (metricas-estaticas.csv)"

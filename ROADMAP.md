@@ -82,6 +82,11 @@ registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`
   pasadas + arbitraje; protocolo **v1.7**). **Pre-piloto-2 completa el 2026-09-07**
   (`runs/pre-piloto-2/`): las dos celdas generadas y evaluadas de punta a punta por
   agentes, 11 hallazgos más, checklist H6 en **20 de 24** (abiertos 1, 2, 19 y 22).
+  **`piloto-01` corrida el 2026-09-07/08** (`runs/piloto-01/`): spec completa a `xhigh`,
+  harness A con RAG, 3 etapas completas sin intervenciones 1–8 y un corte por rate limit
+  continuado; USD 704,07, 44 698 loc; black-box 459/5/1, rol revisor y alucinaciones
+  evaluados; white-box y rúbricas pendientes por el pool de Grok (H3-06). Checklist en
+  **22 de 24**: quedan el 2 y el 22, que sólo mide una corrida de B.
   El 2026-09-06 el tesista tomó las decisiones que quedaban (H-12, consumo, H-19,
   `skip = 0`, ADR-023, H-25, arbitraje) y se aprovisionó el emulador Android para la
   rúbrica mobile. Estado por componente y defectos en

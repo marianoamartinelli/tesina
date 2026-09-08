@@ -17,8 +17,9 @@ reemplaza a ADR-005) y harness de evaluación: suite black-box más agente evalu
 white-box (ADR-007) para los ATs no automatizables (521 AT-ids backend + 78 web /
 94 mobile con rúbrica).
 
-Próximo hito: **H6 — corrida piloto**, que valida el pipeline end-to-end antes de las
-4 corridas oficiales de H7. Plan completo de hitos en [ROADMAP.md](ROADMAP.md).
+Hito en curso: **H6 — corrida piloto** (dos pre-pilotos cerradas y `piloto-01` corrida con la
+spec completa; checklist en 22 de 24). Próximo: **H7**, las 4 corridas oficiales. Plan
+completo de hitos en [ROADMAP.md](ROADMAP.md).
 
 **En curso (2026-08-23):** ADR-009 cambió la base de los harness —dejan de construirse
 sobre los SDK de agentes y pasan a ser los CLI de cada proveedor (`claude -p` y
@@ -89,6 +90,19 @@ que ADR-016 dio por inexistentes aparecieron en Codex (~30 min por ventana de 5 
 Grok (pool semanal); la suite se frenaba sola con el rate limit de `spec-v1.2`. Checklist
 H6 en **20 de 24**. Queda abierta la re-pre-registración de la rúbrica del rol revisor
 (H-26) y la decisión de correr `piloto-01` como estaba previsto o pasar a H7.
+
+**piloto-01 (2026-09-07/08) — generación completa, evaluación parcial**
+([`runs/piloto-01/`](runs/piloto-01/README.md)). Primera corrida con la **spec completa** y
+`effort xhigh`: harness A con RAG, operada de forma autónoma. Las tres etapas completaron
+su secuencia con los smokes en verde y **cero intervenciones de las categorías 1–8**; un
+corte por el límite de 5 h de la suscripción en el revisor web, continuado con
+`--desde-paso` (primer corte real de A: el CLI no pausa, cierra con `is_error` y exit 1).
+**7 h 33 de pared, USD 704,07 nativos, 44 698 loc, 47 consultas al corpus**; el protocolo
+había proyectado ≈ USD 700 por celda. Evaluado: black-box **459 pasa / 5 falla / 1 skip**
+sobre 465, rol revisor 27/9, alucinaciones 1 hecho en 1 539 candidatos, métricas
+estáticas. **Sin evaluar** white-box y rúbricas web/mobile: el pool de Grok Build se agotó a
+los 50 minutos (H3-06). Seis hallazgos (H3-01..06), checklist H6 en **22 de 24** (abiertos
+2 y 22, que sólo mide B); capturas de los dos clientes en el artifact «Corrida piloto-01».
 
 ## Mapa del repositorio
 

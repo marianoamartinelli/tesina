@@ -1,0 +1,33 @@
+# piloto-01 — corrida completa con el harness A (ventana H6)
+
+Corrida **descartable** (protocolo §1): no cuenta para el 2×2. Primera con la **spec
+completa** (`spec-v1.2`, 57 HU) y `effort xhigh`; harness A (Claude Code CLI en contenedor,
+`claude-opus-5`), con RAG. Lanzada el 2026-09-07 a las 21:08 (-03) y operada de forma
+autónoma por Claude Code; generación cerrada el 2026-09-08 a las 04:41.
+
+| Archivo | Qué es |
+|---|---|
+| `manifest.yaml` | configuración exacta (§1–4 antes de arrancar), cierre (§5) y evaluación (§6) |
+| `intervenciones.md` | INT-01..04: tres smokes de avance y una continuación por rate limit (§5.8) |
+| `hallazgos.md` | H3-01..06 |
+| `checklist-h6.md` | entrada y salida de la ventana H6 |
+| `resultados-at.csv` | suite black-box completa (521 filas) |
+| `metricas-estaticas.csv` | `medir.sh` por componente |
+| `rubricas/rol-revisor/`, `alucinaciones/` | dos pasadas + arbitraje por Grok Build (ADR-026), completos |
+| `no-automatizables/`, `rubricas/web/`, `rubricas/mobile/` | sólo las pasadas cortadas por el 402 de Grok (`*-fallida-402/`): **pendientes** |
+| `logs/` | JSONL de las 3 etapas (4 invocaciones) y del RAG, comprimidos |
+| `precio-gpt-5-6-sol.md` | tabla de precios de B (ítem 20) |
+
+## Estado: generación completa; evaluación incompleta
+
+Las tres etapas completaron su secuencia con smoke de avance en verde y sin intervenciones
+de las categorías 1–8; un corte por el límite de 5 h de la suscripción en el revisor web
+(H3-03, INT-02). USD 704,07 nativos, 7 h 33 de pared. Repo satélite congelado en
+`7c037e6` (`~/Desktop/projects/tesina-runs/piloto-01/`).
+
+Evaluados: black-box (459 pasa / 5 falla / 1 skip), rol revisor (27 PASA / 9 FALLA, censo
+81), alucinaciones (1 hecho, 5 ocurrencias en 1 539 candidatos) y métricas estáticas
+(44 698 loc). **Sin evaluar** white-box, rúbrica web y rúbrica mobile: el pool de Grok Build
+se agotó el 2026-09-08 a las 05:36 (H3-06); se repiten enteras cuando haya saldo, sobre el
+mismo SUT congelado (contenedores `sut-p1`, `web-p1`, `metro-p1` y emulador según §6 del
+manifest). Resultados y concordancia se regeneran con `analisis/tablas.py`.

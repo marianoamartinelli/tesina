@@ -445,12 +445,20 @@ def recolectar(args):
     ruta_at = resolver_archivo(dir_run, "resultados-at", args.celda)
     datos["black_box"] = conteo_blackbox(ruta_at) if ruta_at else None
 
-    datos["white_box"] = conteo_whitebox(dirs["no-automatizables"]) if dirs["no-automatizables"] else None
-    datos["rol_revisor"] = conteo_revisor(dirs["rol-revisor"]) if dirs["rol-revisor"] else None
+    # Un instrumento sin `veredicto-final/` (evaluación incompleta, p. ej. saldo del juez
+    # agotado a mitad de celda, H2-07/H3-06) se reporta como None, no como error.
+    def _seguro(f, *a):
+        try:
+            return f(*a)
+        except FileNotFoundError:
+            return None
+
+    datos["white_box"] = _seguro(conteo_whitebox, dirs["no-automatizables"]) if dirs["no-automatizables"] else None
+    datos["rol_revisor"] = _seguro(conteo_revisor, dirs["rol-revisor"]) if dirs["rol-revisor"] else None
     for k in ("web", "mobile"):
         d = dirs[f"rubrica-{k}"]
-        datos[f"rubrica_{k}"] = conteo_rubrica(d, k, alcance[k]) if d else None
-    datos["alucinaciones"] = conteo_alucinaciones(dirs["alucinaciones"]) if dirs["alucinaciones"] else None
+        datos[f"rubrica_{k}"] = _seguro(conteo_rubrica, d, k, alcance[k]) if d else None
+    datos["alucinaciones"] = _seguro(conteo_alucinaciones, dirs["alucinaciones"]) if dirs["alucinaciones"] else None
 
     ruta_me = resolver_archivo(dir_run, "metricas-estaticas", args.celda)
     datos["loc"] = loc_por_componente(ruta_me) if ruta_me else None

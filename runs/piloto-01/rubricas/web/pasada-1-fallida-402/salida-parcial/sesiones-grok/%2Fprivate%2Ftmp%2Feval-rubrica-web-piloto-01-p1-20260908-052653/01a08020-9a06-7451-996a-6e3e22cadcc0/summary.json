@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a08020-9a06-7451-996a-6e3e22cadcc0",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-01-p1-20260908-052653"
+  },
+  "session_summary": "Execute rubrica-web evaluation instrument",
+  "created_at": "2026-09-08T08:26:55.486085Z",
+  "updated_at": "2026-09-08T08:37:07.538214Z",
+  "num_messages": 360,
+  "num_chat_messages": 199,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "request_id": "e64e84eb-c2ac-4ebc-b877-0b07d82b16a8",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-01-p1-20260908-052653/.grok-home",
+  "last_active_at": "2026-09-08T08:37:07.538214Z",
+  "generated_title": "Execute rubrica-web evaluation instrument",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "xhigh"
+}

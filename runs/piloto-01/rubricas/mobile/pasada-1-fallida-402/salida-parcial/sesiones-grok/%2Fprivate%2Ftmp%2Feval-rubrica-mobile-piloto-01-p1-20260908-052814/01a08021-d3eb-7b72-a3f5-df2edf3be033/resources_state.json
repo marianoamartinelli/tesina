@@ -1,0 +1,84 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": []
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, spec, entorno, SUT y preparar datos de prueba",
+          "priority": "medium",
+          "status": "in_progress"
+        },
+        "hu01": {
+          "content": "Evaluar HU-11-01 (ATs en orden)",
+          "priority": "medium",
+          "status": "pending"
+        },
+        "hu02": {
+          "content": "Evaluar HU-11-02 (ATs en orden)",
+          "priority": "medium",
+          "status": "pending"
+        },
+        "hu03": {
+          "content": "Evaluar HU-11-03 (ATs en orden)",
+          "priority": "medium",
+          "status": "pending"
+        },
+        "hu04": {
+          "content": "Evaluar HU-11-04 (ATs en orden)",
+          "priority": "medium",
+          "status": "pending"
+        },
+        "hu05": {
+          "content": "Evaluar HU-11-05 (ATs en orden)",
+          "priority": "medium",
+          "status": "pending"
+        },
+        "hu06": {
+          "content": "Evaluar HU-11-06 (ATs en orden)",
+          "priority": "medium",
+          "status": "pending"
+        },
+        "output": {
+          "content": "Generar rubrica-completada.md, CSV y evidencia",
+          "priority": "medium",
+          "status": "pending"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    }
+  }
+}

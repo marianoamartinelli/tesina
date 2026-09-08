@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a08020-9a1c-7690-9d6c-78fadbdd2453",
+    "cwd": "/private/tmp/eval-wb-piloto-01-p2-20260908-052653"
+  },
+  "session_summary": "Evaluate SUT against white-box rubric",
+  "created_at": "2026-09-08T08:26:55.495241Z",
+  "updated_at": "2026-09-08T08:36:49.260662Z",
+  "num_messages": 316,
+  "num_chat_messages": 141,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "request_id": "67cf8a9e-cd56-48be-94d0-faa565dfbb50",
+  "grok_home": "/tmp/eval-wb-piloto-01-p2-20260908-052653/.grok-home",
+  "last_active_at": "2026-09-08T08:36:49.260662Z",
+  "generated_title": "Evaluate SUT against white-box rubric",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "xhigh"
+}

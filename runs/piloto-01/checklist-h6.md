@@ -7,6 +7,11 @@ el harness A) y **piloto-02** (smoke end-to-end del harness B). Ningún ítem se
 resuelve editando `spec/` (congelada, tag `spec-v1.1`) ni ADRs aceptados: los
 cambios van por nueva versión de documento + ADR nuevo donde corresponda.
 
+**Estado al 2026-09-08:** **22 de los 24 ítems de salida cerrados.** `piloto-01` corrió
+completa (generación de las 3 etapas, `runs/piloto-01/`) y cerró el 1 y el 19; su evaluación
+quedó incompleta por el pool de Grok (H3-06). Los **2 abiertos son 2 y 22**, y sólo los mide
+una corrida de B.
+
 **Estado al 2026-09-07:** **20 de los 24 ítems de salida cerrados** (el 6 se retiró por
 ADR-026). La pre-piloto-2 (`runs/pre-piloto-2/`) cerró el 24 con los rollouts de B
 persistidos por ADR-023 y midió el corte de B por límite de uso (19c, parcial). Los **4
@@ -44,7 +49,8 @@ resultado observado.
       *Verificado el 2026-08-23: exit 0, **117 chequeos** (77 antes de ADR-014/015/017), sobre
       el commit de `pipeline/` sin cambios sin commitear — o sea que el reparo
       «re-correr sobre el commit» quedó saldado. Re-correr igual el día de la corrida:
-      esta puerta se verifica al arrancar, no de una vez. Los chequeos nuevos
+      esta puerta se verifica al arrancar, no de una vez. **Verificada al arrancar
+      `piloto-01` (2026-09-07 21:04): exit 0, 146 chequeos sobre `aa81dc9`.** Los chequeos nuevos
       cubren la restricción de recuperación web en las dos familias y la envoltura en
       contenedor; su camino negativo se probó rompiéndolos a propósito.*
 - [ ] **Manifest:** secciones §1–4 de `runs/piloto-01/manifest.yaml` completas y
@@ -53,7 +59,8 @@ resultado observado.
       *El manifest existe; los campos que sólo se pueden medir al arrancar (modo de
       auth, digest efectivo de anvil, dirección del USDC-mock, repo satélite, hash de
       paridad sobre el commit) están marcados `PENDIENTE-ARRANQUE:` con el comando que
-      los cierra. Falta completarlos y commitearlo.*
+      los cierra. Falta completarlos y commitearlo.* **Cumplida para `piloto-01`: §1–4
+      completas y commiteadas en `0dbef01` antes de arrancar.**
 - [x] **Autenticación: resuelta y verificada end-to-end el 2026-08-23.** La piloto corre
       sobre la **suscripción** del tesista (ADR-009), inyectada como
       `CLAUDE_CODE_OAUTH_TOKEN` vía `--env-file` (**ADR-017**, que enmienda ADR-015 D3:
@@ -98,7 +105,7 @@ resultado observado.
 
 ## Salida — pendientes que la ventana debe resolver
 
-1. - [ ] **Ejecución end-to-end del harness A** con piloto-01: primera corrida real
+1. - [x] **Ejecución end-to-end del harness A** con piloto-01: primera corrida real
          (hasta hoy sólo dry-runs). Con ADR-009 es contra `claude -p` bajo
          suscripción, no contra la API. El ítem 17 ya está hecho: el orquestador se
          probó con dry-runs de las 6 configs y con un CLI simulado, nunca contra
@@ -106,6 +113,12 @@ resultado observado.
          Fuente: `pipeline/README.md` §"Pendiente para la piloto".
          Decisión esperada: harness A validado de punta a punta o defectos
          registrados y corregidos dentro de la ventana.
+         **Cerrado el 2026-09-08 con `piloto-01`:** las 3 etapas completas sobre la spec
+         entera a `xhigh` (7 h 33, USD 704,07, 61 commits, 47 consultas al corpus), los 3
+         smokes en verde, cero intervenciones de las categorías 1–8 y un corte por rate
+         limit continuado con `--desde-paso` (INT-02). Defectos del registro corregidos
+         en el camino: H3-01 (versión del CLI del host en el JSONL, pendiente en código) y
+         H3-02 (tokens por `modelUsage`, corregido en `analisis/tablas.py`).
 
 2. - [ ] **Smoke end-to-end del harness B** con piloto-02: etapa acotada sobre un
          repo descartable, con manifest e intervenciones marcados como
@@ -133,6 +146,11 @@ resultado observado.
          Fuente: `pipeline/README.md` §"Pendiente para la piloto".
          Decisión esperada: harness B validado en cada punto o ajustes
          registrados antes de las corridas oficiales.
+         **Estado al 2026-09-08:** la pre-piloto-2b ya cubrió el sandbox con builds reales,
+         la granularidad del JSONL, los rollouts y la continuación por límite de uso, sobre
+         el universo reducido; falta decidir si `piloto-02` se corre con la spec completa o
+         si eso queda para la primera celda oficial de B (`b-sin-rag`, primera del orden
+         sorteado). Sigue abierto.
 
 3. - [x] **Status HTTP del reenvío idempotente de retiros:** **cerrado, ratificado el
          2026-08-17** (sin ADR: la decisión vive en el propio test).
@@ -370,7 +388,7 @@ resultado observado.
           default).
           Fuente: ADR-009 Decisión 4 y Consecuencias.
 
-19. - [ ] **Verificaciones de los CLI que la piloto debe cerrar:** que
+19. - [x] **Verificaciones de los CLI que la piloto debe cerrar:** que
           `-c developer_instructions=…` llega efectivamente al modelo en un
           `codex exec` real (hoy sólo verificado con el oráculo
           `codex debug prompt-input`, que lo muestra como primer `input_text` del
@@ -453,7 +471,8 @@ resultado observado.
           272 000— y ningún thread superó los 169 980 tokens de contexto en un turno, o
           sea que la compactación no se ejercitó (umbral por default ≈ 258 400). Sigue
           abierto: hace falta una etapa con historia más larga que la del universo
-          reducido.
+          reducido. **piloto-01 (A) no lo mide:** la ventana efectiva de A es 1 000 000 y
+          el ítem es de B; sigue abierto hasta una corrida de B con la spec completa.
 
 23. - [x] **Techo de 1 048 576 caracteres por input en el CLI de Codex** (verificado:
           `turn/start` rechaza con `input_too_large` / `max_chars`, independiente de los

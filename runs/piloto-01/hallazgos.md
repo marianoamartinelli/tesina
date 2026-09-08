@@ -88,3 +88,42 @@ descartable (protocolo §1) y es la primera con la **spec completa** y `effort x
   log → retiro sonda) para que el fondeo sea idéntico en las 4 celdas y no dependa de lo
   que cada SUT decidió mostrar. Es el mismo tipo de hueco que H2-11.
 - **Estado:** resuelto para esta corrida; procedimiento a fijar en el contrato antes de H8.
+
+## H3-05 — La suite tiene un `skip` condicional legítimo (AT-01-03-10) que la regla `skip = 0` no contempla
+
+- **Componente:** 6.3 (suite contra un SUT real) y protocolo §3 paso 6.2
+- **Observado:** `resultados-at.csv` de piloto-01: 459 pasa / 5 falla / 1 skip / 56
+  no_automatizado sobre 521. El único skip es `AT-01-03-10` (denylist de JWT persistente
+  tras reinicio): el test se salta si el token no tiene forma de JWT, «tal como lo prevé el
+  propio escenario» (HU-01-03 Escenario 10 es condicional a que la implementación use JWT;
+  con token opaco el caso lo cubre AT-01-03-08, que pasó). El SUT de A usa tokens opacos.
+- **Por qué importa:** la regla «`skip = 0` en una corrida H8 válida» (suite-at/README.md,
+  protocolo §3) se escribió pensando en skips por entorno no configurado. Este skip es
+  por diseño de la spec y va a aparecer en cualquier celda con tokens opacos: hay que
+  fijarlo como excepción declarada (y contar el AT como cubierto por AT-01-03-08) antes de
+  H7, para que no se lea como corrida inválida ni se «arregle» a mano.
+- **Estado:** registrado; declarar en `suite-at/README.md` §"Cómo leer resultados-at.csv".
+
+## H3-06 — El pool de Grok Build se agotó a los 50 minutos de evaluación de la celda: white-box y rúbricas quedan sin correr
+
+- **Componente:** runtime del evaluador (ADR-026 D1); repite **H2-07** con la spec completa
+- **Observado:** 05:36:49 (-03), `API error (status 402 Payment Required): Grok Build usage
+  balance exhausted`, en las cuatro sesiones en vuelo (white-box p1 y p2, rúbrica web p1,
+  rúbrica mobile p1; 9–11 min cada una, sin salida). Completas antes del corte, desde las
+  04:46: rol revisor p1 (30,1 min), p2 (21,8), arbitraje (10,1); alucinaciones p1 (13,6),
+  p2 (17,5), arbitraje (5,1). Consumo de las 6 completas: 3,06 M de entrada, 28,7 M de caché
+  leída, 323 k de salida (§6 del manifest); las 4 cortadas sumaron 1,30 M / 11,1 M / 94 k
+  más antes de morir. El pool venía consumido por la evaluación de las dos celdas de la
+  pre-piloto-2 (2026-09-07, 11:00–17:00).
+- **Qué falta para cerrar la celda:** white-box (56 ATs, 2 pasadas + arbitraje), rúbrica
+  web (79 filas, 2 + 1) y rúbrica mobile (94 filas, 2 + 1): 9 sesiones, cada una más larga
+  que las del universo reducido. Las cuatro pasadas cortadas quedan en
+  `*-fallida-402/` y se repiten enteras (regla del runner, H2-07). La evidencia parcial de
+  la rúbrica web (7 capturas de HU-10-01) no vale como veredicto.
+- **Por qué importa:** con la suscripción actual, una celda completa no cabe en un pool;
+  las 4 oficiales de H8 necesitan del orden de 40 sesiones más largas que estas. Los tres
+  caminos de H2-07 (esperar la reposición y exceder la ventana de §7; créditos de la API de
+  xAI con el runtime alternativo de ADR-026 D1; tier Heavy) siguen sin decidir y ahora
+  bloquean el cierre de piloto-01, no sólo el de H8.
+- **Estado:** bloqueante; decisión del tesista. Todo lo que no depende de Grok (black-box,
+  métricas, archivo, manifest §5, capturas) se cierra en esta sesión.

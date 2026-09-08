@@ -1,0 +1,29 @@
+Error: Internal error: {
+  "message": "API error (status 402 Payment Required): Grok Build usage balance exhausted",
+  "http_status": 402,
+  "promptUsage": {
+    "inputTokens": 3276113,
+    "outputTokens": 27639,
+    "totalTokens": 3303752,
+    "cachedReadTokens": 3034624,
+    "cacheCreationTokens": 0,
+    "reasoningTokens": 24396,
+    "modelCalls": 23,
+    "apiDurationMs": 509647,
+    "costUsdTicks": 3682410800,
+    "modelUsage": {
+      "grok-4.6-build": {
+        "inputTokens": 3276113,
+        "outputTokens": 27639,
+        "totalTokens": 3303752,
+        "cachedReadTokens": 3034624,
+        "cacheCreationTokens": 0,
+        "reasoningTokens": 24396,
+        "modelCalls": 23,
+        "apiDurationMs": 509647,
+        "costUsdTicks": 3682410800
+      }
+    },
+    "numTurns": 23
+  }
+}
