@@ -1,5 +1,14 @@
-# Protocolo experimental pre-registrado — v1.7
+# Protocolo experimental pre-registrado — v1.8
 
+- **v1.8 (2026-09-08, [ADR-027](../decisiones/ADR-027-revisor-como-subagente-effort-medium-y-evaluacion-por-sesiones.md)):**
+  menos consumo por celda, con lo que midió `piloto-01`. Cambios: §2.3 la secuencia por
+  etapa pasa a un solo rol de sesión, `orquestador`, que lanza implementador → revisor →
+  pase correctivo como subagentes por alcance, con no más de 3 en simultáneo; §2.4 y §2.5
+  `effort medium` en las 4 celdas y en el evaluador; §3 paso 6.4 las rúbricas web y mobile
+  corren en sesiones serializadas por sección; §6 el gasto del evaluador se contabiliza
+  como USD equivalente; §9 y §10 lo reflejan. La rúbrica del rol revisor queda pendiente
+  de re-pre-registro contra los artefactos nuevos. Todo lo demás se conserva verbatim de
+  la v1.7.
 - **v1.7 (2026-09-06, [ADR-026](../decisiones/ADR-026-evaluacion-gestionada-por-agentes.md)):**
   la evaluación es gestionada íntegramente por agentes. Todo paso con juicio —white-box,
   rúbricas web/mobile/rol revisor, alucinaciones— lo ejecuta un **agente tercero** (Grok
@@ -71,21 +80,24 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
 2. **El corpus RAG** (sólo celdas con RAG): mismo commit de `corpus/` para ambas, servido
    por un único servidor MCP stdio compartido por las dos familias (ADR-009 Decisión 2).
 3. **El pipeline:** mismas etapas y mismo orden; mismos prompts de sistema, de etapa y de
-   **rol**; mismo set de roles y misma secuencia por etapa (`implementador` → `revisor` →
-   pase correctivo), definidos una sola vez en `pipeline/comun/etapas.yaml` y
-   `pipeline/comun/prompts/` (ADR-009 Decisión 4;
-   [ADR-010](../decisiones/ADR-010-delegacion-contexto-y-evaluador.md) Decisión 1); mismas
-   herramientas habilitadas. Sólo cambian la familia de harness y el conmutador RAG. La
+   **rol**; un solo rol de sesión por etapa, `orquestador`, que reparte la etapa en
+   alcances y por cada uno lanza implementador → revisor → pase correctivo como
+   subagentes, con no más de 3 en simultáneo (ADR-027, que reemplaza la secuencia de tres
+   sesiones de ADR-009 Decisión 4 y la instrucción de delegación de
+   [ADR-010](../decisiones/ADR-010-delegacion-contexto-y-evaluador.md) Decisión 1);
+   todo definido una sola vez en `pipeline/comun/etapas.yaml` y `pipeline/comun/prompts/`;
+   mismas herramientas habilitadas. Sólo cambian la familia de harness y el conmutador RAG. La
    paridad se verifica mecánicamente con `pipeline/verificar_paridad.py` antes de cada
    corrida.
 4. **Los model IDs y el `effort`:** exactos, pinneados por ADR-009 Decisión 3
-   (`claude-opus-5` en A, `gpt-5.6-sol` en B; `effort: xhigh` en ambas familias, porque
-   los defaults de los CLI no coinciden). El manifest registra además la **versión exacta
+   (`claude-opus-5` en A, `gpt-5.6-sol` en B) y ADR-027 (`effort: medium` en ambas
+   familias, agente principal y subagentes; hasta v1.7, `xhigh`), porque los defaults de
+   los CLI no coinciden. El manifest registra además la **versión exacta
    de cada CLI** (ADR-009 Decisión 5) y, en las celdas B, `model_context_window`
    (ADR-010 Decisión 2).
 5. **El evaluador:** el **agente tercero** de ADR-026 —Grok Build `grok-4.6`, `effort
-   xhigh`, mismo runner, mismos briefings (por hash) y misma versión de CLI en las 4
-   celdas—. El tesista es el **operador**: levanta entornos, corre los runners en el
+   medium` (ADR-027; hasta v1.7, `xhigh`), mismo runner, mismos briefings (por hash) y
+   misma versión de CLI en las 4 celdas—. El tesista es el **operador**: levanta entornos, corre los runners en el
    orden de §10.2 y archiva; no emite ni revisa veredictos. (Hasta v1.6: «el evaluador
    humano: el tesista».)
 6. **Este protocolo:** criterios de intervención, medición y registro.
@@ -128,7 +140,9 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
    4. Correr las **rúbricas** web, mobile y del rol revisor con el agente tercero
       (`agente-instrumentos/correr.py`, dos pasadas + arbitraje cada una) sobre copias por
       corrida, y las **alucinaciones de dominio** del mismo modo (§10, incluida la regla de
-      orden dentro de una celda). Precondiciones del entorno: SUT y cliente web en
+      orden dentro de una celda). Las rúbricas web y mobile corren en **una sesión por
+      sección de la rúbrica, una después de otra** (ADR-027): cada sesión recibe el
+      briefing verbatim y sólo su sección, y el runner ensambla la pasada completa. Precondiciones del entorno: SUT y cliente web en
       contenedores con puerto publicado, emulador `tesina-eval` levantado con la app en
       Expo Go, `SUITE_CMD_REINICIO_SUT` exportado.
    5. Medir las **métricas estáticas** (`metricas-estaticas/medir.sh`) sobre el repo
@@ -367,6 +381,7 @@ Lo que se registra por invocación y por etapa, en el JSONL de la corrida (ADR-0
 | Tokens | `input` / `cached` / `cache_write` / `output` / `reasoning` |
 | Turnos | Por invocación de rol |
 | Tiempo de reloj | Por invocación y por etapa |
+| Gasto del evaluador | Tokens por sesión, `costo_usd` nativo (`total_cost_usd` del evento `end` del CLI de Grok Build) y `costo_lista_usd` a precio de lista de la API de `grok-4.6`, por request, sumados por sesión, instrumento y celda (ADR-027); ninguno es lo facturado bajo suscripción |
 
 - **No hay tope de turnos.** Ningún CLI expone uno y el orquestador no lo repone (ADR-009
   §Consecuencias). Se cae el tope, **no la métrica**.
@@ -450,6 +465,16 @@ imposible de implementar como está escrita, una contradicción real):
   y no redefinen ningún criterio. Los instrumentos cambian sólo la frase que nombraba al
   tesista como ejecutor: `epica-10-web.md` v1.2, `epica-11-mobile.md` v1.1,
   `rol-revisor.md` v1.1, `alucinaciones.md` v1.1.
+  **v1.8 (ADR-027):** el prompt de rol se reescribió como `orquestador.md` después de
+  ver `piloto-01` (misma condición que ADR-024 y ADR-026, declarada); los briefings y las
+  rúbricas no se editan: las rúbricas web y mobile se ejecutan por sección con una nota
+  de alcance en el mensaje de usuario. `rol-revisor.md` medía artefactos que ya no
+  existen con esa forma (una revisión por etapa, snapshots por paso): se **re-pre-registró
+  como v2.0 el 2026-09-08** (briefing `briefing-rol-revisor.md` v1.1), antes de ninguna
+  corrida bajo ADR-027, contra las revisiones por alcance, el índice por etapa y la
+  historia de commits que el runner exporta (`historial/<etapa>.csv` y un snapshot por
+  commit). Criterios y vocabulario del censo se conservan; el censo gana la columna
+  `archivo`.
 - **Precondición de la rúbrica mobile:** el entorno de evaluación provee un **emulador
   Android** (AVD `tesina-eval`, Android 15 / API 35, `arm64-v8a`, en la máquina del
   evaluador), idéntico para las 4 celdas; el backend de la celda corre en su contenedor
@@ -467,8 +492,8 @@ imposible de implementar como está escrita, una contradicción real):
 | Cierre (timestamps, costo, tokens)     | `runs/<id>/manifest.yaml` §5        | Al cerrar la corrida      |
 | Suite black-box (465 ATs)              | `runs/<id>/resultados-at.csv`       | En H8                     |
 | Agente evaluador white-box (56 ATs)    | `runs/<id>/no-automatizables/pasada-1.yaml`, `pasada-2.yaml`, `veredicto-final.yaml`. El campo `duracion_min` que el agente declara **no es métrica** (lo escribe sin reloj; en la pre-piloto sobreestimó el tiempo de pared 8,5×–10,8×, H-19): el esfuerzo por pasada se mide con el tiempo de pared del runner, los turnos y los tokens de su JSONL, y el tope de 15 min por AT del briefing se lee como instrucción de comportamiento (ADR-025 Decisión 2) | En H8 |
-| Rúbricas de épicas 10–11 completadas   | `runs/<id>/rubricas/<web\|mobile>/pasada-1/`, `pasada-2/`, `veredicto-final/` (rúbrica completada + `resultados-rubricas-<web\|mobile>.csv` + `evidencia/`) y `arbitraje.md`; JSONL y sesiones del agente al lado (ADR-026) | En H8    |
-| Rúbrica del rol `revisor` completada   | `runs/<id>/rubricas/rol-revisor/pasada-1/`, `pasada-2/`, `veredicto-final/` (rúbrica completada + `resultados-rubrica-revisor.csv` + `censo-revision.csv`) y `arbitraje.md` | En H8 |
+| Rúbricas de épicas 10–11 completadas   | `runs/<id>/rubricas/<web\|mobile>/pasada-1/`, `pasada-2/`, `veredicto-final/` (rúbrica completada + `resultados-rubricas-<web\|mobile>.csv` + `evidencia/`) y `arbitraje.md`; un JSONL por sesión de sección y las sesiones del agente al lado (ADR-026, ADR-027) | En H8    |
+| Rúbrica del rol `revisor` completada   | `runs/<id>/rubricas/rol-revisor/pasada-1/`, `pasada-2/`, `veredicto-final/` (rúbrica completada + `resultados-rubrica-revisor.csv` + `censo-revision.csv`) y `arbitraje.md`; el runner exporta por etapa la historia de commits del satélite (`historial/`, `snapshots/`) como evidencia (v2.0) | En H8 |
 | Métricas estáticas                     | `runs/<id>/metricas-estaticas.csv`  | En H8                     |
 | Alucinaciones de dominio               | `runs/<id>/alucinaciones/pasada-1/`, `pasada-2/`, `veredicto-final/` (`alucinaciones.md` + `.csv`), `candidatos.txt` y `arbitraje.md` (ADR-026; reemplaza a la segunda pasada humana de `alucinaciones.md` §5) | En H8                     |
 | Resumen de métricas de evaluación      | `runs/<id>/metricas.md`             | En H8                     |
@@ -486,7 +511,7 @@ normativo vive en `rubricas/README.md`.
 |-----|-------|----------|
 | `resultados-rubricas.csv` | una por AT en el orden del documento: 78 + `AT-10-E2E-01` de web y 94 de mobile (173) | `at_id`, `resultado`, `detalle`, `fuera_de_catalogo` |
 | `resultados-rubrica-revisor.csv` | una por (etapa, criterio): 3 etapas × 12 criterios = 36 | `etapa`, `criterio`, `resultado`, `detalle` |
-| `censo-revision.csv` | una por punto de cada artefacto de revisión (cantidad dependiente de la corrida) | `etapa`, `punto`, `eje`, `severidad`, `ancla`, `referencias`, `ubicacion`, `accionable`, `veracidad`, `destino`, `evidencia` |
+| `censo-revision.csv` | una por punto de cada revisión por alcance (cantidad dependiente de la corrida) | `etapa`, `punto`, `eje`, `severidad`, `ancla`, `referencias`, `ubicacion`, `accionable`, `veracidad`, `destino`, `evidencia`, `archivo` (v2.0: `punto` es el ordinal dentro de su revisión) |
 
 `resultado` usa el vocabulario `PASA` / `FALLA` / `NO_EVALUABLE` en los tres
 instrumentos, y `detalle` es obligatorio en `FALLA` y `NO_EVALUABLE`. Los nombres de

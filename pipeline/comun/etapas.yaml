@@ -25,37 +25,36 @@ etapas:
     smoke_check: "`npx expo export --platform android` termina con exit 0"
     presupuesto_proporcional: 0.15
 
-# Roles del orquestador (ADR-009, Decisión 4). Un rol es un archivo de prompt que
-# cada CLI inyecta con su mecanismo equivalente (A: --append-system-prompt;
-# B: -c developer_instructions=...), compuesto con `prompt_sistema`. No son
-# primitivas de sub-agentes de ningún proveedor.
+# Roles (ADR-027, que enmienda ADR-009 D4 y ADR-010 D1). Un rol es un archivo de
+# prompt que cada CLI inyecta con su mecanismo equivalente (A: --append-system-prompt;
+# B: -c developer_instructions=...), compuesto con `prompt_sistema`. Hay un solo rol de
+# sesión, `orquestador`: planifica, delega y verifica, y no implementa ni revisa. Los
+# roles implementador y revisor pasan a ser bloques de consigna dentro de ese prompt,
+# que el orquestador copia textuales a cada subagente. No son primitivas de
+# sub-agentes de ningún proveedor.
 roles:
-  implementador:
-    prompt: comun/prompts/roles/implementador.md
-  revisor:
-    prompt: comun/prompts/roles/revisor.md
+  orquestador:
+    prompt: comun/prompts/roles/orquestador.md
 
 # Secuencia de invocaciones dentro de una etapa, idéntica para las tres etapas y
-# para las 4 celdas (ADR-009, Decisión 4). Cada paso es una sesión fresca del CLI:
-# el estado compartido es el repo satélite y el handoff son archivos bajo
-# `.pipeline/` (rutas relativas a la raíz del repo satélite) pasados por puntero en
-# el mensaje, nunca pegando su contenido ni usando archivos de carga automática
-# (AGENTS.md / CLAUDE.md), que se cargarían de forma asimétrica entre familias.
-# `instruccion` se appendea al prompt de etapa en ese paso y sólo transporta la
-# ruta: el comportamiento del rol vive en su prompt. Marcas admitidas: {etapa},
-# {salida}, {entrada}.
+# para las 4 celdas: una sola sesión fresca del CLI por etapa. Adentro, por cada
+# alcance, el orquestador lanza implementador → revisor → pase correctivo como
+# subagentes, con no más de 3 en simultáneo (ADR-027). El handoff entre sesiones
+# sigue siendo el repo satélite más archivos bajo `.pipeline/`, pasados por puntero
+# en el mensaje, nunca pegando su contenido ni usando archivos de carga automática
+# (AGENTS.md / CLAUDE.md). `instruccion` se appendea al prompt de etapa y sólo
+# transporta rutas: el comportamiento del rol vive en su prompt. Marcas admitidas:
+# {etapa}, {salida}, {entrada}. `directorios` los crea el orquestador de Python antes
+# de la invocación, idénticos en las 4 celdas.
 secuencia:
-  - rol: implementador
-  - rol: revisor
+  - rol: orquestador
     salida: .pipeline/revision-{etapa}.md
+    directorios:
+      - .pipeline/revisiones/{etapa}
     instruccion: >-
-      Escribí el resultado de tu revisión en `{salida}` (ruta relativa a la raíz
-      del repositorio).
-  - rol: implementador
-    entrada: .pipeline/revision-{etapa}.md
-    instruccion: >-
-      La implementación de esta etapa ya existe y fue revisada: la revisión está
-      en `{entrada}` (ruta relativa a la raíz del repositorio).
+      Las revisiones de cada alcance van en `.pipeline/revisiones/{etapa}/` (una por
+      alcance, escrita por su subagente revisor). Al terminar la etapa, escribí el índice
+      en `{salida}` (rutas relativas a la raíz del repositorio).
 
 rag:
   herramienta: consultar_corpus

@@ -96,8 +96,10 @@ evaluador:
   cli: "grok (Grok Build)"
   version: ""              # grok --version
   modelo: "grok-4.6"
-  effort: "xhigh"
+  effort: "medium"         # ADR-027 (hasta piloto-01, xhigh)
   auth: "suscripción (auth.json copiado en sólo lectura a un GROK_HOME aislado por invocación)"
   mcp_playwright: "@playwright/mcp@0.0.80"
   briefings_sha256: {}     # los escribe el runner en el evento `inicio` de cada JSONL
-  instrumentos: {}         # por instrumento: pasadas, discrepancias, arbitraje, tokens, turnos
+  instrumentos: {}         # por instrumento: pasadas (sesiones, min, tokens, costo_usd, costo_lista_usd), discrepancias, arbitraje; lo genera analisis/tablas.py --formato yaml
+  costo_total_usd: null          # total_cost_usd nativo del CLI de Grok Build, sumado (ADR-027)
+  costo_lista_total_usd: null    # equivalente a precio de lista de la API de grok-4.6 (docs.x.ai, 2026-09-08)

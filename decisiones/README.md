@@ -26,8 +26,8 @@ cambia, se escribe un ADR nuevo que la reemplaza y se actualiza el estado del vi
 | [ADR-006](ADR-006-reapertura-controlada-spec-v1.1.md) | Reapertura controlada de la spec (17 decisiones cerradas) y re-freeze como spec-v1.1 | Aceptado |
 | [ADR-007](ADR-007-agente-evaluador-white-box.md) | Agente evaluador LLM para los 66 ATs no automatizables (rúbrica white-box) | Aceptado (model IDs y runtime enmendados por ADR-010; partición 66 → 56 por ADR-011) |
 | [ADR-008](ADR-008-restriccion-recuperacion-web-harness-a.md) | Restricción de WebSearch/WebFetch en el harness A (paridad del factor RAG) | Aceptado |
-| [ADR-009](ADR-009-harnesses-como-cli-y-orquestador-de-roles.md) | Los harnesses pasan a ser los CLI de cada proveedor; orquestador de roles; re-pinneo de model IDs | Aceptado (D4 enmendada por ADR-010; D5 corregida por ADR-014; la asimetría de confinamiento de D1, eliminada por ADR-015) |
-| [ADR-010](ADR-010-delegacion-contexto-y-evaluador.md) | Delegación en subagentes, techo de contexto del harness B y re-pinneo del evaluador white-box | Aceptado |
+| [ADR-009](ADR-009-harnesses-como-cli-y-orquestador-de-roles.md) | Los harnesses pasan a ser los CLI de cada proveedor; orquestador de roles; re-pinneo de model IDs | Aceptado (D4 enmendada por ADR-010 y reemplazada por ADR-027; D3 effort reemplazado por ADR-027; D5 corregida por ADR-014; la asimetría de confinamiento de D1, eliminada por ADR-015) |
+| [ADR-010](ADR-010-delegacion-contexto-y-evaluador.md) | Delegación en subagentes, techo de contexto del harness B y re-pinneo del evaluador white-box | Aceptado (D1 reemplazada por ADR-027) |
 | [ADR-011](ADR-011-particion-automatizable-white-box.md) | Partición final automatizable / white-box de los ATs backend (465 / 56) | Aceptado |
 | [ADR-012](ADR-012-protocolo-experimental-v1-1.md) | Protocolo experimental v1.1 (reemplaza a ADR-004) | Reemplazado por ADR-016 |
 | [ADR-013](ADR-013-mecanismo-importar-mnemonic.md) | Mecanismo de import del mnemonic en la evaluación white-box | Aceptado |
@@ -43,7 +43,8 @@ cambia, se escribe un ADR nuevo que la reemplaza y se actualiza el estado del vi
 | [ADR-023](ADR-023-estado-de-sesion-del-cli-b-en-los-logs.md) | El estado de sesión del CLI de B (rollouts, único registro de sus subagentes) se persiste en los logs de la corrida | Aceptado |
 | [ADR-024](ADR-024-reapertura-controlada-spec-v1.2-rate-limiting.md) | Reapertura controlada de la spec y re-freeze como `spec-v1.2`: rate limiting de `/auth/*` obligatorio y determinista (60 por origen en 60 s) | Aceptado |
 | [ADR-025](ADR-025-protocolo-v1-6-cierre-de-la-ventana-h6.md) | Protocolo v1.6: RAG disponible e instruido, `duracion_min` no-métrica, suscripción con continuación estándar, emulador Android, rúbrica web v1.1 | Aceptado |
-| [ADR-026](ADR-026-evaluacion-gestionada-por-agentes.md) | La evaluación es gestionada íntegramente por agentes: Grok Build (`grok-4.6`) ejecuta todo paso con juicio en dos pasadas + arbitraje; el humano es operador | Aceptado |
+| [ADR-026](ADR-026-evaluacion-gestionada-por-agentes.md) | La evaluación es gestionada íntegramente por agentes: Grok Build (`grok-4.6`) ejecuta todo paso con juicio en dos pasadas + arbitraje; el humano es operador | Aceptado (D1 effort y D2 una sesión por pasada, enmendados por ADR-027) |
+| [ADR-027](ADR-027-revisor-como-subagente-effort-medium-y-evaluacion-por-sesiones.md) | Menos consumo por celda: revisor como subagente por alcance bajo un orquestador, `effort medium` en las 4 celdas y en el evaluador, rúbricas en sesiones por sección, gasto del evaluador contabilizado | Aceptado |
 
 > **Nota (2026-07-07):** las referencias textuales a `spec-v1.0` como input de las
 > corridas en ADR-001, ADR-005 y `evaluacion/protocolo.md` §2.1 y §3 paso 1 quedan

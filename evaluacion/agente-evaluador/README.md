@@ -50,8 +50,8 @@ audita el 100 % de los veredictos contra su evidencia (ADR-004 §2.5).
   - **No corre en contenedor**, a diferencia de la generación: necesita hablar con el SUT
     y el nodo on-chain que corren en el host, y no hay paridad entre celdas que preservar
     (es el mismo instrumento, corrido igual las 8 veces).
-  - `--effort xhigh`, el mismo de las corridas de generación. Ningún ADR fija el `effort`
-    del evaluador: queda a ratificación del tesista.
+  - `--effort`: con `--runtime grok` (el de registro) lo fija `runtime_evaluador.EFFORT`,
+    `medium` desde ADR-027; el `xhigh` de este archivo sólo aplica a `--runtime claude`.
 - **Sesión fresca por celda y por pasada**, sin memoria de las anteriores y sin `resume`;
   dos pasadas independientes por celda (ADR-007 §3 punto 3).
 - **Insumos permitidos y prohibidos:** los enumera el briefing §2 (spec `spec-v1.1`, que desde ADR-024 se lee `spec-v1.2`;

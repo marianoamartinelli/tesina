@@ -93,7 +93,7 @@ def construir_comando(corrida: Corrida, paso: Paso, ruta_mcp: Path | None) -> li
       JSON por línea. El CLI **exige** `--verbose` en esa combinación (verificado
       en el binario 2.1.233: "When using --print, --output-format=stream-json
       requires --verbose").
-    - `--model` / `--effort`: ADR-009 Decisión 3 (`claude-opus-5`, `xhigh`).
+    - `--model` / `--effort`: ADR-009 Decisión 3 (`claude-opus-5`) y ADR-027 (`medium`).
     - `--append-system-prompt`: mecanismo de inyección del prompt propio en A
       (ADR-009 Decisión 1: A appendea, B prependea; equivalencia funcional).
     - `--setting-sources ""` + `--strict-mcp-config`: aislamiento de la config

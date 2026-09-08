@@ -43,9 +43,9 @@ etapas:
 # primitivas de sub-agentes de ningún proveedor.
 roles:
   implementador:
-    prompt: comun/prompts/roles/implementador.md
+    prompt: comun/prompts/prepiloto/roles/implementador.md   # prompts de la secuencia de 3 pasos (hasta ADR-027); las oficiales usan roles/orquestador.md
   revisor:
-    prompt: comun/prompts/roles/revisor.md
+    prompt: comun/prompts/prepiloto/roles/revisor.md
 
 # Secuencia de invocaciones dentro de una etapa, idéntica para las tres etapas y
 # para las 4 celdas (ADR-009, Decisión 4). Cada paso es una sesión fresca del CLI:

@@ -147,9 +147,9 @@ def construir_comando(corrida: Corrida, paso: Paso) -> list[str]:
 
     Cada flag y su fuente:
     - `exec --json`: modo headless con un evento JSON por línea.
-    - `-m` / `-c model_reasoning_effort`: ADR-009 Decisión 3 (`gpt-5.6-sol`,
-      `xhigh`). Codex no expone `--effort`; el nivel se fija por config, y su
-      default (`low` en el flagship) no coincide con el de A.
+    - `-m` / `-c model_reasoning_effort`: ADR-009 Decisión 3 (`gpt-5.6-sol`) y
+      ADR-027 (`medium`). Codex no expone `--effort`; el nivel se fija por config,
+      y su default (`low` en el flagship) no coincide con el de A.
     - `-c developer_instructions`: mecanismo de inyección del prompt propio en B.
       **Prependea**: aparece como primer `input_text` del mensaje `developer`,
       antes del scaffolding nativo, que se conserva íntegro (ADR-009, verificado

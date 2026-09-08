@@ -11,18 +11,21 @@ Falla (exit code != 0) si se rompe cualquiera de estas garantías:
  1. Las 4 configs oficiales tienen exactamente los campos esperados y sólo
     difieren en los factores (`celda`, `harness`, `modelo`, `rag`).
  2. Los pares (harness, modelo) son exactamente los pinneados por ADR-009
-    Decisión 3, con `effort: xhigh` en las 4, y cada harness tiene una celda con
-    RAG y una sin RAG.
- 3. Las 4 configs resuelven al MISMO `etapas.yaml`, cuya secuencia de roles es
-    implementador → revisor → implementador (ADR-009 Decisión 4), y los prompts
-    que ese archivo referencia existen y no están vacíos.
+    Decisión 3, con `effort: medium` en las 4 (ADR-027), y cada harness tiene una
+    celda con RAG y una sin RAG.
+ 3. Las 4 configs resuelven al MISMO `etapas.yaml`, cuya secuencia es un único paso
+    `orquestador` por etapa (ADR-027, que reemplaza el implementador → revisor →
+    implementador de ADR-009 Decisión 4), y los prompts que ese archivo referencia
+    existen y no están vacíos.
  4. Los prompts que efectivamente recibiría el CLI —de sistema, de etapa y de
     rol, ya compuestos— son **byte-idénticos** entre las 4 celdas, en las 3
     etapas. Se computa cargando cada celda con el mismo código que usan los
     orquestadores.
- 5. Los prompts de rol traen la instrucción de delegación (ADR-010 Decisión 1), el de
-    sistema trae la instrucción condicional de uso de la herramienta de estándares
-    (ADR-025 Decisión 1) y ningún prompt nombra herramientas de un proveedor ni
+ 5. El prompt del orquestador trae la secuencia implementador → revisor → pase
+    correctivo por alcance y el tope de 3 subagentes en simultáneo (ADR-027), más los
+    dos bloques de consigna (implementador y revisor) con la instrucción condicional
+    de uso de la herramienta de estándares; el de sistema trae esa misma instrucción
+    (ADR-025 Decisión 1); y ningún prompt nombra herramientas de un proveedor ni
     menciona el RAG por su nombre.
  6. El RAG es un único servidor MCP stdio con los mismos parámetros para las dos
     familias, y tanto su comando como el bucle de ejecución de los pasos salen de
@@ -81,14 +84,21 @@ CAMPOS_CONFIG = CAMPOS_FACTORES | {"effort", "etapas"}
 # Pareo pinneado por ADR-009 Decisión 3 (reemplaza al de ADR-005). Cambiarlo
 # exige un ADR de reemplazo, no una edición de este archivo.
 PARES_ADR009 = {"a": "claude-opus-5", "b": "gpt-5.6-sol"}
-EFFORT_ADR009 = "xhigh"
+# Effort fijado por ADR-027 (antes `xhigh`, ADR-009 Decisión 3).
+EFFORT_ADR027 = "medium"
 
-SECUENCIA_ADR009 = ("implementador", "revisor", "implementador")
+# Un solo paso por etapa (ADR-027): el orquestador lanza los roles como subagentes.
+SECUENCIA_ADR027 = ("orquestador",)
 
-# Frase que ADR-010 Decisión 1 exige en los prompts de rol, verbatim e idéntica
-# entre celdas (los prompts son un único archivo, así que idéntica por
-# construcción; lo que este chequeo protege es que no se caiga al editarlos).
-INSTRUCCION_DELEGACION = "Delegá en subagentes el trabajo independiente y acotado."
+# Frases que ADR-027 exige en el prompt del orquestador, verbatim e idénticas entre
+# celdas (el prompt es un único archivo, así que idénticas por construcción; lo que
+# este chequeo protege es que no se caigan al editarlo).
+INSTRUCCIONES_ORQUESTADOR = (
+    "Por cada alcance, tres subagentes en este orden:",
+    "Nunca más de 3 subagentes corriendo al mismo tiempo.",
+    "## Reglas del subagente implementador (copialas textuales en su consigna)",
+    "## Reglas del subagente revisor (copialas textuales en su consigna)",
+)
 
 # Frase que ADR-025 Decisión 1 exige en el prompt de sistema, verbatim: instruye usar
 # la herramienta de estándares **si está disponible**, así que es inerte en las celdas
@@ -150,8 +160,8 @@ def verificar_configs(configs: dict[str, dict]) -> None:
         chequear(config.get("celda") == celda,
                  f"{celda}: el campo 'celda' coincide con el nombre del archivo")
         chequear(isinstance(config.get("rag"), bool), f"{celda}: 'rag' es booleano")
-        chequear(config.get("effort") == EFFORT_ADR009,
-                 f"{celda}: effort == {EFFORT_ADR009!r} (ADR-009 Decisión 3)")
+        chequear(config.get("effort") == EFFORT_ADR027,
+                 f"{celda}: effort == {EFFORT_ADR027!r} (ADR-027)")
 
     # Fuera de los factores, todo lo demás debe ser idéntico entre las 4.
     compartidos = [{c: v for c, v in config.items() if c not in CAMPOS_FACTORES}
@@ -181,9 +191,9 @@ def verificar_etapas_y_prompts(configs: dict[str, dict]) -> tuple[dict, list[Pat
 
     roles = etapas.get("roles", {})
     secuencia = tuple(p["rol"] for p in etapas.get("secuencia", []))
-    chequear(secuencia == SECUENCIA_ADR009,
-             f"secuencia de roles == {' → '.join(SECUENCIA_ADR009)} "
-             f"(ADR-009 Decisión 4; hay {' → '.join(secuencia) or '∅'})")
+    chequear(secuencia == SECUENCIA_ADR027,
+             f"secuencia de roles == {' → '.join(SECUENCIA_ADR027)} "
+             f"(ADR-027; hay {' → '.join(secuencia) or '∅'})")
     chequear(all(rol in roles for rol in secuencia),
              "todos los roles de la secuencia están definidos en 'roles'")
 
@@ -230,9 +240,14 @@ def verificar_prompts_de_rol(etapas: dict, rutas_prompts: list[Path]) -> None:
     for rol in sorted(etapas["roles"]):
         ruta = raiz / etapas["roles"][rol]["prompt"]
         texto = ruta.read_text(encoding="utf-8")
-        chequear(INSTRUCCION_DELEGACION in texto,
-                 f"prompt de rol {rol}: trae la instrucción de delegación "
-                 f"(ADR-010 Decisión 1)")
+        for frase in INSTRUCCIONES_ORQUESTADOR:
+            chequear(frase in texto,
+                     f"prompt de rol {rol}: trae «{frase[:48]}…» (ADR-027)")
+        # Los subagentes no ven el prompt de sistema: la instrucción condicional de la
+        # herramienta de estándares (ADR-025 D1) tiene que viajar en las dos consignas.
+        chequear(texto.count(INSTRUCCION_RAG) >= 2,
+                 f"prompt de rol {rol}: las consignas de implementador y revisor traen la "
+                 f"instrucción condicional de la herramienta de estándares (ADR-025 D1)")
 
     sistema = (raiz / etapas["prompt_sistema"]).read_text(encoding="utf-8")
     chequear(INSTRUCCION_RAG in sistema,

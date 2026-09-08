@@ -24,7 +24,11 @@ De dónde sale cada número
   `tipo_cli == "result"`, **uno por `session_id`** (H-11: hay varios por sesión); tokens de
   `modelUsage`, sumados sobre los modelos y sobre las sesiones (pasos) de la etapa.
   Harness B: suma de los `turn.completed`.
-- §6 (evaluador): último evento con `payload.usage` de cada JSONL de Grok (evento `end`).
+- §6 (evaluador): por pasada, las sesiones son `pasada-N-<sección>.jsonl` si existen (rúbricas
+  por sección, ADR-027) o `pasada-N.jsonl`; minutos = suma de pared de las sesiones, tokens =
+  suma del acumulado final de cada una (evento `end`), `costo_usd` = `total_cost_usd` del CLI
+  (estimado con la tarifa nativa si falta o está incompleto) y `costo_lista_usd` = precio de
+  lista de la API; todo eso lo calcula `evaluacion/runtime_evaluador.resumen_consumo`.
 
 Criterios de lectura que no son obvios en los datos primarios
 -------------------------------------------------------------
@@ -73,6 +77,9 @@ import sys
 from collections import Counter, OrderedDict
 
 import yaml
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "evaluacion"))
+import runtime_evaluador as rt  # noqa: E402
 
 INSTRUMENTOS = ["no-automatizables", "rol-revisor", "alucinaciones", "rubrica-web", "rubrica-mobile"]
 
@@ -170,6 +177,19 @@ def ultima_sesion(eventos):
     return eventos[i0], (fines[-1] if fines else None)
 
 
+def sesiones_de(dir_instrumento, etiqueta):
+    """JSONL de las sesiones de una pasada o del arbitraje, cronológicos.
+
+    Con rúbricas por sección (ADR-027) hay un `pasada-N-<sección>.jsonl` por sesión y un
+    `pasada-N.jsonl` de resumen sin eventos del CLI; si no, el único es `pasada-N.jsonl`."""
+    por_seccion = sorted(glob.glob(os.path.join(dir_instrumento, f"{etiqueta}-*.jsonl")))
+    por_seccion = [r for r in por_seccion if not r.endswith(".stderr.txt")]
+    if por_seccion:
+        return por_seccion
+    unico = os.path.join(dir_instrumento, f"{etiqueta}.jsonl")
+    return [unico] if os.path.exists(unico) else []
+
+
 def minutos_jsonl(ruta):
     if not os.path.exists(ruta):
         return None
@@ -180,32 +200,35 @@ def minutos_jsonl(ruta):
     return redondear((ts(fin) - ts(ini)).total_seconds() / 60)
 
 
+def minutos_sesiones(rutas):
+    """Suma de pared de las sesiones; None si ninguna cerró."""
+    mins = [minutos_jsonl(r) for r in rutas]
+    mins = [m for m in mins if m is not None]
+    return redondear(sum(mins)) if mins else None
+
+
+def consumo_sesiones(rutas):
+    """Tokens, requests y costo de una pasada, sumados sobre sus sesiones."""
+    resumenes = [rt.resumen_consumo(leer_jsonl(r)) for r in rutas]
+    resumenes = [r for r in resumenes if r]
+    if not resumenes:
+        return None
+    total = {"entrada": 0, "entrada_cacheada": 0, "salida": 0}
+    for r in resumenes:
+        for k in total:
+            total[k] += r["tokens"][k]
+    salida = OrderedDict([("sesiones", len(resumenes)), ("tokens", total),
+                          ("costo_usd", round(sum(r["costo_usd"] for r in resumenes), 2)),
+                          ("costo_lista_usd", round(sum(r["costo_lista_usd"] for r in resumenes), 2))])
+    if any(r["costo_estimado"] for r in resumenes):
+        salida["costo_estimado"] = True
+    return salida
+
+
 def es_trivial(ruta):
     if not os.path.exists(ruta):
         return False
     return any(e.get("tipo") == "arbitraje_trivial" for e in leer_jsonl(ruta))
-
-
-def tokens_grok(ruta):
-    """Tokens de la última sesión: último evento con `payload.usage` (evento `end`)."""
-    if not os.path.exists(ruta):
-        return None
-    eventos = leer_jsonl(ruta)
-    idx_inicio = [i for i, e in enumerate(eventos) if e.get("tipo") == "inicio"]
-    desde = idx_inicio[-1] if idx_inicio else 0
-    usos = [
-        e["payload"]["usage"]
-        for e in eventos[desde:]
-        if isinstance(e.get("payload"), dict) and isinstance(e["payload"].get("usage"), dict)
-    ]
-    if not usos:
-        return None
-    u = usos[-1]
-    return {
-        "entrada": u.get("input_tokens", 0),
-        "entrada_cacheada": u.get("cache_read_input_tokens", u.get("cached_input_tokens", 0)),
-        "salida": u.get("output_tokens", 0),
-    }
 
 
 def discrepancias(dir_instrumento):
@@ -476,8 +499,8 @@ def recolectar(args):
         concordancia[instrumento] = {
             "discrepancias": disc,
             "sobre": sobre,
-            "pasada_1": minutos_jsonl(os.path.join(d, "pasada-1.jsonl")),
-            "pasada_2": minutos_jsonl(os.path.join(d, "pasada-2.jsonl")),
+            "pasada_1": minutos_sesiones(sesiones_de(d, "pasada-1")),
+            "pasada_2": minutos_sesiones(sesiones_de(d, "pasada-2")),
             "arbitraje_trivial": es_trivial(arb),
             "arbitraje": minutos_jsonl(arb),
         }
@@ -490,20 +513,25 @@ def recolectar(args):
             continue
         c = concordancia[instrumento]
         fila = OrderedDict()
+        costo = costo_lista = 0.0
         for n, clave in ((1, "pasada_1"), (2, "pasada_2")):
-            fila[f"pasada_{n}"] = {
-                "min": c[clave],
-                "tokens": tokens_grok(os.path.join(d, f"pasada-{n}.jsonl")),
-            }
+            consumo = consumo_sesiones(sesiones_de(d, f"pasada-{n}"))
+            fila[f"pasada_{n}"] = OrderedDict([("min", c[clave])] + list((consumo or {}).items()))
+            if consumo:
+                costo += consumo["costo_usd"]; costo_lista += consumo["costo_lista_usd"]
         if c["arbitraje_trivial"]:
             fila["arbitraje"] = {"trivial": True, "min": 0}
         else:
-            fila["arbitraje"] = {
-                "min": c["arbitraje"],
-                "tokens": tokens_grok(os.path.join(d, "arbitraje.jsonl")),
-            }
+            consumo = consumo_sesiones(sesiones_de(d, "arbitraje"))
+            fila["arbitraje"] = OrderedDict([("min", c["arbitraje"])] + list((consumo or {}).items()))
+            if consumo:
+                costo += consumo["costo_usd"]; costo_lista += consumo["costo_lista_usd"]
+        fila["costo_usd"] = round(costo, 2)
+        fila["costo_lista_usd"] = round(costo_lista, 2)
         instrumentos_yaml[instrumento] = fila
     datos["evaluador_instrumentos"] = instrumentos_yaml
+    datos["evaluador_costo_usd"] = round(sum(f["costo_usd"] for f in instrumentos_yaml.values()), 2)
+    datos["evaluador_costo_lista_usd"] = round(sum(f["costo_lista_usd"] for f in instrumentos_yaml.values()), 2)
     return datos
 
 
@@ -622,7 +650,12 @@ def fragmento_5(d, con_modelos=False):
 
 
 def fragmento_6(d):
-    out = ["# 6. Evaluación (ADR-026)", "evaluador:", "  instrumentos:"]
+    out = ["# 6. Evaluación (ADR-026)", "evaluador:",
+           f"  costo_total_usd: {d['evaluador_costo_usd']}        "
+           "# total_cost_usd del CLI por sesión (tarifa nativa de grok-4.6-build), sumado",
+           f"  costo_lista_total_usd: {d['evaluador_costo_lista_usd']}  "
+           "# equivalente a precio de lista de la API de grok-4.6 (docs.x.ai, 2026-09-08)",
+           "  instrumentos:   # min y tokens sumados sobre las sesiones de cada pasada"]
     for instrumento, fila in d["evaluador_instrumentos"].items():
         out.append(f"    {instrumento}: {_yaml_plano(fila)}")
     return "\n".join(out)

@@ -38,7 +38,8 @@ registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`
   end-to-end con API keys pendiente para la piloto. **Revisado el 2026-08-16 por
   ADR-009**, que reemplaza a ADR-005 dentro de la ventana H6: los harness pasan a ser
   los CLI de cada proveedor, el RAG se entrega como un único servidor MCP stdio y los
-  model IDs se re-pinnean a `claude-opus-5` / `gpt-5.6-sol` con effort `xhigh`. El
+  model IDs se re-pinnean a `claude-opus-5` / `gpt-5.6-sol` con effort `xhigh` (que
+  ADR-027 baja a `medium` el 2026-09-08). El
   algoritmo BM25 y la paridad de etapas/prompts no cambian; la reescritura del código
   —ítem 17 de la checklist H6— se hizo el 2026-08-16: `harness_a/orquestar.py` y
   `harness_b/orquestar.py` sobre `comun/`, RAG como servidor MCP stdio único y

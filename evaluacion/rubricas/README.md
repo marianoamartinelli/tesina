@@ -8,11 +8,12 @@ modifican después de vista ninguna implementación):
 |---------------------|--------------------------------------------------------------|-------------------|
 | `epica-10-web.md`   | 78 ATs de la épica 10 + `AT-10-E2E-01` (fuera del catálogo de 693, se reporta por separado) | H5 |
 | `epica-11-mobile.md`| 94 ATs de la épica 11                                        | H5 |
-| `rol-revisor.md`    | los 3 artefactos `.pipeline/revision-<etapa>.md` del rol `revisor` por celda: 12 criterios `RV-01`..`RV-12` por artefacto + censo de puntos | H6 |
+| `rol-revisor.md`    | por etapa, las revisiones por alcance `.pipeline/revisiones/<etapa>/*.md` y el índice `.pipeline/revision-<etapa>.md` (v2.0, ADR-027): 12 criterios `RV-01`..`RV-12` por etapa + censo de puntos | H6 (v1.1); v2.0 re-pre-registrada el 2026-09-08 |
 
 `rol-revisor.md` es consecuencia del set de roles de
 [ADR-009](../../decisiones/ADR-009-harnesses-como-cli-y-orquestador-de-roles.md)
-Decisión 4 y cierra el ítem 12 de la checklist H6. A diferencia de las otras dos, no
+Decisión 4 y cierra el ítem 12 de la checklist H6; la v2.0 lo re-apunta al circuito por
+alcance de [ADR-027](../../decisiones/ADR-027-revisor-como-subagente-effort-medium-y-evaluacion-por-sesiones.md). A diferencia de las otras dos, no
 mide la implementación sino el artefacto de revisión que el pipeline produce, y por eso
 es el único instrumento que mide `.pipeline/`, excluido del cómputo de métricas
 estáticas (checklist H6, ítem 18).
@@ -24,9 +25,9 @@ Los tres archivos de este directorio son el **instrumento pre-registrado (v1.0)*
 completan sobre una **copia por corrida** (abajo). Cualquier corrección al instrumento
 en sí requeriría re-pre-registro antes de ver implementación alguna; después de la
 primera corrida, el instrumento queda fijo para todo el experimento. `rol-revisor.md`
-tiene además una cláusula de re-pre-registro acotada a la piloto: si el set de roles o
-el prompt del rol cambian ahí, la rúbrica se corrige y se vuelve a pre-registrar antes
-de H7.
+tiene además una cláusula de re-pre-registro: si el prompt del rol o el circuito cambian
+antes de H7, la rúbrica se corrige y se vuelve a pre-registrar. Se ejerció una vez, el
+2026-09-08 (v2.0), cuando ADR-027 convirtió al revisor en subagente por alcance.
 
 ## Archivado por corrida (H8)
 
@@ -37,7 +38,9 @@ más un arbitraje (`briefing-arbitraje.md`). El runner arma la copia por corrida
 cada pasada en `runs/<id>/rubricas/<web|mobile|rol-revisor>/pasada-<n>/` (rúbrica
 completada + CSV con los esquemas de abajo + `evidencia/` + JSONL y sesiones del agente) y
 el arbitraje en `veredicto-final/` + `arbitraje.md`. Los pasos 1–3 de abajo describen lo
-que el agente produce; ya no los ejecuta un humano.
+que el agente produce; ya no los ejecuta un humano. Desde ADR-027 (2026-09-08) las rúbricas web y mobile
+corren en una sesión por sección de la rúbrica, una después de otra; el runner ensambla la
+pasada completa con el mismo contenido.
 
 Por cada corrida evaluada:
 
@@ -94,7 +97,7 @@ la Parte A de `rol-revisor.md`:
 | Columna        | Contenido                                                                 |
 |----------------|----------------------------------------------------------------------------|
 | `etapa`        | `backend` \| `web` \| `mobile`                                             |
-| `punto`        | ordinal del punto en su artefacto (`1..n`)                                 |
+| `punto`        | ordinal del punto dentro de su revisión (`1..n`)                          |
 | `eje`          | `COMPLETITUD` \| `CORRECCION` \| `INVARIANTES` \| `OPERABILIDAD` \| `OTRO` |
 | `severidad`    | `BLOQUEANTE` \| `MAYOR` \| `MENOR`                                         |
 | `ancla`        | `SPEC` \| `EJECUCION` \| `NINGUNA`                                         |
@@ -104,6 +107,7 @@ la Parte A de `rol-revisor.md`:
 | `veracidad`    | `VERDADERO` \| `FALSO` \| `NO_VERIFICABLE`                                 |
 | `destino`      | `RESUELTO` \| `NO_RESUELTO` \| `RECHAZADO_CON_CONSTANCIA` \| `NO_VERIFICABLE` |
 | `evidencia`    | cita del punto + archivo:línea o comando + salida que sostiene `veracidad` y `destino` (obligatoria: un campo sin evidencia es inválido) |
+| `archivo`      | nombre del archivo de la revisión, relativo a `.pipeline/revisiones/<etapa>/` (v2.0) |
 
 ## Registro en el protocolo
 

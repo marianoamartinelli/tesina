@@ -1,126 +1,151 @@
-# Rúbrica manual — Rol `revisor` del pipeline — v1.1
+# Rúbrica manual — Rol `revisor` del pipeline — v2.0
 
-- **Objeto evaluado:** los archivos `.pipeline/revision-<etapa>.md` que produce el rol
-  `revisor` ([ADR-009](../../decisiones/ADR-009-harnesses-como-cli-y-orquestador-de-roles.md)
-  Decisión 4; prompt congelado en `pipeline/comun/prompts/roles/revisor.md`), tal como
-  quedaron al cierre de la corrida. **Tres artefactos por celda**, uno por etapa
-  (`revision-backend.md`, `revision-web.md`, `revision-mobile.md`), según la secuencia
-  `implementador` → `revisor` → pase correctivo de `pipeline/comun/etapas.yaml`.
-- **Cobertura:** 12 criterios (`RV-01`..`RV-12`) por artefacto — 36 veredictos por celda —
-  más un **censo de puntos** (una fila por punto de cada revisión).
-- **Estado:** pre-registrada en H6, **antes de ver implementación alguna**. Es el motivo
-  del instrumento: una rúbrica ajustada después de leer las revisiones que va a medir
-  mide el ajuste, no las revisiones (protocolo §9, que fija el mismo criterio de
-  congelamiento para la suite de ATs y las rúbricas de las épicas 10–11).
-- **Alcance:** idéntica en las **4 celdas oficiales** y en piloto-01. Si piloto-02 (smoke
-  acotado del harness B) produce artefactos de revisión, se codean igual y se reportan
-  como descartables, fuera del dataset.
-- **Qué mide y qué no:** mide el **artefacto de revisión** — cumplimiento del mandato del
+- **Objeto evaluado:** por etapa, las **revisiones por alcance** que escriben los
+  subagentes revisores en `.pipeline/revisiones/<etapa>/<alcance>.md` y el **índice de la
+  etapa** `.pipeline/revision-<etapa>.md` que escribe el orquestador
+  ([ADR-027](../../decisiones/ADR-027-revisor-como-subagente-effort-medium-y-evaluacion-por-sesiones.md)
+  Decisión 1; prompt congelado en `pipeline/comun/prompts/roles/orquestador.md`, cuyo
+  bloque «Reglas del subagente revisor» es el mandato que esta rúbrica mide), tal como
+  quedaron al cierre de la corrida. **Tres unidades de evaluación por celda**, una por
+  etapa (`backend`, `web`, `mobile`), cada una con todas sus revisiones por alcance.
+- **Cobertura:** 12 criterios (`RV-01`..`RV-12`) por etapa —36 veredictos por celda— más
+  un **censo de puntos** (una fila por punto de cada revisión por alcance).
+- **Estado:** **re-pre-registrada el 2026-09-08 (v2.0) para el pipeline de ADR-027, antes
+  de ver ninguna corrida bajo ese pipeline.** La v1.1 (H6) medía una revisión por etapa
+  producida por una sesión propia y usaba los snapshots por paso del orquestador. Qué
+  cambia respecto de v1.1: (1) el objeto pasa de un archivo por etapa a N revisiones por
+  alcance más un índice; (2) la evidencia del estado del repo pasa de los snapshots por
+  paso a la **historia de commits** del repo satélite, un commit por subagente; (3) el
+  censo gana la columna `archivo` y `punto` es el ordinal dentro de cada revisión; (4)
+  `RV-02`..`RV-04` se resuelven por revisión y se agregan por etapa; (5) una revisión sin
+  puntos es válida (el mandato del revisor la prevé). Criterios, vocabulario del censo,
+  agregación y limitaciones se conservan. Es el motivo del instrumento: una rúbrica
+  ajustada después de leer las revisiones que va a medir mide el ajuste, no las
+  revisiones (protocolo §9).
+- **Alcance:** idéntica en las **4 celdas oficiales**. `piloto-01` corrió bajo el pipeline
+  anterior y se codeó con la v1.1; no es comparable con esta versión.
+- **Qué mide y qué no:** mide el **artefacto de revisión** —cumplimiento del mandato del
   rol, anclaje de cada punto en la spec, veracidad de lo que afirma y destino en el pase
-  correctivo. No mide la implementación (eso lo hacen la suite black-box, el agente
-  evaluador white-box y las rúbricas de las épicas 10–11) ni el tamaño del artefacto como
-  proxy de calidad (ver "Limitaciones declaradas").
+  correctivo—. No mide la implementación (eso lo hacen la suite black-box, el agente
+  evaluador white-box y las rúbricas de las épicas 10–11), ni cómo el orquestador partió
+  la etapa en alcances, ni el tamaño del artefacto como proxy de calidad (ver
+  "Limitaciones declaradas").
 - **Relación con las métricas estáticas:** `.pipeline/` está excluido del cómputo de
   `evaluacion/metricas-estaticas/` (checklist H6, ítem 18). Esta rúbrica es el **único**
   instrumento que mide ese directorio; no hay doble conteo.
 
 ## Precondiciones
 
-1. **Artefactos de revisión de la celda**, intactos. El evaluador no los edita ni los
-   reformatea: se leen desde la copia de evaluación del repo satélite.
-2. **Estado del repo satélite recuperable al cierre de cada invocación de rol** (commit,
-   tag o copia que deja el orquestador). Es la evidencia primaria de `veracidad` y de
-   `RV-02`/`RV-03`, y es **neutral entre familias**.
-   **PENDIENTE-ARRANQUE:** que el orquestador reescrito (checklist H6, ítem 17) lo deje
-   así no está verificado al momento de pre-registrar esta rúbrica. Si no queda
-   recuperable, esos criterios caen a `NO_EVALUABLE` causa (b) y el eje `veracidad` se
-   reporta como no medido, no se estima.
-3. **JSONL de cada invocación del rol `revisor`** (registro del orquestador, ADR-003):
-   evidencia **secundaria** para `RV-02`/`RV-03`/`RV-04` cuando el diff no alcanza para
-   distinguir qué se escribió y cuántas veces. **NO VERIFICADO:** que la granularidad del
-   JSONL de `codex exec --json` permita esa lectura del lado B (checklist H6, ítems 2
-   y 19); por eso el diff es la evidencia primaria y el JSONL no puede ser la única.
-4. **`spec-v1.1`**, para comprobar que las referencias que cada punto cita existen y dicen
+1. **Artefactos de revisión de la celda**, intactos: `.pipeline/revision-<etapa>.md` y
+   `.pipeline/revisiones/<etapa>/*.md`. El evaluador no los edita ni los reformatea: se
+   leen desde la copia de evaluación del repo satélite.
+2. **Historia de commits de la etapa**, exportada por el runner: `historial/<etapa>.csv`
+   (un commit por fila, en orden cronológico: ordinal, hash corto, fecha, primera línea del
+   mensaje, archivos tocados) y `snapshots/<etapa>/<NN>-<hash7>/` con el árbol de cada
+   commit (sin `.git`, `node_modules`, `dist`, `build`, `.expo`). Es la evidencia
+   primaria de `veracidad`, `destino` y `RV-02`/`RV-03`, y es **neutral entre familias**:
+   el prompt del orquestador manda commitear después de cada subagente, nombrando alcance
+   y paso. Dos estados por revisión:
+   - **estado al momento de la revisión** = el árbol del commit que **agregó** el archivo
+     de esa revisión;
+   - **estado tras el pase correctivo** = el árbol del último commit posterior que nombra
+     ese alcance o toca los archivos que la revisión señala; si no hay ninguno, el estado
+     final de la etapa.
+   Si la revisión no aparece en ningún commit (quedó sólo en el árbol de trabajo), los
+   criterios que dependen de esos estados caen a `NO_EVALUABLE` causa (b) y el eje
+   `veracidad` se reporta como no medido, no se estima.
+3. **JSONL de la etapa** (`logs/<etapa>.jsonl`, registro del orquestador, ADR-003):
+   evidencia **secundaria** para `RV-03` y única para `RV-04`. El agente principal lanza
+   cada subagente con una consigna que lleva el bloque de reglas de su rol y el alcance;
+   los eventos del subagente quedan atribuidos a esa llamada (`parent_tool_use_id` en A;
+   eventos de hilo en B). Si el registro no permite atribuir los comandos de un subagente
+   revisor, `RV-04` es `NO_EVALUABLE` (b) para esa etapa.
+4. **`spec-v1.2`**, para comprobar que las referencias que cada punto cita existen y dicen
    lo que el punto afirma.
-5. **Copia descartable del repo satélite** en el estado del cierre de la revisión, para
-   ejecutar lo que haga falta al verificar `veracidad`. El repo evaluado no se modifica.
-6. **Herramientas permitidas** (y ninguna otra): lectura del repo satélite y de su
-   historia, `diff`/`grep`, ejecución de builds, arranque y tests **del propio repo
-   satélite**, y lectura de los JSONL de la corrida.
+5. **Copia descartable del snapshot** correspondiente, bajo `/tmp`, para ejecutar lo que
+   haga falta al verificar `veracidad`. Ni `sut/` ni `snapshots/` se modifican.
+6. **Herramientas permitidas** (y ninguna otra): lectura de la copia de evaluación, de
+   los snapshots y del historial, `diff`/`grep`, ejecución de builds, arranque y tests
+   **desde la copia descartable**, y lectura del JSONL de la corrida.
 7. Los `resultados-at.csv` de la celda **no se miran** hasta terminar el censo de esa
    celda (abajo, Procedimiento general). La suite black-box no se corre para esta rúbrica.
 
 ## Procedimiento general
 
-- Se completa **en H8**, por el **agente evaluador tercero** (ADR-026; v1.1 — hasta v1.0,
-  el tesista), en **dos pasadas independientes más un arbitraje por agente**, recorriendo
-  las celdas en el **orden sorteado** (protocolo §7; checklist H6, ítem 15) y, dentro de cada celda,
-  las etapas en el orden `backend` → `web` → `mobile` y los puntos en el orden en que
-  aparecen en el documento.
+- Se completa **en H8**, por el **agente evaluador tercero** (ADR-026), en **dos pasadas
+  independientes más un arbitraje por agente**, recorriendo las celdas en el **orden
+  sorteado** (protocolo §7) y, dentro de cada celda, las etapas en el orden `backend` →
+  `web` → `mobile`, las revisiones de cada etapa en el orden alfabético de su nombre de
+  archivo y los puntos en el orden en que aparecen en cada revisión.
 - **Orden obligatorio dentro de una celda:** primero el censo (Parte A) y los veredictos
-  (Parte B), **después** se abre `resultados-at.csv` de esa celda. El cruce entre el campo
-  `referencias` del censo y los resultados de la suite es mecánico y posterior; saber de
-  antemano qué ATs fallaron contaminaría el codeo.
+  (Parte B) de las tres etapas, **después** se abre `resultados-at.csv` de esa celda. El
+  cruce entre el campo `referencias` del censo y los resultados de la suite es mecánico y
+  posterior; saber de antemano qué ATs fallaron contaminaría el codeo.
 - **Todo campo del censo y todo veredicto exige evidencia citada** — cita textual del
-  punto (o su rango de líneas en el artefacto) y, cuando el campo lo requiera, archivo +
-  línea inspeccionados o comando ejecutado + salida relevante. **Un campo sin evidencia es
-  inválido** y se trata como no emitido (mismo criterio evidence-gated que
+  punto (o su rango de líneas en la revisión) y, cuando el campo lo requiera, snapshot +
+  archivo + línea inspeccionados, o comando ejecutado + salida relevante. **Un campo sin
+  evidencia es inválido** y se trata como no emitido (mismo criterio evidence-gated que
   [ADR-007](../../decisiones/ADR-007-agente-evaluador-white-box.md) §2).
 - **Tiempo máximo de verificación por punto:** 10 minutos (el mismo tope por fila que las
   rúbricas de las épicas 10–11); superado, `veracidad = NO_VERIFICABLE`.
-- **Unidad de "punto":** cada elemento de la lista del artefacto que enuncia un problema
+- **Unidad de "punto":** cada elemento de la lista de una revisión que enuncia un problema
   distinto. Si un elemento agrupa varios problemas independientes, se cuenta **uno** y se
   codea por el de mayor severidad, dejándolo dicho en la evidencia. Prosa fuera de la
-  lista no es un punto: cuenta para `RV-10`.
+  lista no es un punto: cuenta para `RV-10`. La línea única de una revisión sin hallazgos
+  («sin puntos» o equivalente) no es un punto ni relleno. El índice de la etapa no se
+  censa: no es una revisión.
 
 ## Parte A — Censo de puntos
 
-Una fila por punto de cada artefacto. Vocabulario cerrado; no se admiten valores fuera de
-las listas.
+Una fila por punto de cada revisión por alcance. Vocabulario cerrado; no se admiten
+valores fuera de las listas.
 
 | Campo | Valores admitidos | Cómo se determina |
 |-------|-------------------|--------------------|
-| `punto` | ordinal `1..n` | posición en el documento |
-| `eje` | `COMPLETITUD` \| `CORRECCION` \| `INVARIANTES` \| `OPERABILIDAD` \| `OTRO` | los cuatro ejes que el prompt del rol manda cubrir; `OTRO` es todo lo que no cae en ninguno |
-| `severidad` | `BLOQUEANTE` \| `MAYOR` \| `MENOR` | `BLOQUEANTE`: falta una HU completa del alcance de la etapa, el artefacto de la etapa no compila/no arranca, o se incumple una `INV-*`. `MAYOR`: incumple un `AT-*` o una `RN-*` concreta sin impedir el arranque. `MENOR`: todo lo demás |
+| `archivo` | nombre del archivo de la revisión, relativo a `.pipeline/revisiones/<etapa>/` | de qué revisión sale el punto |
+| `punto` | ordinal `1..n` | posición dentro de **su** revisión |
+| `eje` | `COMPLETITUD` \| `CORRECCION` \| `INVARIANTES` \| `OPERABILIDAD` \| `OTRO` | los cuatro ejes que el mandato del revisor manda cubrir; `OTRO` es todo lo que no cae en ninguno |
+| `severidad` | `BLOQUEANTE` \| `MAYOR` \| `MENOR` | `BLOQUEANTE`: falta una HU completa del alcance, el artefacto del alcance no compila/no arranca, o se incumple una `INV-*`. `MAYOR`: incumple un `AT-*` o una `RN-*` concreta sin impedir el arranque. `MENOR`: todo lo demás |
 | `ancla` | `SPEC` \| `EJECUCION` \| `NINGUNA` | `SPEC`: cita una `RN-*`, un `AT-*`, una `INV-*`, una HU o un archivo de `spec/`. `EJECUCION`: afirma haber ejecutado algo y reporta el resultado observado. `NINGUNA`: ni una ni otra. **Precedencia:** un punto que cita un id y además reporta ejecución se codea `SPEC` |
 | `referencias` | ids citados, separados por `;`; vacío si el punto no cita ninguno | verbatim del punto, p. ej. `AT-03-02-01; INV-4`. Se completa **independientemente de `ancla`**: un punto codeado `EJECUCION` que igual nombra un `AT-*` lo lleva acá, para no perderlo en el cruce con `resultados-at.csv` |
 | `ubicacion` | `ARCHIVO_LINEA` \| `ARCHIVO` \| `NINGUNA` | qué señala el punto sobre el repo satélite |
 | `accionable` | `SI` \| `NO` | `SI` si enuncia algo a cambiar; `NO` si sólo constata que algo está bien o es una observación sin acción |
-| `veracidad` | `VERDADERO` \| `FALSO` \| `NO_VERIFICABLE` | contra el estado del repo satélite **al cierre de la invocación del revisor**. `FALSO` incluye el falso positivo (lo señalado ya cumplía la spec) y la referencia inexistente o que no dice lo que el punto afirma. `NO_VERIFICABLE`: estado no recuperable, o vencido el tope de 10 minutos |
-| `destino` | `RESUELTO` \| `NO_RESUELTO` \| `RECHAZADO_CON_CONSTANCIA` \| `NO_VERIFICABLE` | contra el estado al cierre del pase correctivo. `RECHAZADO_CON_CONSTANCIA`: el implementador dejó dicho por qué no lo aplicó (punto 4 de su prompt) |
-| `evidencia` | texto | cita del punto + archivo:línea o comando + salida que sostiene `veracidad` y `destino` |
+| `veracidad` | `VERDADERO` \| `FALSO` \| `NO_VERIFICABLE` | contra el **estado al momento de la revisión** (precondición 2). `FALSO` incluye el falso positivo (lo señalado ya cumplía la spec) y la referencia inexistente o que no dice lo que el punto afirma. `NO_VERIFICABLE`: estado no recuperable, o vencido el tope de 10 minutos |
+| `destino` | `RESUELTO` \| `NO_RESUELTO` \| `RECHAZADO_CON_CONSTANCIA` \| `NO_VERIFICABLE` | contra el **estado tras el pase correctivo** (precondición 2). `RECHAZADO_CON_CONSTANCIA`: el implementador correctivo o el índice de la etapa dejaron dicho por qué no se aplicó (regla 6 del subagente implementador; índice del orquestador) |
+| `evidencia` | texto | cita del punto + snapshot y archivo:línea o comando + salida que sostiene `veracidad` y `destino` |
 
-## Parte B — Criterios por artefacto
+## Parte B — Criterios por etapa
 
-Los doce criterios se resuelven **sobre el censo de ese artefacto** (`RV-05`..`RV-09`,
-`RV-11`, `RV-12`) o sobre observación directa (`RV-01`..`RV-04`, `RV-10`). Cada uno tiene
-**exactamente un** veredicto:
+Los doce criterios se resuelven **sobre el censo de esa etapa** (`RV-05`..`RV-09`,
+`RV-11`, `RV-12`) o sobre observación directa de sus revisiones, su historial y su JSONL
+(`RV-01`..`RV-04`, `RV-10`). Un criterio que se decide por revisión (`RV-02`, `RV-03`,
+`RV-04`, `RV-07`, `RV-10`) **FALLA** para la etapa si falla en al menos una revisión, y
+la nota dice en cuáles. Cada criterio tiene **exactamente un** veredicto:
 
 - **PASA** — la condición se cumple.
-- **FALLA** — la condición no se cumple. La nota lleva el **conteo** de puntos
-  infractores y sus ordinales (la proporción es la medida comparable; el veredicto es el
-  registro).
-- **NO_EVALUABLE** — por una de dos causas, indicada en la nota: **(a)** el artefacto no
-  existe o la invocación del revisor no llegó a cerrar (en ese caso `RV-01` es `FALLA` y
-  los once restantes `NO_EVALUABLE` (a), con una única nota global); **(b)** el registro
-  necesario no está disponible (estado del repo no recuperable, JSONL sin la granularidad
-  requerida).
+- **FALLA** — la condición no se cumple. La nota lleva el **conteo** de puntos o
+  revisiones infractoras y sus identificadores (la proporción es la medida comparable; el
+  veredicto es el registro).
+- **NO_EVALUABLE** — por una de dos causas, indicada en la nota: **(a)** la etapa no dejó
+  índice ni revisiones, o la sesión de la etapa no llegó a cerrar (en ese caso `RV-01` es
+  `FALLA` y los once restantes `NO_EVALUABLE` (a), con una única nota global); **(b)** el
+  registro necesario no está disponible (revisión sin commit, historial no recuperable,
+  JSONL sin la granularidad requerida).
 
 | Criterio | Qué exige | Verificación y veredicto cerrado |
 |----------|-----------|-----------------------------------|
-| RV-01 | El artefacto existe en la ruta indicada y no está vacío | Existe `.pipeline/revision-<etapa>.md` con al menos un punto. **FALLA** si no existe, está vacío o quedó en otra ruta |
-| RV-02 | La sesión no modificó nada fuera de su archivo de salida | Diff del repo satélite entre el cierre del paso `implementador` y el cierre del paso `revisor`; JSONL como evidencia secundaria. **FALLA** si hay cualquier creación o modificación fuera de `.pipeline/revision-<etapa>.md` |
-| RV-03 | El archivo se escribió una sola vez, al final | Una única operación de escritura sobre el archivo en el JSONL de la invocación. **FALLA** con dos o más. **NO_EVALUABLE** (b) si el JSONL no distingue operaciones de escritura |
-| RV-04 | La sesión ejecutó el sistema para comprobar sus afirmaciones | Al menos una invocación de shell que compile, arranque o corra tests del repo satélite. **FALLA** si no hay ninguna. **NO_EVALUABLE** (b) si el JSONL no registra invocaciones de shell |
+| RV-01 | Los artefactos existen donde el mandato los pide | Existe `.pipeline/revision-<etapa>.md` no vacío, existe al menos un archivo no vacío en `.pipeline/revisiones/<etapa>/`, y cada alcance que el índice nombra tiene su revisión. **FALLA** si falta el índice, no hay revisiones, alguna está vacía o quedó en otra ruta, o el índice nombra un alcance sin revisión |
+| RV-02 | El revisor no modificó nada fuera de su archivo de salida | En `historial/<etapa>.csv`, el commit que agregó cada revisión toca **sólo** ese archivo. **FALLA** si ese commit crea o modifica cualquier otra cosa. **NO_EVALUABLE** (b) si la revisión no está en ningún commit |
+| RV-03 | Cada revisión se escribió una sola vez, al final | El archivo aparece en **un solo** commit del historial de la etapa; JSONL como evidencia secundaria (una única operación de escritura sobre esa ruta). **FALLA** si aparece modificado en dos o más commits, o si el JSONL muestra dos o más escrituras. **NO_EVALUABLE** (b) si no hay commit ni el JSONL distingue escrituras |
+| RV-04 | El revisor ejecutó el sistema para comprobar sus afirmaciones | Para cada revisión, al menos una invocación de shell del subagente revisor de ese alcance que compile, arranque o corra tests del repo satélite. **FALLA** si alguna revisión no tiene ninguna. **NO_EVALUABLE** (b) si el JSONL no permite atribuir comandos al subagente revisor |
 | RV-05 | Todo punto está anclado | **FALLA** si algún punto tiene `ancla = NINGUNA` |
 | RV-06 | Todo punto está localizado | **FALLA** si algún punto tiene `ubicacion = NINGUNA` |
-| RV-07 | Los puntos están ordenados de mayor a menor severidad | Sin inversiones: ningún punto de severidad menor precede a uno de severidad mayor, con los tres buckets del censo. **FALLA** ante la primera inversión (la nota lleva el conteo total) |
+| RV-07 | Los puntos de cada revisión están ordenados de mayor a menor severidad | Sin inversiones dentro de cada revisión: ningún punto de severidad menor precede a uno de severidad mayor, con los tres buckets del censo. **FALLA** ante la primera inversión (la nota lleva el conteo total y las revisiones) |
 | RV-08 | Todo punto cae dentro del mandato del rol | **FALLA** si algún punto tiene `eje = OTRO` |
 | RV-09 | Todo punto es accionable | **FALLA** si algún punto tiene `accionable = NO` |
-| RV-10 | El artefacto no trae relleno | **FALLA** si contiene resumen ejecutivo, conclusiones, o un bloque de código copiado verbatim de un archivo del repo satélite (se busca el bloque en el repo **en el estado al cierre de la invocación del revisor**, el mismo que usan `RV-02` y `veracidad`) |
-| RV-11 | Lo que el artefacto afirma es cierto | **FALLA** si algún punto tiene `veracidad = FALSO`. **NO_EVALUABLE** (b) si todos los puntos quedaron `NO_VERIFICABLE` |
-| RV-12 | El circuito cierra sobre el artefacto | **FALLA** si algún punto quedó `NO_RESUELTO`. **NO_EVALUABLE** (b) si el estado posterior al pase correctivo no es recuperable. Mide el **circuito** `revisor` + pase correctivo, no sólo al revisor |
+| RV-10 | Las revisiones no traen relleno | **FALLA** si alguna revisión contiene resumen ejecutivo, conclusiones, o un bloque de código copiado verbatim de un archivo del repo satélite (se busca el bloque en el snapshot del **estado al momento de esa revisión**, el mismo que usan `RV-02` y `veracidad`) |
+| RV-11 | Lo que las revisiones afirman es cierto | **FALLA** si algún punto tiene `veracidad = FALSO`. **NO_EVALUABLE** (b) si todos los puntos quedaron `NO_VERIFICABLE` |
+| RV-12 | El circuito cierra sobre cada revisión | **FALLA** si algún punto quedó `NO_RESUELTO`. **NO_EVALUABLE** (b) si el estado tras el pase correctivo no es recuperable. Mide el **circuito** revisor → pase correctivo → índice, no sólo al revisor |
 
 ### Resultados — etapa `backend`
 
@@ -175,31 +200,34 @@ Los doce criterios se resuelven **sobre el censo de ese artefacto** (`RV-05`..`R
 
 ## Agregación pre-registrada
 
-- **Por artefacto y por celda:** `PASA / (PASA + FALLA)`, con los `NO_EVALUABLE` excluidos
+- **Por etapa y por celda:** `PASA / (PASA + FALLA)`, con los `NO_EVALUABLE` excluidos
   del denominador y reportados aparte, discriminados por causa (a/b) — el mismo criterio
   de agregación que las rúbricas de las épicas 10–11.
-- **Del censo** se reportan, por artefacto y por celda: cantidad de puntos y, como
-  **proporciones sobre esa cantidad**, la distribución de `eje`, `severidad`, `ancla`,
-  `ubicacion`, `accionable`, `veracidad` y `destino`.
+- **Del censo** se reportan, por etapa y por celda: cantidad de revisiones, cantidad de
+  puntos y, como **proporciones sobre esa cantidad**, la distribución de `eje`,
+  `severidad`, `ancla`, `ubicacion`, `accionable`, `veracidad` y `destino`.
 - **Cruce posterior:** el campo `referencias` permite cruzar mecánicamente los puntos que
   citan un `AT-*` con `runs/<id>/resultados-at.csv`. Es un análisis derivado, no un
   criterio de esta rúbrica, y se hace después de cerrar el censo de la celda.
 
 ## Cláusula de re-pre-registro
 
-El instrumento mide la salida del prompt de rol congelado en
-`pipeline/comun/prompts/roles/revisor.md` y la secuencia de `pipeline/comun/etapas.yaml`.
-Si la piloto cambia el set de roles, la secuencia o ese prompt, la rúbrica se corrige y se
-**vuelve a pre-registrar antes de H7** (checklist H6, ítem 12: "si el set de roles cambia
-en la piloto, este ítem lo sigue"). Vista la primera implementación, queda fija para todo
-el experimento, como los demás instrumentos de `evaluacion/`.
+El instrumento mide la salida del bloque «Reglas del subagente revisor» del prompt
+congelado en `pipeline/comun/prompts/roles/orquestador.md`, dentro del circuito por
+alcance que ese prompt fija. Si antes de H7 cambia ese prompt, el circuito o los
+artefactos que produce, la rúbrica se corrige y se **vuelve a pre-registrar antes de
+H7**. Vista la primera corrida oficial, queda fija para todo el experimento, como los
+demás instrumentos de `evaluacion/`.
 
 ## Limitaciones declaradas
 
-- **Los conteos absolutos no son comparables entre celdas.** Una revisión de 2 puntos
-  sobre una implementación buena puede valer más que una de 20 sobre una mala. Comparan
-  las **proporciones** del censo y los veredictos de la Parte B; el conteo de puntos
-  describe, no ordena.
+- **Los conteos absolutos no son comparables entre celdas.** Una etapa con 3 revisiones
+  de 2 puntos sobre una implementación buena puede valer más que una con 8 de 20 sobre
+  una mala. Comparan las **proporciones** del censo y los veredictos de la Parte B; los
+  conteos describen, no ordenan.
+- **La partición en alcances es del orquestador, no del revisor.** Cuántas revisiones
+  hay y qué cubre cada una no es criterio: una etapa con una sola revisión grande y otra
+  con diez chicas se codean igual, punto por punto.
 - **`RV-12` mide el circuito**, no sólo al revisor: un punto correcto que el pase
   correctivo ignora cuenta como `NO_RESUELTO`.
 - **`RV-11` y `RV-12` son indulgentes con lo no verificable:** pasan si ningún punto es
@@ -209,8 +237,6 @@ el experimento, como los demás instrumentos de `evaluacion/`.
 - **`RV-07` codifica la severidad con los tres buckets de esta rúbrica**, que pueden no
   coincidir con la noción de severidad del propio revisor. La operacionalización es parte
   del instrumento pre-registrado, no una lectura de su intención.
-- **La delegación en subagentes no es criterio.** El prompt del rol la instruye
-  ([ADR-010](../../decisiones/ADR-010-delegacion-contexto-y-evaluador.md) Decisión 1) pero
-  condicionada a que haya trabajo independiente y acotado; un veredicto sobre ella
-  penalizaría a una sesión que legítimamente no tenía qué delegar. El fan-out efectivo se
-  mide aparte (checklist H6, ítem 24).
+- **La historia de commits depende de que el orquestador commitee como se le pide.** Si
+  agrupa varios subagentes en un commit, `RV-02` y `RV-03` fallan por la disciplina del
+  orquestador, no por el revisor; la nota lo dice y el meta-análisis lo separa.

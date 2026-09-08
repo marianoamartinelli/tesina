@@ -105,6 +105,18 @@ pasada 2 pendiente: el pool de Grok Build se agotó a los 50 minutos (H3-06) y e
 host venció al relanzar (H3-07). Siete hallazgos (H3-01..07), checklist H6 en **22 de 24** (abiertos
 2 y 22, que sólo mide B); capturas de los dos clientes en el artifact «Corrida piloto-01».
 
+**2026-09-08 (segunda sesión) — ADR-027, menos consumo por celda.** Con lo que midió
+`piloto-01` (dos tercios del costo en relecturas de contexto; revisor más pase
+correctivo, USD 376 contra USD 328 de la implementación inicial; subagentes, casi la
+mitad; rúbricas web y mobile, el 85 % de la caché leída por el evaluador), el tesista
+decidió: un solo rol de sesión por etapa, `orquestador`, que lanza implementador →
+revisor → pase correctivo como subagentes por alcance con no más de 3 a la vez; `effort
+medium` en las 4 celdas y en el evaluador; rúbricas web y mobile en sesiones serializadas
+por sección; y el gasto del evaluador contabilizado como USD equivalente. Protocolo
+**v1.8**; paridad 146 chequeos en verde; rúbrica del rol revisor re-pre-registrada como
+v2.0 contra los artefactos nuevos. `piloto-01` queda **descartada** sin completar su
+evaluación; la corrida siguiente valida el pipeline nuevo.
+
 ## Mapa del repositorio
 
 | Carpeta       | Contenido                                                                    |
@@ -114,7 +126,7 @@ host venció al relanzar (H3-07). Siete hallazgos (H3-01..07), checklist H6 en *
 | `decisiones/` | ADRs: decisiones estructurales del proyecto, numeradas e inmutables.          |
 | `journal/`    | Bitácora fechada de sesiones de trabajo (materia prima del meta-análisis).    |
 | `corpus/`     | Corpus curado de BIPs/EIPs para las condiciones con RAG.                      |
-| `pipeline/`   | Configuración y código del harness de agentes: orquesta los CLI de cada proveedor (Claude Code / Codex CLI) con roles implementador/revisor, según ADR-009. El pipeline anterior sobre SDK sigue versionado como camino de vuelta. |
+| `pipeline/`   | Configuración y código del harness de agentes: orquesta los CLI de cada proveedor (Claude Code / Codex CLI) con un orquestador que delega implementación y revisión en subagentes (ADR-009, ADR-027). El pipeline anterior sobre SDK sigue versionado como camino de vuelta. |
 | `evaluacion/` | Harness de evaluación: suite black-box, agente evaluador white-box (ADR-007) y rúbricas. |
 | `runs/`       | Un directorio por corrida: manifest, log de intervenciones, métricas. Las implementaciones generadas viven en **repos separados** referenciados desde cada manifest. |
 | `analisis/`   | Dataset comparativo y análisis de resultados.                                 |

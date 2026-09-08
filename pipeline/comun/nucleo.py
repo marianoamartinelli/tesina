@@ -33,8 +33,8 @@ from comun.rag.indice import IndiceCorpus
 # Niveles de effort disponibles en las dos familias: `claude --effort`
 # (verificado en 2.1.233) y `codex -c model_reasoning_effort` (que además acepta
 # `ultra`, excluido acá porque no existe del lado A y rompería el pareo).
-# ADR-009 Decisión 3 fija `xhigh` en las 4 celdas; el valor efectivo sale de la
-# config de cada celda, no de este módulo.
+# ADR-027 fija `medium` en las 4 celdas (antes `xhigh`, ADR-009 Decisión 3); el valor
+# efectivo sale de la config de cada celda, no de este módulo.
 EFFORTS_VALIDOS = ("low", "medium", "high", "xhigh", "max")
 
 # Nombre del único servidor MCP que expone el RAG, idéntico en las dos familias
@@ -103,10 +103,11 @@ class ConfigRAG:
 
 @dataclass(frozen=True)
 class Paso:
-    """Una invocación al CLI dentro de una etapa (ADR-009, Decisión 4).
+    """Una invocación al CLI dentro de una etapa (ADR-009 D4, enmendada por ADR-027).
 
-    La secuencia por etapa es implementador → revisor → implementador; cada paso
-    es una sesión fresca y el handoff son archivos bajo `.pipeline/` pasados por
+    Desde ADR-027 la secuencia por etapa es un solo paso, `orquestador`, que lanza
+    implementador → revisor → pase correctivo como subagentes por cada alcance. Cada
+    paso es una sesión fresca y el handoff son archivos bajo `.pipeline/` pasados por
     puntero en el mensaje.
     """
 
@@ -117,6 +118,7 @@ class Paso:
     prompt_usuario: str          # prompt de etapa + la instrucción del paso (puntero)
     ruta_salida: Path | None     # archivo de handoff que este paso produce
     ruta_entrada: Path | None    # archivo de handoff que este paso consume
+    directorios: tuple[Path, ...] = ()  # bajo .pipeline/, creados antes de invocar
 
 
 @dataclass(frozen=True)
@@ -222,6 +224,8 @@ def _cargar_pasos(etapas: dict, raiz_pipeline: Path, etapa_id: str,
             prompt_usuario=prompt_usuario,
             ruta_salida=(ruta_repo / salida) if salida else None,
             ruta_entrada=(ruta_repo / entrada) if entrada else None,
+            directorios=tuple(ruta_repo / d.format(etapa=etapa_id)
+                              for d in paso.get("directorios", [])),
         ))
     return tuple(pasos)
 
@@ -252,7 +256,7 @@ def cargar_corrida(ruta_config: str | Path, ruta_repo: str | Path, etapa_id: str
     if config["effort"] not in EFFORTS_VALIDOS:
         raise ValueError(
             f"config {ruta_config.name}: effort={config['effort']!r} no es uno de "
-            f"{list(EFFORTS_VALIDOS)} (ADR-009 Decisión 3 fija 'xhigh')"
+            f"{list(EFFORTS_VALIDOS)} (ADR-027 fija 'medium')"
         )
 
     # etapas.yaml se referencia relativo a la config; los prompts y el corpus,
@@ -594,7 +598,8 @@ def ejecutar_paso(corrida: Corrida, paso: Paso, comando: list[str], familia: str
       del límite de longitud de la línea de comandos.
     - **el directorio de la salida se crea acá:** `Paso.ruta_salida` apunta a
       `.pipeline/` dentro del repo satélite (ADR-009 Decisión 4) y el agente no
-      tiene por qué crear el directorio. Se crea idéntico en las 4 celdas.
+      tiene por qué crear el directorio. Lo mismo para `Paso.directorios` (el de
+      las revisiones por alcance, ADR-027). Se crean idénticos en las 4 celdas.
     - **un handoff faltante no corta la corrida:** el orquestador no interpreta la
       salida del modelo; lo registra y sigue, y decide el evaluador humano.
     - **el snapshot se toma pase lo que pase:** también cuando el paso cortó, que
@@ -606,6 +611,8 @@ def ejecutar_paso(corrida: Corrida, paso: Paso, comando: list[str], familia: str
 
     if paso.ruta_salida is not None:
         paso.ruta_salida.parent.mkdir(parents=True, exist_ok=True)
+    for directorio in paso.directorios:      # p. ej. .pipeline/revisiones/<etapa> (ADR-027)
+        directorio.mkdir(parents=True, exist_ok=True)
     if paso.ruta_entrada is not None and not paso.ruta_entrada.is_file():
         registro.evento("handoff_faltante", orden=paso.orden, rol=paso.rol,
                         entrada=str(paso.ruta_entrada))

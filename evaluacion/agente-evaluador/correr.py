@@ -60,9 +60,9 @@ AQUI = Path(__file__).resolve().parent
 CLI = "claude"
 FAMILIA = "evaluador"
 
-# ADR-010 Decisión 3 pinnea el modelo del evaluador. El `effort` no lo fija ningún ADR:
-# se usa el mismo que las corridas de generación (ADR-009 D3) para no introducir una
-# variable más entre instrumento y objeto evaluado. Queda a ratificación del tesista.
+# Sólo para `--runtime claude` (reproducir la pre-piloto, ADR-010 D3). El runtime de
+# registro es `grok` y toma modelo y effort de `runtime_evaluador` (ADR-026; `medium`
+# desde ADR-027).
 MODELO = "claude-opus-5"
 EFFORT = "xhigh"
 

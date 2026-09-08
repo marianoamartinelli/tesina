@@ -8,7 +8,8 @@ que reemplazan a [ADR-005](../decisiones/ADR-005-arquitectura-pipeline-y-model-i
 
 - **Harness A:** Claude Code CLI (`claude -p`), modelo `claude-opus-5`.
 - **Harness B:** Codex CLI (`codex exec`), modelo `gpt-5.6-sol`.
-- **Effort `xhigh`** en las 4 celdas; los defaults de cada CLI no coinciden.
+- **Effort `medium`** en las 4 celdas (ADR-027; hasta piloto-01, `xhigh`); los defaults
+  de cada CLI no coinciden.
 
 > Ninguno de los dos orquestadores se ejecutó todavía contra los CLI de verdad: lo
 > validado hasta hoy son los dry-runs de las 6 configs en las 3 etapas, la paridad
@@ -28,7 +29,7 @@ pipeline/
 ├── comun/                      # TODO lo compartido entre celdas (la paridad vive acá)
 │   ├── etapas.yaml             # etapas, roles, secuencia y config RAG (única fuente)
 │   ├── prompts/                # prompt de sistema + uno por etapa (verbatim)
-│   │   └── roles/              # implementador.md, revisor.md
+│   │   └── roles/              # orquestador.md (con las consignas de implementador y revisor)
 │   ├── rag/indice.py           # índice BM25 determinista sobre el corpus (con tests)
 │   ├── rag/servidor_mcp.py     # servidor MCP stdio que expone el índice
 │   └── nucleo.py               # config, prompts, pasos, bucle de ejecución, log JSONL
@@ -60,7 +61,7 @@ handoff son archivos bajo `.pipeline/` pasados por puntero en el prompt.
 | Aspecto | Harness A (`claude -p`) | Harness B (`codex exec`) |
 |---|---|---|
 | Modo headless | `-p --output-format stream-json --verbose` | `exec --json` |
-| Modelo / effort | `--model` / `--effort xhigh` | `-m` / `-c model_reasoning_effort="xhigh"` |
+| Modelo / effort | `--model` / `--effort medium` | `-m` / `-c model_reasoning_effort="medium"` |
 | Prompt propio | `--append-system-prompt` (appendea) | `-c developer_instructions=…` (prependea) |
 | Prompt del paso | por stdin | por stdin (`-` como prompt) |
 | Aislamiento del host | `--setting-sources ""` + `--strict-mcp-config` | `--ignore-user-config` |
@@ -126,9 +127,11 @@ Detalles que no son obvios y están verificados en las versiones instaladas:
 - El contrato de CLI es idéntico en ambos:
   `--config <celda>.yaml --repo <repo-satelite> --etapa backend|web|mobile`, más
   `--dry-run`. Cada orquestador rechaza configs del harness ajeno.
-- **Tres invocaciones por etapa** (implementador → revisor → implementador), definidas
-  en `comun/etapas.yaml`. El avance a la etapa siguiente lo decide el evaluador humano
-  según el smoke-check del protocolo, no el orquestador.
+- **Una invocación por etapa** (rol `orquestador`), definida en `comun/etapas.yaml`
+  (ADR-027; hasta piloto-01 eran tres: implementador → revisor → implementador). Adentro,
+  el agente reparte la etapa en alcances y por cada uno lanza implementador → revisor →
+  pase correctivo como subagentes, con no más de 3 en simultáneo. El avance a la etapa
+  siguiente lo decide el operador según el smoke-check del protocolo, no el orquestador.
 - **Todo corre en contenedores** (ADR-015): el orquestador corre en el host, pero la
   invocación al CLI va envuelta en `docker run`. La envoltura la arma
   `comun/contenedor.py` **una sola vez para las dos familias**, así que montajes, red,
@@ -227,30 +230,37 @@ Con suscripciones, el tope vinculante son los **rate limits** de cada proveedor 
 
 ## Roles y handoff
 
-`comun/etapas.yaml` define los dos roles y la secuencia, idénticas para las 3 etapas y
-las 4 celdas:
+`comun/etapas.yaml` define un solo rol de sesión y una secuencia de un paso, idénticos
+para las 3 etapas y las 4 celdas (ADR-027):
 
 | Paso | Rol | Entrada | Salida |
 |---|---|---|---|
-| 1 | implementador | prompt de etapa + spec | código en el repo satélite |
-| 2 | revisor | prompt de etapa + estado del repo | `.pipeline/revision-<etapa>.md` |
-| 3 | implementador | prompt de etapa + puntero a la revisión | código corregido |
+| 1 | orquestador | prompt de etapa + spec | código en el repo satélite, `.pipeline/revisiones/<etapa>/<alcance>.md` por alcance y el índice `.pipeline/revision-<etapa>.md` |
+
+El orquestador no implementa ni revisa: divide la etapa en alcances y por cada uno lanza
+tres subagentes, implementador → revisor (mismo alcance) → implementador correctivo si la
+revisión trajo puntos, con no más de 3 subagentes en simultáneo. Las reglas de cada
+subagente son dos bloques dentro de `roles/orquestador.md` que el agente copia textuales
+en cada consigna, porque un subagente no ve el prompt de sistema de la sesión. Commitea
+después de cada subagente, nombrando alcance y paso: esa historia es la evidencia del
+estado del repo al momento de cada revisión. Hasta piloto-01 (ADR-009 D4 / ADR-010 D1)
+eran tres sesiones por etapa; el cambio está medido en `runs/piloto-01/`: el revisor y el
+pase correctivo costaron más que la implementación inicial y los subagentes casi la mitad
+del total.
 
 El prompt de rol se compone con el de sistema (`nucleo.sistema_compuesto`) y se inyecta
-por el mecanismo de cada CLI; el prompt de etapa va como mensaje del usuario. Los roles
-**instruyen delegar en subagentes** el trabajo independiente y acotado (ADR-010,
-Decisión 1), con texto vendor-neutral y byte-idéntico entre celdas: la delegación la
-ejecuta cada CLI con su maquinaria nativa, el orquestador no llama `Task` ni
-`spawn_agent`.
+por el mecanismo de cada CLI; el prompt de etapa va como mensaje del usuario. El texto es
+vendor-neutral y byte-idéntico entre celdas: la delegación la ejecuta cada CLI con su
+maquinaria nativa, el orquestador de Python no llama `Task` ni `spawn_agent`.
 
 El handoff son archivos bajo `.pipeline/` del repo satélite, pasados **por puntero**
-(ruta) y no pegando su contenido. El directorio lo crea `nucleo.ejecutar_paso` antes de
-cada paso que declara salida —idéntico en las 4 celdas—, así que el agente no tiene que
-crearlo ni el resultado depende de que se le ocurra hacerlo. No se usan archivos de carga automática
-(`AGENTS.md`, `CLAUDE.md`): Codex carga `AGENTS.md` del workspace y Claude Code no, lo
-que inyectaría contexto de forma asimétrica. Si el paso 2 no dejó su archivo, el paso 3
-lo registra como `handoff_faltante` y sigue: el orquestador no interpreta la salida del
-modelo.
+(ruta) y no pegando su contenido. Los directorios (`.pipeline/` y
+`.pipeline/revisiones/<etapa>/`) los crea `nucleo.ejecutar_paso` antes de la invocación,
+idénticos en las 4 celdas. No se usan archivos de carga automática (`AGENTS.md`,
+`CLAUDE.md`): Codex carga `AGENTS.md` del workspace y Claude Code no, lo que inyectaría
+contexto de forma asimétrica. Si una etapa se corta y se relanza (`--desde-paso 1`), el
+orquestador encuentra los commits y las revisiones ya hechas y sigue desde ahí: el prompt
+lo prevé.
 
 ## El conmutador RAG
 
@@ -269,22 +279,24 @@ Cada consulta queda registrada con su celda, etapa, rol y número de paso en el 
 
 ## Qué garantiza `verificar_paridad.py`
 
-Corre **117 chequeos** y sale con código ≠ 0 si falla cualquiera:
+Corre **146 chequeos** (al 2026-09-08) y sale con código ≠ 0 si falla cualquiera:
 
 1. Las 4 configs oficiales tienen exactamente los campos
    `{celda, harness, modelo, effort, rag, etapas}` y **sólo difieren** en los factores
    (`celda`, `harness`, `modelo`, `rag`).
 2. Los pares (harness, modelo) son exactamente los de ADR-009 Decisión 3
-   (`a`/`claude-opus-5`, `b`/`gpt-5.6-sol`), el `effort` es `xhigh` en las 4 y cada
-   harness tiene una celda con RAG y una sin.
-3. Las 4 configs resuelven al **mismo** `etapas.yaml`, cuya secuencia de roles es
-   implementador → revisor → implementador, y los 6 prompts que referencia (sistema,
-   3 etapas, 2 roles) existen y no están vacíos.
+   (`a`/`claude-opus-5`, `b`/`gpt-5.6-sol`), el `effort` es `medium` en las 4 (ADR-027)
+   y cada harness tiene una celda con RAG y una sin.
+3. Las 4 configs resuelven al **mismo** `etapas.yaml`, cuya secuencia es un único paso
+   `orquestador` por etapa, y los 5 prompts que referencia (sistema, 3 etapas, 1 rol)
+   existen y no están vacíos.
 4. Los prompts que el CLI recibiría —sistema, etapa y rol, ya compuestos por el mismo
    código que usan los orquestadores— son **byte-idénticos** entre las 4 celdas en las
    3 etapas.
-5. Los prompts de rol traen la instrucción de delegación de ADR-010, y ningún prompt
-   nombra herramientas o productos de un proveedor ni menciona el RAG.
+5. El prompt del orquestador trae la secuencia por alcance, el tope de 3 subagentes en
+   simultáneo y los dos bloques de consigna con la instrucción condicional de la
+   herramienta de estándares (ADR-027 / ADR-025), y ningún prompt nombra herramientas o
+   productos de un proveedor ni menciona el RAG.
 6. El RAG es un único servidor MCP con la misma config y el mismo comando en las dos
    familias, y ni ese comando ni el bucle de ejecución de los pasos se reimplementan
    en un orquestador (ninguno de los dos contiene un `Popen` propio); las celdas sin
@@ -335,10 +347,10 @@ Del lado del pipeline son tres archivos y ningún cambio de código:
 - `comun/prompts/prepiloto/etapa-{1-backend,2-web,3-mobile}.md` — mismo formato que los
   oficiales, con un bloque de alcance que enumera las HU a implementar.
 
-El prompt de sistema, los prompts de rol, la secuencia implementador → revisor →
-implementador, los criterios de avance y la config del RAG son **los mismos archivos** que
-usan las celdas oficiales. `verificar_paridad.py` sigue mirando sólo las 4 oficiales: la
-pre-piloto no entra a la paridad y no la altera (117 chequeos, exit 0).
+El prompt de sistema, el prompt de rol, la secuencia por etapa, los criterios de avance y
+la config del RAG son **los mismos archivos** que usan las celdas oficiales.
+`verificar_paridad.py` sigue mirando sólo las 4 oficiales: la pre-piloto no entra a la
+paridad y no la altera.
 
 ### El repo satélite
 

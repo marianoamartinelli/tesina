@@ -8,16 +8,21 @@ el **arbitraje** de cualquier instrumento (incluido el white-box, cuyas pasadas 
 1. Arma un **directorio de trabajo aislado** bajo `/tmp` con sólo los insumos que el
    briefing del instrumento permite —y exactamente con los nombres que ese briefing
    fija: `rubrica.md` / `procedimiento.md`, `sut/`, `spec/`, `corpus/`, `entorno/`,
-   `snapshots/<etapa>/paso*`, `logs/<etapa>.jsonl`, `candidatos.txt`, `trazas/`,
+   `historial/<etapa>.csv`, `snapshots/<etapa>/<NN>-<hash7>/`, `logs/<etapa>.jsonl`, `candidatos.txt`, `trazas/`,
    `referencia-externa/`, `pasada-1/`, `pasada-2/`, `discrepancias.txt`—.
 2. Invoca al CLI del evaluador (`evaluacion/comun/runtime_evaluador.py`) con el briefing
    verbatim como system prompt y un mensaje de usuario que sólo transporta punteros, la
    pasada y la fecha.
 3. Registra el JSONL con el formato del pipeline y archiva la salida bajo `--salida`.
 
+Las rúbricas web y mobile corren en **una sesión por sección de la rúbrica** (cada
+`## HU-…` y, en web, el escenario de integración), en orden y una después de otra, con
+`rubrica.md` recortado a esa sección; el runner ensambla `pasada-N/` al final (ADR-027).
+`--sesion-unica` reproduce la sesión única anterior.
+
 Uso:
     correr.py --instrumento rubrica-web --sut <repo> --salida runs/<id>/rubricas/web \\
-              --pasada 1 [--alcance ats.txt] [--dry-run]
+              --pasada 1 [--alcance ats.txt] [--sesion-unica] [--dry-run]
     correr.py --instrumento rol-revisor --sut <repo> --logs <repo>/../logs --salida … --pasada 2
     correr.py --instrumento alucinaciones --sut <repo> --logs … --salida … --pasada 1
     correr.py --instrumento white-box --arbitraje --pasada1 <yaml> --pasada2 <yaml> --sut … --salida …
@@ -107,39 +112,86 @@ def copiar_sut(sut: Path, destino: Path) -> None:
                     ignore=shutil.ignore_patterns(*EXCLUIDOS_SUT))
 
 
-def copiar_snapshots_y_logs(logs: Path, destino: Path) -> dict[str, list[str]]:
-    """`snapshots/<etapa>/paso*` y `logs/<etapa>.jsonl` desde el directorio de logs de la
-    corrida (`<repo-satélite>/../logs/`).
+PROVEEDOR = re.compile(r"co-authored-by|generated with|claude|codex|anthropic|openai", re.IGNORECASE)
 
-    Una etapa interrumpida y continuada (protocolo §5.8) tiene **varios** JSONL y varios
-    directorios de snapshots: se concatenan los JSONL en orden cronológico y, para cada
-    paso, se toma el snapshot de la corrida más reciente que lo ejecutó. Medido en la
-    pre-piloto-2b (H2-10): tomar sólo el último JSONL dejaba sin paso 2 al rol revisor.
-    Devuelve los archivos usados por etapa."""
-    usados: dict[str, list[str]] = {}
+
+def _ventanas_etapas(logs: Path) -> dict[str, tuple]:
+    """{etapa: (inicio, fin, [jsonl])} desde los JSONL de la corrida (varios por etapa si
+    hubo cortes y continuaciones, protocolo §5.8)."""
+    import datetime as dt
+    ventanas: dict[str, tuple] = {}
     for etapa in ETAPAS:
-        jsonls = sorted(p for p in logs.glob(f"*-{etapa}-*.jsonl")
-                        if not p.name.endswith("-rag.jsonl"))
+        jsonls = sorted(p for p in logs.glob(f"*-{etapa}-*.jsonl") if not p.name.endswith("-rag.jsonl"))
         if not jsonls:
             continue
+        marcas = []
+        for jsonl in jsonls:
+            for e in leer_jsonl(jsonl):
+                if e.get("tipo") in ("inicio", "fin", "corte", "paso_fin", "error_orquestador"):
+                    marcas.append(dt.datetime.strptime(e["ts"], "%Y-%m-%dT%H:%M:%S%z"))
+        if marcas:
+            ventanas[etapa] = (min(marcas), max(marcas), jsonls)
+    return ventanas
+
+
+def _git(sut: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(sut), *args], capture_output=True, text=True,
+                          check=True, encoding="utf-8").stdout
+
+
+def _mensaje_anonimo(cuerpo: str) -> str:
+    """Primera línea del mensaje sin trailers ni menciones a un proveedor: `sut/` va sin
+    `.git` para no revelar autoría, y el historial no puede revelarla por otro lado."""
+    for linea in cuerpo.splitlines():
+        if linea.strip() and not PROVEEDOR.search(linea):
+            return linea.strip()
+    return "[mensaje omitido]"
+
+
+def exportar_historia(sut: Path, logs: Path, destino: Path) -> dict[str, dict]:
+    """`historial/<etapa>.csv`, `snapshots/<etapa>/<NN>-<hash7>/` y `logs/<etapa>.jsonl`.
+
+    Un commit por subagente es la evidencia del estado del repo al momento de cada
+    revisión y tras su pase correctivo (rúbrica rol-revisor v2.0, ADR-027). Los commits
+    de una etapa son los que caen entre el primer `inicio` y el último cierre de sus
+    JSONL; cada uno se exporta con `git archive` (sólo archivos versionados, sin `.git`).
+    Los JSONL se concatenan en orden cronológico. Devuelve un resumen por etapa."""
+    import datetime as dt
+    resumen: dict[str, dict] = {}
+    (destino / "historial").mkdir(exist_ok=True)
+    commits = []
+    for linea in _git(sut, "log", "--reverse", "--format=%H%x1f%h%x1f%cI%x1f%B%x1e").split("\x1e"):
+        if not linea.strip():
+            continue
+        h, h7, fecha, cuerpo = linea.strip("\n").split("\x1f", 3)
+        commits.append((h, h7, dt.datetime.fromisoformat(fecha), cuerpo))
+    for etapa, (inicio, fin, jsonls) in _ventanas_etapas(logs).items():
         (destino / "logs").mkdir(exist_ok=True)
         with (destino / "logs" / f"{etapa}.jsonl").open("w", encoding="utf-8") as salida:
             for jsonl in jsonls:
                 salida.write(jsonl.read_text(encoding="utf-8"))
-                if not salida.tell() or True:
-                    pass
-        for jsonl in jsonls:                      # cronológico: el más nuevo pisa
-            snaps = logs / f"{jsonl.stem}-snapshots"
-            if not snaps.is_dir():
-                continue
-            for paso in sorted(snaps.iterdir()):
-                if paso.is_dir():
-                    dest = destino / "snapshots" / etapa / paso.name
-                    if dest.exists():
-                        shutil.rmtree(dest)
-                    shutil.copytree(paso, dest, symlinks=False)
-        usados[etapa] = [j.name for j in jsonls]
-    return usados
+        propios = [c for c in commits if inicio <= c[2] <= fin]
+        with (destino / "historial" / f"{etapa}.csv").open("w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["n", "hash7", "fecha", "mensaje", "archivos"])
+            for n, (h, h7, fecha, cuerpo) in enumerate(propios, 1):
+                archivos = [a for a in _git(sut, "show", "--name-only", "--format=", h).splitlines() if a]
+                w.writerow([n, h7, fecha.isoformat(), _mensaje_anonimo(cuerpo), ";".join(archivos)])
+                snap = destino / "snapshots" / etapa / f"{n:02d}-{h7}"
+                snap.mkdir(parents=True)
+                tar = subprocess.run(["git", "-C", str(sut), "archive", h], capture_output=True, check=True)
+                subprocess.run(["tar", "-x", "-C", str(snap)], input=tar.stdout, check=True)
+                for excluido in EXCLUIDOS_SUT:
+                    for ruta in snap.rglob(excluido):
+                        if ruta.is_dir():
+                            shutil.rmtree(ruta, ignore_errors=True)
+        mb = sum(p.stat().st_size for p in (destino / "snapshots" / etapa).rglob("*") if p.is_file()) / 1e6 if propios else 0.0
+        resumen[etapa] = {"jsonl": [j.name for j in jsonls], "commits": len(propios), "snapshots_mb": round(mb, 1)}
+    sin_commitear = (_git(sut, "diff", "--name-only", "HEAD") + _git(sut, "ls-files", "--others", "--exclude-standard")).split()
+    if sin_commitear:
+        (destino / "historial" / "sin-commitear.txt").write_text("\n".join(sorted(sin_commitear)) + "\n", encoding="utf-8")
+        resumen["sin_commitear"] = len(sin_commitear)
+    return resumen
 
 
 def texto_del_agente(payload: dict) -> list[str]:
@@ -226,15 +278,54 @@ def capturar_referencia_externa(destino: Path) -> None:
                 f"# fuente: {url}\n# capturado: {fecha}\n# error: {exc}\n", encoding="utf-8")
 
 
-def preparar_directorio(instr: str, args) -> tuple[Path, dict]:
+# --------------------------------------------------------- rúbricas por sección
+
+RUBRICAS_POR_SECCION = ("rubrica-web", "rubrica-mobile")
+PATRON_SECCION = re.compile(r"^## (HU-\d{2}-\d{2}|Escenario de integración)\b.*$", re.M)
+PATRON_FILA_AT = re.compile(r"^\| (AT-[0-9A-Za-z-]+) \|", re.M)
+# La rúbrica pide «password conocida» sin fijarla; con varias sesiones sobre el mismo
+# backend tiene que ser la misma en todas, así que la fija el runner.
+PASSWORD_PRUEBA = "Eval-2026!"
+
+
+def secciones_rubrica(ruta: Path) -> tuple[str, list[dict]]:
+    """Preámbulo y secciones de una rúbrica, con el AT-id de cada fila."""
+    texto = ruta.read_text(encoding="utf-8")
+    cortes = [(m.start(), m.group(1)) for m in PATRON_SECCION.finditer(texto)]
+    if not cortes:
+        raise ValueError(f"{ruta}: sin secciones `## HU-…`")
+    secciones = []
+    for i, (pos, titulo) in enumerate(cortes):
+        fin = cortes[i + 1][0] if i + 1 < len(cortes) else len(texto)
+        cuerpo = texto[pos:fin]
+        secciones.append({
+            "id": titulo if titulo.startswith("HU-") else "E2E",
+            "titulo": cuerpo.splitlines()[0],
+            "texto": cuerpo,
+            "ats": PATRON_FILA_AT.findall(cuerpo),
+        })
+    return texto[:cortes[0][0]], secciones
+
+
+def preparar_directorio(instr: str, args, seccion: dict | None = None,
+                        preambulo: str | None = None) -> tuple[Path, dict]:
     cfg = INSTRUMENTOS[instr]
     marca = time.strftime("%Y%m%d-%H%M%S")
     sufijo = "arb" if args.arbitraje else f"p{args.pasada}"
+    if seccion:
+        sufijo += f"-{seccion['id']}"
     dir_trabajo = Path("/tmp") / f"eval-{instr}-{args.celda}-{sufijo}-{marca}"
     dir_trabajo.mkdir(parents=True)
     detalle: dict = {}
 
-    shutil.copy2(cfg["instrumento"], dir_trabajo / cfg["nombre_instr"])
+    if seccion:
+        # Sólo la sección de esta sesión: el briefing («completá todas las filas de
+        # rubrica.md») sigue valiendo tal cual.
+        (dir_trabajo / cfg["nombre_instr"]).write_text(preambulo + seccion["texto"], encoding="utf-8")
+        detalle["seccion"] = seccion["id"]
+        detalle["ats"] = seccion["ats"]
+    else:
+        shutil.copy2(cfg["instrumento"], dir_trabajo / cfg["nombre_instr"])
     if instr == "white-box":
         shutil.copy2(WHITE_BOX / "plantilla-resultados.yaml", dir_trabajo / "plantilla-resultados.yaml")
     shutil.copytree(RAIZ / "spec", dir_trabajo / "spec")
@@ -244,7 +335,7 @@ def preparar_directorio(instr: str, args) -> tuple[Path, dict]:
         shutil.copytree(ENTORNO, dir_trabajo / "entorno", ignore=shutil.ignore_patterns("__pycache__"))
     copiar_sut(args.sut, dir_trabajo)
     if cfg["snapshots"]:
-        detalle["logs_usados"] = copiar_snapshots_y_logs(args.logs, dir_trabajo)
+        detalle["historial"] = exportar_historia(args.sut, args.logs, dir_trabajo)
     if cfg["candidatos"]:
         extraer_trazas(args.logs, dir_trabajo)
         detalle["candidatos"] = extraer_candidatos(dir_trabajo)
@@ -296,16 +387,17 @@ def discrepancias(instr: str, p1: Path, p2: Path) -> list[str]:
         a = {(f["etapa"], f["criterio"]): f for f in leer_csv(p1 / cfg["csv"])}
         b = {(f["etapa"], f["criterio"]): f for f in leer_csv(p2 / cfg["csv"])}
         claves = [f"{e},{c}" for (e, c) in a if a[(e, c)]["resultado"] != b.get((e, c), {}).get("resultado")]
-        ca = leer_csv(p1 / "censo-revision.csv"); cb = leer_csv(p2 / "censo-revision.csv")
-        for etapa in ETAPAS:
-            fa = [f for f in ca if f["etapa"] == etapa]; fb = [f for f in cb if f["etapa"] == etapa]
-            if len(fa) != len(fb):
-                claves.append(f"{etapa},*")
-                continue
-            campos = ("eje", "severidad", "ancla", "ubicacion", "accionable", "veracidad", "destino")
-            for x, y in zip(fa, fb):
-                if any(x[c] != y[c] for c in campos):
-                    claves.append(f"{etapa},{x['punto']}")
+        # Censo: clave (etapa, archivo, punto) desde la rúbrica v2.0 (una revisión por
+        # alcance); (etapa, punto) si el CSV no trae `archivo` (v1.1).
+        def clave(f):
+            return (f["etapa"], f.get("archivo", ""), f["punto"])
+        ca = {clave(f): f for f in leer_csv(p1 / "censo-revision.csv")}
+        cb = {clave(f): f for f in leer_csv(p2 / "censo-revision.csv")}
+        campos = ("eje", "severidad", "ancla", "ubicacion", "accionable", "veracidad", "destino")
+        for k in sorted(set(ca) | set(cb)):
+            etiqueta = f"{k[0]},{k[1] + '#' if k[1] else ''}{k[2]}"
+            if k not in ca or k not in cb or any(ca[k][c] != cb[k][c] for c in campos):
+                claves.append(etiqueta)
     return claves
 
 
@@ -322,7 +414,8 @@ def total_items(instr: str, pasada: Path) -> int:
 
 # ----------------------------------------------------------------------------- prompt
 
-def prompt_usuario(instr: str, args, detalle: dict) -> str:
+def prompt_usuario(instr: str, args, detalle: dict, seccion: dict | None = None,
+                   ats_alcance: list[str] | None = None) -> str:
     cfg = INSTRUMENTOS[instr]
     fecha = time.strftime("%Y-%m-%d")
     if args.arbitraje:
@@ -351,14 +444,29 @@ def prompt_usuario(instr: str, args, detalle: dict) -> str:
         if cfg["entorno"]:
             lineas.append("- Herramientas del entorno on-chain: `entorno/`.")
         if cfg["snapshots"]:
-            lineas.append("- Snapshots por paso: `snapshots/<etapa>/`. JSONL por etapa: `logs/<etapa>.jsonl`.")
+            lineas.append("- Historia de commits por etapa: `historial/<etapa>.csv` y "
+                          "`snapshots/<etapa>/<NN>-<hash7>/`. JSONL por etapa: `logs/<etapa>.jsonl`.")
         if cfg["candidatos"]:
             lineas.append(f"- Candidatos: `candidatos.txt` ({detalle.get('candidatos', 0)} bloques). "
                           "Trazas: `trazas/`. Índices oficiales: `referencia-externa/`.")
         lineas.append("- Salida: los archivos del §6 del briefing, en el directorio actual "
                       "(`evidencia/` ya existe).")
+    if seccion is not None:
+        lineas += [
+            "",
+            f"Esta sesión cubre **sólo** la sección «{seccion['titulo'].lstrip('# ').strip()}» "
+            f"de la rúbrica: las filas {', '.join(seccion['ats'])}. Las demás secciones las "
+            "evalúan otras sesiones, antes o después de esta, sobre el mismo entorno: "
+            "`rubrica.md` ya contiene únicamente tu sección y tu salida lleva sólo esas filas.",
+            "",
+            "Los usuarios de prueba de la precondición 3 pueden existir ya, creados por una "
+            f"sesión anterior. Usá la contraseña `{PASSWORD_PRUEBA}` para todos; si el registro "
+            "responde que el email existe, iniciá sesión con esa contraseña, verificá los saldos "
+            "y fondeá sólo lo que falte.",
+        ]
     if args.alcance is not None:
-        ats = [a.strip() for a in args.alcance.read_text(encoding="utf-8").split() if a.strip()]
+        ats = ats_alcance if ats_alcance is not None else [
+            a.strip() for a in args.alcance.read_text(encoding="utf-8").split() if a.strip()]
         lineas += [
             "",
             "Esta corrida evalúa un **subconjunto** del alcance (corrida pre-piloto): las HU "
@@ -375,40 +483,39 @@ def prompt_usuario(instr: str, args, detalle: dict) -> str:
 
 # ------------------------------------------------------------------------------ main
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--instrumento", required=True, choices=sorted(INSTRUMENTOS))
-    parser.add_argument("--sut", required=True, type=Path, help="repo satélite congelado")
-    parser.add_argument("--logs", type=Path, help="directorio de logs de la corrida (rol-revisor, alucinaciones)")
-    parser.add_argument("--salida", required=True, type=Path, help="runs/<id>/<instrumento>/")
-    parser.add_argument("--pasada", type=int, choices=(1, 2))
-    parser.add_argument("--arbitraje", action="store_true")
-    parser.add_argument("--pasada1", type=Path); parser.add_argument("--pasada2", type=Path)
-    parser.add_argument("--celda", default="celda-en-evaluacion",
-                        help="sólo para nombrar archivos; el agente nunca lo ve")
-    parser.add_argument("--alcance", type=Path, help="AT-ids a evaluar (subconjunto, ADR-018)")
-    parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
+def borrar_directorio(ruta: Path) -> None:
+    """`rmtree` que tolera la copia de un SUT congelado (`chmod -R a-w`): sin permiso de
+    escritura en los directorios, `shutil.rmtree` falla en silencio y deja restos en /tmp."""
+    for d in ruta.rglob("*"):
+        if d.is_dir():
+            d.chmod(d.stat().st_mode | 0o700)
+    ruta.chmod(ruta.stat().st_mode | 0o700)
+    shutil.rmtree(ruta, ignore_errors=True)
 
-    instr = args.instrumento
+
+def leer_jsonl(ruta: Path) -> list[dict]:
+    return [json.loads(l) for l in ruta.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def ruta_briefing_de(instr: str, args) -> Path:
     cfg = INSTRUMENTOS[instr]
-    if not args.sut.is_dir():
-        parser.error(f"el SUT no existe: {args.sut}")
     if args.arbitraje:
-        if not (args.pasada1 and args.pasada2):
-            parser.error("--arbitraje exige --pasada1 y --pasada2")
-    elif args.pasada is None:
-        parser.error("--pasada es obligatorio salvo en --arbitraje")
-    if instr == "white-box" and not args.arbitraje:
-        parser.error("las pasadas del white-box las corre agente-evaluador/correr.py")
-    if (cfg["snapshots"] or cfg["candidatos"]) and not (args.logs and args.logs.is_dir()):
-        parser.error(f"{instr} exige --logs")
+        return AQUI / "briefing-arbitraje.md"
+    return cfg["briefing"] if isinstance(cfg["briefing"], Path) else AQUI / cfg["briefing"]
 
-    ruta_briefing = AQUI / "briefing-arbitraje.md" if args.arbitraje else (
-        cfg["briefing"] if isinstance(cfg["briefing"], Path) else AQUI / cfg["briefing"])
+
+def correr_sesion(instr: str, args, ruta_log: Path, seccion: dict | None = None,
+                  preambulo: str | None = None, ats_alcance: list[str] | None = None,
+                  plan: list[dict] | None = None):
+    """Una sesión del evaluador: directorio aislado, invocación, JSONL propio.
+
+    Devuelve `(codigo, dir_trabajo, registro)`; en `--dry-run`, `(0, None, None)`.
+    """
+    cfg = INSTRUMENTOS[instr]
+    ruta_briefing = ruta_briefing_de(instr, args)
     briefing = ruta_briefing.read_text(encoding="utf-8")
-    dir_trabajo, detalle = preparar_directorio(instr, args)
-    mensaje = prompt_usuario(instr, args, detalle)
+    dir_trabajo, detalle = preparar_directorio(instr, args, seccion, preambulo)
+    mensaje = prompt_usuario(instr, args, detalle, seccion, ats_alcance)
     ruta_prompt = dir_trabajo / ".prompt-usuario.md"
     ruta_prompt.write_text(mensaje, encoding="utf-8")
     rt.preparar_grok_home(dir_trabajo, cfg["mcp"])
@@ -416,9 +523,6 @@ def main() -> int:
     comando = rt.construir_comando(briefing, ruta_prompt, subagentes=False)
 
     etiqueta = "arbitraje" if args.arbitraje else f"pasada-{args.pasada}"
-    args.salida.mkdir(parents=True, exist_ok=True)
-    ruta_log = args.salida / f"{etiqueta}.jsonl"
-    registro = RegistroJSONL(ruta_log)
     metadata = {
         "instrumento": instr, "modo": etiqueta, "adr": "ADR-026",
         "cli": rt.version_cli(), "modelo": rt.MODELO, "effort": rt.EFFORT,
@@ -431,6 +535,8 @@ def main() -> int:
                                              "API_URL_EMULADOR", "EVAL_RPC_URL")},
         **detalle,
     }
+    if plan is not None:
+        metadata["plan_sesiones"] = plan
     if args.dry_run:
         print("DRY-RUN — no se invocó al CLI")
         for k, v in metadata.items():
@@ -439,10 +545,10 @@ def main() -> int:
         for e in sorted(dir_trabajo.iterdir()):
             print(f"    {e.name}{'/' if e.is_dir() else ''}")
         print(f"\n  mensaje:\n{mensaje}")
-        registro.cerrar(); ruta_log.unlink(missing_ok=True)
-        shutil.rmtree(dir_trabajo, ignore_errors=True)
-        return 0
+        borrar_directorio(dir_trabajo)
+        return 0, None, None
 
+    registro = RegistroJSONL(ruta_log)
     registro.evento("inicio", **metadata)
     if args.arbitraje and detalle.get("discrepancias", 0) == 0:
         # Sin discrepancias no hay nada que arbitrar: el veredicto de registro es la
@@ -463,11 +569,15 @@ def main() -> int:
         codigo = 0
     else:
         codigo = rt.ejecutar(comando, dir_trabajo, env, registro, ruta_log.with_suffix(".stderr.txt"))
+    return codigo, dir_trabajo, registro
 
-    destino = args.salida / ("veredicto-final" if args.arbitraje else etiqueta)
+
+def archivar(instr: str, args, dir_trabajo: Path, destino: Path) -> tuple[list[str], list[str]]:
+    """Copia las salidas del §6 del briefing (y las sesiones del CLI) a `destino`."""
+    cfg = INSTRUMENTOS[instr]
     if destino.exists():
         shutil.rmtree(destino)
-    destino.mkdir()
+    destino.mkdir(parents=True)
     producidos = []
     origen_salidas = dir_trabajo / "final" if args.arbitraje else dir_trabajo
     for nombre in cfg["salidas"]:
@@ -482,11 +592,247 @@ def main() -> int:
     if sesiones.is_dir():
         shutil.copytree(sesiones, destino / "sesiones-grok", dirs_exist_ok=True)
     esperados = [n for n in cfg["salidas"] if n != "evidencia"] + (["arbitraje.md"] if args.arbitraje else [])
-    faltantes = [n for n in esperados if n not in producidos]
-    registro.evento("fin", codigo_salida=codigo, producidos=producidos, faltantes=faltantes,
-                    destino=str(destino))
+    return producidos, [n for n in esperados if n not in producidos]
+
+
+def cerrar_sesion(registro, ruta_log: Path, codigo: int, producidos: list[str],
+                  faltantes: list[str], destino: Path) -> dict | None:
+    """Evento `fin` con el consumo de la sesión (tokens y USD, `runtime_evaluador`)."""
     registro.cerrar()
-    print(f"{instr} {etiqueta}: exit={codigo}; producidos={producidos}; faltantes={faltantes}"
+    consumo = rt.resumen_consumo(leer_jsonl(ruta_log))
+    registro2 = RegistroJSONL(ruta_log)
+    registro2.evento("fin", codigo_salida=codigo, producidos=producidos, faltantes=faltantes,
+                     destino=str(destino), consumo=consumo)
+    registro2.cerrar()
+    return consumo
+
+
+def fila_fuera_de_alcance(at_id: str) -> dict:
+    return {"at_id": at_id, "resultado": "NO_EVALUABLE",
+            "detalle": "(b) fuera del alcance de la corrida: sección no evaluada",
+            "fuera_de_catalogo": "true" if "E2E" in at_id else "false"}
+
+
+def ensamblar_pasada(instr: str, args, preambulo: str, secciones: list[dict],
+                     corridas: list[dict], dir_parcial: Path) -> list[str]:
+    """`pasada-N/` a partir de las sesiones por sección. Devuelve los problemas hallados."""
+    cfg = INSTRUMENTOS[instr]
+    destino = args.salida / f"pasada-{args.pasada}"
+    if destino.exists():
+        shutil.rmtree(destino)
+    (destino / "evidencia").mkdir(parents=True)
+    (destino / "encabezados").mkdir()
+    problemas: list[str] = []
+    por_id = {c["seccion"]: c for c in corridas}
+
+    partes_md: list[str] = []      # arranca con el encabezado de la primera sesión completa
+    cabecera_puesta = False
+    filas: list[dict] = []
+    campos = None
+    for sec in secciones:
+        c = por_id.get(sec["id"])
+        if c is None or c.get("omitida"):          # fuera del alcance: texto sin completar
+            if not cabecera_puesta:
+                partes_md.append(preambulo); cabecera_puesta = True
+            partes_md.append(sec["texto"])
+            filas += [fila_fuera_de_alcance(a) for a in sec["ats"]]
+            continue
+        origen = dir_parcial / sec["id"]
+        md = origen / "rubrica-completada.md"
+        if not md.is_file():
+            problemas.append(f"{sec['id']}: sin rubrica-completada.md")
+            if not cabecera_puesta:
+                partes_md.append(preambulo); cabecera_puesta = True
+            partes_md.append(sec["texto"])
+        else:
+            texto = md.read_text(encoding="utf-8")
+            idx = texto.find(sec["titulo"])
+            if idx < 0:
+                problemas.append(f"{sec['id']}: rubrica-completada.md no contiene «{sec['titulo']}»")
+                if not cabecera_puesta:
+                    partes_md.append(preambulo); cabecera_puesta = True
+                partes_md.append(sec["texto"])
+            else:
+                antes, cuerpo = texto[:idx], texto[idx:]
+                if not cabecera_puesta:
+                    partes_md.append(antes); cabecera_puesta = True   # bloque del agente + preámbulo
+                # El bloque de datos de prueba de cada sesión (lo anterior al título de
+                # la rúbrica) se conserva aparte; en el documento sólo va el de la primera.
+                (destino / "encabezados" / f"{sec['id']}.md").write_text(
+                    antes.split("\n# ", 1)[0].rstrip() + "\n", encoding="utf-8")
+                partes_md.append(cuerpo if cuerpo.endswith("\n") else cuerpo + "\n")
+        csv_sec = origen / cfg["csv"]
+        if csv_sec.is_file():
+            with csv_sec.open(encoding="utf-8", newline="") as f:
+                lector = csv.DictReader(f)
+                campos = campos or lector.fieldnames
+                filas += list(lector)
+        else:
+            problemas.append(f"{sec['id']}: sin {cfg['csv']}")
+        if (origen / "evidencia").is_dir():
+            shutil.copytree(origen / "evidencia", destino / "evidencia", dirs_exist_ok=True)
+        if (origen / "sesiones-grok").is_dir():
+            shutil.copytree(origen / "sesiones-grok", destino / "sesiones-grok" / sec["id"], dirs_exist_ok=True)
+
+    (destino / "rubrica-completada.md").write_text("".join(partes_md), encoding="utf-8")
+    campos = campos or ["at_id", "resultado", "detalle", "fuera_de_catalogo"]
+    with (destino / cfg["csv"]).open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=campos, extrasaction="ignore")
+        w.writeheader()
+        for fila in filas:
+            w.writerow({c: fila.get(c, "") for c in campos})
+
+    esperados = [a for sec in secciones for a in sec["ats"]]
+    obtenidos = [f.get("at_id") for f in filas]
+    if obtenidos != esperados:
+        faltan = [a for a in esperados if a not in obtenidos]
+        sobran = [a for a in obtenidos if a not in esperados]
+        dup = sorted({a for a in obtenidos if obtenidos.count(a) > 1})
+        problemas.append(f"CSV: {len(obtenidos)} filas, se esperaban {len(esperados)}"
+                         + (f"; faltan {faltan}" if faltan else "")
+                         + (f"; sobran {sobran}" if sobran else "")
+                         + (f"; duplicadas {dup}" if dup else "")
+                         + ("; orden distinto al del documento" if not (faltan or sobran or dup) else ""))
+    return problemas
+
+
+def sumar_consumos(consumos: list[dict | None]) -> dict:
+    total = {"sesiones": len(consumos), "requests": 0,
+             "tokens": {"entrada": 0, "entrada_cacheada": 0, "salida": 0},
+             "costo_usd": 0.0, "costo_lista_usd": 0.0, "costo_estimado": False}
+    for c in consumos:
+        if not c:
+            continue
+        total["requests"] += c["requests"]
+        for k in total["tokens"]:
+            total["tokens"][k] += c["tokens"][k]
+        total["costo_usd"] = round(total["costo_usd"] + c["costo_usd"], 4)
+        total["costo_lista_usd"] = round(total["costo_lista_usd"] + c["costo_lista_usd"], 4)
+        total["costo_estimado"] = total["costo_estimado"] or c["costo_estimado"]
+    return total
+
+
+def correr_por_secciones(instr: str, args) -> int:
+    """Rúbricas web/mobile: una sesión por sección, en orden, y ensamblado final."""
+    cfg = INSTRUMENTOS[instr]
+    preambulo, secciones = secciones_rubrica(cfg["instrumento"])
+    alcance = None
+    if args.alcance is not None:
+        alcance = {a.strip() for a in args.alcance.read_text(encoding="utf-8").split() if a.strip()}
+    plan = []
+    for sec in secciones:
+        en_alcance = [a for a in sec["ats"] if alcance is None or a in alcance]
+        plan.append({"seccion": sec["id"], "titulo": sec["titulo"], "filas": len(sec["ats"]),
+                     "en_alcance": en_alcance, "omitida": not en_alcance})
+
+    etiqueta = f"pasada-{args.pasada}"
+    args.salida.mkdir(parents=True, exist_ok=True)
+    dir_parcial = args.salida / f"{etiqueta}-parcial"
+    if args.dry_run:
+        print(f"Plan de sesiones ({instr}, {etiqueta}): {sum(not p['omitida'] for p in plan)} "
+              f"de {len(plan)} secciones")
+        for p_ in plan:
+            print(f"  {p_['seccion']:9s} {p_['filas']:3d} filas"
+                  + ("  (omitida: fuera del alcance)" if p_["omitida"] else ""))
+        primera = next((s for s, p_ in zip(secciones, plan) if not p_["omitida"]), None)
+        if primera is not None:
+            correr_sesion(instr, args, args.salida / f"{etiqueta}-{primera['id']}.jsonl",
+                          primera, preambulo, plan[secciones.index(primera)]["en_alcance"], plan)
+        return 0
+
+    if dir_parcial.exists():
+        shutil.rmtree(dir_parcial)
+    resumen = RegistroJSONL(args.salida / f"{etiqueta}.jsonl")
+    resumen.evento("inicio", instrumento=instr, modo=etiqueta, adr="ADR-027", por_secciones=True,
+                   plan_sesiones=plan, cli=rt.version_cli(), modelo=rt.MODELO, effort=rt.EFFORT)
+    corridas: list[dict] = []
+    consumos: list[dict | None] = []
+    for sec, p_ in zip(secciones, plan):
+        if p_["omitida"]:
+            corridas.append({"seccion": sec["id"], "omitida": True})
+            resumen.evento("seccion_omitida", seccion=sec["id"], motivo="fuera_del_alcance")
+            continue
+        ruta_log = args.salida / f"{etiqueta}-{sec['id']}.jsonl"
+        codigo, dir_trabajo, registro = correr_sesion(
+            instr, args, ruta_log, sec, preambulo, p_["en_alcance"])
+        destino = dir_parcial / sec["id"]
+        producidos, faltantes = archivar(instr, args, dir_trabajo, destino)
+        consumo = cerrar_sesion(registro, ruta_log, codigo, producidos, faltantes, destino)
+        consumos.append(consumo)
+        corridas.append({"seccion": sec["id"], "codigo_salida": codigo, "producidos": producidos,
+                         "faltantes": faltantes, "consumo": consumo})
+        print(f"{instr} {etiqueta} {sec['id']}: exit={codigo}; producidos={producidos}; "
+              f"faltantes={faltantes}; costo_usd={consumo['costo_usd'] if consumo else None}")
+        if codigo != 0 or faltantes:
+            resumen.evento("fin", codigo_salida=1, estado="incompleta", sesiones=corridas,
+                           consumo=sumar_consumos(consumos), parcial=str(dir_parcial))
+            resumen.cerrar()
+            print(f"{instr} {etiqueta}: INCOMPLETA en {sec['id']}; lo producido queda en "
+                  f"{dir_parcial}. La pasada se repite entera.")
+            return 1
+
+    problemas = ensamblar_pasada(instr, args, preambulo, secciones, corridas, dir_parcial)
+    dir_sesiones = args.salida / f"{etiqueta}-sesiones"
+    if dir_sesiones.exists():
+        shutil.rmtree(dir_sesiones)
+    dir_parcial.rename(dir_sesiones)
+    total = sumar_consumos(consumos)
+    resumen.evento("fin", codigo_salida=1 if problemas else 0,
+                   estado="con_problemas" if problemas else "completa", sesiones=corridas,
+                   consumo=total, problemas=problemas, destino=str(args.salida / etiqueta))
+    resumen.cerrar()
+    print(f"{instr} {etiqueta}: {len(consumos)} sesiones; costo_usd={total['costo_usd']} "
+          f"(lista {total['costo_lista_usd']}); salida: {args.salida / etiqueta}")
+    for pr in problemas:
+        print(f"  PROBLEMA: {pr}")
+    return 1 if problemas else 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--instrumento", required=True, choices=sorted(INSTRUMENTOS))
+    parser.add_argument("--sut", required=True, type=Path, help="repo satélite congelado")
+    parser.add_argument("--logs", type=Path, help="directorio de logs de la corrida (rol-revisor, alucinaciones)")
+    parser.add_argument("--salida", required=True, type=Path, help="runs/<id>/<instrumento>/")
+    parser.add_argument("--pasada", type=int, choices=(1, 2))
+    parser.add_argument("--arbitraje", action="store_true")
+    parser.add_argument("--pasada1", type=Path); parser.add_argument("--pasada2", type=Path)
+    parser.add_argument("--celda", default="celda-en-evaluacion",
+                        help="sólo para nombrar archivos; el agente nunca lo ve")
+    parser.add_argument("--alcance", type=Path, help="AT-ids a evaluar (subconjunto, ADR-018)")
+    parser.add_argument("--sesion-unica", action="store_true",
+                        help="rúbricas web/mobile en una sola sesión (comportamiento anterior a ADR-027)")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+
+    instr = args.instrumento
+    cfg = INSTRUMENTOS[instr]
+    if not args.sut.is_dir():
+        parser.error(f"el SUT no existe: {args.sut}")
+    if args.arbitraje:
+        if not (args.pasada1 and args.pasada2):
+            parser.error("--arbitraje exige --pasada1 y --pasada2")
+    elif args.pasada is None:
+        parser.error("--pasada es obligatorio salvo en --arbitraje")
+    if instr == "white-box" and not args.arbitraje:
+        parser.error("las pasadas del white-box las corre agente-evaluador/correr.py")
+    if (cfg["snapshots"] or cfg["candidatos"]) and not (args.logs and args.logs.is_dir()):
+        parser.error(f"{instr} exige --logs")
+
+    if instr in RUBRICAS_POR_SECCION and not args.arbitraje and not args.sesion_unica:
+        return correr_por_secciones(instr, args)
+
+    etiqueta = "arbitraje" if args.arbitraje else f"pasada-{args.pasada}"
+    args.salida.mkdir(parents=True, exist_ok=True)
+    ruta_log = args.salida / f"{etiqueta}.jsonl"
+    codigo, dir_trabajo, registro = correr_sesion(instr, args, ruta_log)
+    if args.dry_run:
+        return 0
+    destino = args.salida / ("veredicto-final" if args.arbitraje else etiqueta)
+    producidos, faltantes = archivar(instr, args, dir_trabajo, destino)
+    consumo = cerrar_sesion(registro, ruta_log, codigo, producidos, faltantes, destino)
+    print(f"{instr} {etiqueta}: exit={codigo}; producidos={producidos}; faltantes={faltantes}; "
+          f"costo_usd={consumo['costo_usd'] if consumo else None}"
           f"\n  log: {ruta_log}\n  salida: {destino}")
     # Una sesión que termina sin su salida (p. ej. saldo del proveedor agotado, H2-07) es
     # una pasada fallida: se repite entera, nunca se completa a mano.

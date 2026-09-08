@@ -18,7 +18,7 @@ autónoma por Claude Code; generación cerrada el 2026-09-08 a las 04:41.
 | `logs/` | JSONL de las 3 etapas (4 invocaciones) y del RAG, comprimidos |
 | `precio-gpt-5-6-sol.md` | tabla de precios de B (ítem 20) |
 
-## Estado: generación completa; evaluación incompleta
+## Estado: generación completa; evaluación incompleta y cerrada así (descartada el 2026-09-08)
 
 Las tres etapas completaron su secuencia con smoke de avance en verde y sin intervenciones
 de las categorías 1–8; un corte por el límite de 5 h de la suscripción en el revisor web
@@ -30,6 +30,8 @@ discrepancias), rol revisor (27 PASA / 9 FALLA, censo 81), alucinaciones (1 hech
 ocurrencias en 1 539 candidatos) y métricas estáticas (44 698 loc). Rúbricas web y mobile:
 pasada 1 hecha (77/0/2 y 80/0/14), **pasada 2 y arbitraje pendientes** — el pool de Grok se
 agotó a las 05:36 (H3-06) y, al relanzar tras la reposición, el token del host estaba vencido
-(H3-07). Se completan con `grok login` vigente sobre el mismo SUT congelado (contenedores
-`sut-p1`, `web-p1`, `metro-p1` y emulador según §6 del manifest). Resultados y concordancia
-se regeneran con `analisis/tablas.py`.
+(H3-07). No se completan: el tesista decidió el 2026-09-08 cerrar la corrida así y correr una celda
+nueva con el pipeline y el evaluador de ADR-027 (contenedores `sut-p1`, `web-p1` y
+`metro-p1` detenidos, no borrados; el SUT congelado sigue en su lugar). Resultados y concordancia
+se regeneran con `analisis/tablas.py`. Gasto del evaluador hasta acá (ADR-027): USD 26,60 nativos del CLI
+y 156,55 a precio de lista de la API; las rúbricas son el 73 %.
