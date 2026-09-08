@@ -43,3 +43,25 @@ descartable (protocolo §1) y es la primera con la **spec completa** y `effort x
   cerrada); si el tesista quiere republicarlos, el script los regenera. La regla debería
   pasar a `pipeline/README.md` §"Monitoreo de consumo" junto a H-11.
 - **Estado:** corregido en el script; §5 de pre-piloto-2a queda declarado como subconteo.
+
+## H3-03 — Comportamiento de `claude -p` ante el límite de 5 horas: no pausa, cierra con `is_error` y exit 1 (cierra el ítem 19c)
+
+- **Componente:** 1.5 (corte por exit ≠ 0 en A, ejercitado en real por primera vez) y
+  protocolo §5.8
+- **Observado:** etapa web, paso 2 (`revisor`), `piloto-01-web-20260907-232850.jsonl`.
+  Secuencia: `rate_limit_event` `allowed_warning` al 90 % (00:14), al 99 % (00:42),
+  `rejected` con `overageDisabledReason: out_of_credits` (00:44:26); a las 00:45:31 seis
+  `result` con `subtype: success` pero `is_error: true` y texto «You've hit your session
+  limit · resets 5am (UTC)» —uno del thread principal (64 turnos) y cinco de subagentes
+  (1 turno cada uno)—; código de salida 1. El orquestador tomó el snapshot y registró
+  `corte`; el handoff `revision-web.md` no existía. El CLI **no pausa ni reintenta**:
+  termina la sesión y la deja como fallida.
+- **Consumo compartido:** la ventana la agotaron el agente (backend 2 h 19 + web 77 min a
+  `xhigh`) **y la sesión del operador**, que corre sobre la misma suscripción. En las
+  pre-pilotos (`effort high`, universo reducido) la ventana nunca se llenó.
+- **Qué confirma:** la regla de §5.8 aplica tal cual (sesión fresca, `--desde-paso 2`,
+  INT-02); el ítem 19c de la checklist queda medido para A. `subtype: success` con
+  `is_error: true` es la combinación que identifica el corte en el stream; `tablas.py`
+  debe excluir esos `result` del costo (traen el acumulado hasta el corte, que sí se
+  gastó) — a decidir: se registran como consumo real de la sesión cortada.
+- **Estado:** medido; continuación en curso desde las 02:03.

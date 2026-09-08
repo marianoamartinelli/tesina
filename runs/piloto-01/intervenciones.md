@@ -34,3 +34,42 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   Contenedor eliminado; `git status` del repo sin residuos (sólo `.pipeline/`, que es el
   handoff).
 - **Referencias:** protocolo §4.1/§4.2; ADR-021.
+
+## INT-02 — Corte de la etapa web por límite de la suscripción de Claude (continuación §5.8)
+
+- **Timestamp:** 2026-09-08 00:45:32 (-03)
+- **Etapa/componente:** web / paso 2 (`revisor`)
+- **Categoría causa raíz:** no aplica — corte por rate limit del proveedor (protocolo §5.8:
+  disparador **D2**, intervención tipo **(d)**)
+- **Disparador:** a los 8 min del paso 2 (64 turnos del revisor, con subagentes abiertos)
+  el stream emitió `rate_limit_event` con `status: rejected`, `rateLimitType: five_hour`,
+  `overageDisabledReason: out_of_credits`, `resetsAt` 02:00 (-03); un minuto después seis
+  `result` con `is_error: true` y texto «You've hit your session limit · resets 5am (UTC)»
+  (el del thread principal con 64 turnos y cinco de subagentes con 1 turno); `claude -p`
+  salió con 1. El orquestador tomó el snapshot del paso 2 (229 archivos) y registró
+  `corte: codigo_salida_no_cero`. `.pipeline/revision-web.md` no llegó a escribirse. La
+  ventana venía al 90 % desde las 00:14 y al 99 % a las 00:42: la sesión del operador
+  (esta misma, Claude Code) y el agente comparten la suscripción. Ninguna corrección al
+  agente.
+- **Intervención:** re-invocar el orquestador con `--etapa web --desde-paso 2` a las
+  02:03 (-03), sobre el estado actual del repo satélite, sesión fresca y los mismos prompts
+  (el paso 1 queda registrado como `paso_omitido`).
+- **Resultado:** la continuación arrancó a las 02:03:35 con sesión fresca (`paso_omitido`
+  para el paso 1): revisor completo a las 02:24:04 (224 turnos, `revision-web.md` de
+  25 KB) y pase correctivo completo a las 02:49:44 (exit 0, evento `fin`). Etapa web
+  **completa** en dos invocaciones del orquestador; 1 corte por rate limit.
+- **Referencias:** protocolo §5.8; ADR-025 D3; checklist H6 ítem 19c (primer corte de A
+  medido); hallazgo H3-03.
+
+## INT-03 — Smoke check de avance de la etapa web
+
+- **Timestamp:** 2026-09-08 02:50 (-03)
+- **Etapa/componente:** web / procedimiento de avance de etapa
+- **Categoría causa raíz:** no aplica (procedimiento del protocolo §4.1, ADR-020/021)
+- **Disparador:** cierre de la etapa web (paso 3 exit 0, `fin` a las 02:49:44; 17 commits
+  del agente en la etapa, 44 en total).
+- **Intervención:** `npm run build` en `web/` dentro del contenedor `tesina/agente-a:piloto-01`
+  con el repo montado (el build de producción que documenta `web/README.md`).
+- **Resultado:** `✓ 90 modules transformed … ✓ built in 593ms`, exit 0. **Criterio de avance
+  cumplido.** Sin residuos en el repo (`dist/` ya existía y está ignorado).
+- **Referencias:** protocolo §4.1; ADR-020; ADR-021.
