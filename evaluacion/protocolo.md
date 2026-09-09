@@ -1,5 +1,11 @@
-# Protocolo experimental pre-registrado — v1.8
+# Protocolo experimental pre-registrado — v1.9
 
+- **v1.9 (2026-09-09, [ADR-028](../decisiones/ADR-028-evaluador-una-sola-pasada-por-instrumento.md)):**
+  el evaluador corre **una sola pasada** por instrumento y por celda; su salida es el
+  veredicto final. Sin pasada 2 ni arbitraje: la concordancia intra-evaluador deja de
+  medirse por celda y queda declarada como amenaza, con la medida de `piloto-02` como
+  única estimación. Cambian §3 pasos 6.3 y 6.4, §9 y §10. Los briefings no se editan.
+  Todo lo demás se conserva verbatim de la v1.8.
 - **v1.8 (2026-09-08, [ADR-027](../decisiones/ADR-027-revisor-como-subagente-effort-medium-y-evaluacion-por-sesiones.md)):**
   menos consumo por celda, con lo que midió `piloto-01`. Cambios: §2.3 la secuencia por
   etapa pasa a un solo rol de sesión, `orquestador`, que lanza implementador → revisor →
@@ -130,19 +136,20 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
       `runs/<id>/resultados-at.csv`, que lleva una fila por cada uno de los 521 ATs
       backend: los 465 con su resultado y los 56 como `no_automatizado`.
    3. Correr el **agente evaluador white-box** sobre los 56 ATs no automatizables
-      ([ADR-007](../decisiones/ADR-007-agente-evaluador-white-box.md); modelos y runtime
-      re-pinneados por ADR-010 Decisión 3): dos pasadas independientes, cada una validada
-      mecánicamente con `agente-evaluador/validar-resultados.py` **antes** del arbitraje.
-      Las discrepancias las arbitra una **tercera sesión del agente**
-      (`agente-instrumentos/correr.py --instrumento white-box --arbitraje`, briefing
-      `briefing-arbitraje.md`), que emite `veredicto-final.yaml`; se valida con el mismo
-      script (`--final`). Ningún humano firma veredictos (ADR-026).
+      ([ADR-007](../decisiones/ADR-007-agente-evaluador-white-box.md); runtime de
+      ADR-026): **una sola pasada** (ADR-028), cuya salida el runner archiva como
+      `veredicto-final.yaml` y se valida mecánicamente con
+      `agente-evaluador/validar-resultados.py --final`. Una salida inválida o incompleta
+      es una pasada fallida: se repite entera. Ningún humano firma veredictos (ADR-026).
+      (Hasta v1.8: dos pasadas independientes más arbitraje por una tercera sesión del
+      agente.)
    4. Correr las **rúbricas** web, mobile y del rol revisor con el agente tercero
-      (`agente-instrumentos/correr.py`, dos pasadas + arbitraje cada una) sobre copias por
+      (`agente-instrumentos/correr.py`, una sola pasada cada una, ADR-028) sobre copias por
       corrida, y las **alucinaciones de dominio** del mismo modo (§10, incluida la regla de
       orden dentro de una celda). Las rúbricas web y mobile corren en **una sesión por
       sección de la rúbrica, una después de otra** (ADR-027): cada sesión recibe el
-      briefing verbatim y sólo su sección, y el runner ensambla la pasada completa. Precondiciones del entorno: SUT y cliente web en
+      briefing verbatim y sólo su sección, y el runner ensambla la pasada completa en
+      `veredicto-final/`. Precondiciones del entorno: SUT y cliente web en
       contenedores con puerto publicado, emulador `tesina-eval` levantado con la app en
       Expo Go, `SUITE_CMD_REINICIO_SUT` exportado.
    5. Medir las **métricas estáticas** (`metricas-estaticas/medir.sh`) sobre el repo
@@ -475,6 +482,9 @@ imposible de implementar como está escrita, una contradicción real):
   historia de commits que el runner exporta (`historial/<etapa>.csv` y un snapshot por
   commit). Criterios y vocabulario del censo se conservan; el censo gana la columna
   `archivo`.
+  **v1.9 (ADR-028):** cada instrumento corre **una sola pasada** por celda y su salida es
+  el veredicto de registro. Los briefings y rúbricas no se editan; su mención al
+  arbitraje entre dos pasadas describe el archivado y queda reemplazada por ADR-028.
 - **Precondición de la rúbrica mobile:** el entorno de evaluación provee un **emulador
   Android** (AVD `tesina-eval`, Android 15 / API 35, `arm64-v8a`, en la máquina del
   evaluador), idéntico para las 4 celdas; el backend de la celda corre en su contenedor
@@ -491,11 +501,11 @@ imposible de implementar como está escrita, una contradicción real):
 | Intervenciones (INT-NN)                | `runs/<id>/intervenciones.md`       | En el momento             |
 | Cierre (timestamps, costo, tokens)     | `runs/<id>/manifest.yaml` §5        | Al cerrar la corrida      |
 | Suite black-box (465 ATs)              | `runs/<id>/resultados-at.csv`       | En H8                     |
-| Agente evaluador white-box (56 ATs)    | `runs/<id>/no-automatizables/pasada-1.yaml`, `pasada-2.yaml`, `veredicto-final.yaml`. El campo `duracion_min` que el agente declara **no es métrica** (lo escribe sin reloj; en la pre-piloto sobreestimó el tiempo de pared 8,5×–10,8×, H-19): el esfuerzo por pasada se mide con el tiempo de pared del runner, los turnos y los tokens de su JSONL, y el tope de 15 min por AT del briefing se lee como instrucción de comportamiento (ADR-025 Decisión 2) | En H8 |
-| Rúbricas de épicas 10–11 completadas   | `runs/<id>/rubricas/<web\|mobile>/pasada-1/`, `pasada-2/`, `veredicto-final/` (rúbrica completada + `resultados-rubricas-<web\|mobile>.csv` + `evidencia/`) y `arbitraje.md`; un JSONL por sesión de sección y las sesiones del agente al lado (ADR-026, ADR-027) | En H8    |
-| Rúbrica del rol `revisor` completada   | `runs/<id>/rubricas/rol-revisor/pasada-1/`, `pasada-2/`, `veredicto-final/` (rúbrica completada + `resultados-rubrica-revisor.csv` + `censo-revision.csv`) y `arbitraje.md`; el runner exporta por etapa la historia de commits del satélite (`historial/`, `snapshots/`) como evidencia (v2.0) | En H8 |
+| Agente evaluador white-box (56 ATs)    | `runs/<id>/no-automatizables/veredicto-final.yaml` y su `veredicto-final.jsonl` (una pasada, ADR-028; hasta `piloto-02`, `pasada-1.yaml` y `pasada-2.yaml`). El campo `duracion_min` que el agente declara **no es métrica** (lo escribe sin reloj; en la pre-piloto sobreestimó el tiempo de pared 8,5×–10,8×, H-19): el esfuerzo por pasada se mide con el tiempo de pared del runner, los turnos y los tokens de su JSONL, y el tope de 15 min por AT del briefing se lee como instrucción de comportamiento (ADR-025 Decisión 2) | En H8 |
+| Rúbricas de épicas 10–11 completadas   | `runs/<id>/rubricas/<web\|mobile>/veredicto-final/` (rúbrica completada + `resultados-rubricas-<web\|mobile>.csv` + `evidencia/`); un JSONL por sesión de sección y las sesiones del agente al lado (ADR-026, ADR-027, ADR-028; hasta `piloto-02`, `pasada-1/`, `pasada-2/` y `arbitraje.md`) | En H8    |
+| Rúbrica del rol `revisor` completada   | `runs/<id>/rubricas/rol-revisor/veredicto-final/` (rúbrica completada + `resultados-rubrica-revisor.csv` + `censo-revision.csv`) y `veredicto-final.jsonl` (una pasada, ADR-028); el runner exporta por etapa la historia de commits del satélite (`historial/`, `snapshots/`) como evidencia (v2.0) | En H8 |
 | Métricas estáticas                     | `runs/<id>/metricas-estaticas.csv`  | En H8                     |
-| Alucinaciones de dominio               | `runs/<id>/alucinaciones/pasada-1/`, `pasada-2/`, `veredicto-final/` (`alucinaciones.md` + `.csv`), `candidatos.txt` y `arbitraje.md` (ADR-026; reemplaza a la segunda pasada humana de `alucinaciones.md` §5) | En H8                     |
+| Alucinaciones de dominio               | `runs/<id>/alucinaciones/veredicto-final/` (`alucinaciones.md` + `.csv`) y `veredicto-final.jsonl`, cuyo evento `inicio` cuenta los candidatos (ADR-026; una pasada por ADR-028: la segunda pasada de `alucinaciones.md` §5 no se ejecuta) | En H8                     |
 | Resumen de métricas de evaluación      | `runs/<id>/metricas.md`             | En H8                     |
 | Narrativa y observaciones              | `journal/AAAA-MM-DD-<id>.md`        | Al cierre de cada sesión  |
 | Decisiones estructurales sobrevenidas  | ADR nuevo                           | Cuando ocurran            |

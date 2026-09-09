@@ -2,8 +2,9 @@
 """Runner del agente evaluador white-box (ADR-007; runtime por ADR-010 Decisión 3).
 
 Cierra el `PENDIENTE-ARRANQUE` del README de este directorio: fija los flags concretos
-de la invocación, el aislamiento de insumos y el registro del JSONL, para que las dos
-pasadas de cada celda se ejecuten **idénticas** y sean auditables.
+de la invocación, el aislamiento de insumos y el registro del JSONL, para que la pasada
+de cada celda se ejecute **idéntica** en las 4 celdas y sea auditable. Desde ADR-028 la
+pasada es única y su salida es el veredicto final (`veredicto-final.yaml`).
 
 Qué hace, en orden:
 
@@ -26,7 +27,10 @@ Uso:
     .venv/bin/python evaluacion/agente-evaluador/correr.py \\
         --sut /ruta/al/repo-satelite-congelado \\
         --salida runs/<id>/no-automatizables \\
-        --pasada 1 [--ats evaluacion/pre-piloto/ats-white-box.txt] [--dry-run]
+        [--ats evaluacion/pre-piloto/ats-white-box.txt] [--dry-run]
+
+Sin `--pasada` la pasada es única (ADR-028). `--pasada 1|2` conserva el esquema de dos
+pasadas + arbitraje sólo para reproducir pre-piloto-2, piloto-01 y piloto-02.
 
 `--ats` acota la evaluación a un subconjunto (pre-piloto, ADR-018): el agente igual
 emite los 56 items que la plantilla exige, con `NO_EVALUABLE` /
@@ -82,9 +86,19 @@ EXCLUIDOS_SUT = (".git", "node_modules", ".expo", "dist", "build",
                  ".venv", "__pycache__", ".pytest_cache", "*.egg-info")  # los cuatro últimos: SUT en Python (piloto-02b), H4-05
 
 
-def preparar_directorio(sut: Path, celda: str, pasada: int) -> Path:
+def borrar_directorio(ruta: Path) -> None:
+    """`rmtree` que tolera la copia de un SUT congelado (`chmod -R a-w`): sin permiso de
+    escritura en los directorios, `shutil.rmtree` falla en silencio y deja restos en /tmp."""
+    for d in ruta.rglob("*"):
+        if d.is_dir():
+            d.chmod(d.stat().st_mode | 0o700)
+    ruta.chmod(ruta.stat().st_mode | 0o700)
+    shutil.rmtree(ruta, ignore_errors=True)
+
+
+def preparar_directorio(sut: Path, celda: str, sufijo: str) -> Path:
     """Directorio de trabajo con los insumos permitidos, y nada más."""
-    destino = Path("/tmp") / f"eval-wb-{celda}-p{pasada}-{time.strftime('%Y%m%d-%H%M%S')}"
+    destino = Path("/tmp") / f"eval-wb-{celda}-{sufijo}-{time.strftime('%Y%m%d-%H%M%S')}"
     destino.mkdir(parents=True)
 
     for archivo in ("briefing.md", "rubrica-white-box.md", "plantilla-resultados.yaml"):
@@ -172,7 +186,10 @@ def main() -> int:
                         help="repo de la implementación evaluada (congelado)")
     parser.add_argument("--salida", required=True, type=Path,
                         help="directorio runs/<id>/no-automatizables/")
-    parser.add_argument("--pasada", required=True, type=int, choices=(1, 2))
+    parser.add_argument("--pasada", type=int, choices=(1, 2),
+                        help="SÓLO para reproducir pre-piloto-2 / piloto-01 / piloto-02 (dos "
+                             "pasadas + arbitraje, ADR-026); sin este flag la pasada es única "
+                             "y su salida es el veredicto final (ADR-028)")
     parser.add_argument("--celda", default="celda-en-evaluacion",
                         help="id de corrida SÓLO para nombrar archivos; el agente nunca "
                              "lo ve (briefing §3.4: la celda es anónima)")
@@ -189,8 +206,10 @@ def main() -> int:
     if not args.sut.is_dir():
         parser.error(f"el SUT no existe o no es un directorio: {args.sut}")
 
+    # Pasada única (ADR-028): la salida es `veredicto-final.yaml`; con `--pasada N`, `pasada-N.yaml`.
+    etiqueta = f"pasada-{args.pasada}" if args.pasada else "veredicto-final"
     briefing = (AQUI / "briefing.md").read_text(encoding="utf-8")
-    dir_trabajo = preparar_directorio(args.sut, args.celda, args.pasada)
+    dir_trabajo = preparar_directorio(args.sut, args.celda, f"p{args.pasada}" if args.pasada else "final")
     mensaje = prompt_usuario(dir_trabajo, args.ats)
     if args.runtime == "grok":
         ruta_prompt = dir_trabajo / ".prompt-usuario.md"
@@ -203,9 +222,11 @@ def main() -> int:
         env_proceso = None
         comando = construir_comando(dir_trabajo, briefing)
         modelo, effort, adr = MODELO, EFFORT, "ADR-007 (framework) / ADR-010 D3 (modelo y runtime)"
+    if args.pasada is None:
+        adr += " / ADR-028 (pasada única)"
 
     args.salida.mkdir(parents=True, exist_ok=True)
-    ruta_log = args.salida / f"pasada-{args.pasada}.jsonl"
+    ruta_log = args.salida / f"{etiqueta}.jsonl"
     registro = RegistroJSONL(ruta_log)
 
     metadata = {
@@ -215,7 +236,8 @@ def main() -> int:
         "cli": rt.version_cli() if args.runtime == "grok" else CLI,
         "modelo": modelo,
         "effort": effort,
-        "pasada": args.pasada,
+        "modo": etiqueta,
+        "pasada": args.pasada,   # None = pasada única (ADR-028)
         "sut": str(args.sut.resolve()),
         "dir_trabajo": str(dir_trabajo),
         "briefing": {"ruta": str(AQUI / "briefing.md"),
@@ -241,7 +263,7 @@ def main() -> int:
         print(f"\n  mensaje ({len(mensaje)} chars):\n{mensaje}")
         registro.cerrar()
         ruta_log.unlink(missing_ok=True)
-        shutil.rmtree(dir_trabajo, ignore_errors=True)
+        borrar_directorio(dir_trabajo)
         print(f"\n  (dry-run: se borró el directorio de trabajo)")
         return 0
 
@@ -251,7 +273,7 @@ def main() -> int:
         codigo = rt.ejecutar(comando, dir_trabajo, env_proceso, registro, ruta_stderr)
         sesiones = dir_trabajo / ".grok-home" / "sessions"
         if sesiones.is_dir():
-            shutil.copytree(sesiones, args.salida / f"pasada-{args.pasada}-sesiones-grok",
+            shutil.copytree(sesiones, args.salida / f"{etiqueta}-sesiones-grok",
                             dirs_exist_ok=True)
     with (ruta_stderr.open("a", encoding="utf-8") if args.runtime == "grok"
           else ruta_stderr.open("w", encoding="utf-8")) as archivo_stderr:
@@ -280,7 +302,7 @@ def main() -> int:
                 raise
 
     producido = dir_trabajo / NOMBRE_SALIDA
-    destino_yaml = args.salida / f"pasada-{args.pasada}.yaml"
+    destino_yaml = args.salida / f"{etiqueta}.yaml"
     if producido.is_file():
         shutil.copy2(producido, destino_yaml)
     registro.evento("fin", codigo_salida=codigo,
@@ -289,13 +311,14 @@ def main() -> int:
     registro.cerrar()
 
     if not producido.is_file():
-        print(f"pasada {args.pasada}: SIN SALIDA (exit={codigo}) — se repite entera (H2-07)")
-    print(f"pasada {args.pasada}: exit={codigo}")
+        print(f"{etiqueta}: SIN SALIDA (exit={codigo}) — se repite entera (H2-07)")
+    print(f"{etiqueta}: exit={codigo}")
     print(f"  log:       {ruta_log}")
     print(f"  stderr:    {ruta_stderr}")
     if producido.is_file():
         print(f"  resultado: {destino_yaml}")
-        print(f"  validar:   .venv/bin/python {AQUI / 'validar-resultados.py'} {destino_yaml}")
+        flag = "--final " if args.pasada is None else ""
+        print(f"  validar:   .venv/bin/python {AQUI / 'validar-resultados.py'} {flag}{destino_yaml}")
     else:
         print(f"  SIN RESULTADO: el agente no escribió {producido}")
     return codigo

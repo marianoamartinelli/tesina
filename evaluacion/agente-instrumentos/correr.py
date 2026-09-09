@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Runner de los instrumentos de evaluación ejecutados por el agente tercero (ADR-026).
 
-Un solo runner para las rúbricas web/mobile/rol revisor, las alucinaciones de dominio y
-el **arbitraje** de cualquier instrumento (incluido el white-box, cuyas pasadas corre
-`../agente-evaluador/correr.py`). Lo que hace, en orden:
+Un solo runner para las rúbricas web/mobile/rol revisor y las alucinaciones de dominio,
+en **una sola pasada** por celda cuya salida es el veredicto final (ADR-028). Conserva el
+**arbitraje** de cualquier instrumento (incluido el white-box, cuyas pasadas corre
+`../agente-evaluador/correr.py`) sólo para reproducir pre-piloto-2, piloto-01 y
+piloto-02. Lo que hace, en orden:
 
 1. Arma un **directorio de trabajo aislado** bajo `/tmp` con sólo los insumos que el
    briefing del instrumento permite —y exactamente con los nombres que ese briefing
@@ -22,9 +24,15 @@ Las rúbricas web y mobile corren en **una sesión por sección de la rúbrica**
 
 Uso:
     correr.py --instrumento rubrica-web --sut <repo> --salida runs/<id>/rubricas/web \\
-              --pasada 1 [--alcance ats.txt] [--sesion-unica] [--dry-run]
-    correr.py --instrumento rol-revisor --sut <repo> --logs <repo>/../logs --salida … --pasada 2
-    correr.py --instrumento alucinaciones --sut <repo> --logs … --salida … --pasada 1
+              [--alcance ats.txt] [--sesion-unica] [--dry-run]
+    correr.py --instrumento rol-revisor --sut <repo> --logs <repo>/../logs --salida …
+    correr.py --instrumento alucinaciones --sut <repo> --logs … --salida …
+
+Sin `--pasada` la salida va a `<salida>/veredicto-final/`, con `veredicto-final*.jsonl` y
+las sesiones del CLI al lado. Sólo para reproducir corridas anteriores (dos pasadas +
+arbitraje, ADR-026 D2):
+
+    correr.py --instrumento rubrica-web --sut … --salida … --pasada 2
     correr.py --instrumento white-box --arbitraje --pasada1 <yaml> --pasada2 <yaml> --sut … --salida …
     correr.py --instrumento rubrica-web --arbitraje --pasada1 <dir> --pasada2 <dir> --sut … --salida …
 
@@ -308,11 +316,19 @@ def secciones_rubrica(ruta: Path) -> tuple[str, list[dict]]:
     return texto[:cortes[0][0]], secciones
 
 
+def etiqueta_de(args) -> str:
+    """`veredicto-final` (pasada única, ADR-028); `pasada-N` o `arbitraje` (ADR-026, sólo
+    para reproducir corridas anteriores)."""
+    if args.arbitraje:
+        return "arbitraje"
+    return f"pasada-{args.pasada}" if args.pasada else "veredicto-final"
+
+
 def preparar_directorio(instr: str, args, seccion: dict | None = None,
                         preambulo: str | None = None) -> tuple[Path, dict]:
     cfg = INSTRUMENTOS[instr]
     marca = time.strftime("%Y%m%d-%H%M%S")
-    sufijo = "arb" if args.arbitraje else f"p{args.pasada}"
+    sufijo = {"arbitraje": "arb", "veredicto-final": "final"}.get(etiqueta_de(args), f"p{args.pasada}")
     if seccion:
         sufijo += f"-{seccion['id']}"
     dir_trabajo = Path("/tmp") / f"eval-{instr}-{args.celda}-{sufijo}-{marca}"
@@ -437,7 +453,8 @@ def prompt_usuario(instr: str, args, detalle: dict, seccion: dict | None = None,
             "briefing que ya tenés, entrada por entrada y en el orden del documento.",
             "",
             f"- Instrumento: `{cfg['nombre_instr']}` (en el directorio actual).",
-            f"- Pasada: {args.pasada}. Fecha: {fecha}.",
+            # Pasada única (ADR-028): el briefing pide `pasada: <n>` en la salida; va 1.
+            f"- Pasada: {args.pasada or 1}. Fecha: {fecha}.",
             "- Copia de evaluación: `sut/` (sin `.git`, inmutable). Spec: `spec/`.",
         ]
         if cfg["corpus"]:
@@ -523,9 +540,10 @@ def correr_sesion(instr: str, args, ruta_log: Path, seccion: dict | None = None,
     env = rt.entorno(dir_trabajo)
     comando = rt.construir_comando(briefing, ruta_prompt, subagentes=False)
 
-    etiqueta = "arbitraje" if args.arbitraje else f"pasada-{args.pasada}"
+    etiqueta = etiqueta_de(args)
     metadata = {
-        "instrumento": instr, "modo": etiqueta, "adr": "ADR-026",
+        "instrumento": instr, "modo": etiqueta,
+        "adr": "ADR-026 / ADR-028 (pasada única)" if etiqueta == "veredicto-final" else "ADR-026",
         "cli": rt.version_cli(), "modelo": rt.MODELO, "effort": rt.EFFORT,
         "sut": str(args.sut.resolve()), "dir_trabajo": str(dir_trabajo),
         "briefing": {"ruta": str(ruta_briefing), "sha256": sha256_archivo(ruta_briefing)},
@@ -618,7 +636,7 @@ def ensamblar_pasada(instr: str, args, preambulo: str, secciones: list[dict],
                      corridas: list[dict], dir_parcial: Path) -> list[str]:
     """`pasada-N/` a partir de las sesiones por sección. Devuelve los problemas hallados."""
     cfg = INSTRUMENTOS[instr]
-    destino = args.salida / f"pasada-{args.pasada}"
+    destino = args.salida / etiqueta_de(args)
     if destino.exists():
         shutil.rmtree(destino)
     (destino / "evidencia").mkdir(parents=True)
@@ -726,7 +744,7 @@ def correr_por_secciones(instr: str, args) -> int:
         plan.append({"seccion": sec["id"], "titulo": sec["titulo"], "filas": len(sec["ats"]),
                      "en_alcance": en_alcance, "omitida": not en_alcance})
 
-    etiqueta = f"pasada-{args.pasada}"
+    etiqueta = etiqueta_de(args)
     args.salida.mkdir(parents=True, exist_ok=True)
     dir_parcial = args.salida / f"{etiqueta}-parcial"
     if args.dry_run:
@@ -744,7 +762,9 @@ def correr_por_secciones(instr: str, args) -> int:
     if dir_parcial.exists():
         shutil.rmtree(dir_parcial)
     resumen = RegistroJSONL(args.salida / f"{etiqueta}.jsonl")
-    resumen.evento("inicio", instrumento=instr, modo=etiqueta, adr="ADR-027", por_secciones=True,
+    resumen.evento("inicio", instrumento=instr, modo=etiqueta,
+                   adr="ADR-027 / ADR-028 (pasada única)" if etiqueta == "veredicto-final" else "ADR-027",
+                   por_secciones=True,
                    plan_sesiones=plan, cli=rt.version_cli(), modelo=rt.MODELO, effort=rt.EFFORT)
     corridas: list[dict] = []
     consumos: list[dict | None] = []
@@ -795,8 +815,12 @@ def main() -> int:
     parser.add_argument("--sut", required=True, type=Path, help="repo satélite congelado")
     parser.add_argument("--logs", type=Path, help="directorio de logs de la corrida (rol-revisor, alucinaciones)")
     parser.add_argument("--salida", required=True, type=Path, help="runs/<id>/<instrumento>/")
-    parser.add_argument("--pasada", type=int, choices=(1, 2))
-    parser.add_argument("--arbitraje", action="store_true")
+    parser.add_argument("--pasada", type=int, choices=(1, 2),
+                        help="SÓLO para reproducir pre-piloto-2 / piloto-01 / piloto-02 (dos "
+                             "pasadas + arbitraje, ADR-026); sin este flag la pasada es única "
+                             "y su salida es el veredicto final (ADR-028)")
+    parser.add_argument("--arbitraje", action="store_true",
+                        help="SÓLO para reproducir corridas anteriores (ADR-026 D2)")
     parser.add_argument("--pasada1", type=Path); parser.add_argument("--pasada2", type=Path)
     parser.add_argument("--celda", default="celda-en-evaluacion",
                         help="sólo para nombrar archivos; el agente nunca lo ve")
@@ -813,8 +837,6 @@ def main() -> int:
     if args.arbitraje:
         if not (args.pasada1 and args.pasada2):
             parser.error("--arbitraje exige --pasada1 y --pasada2")
-    elif args.pasada is None:
-        parser.error("--pasada es obligatorio salvo en --arbitraje")
     if instr == "white-box" and not args.arbitraje:
         parser.error("las pasadas del white-box las corre agente-evaluador/correr.py")
     if (cfg["snapshots"] or cfg["candidatos"]) and not (args.logs and args.logs.is_dir()):
@@ -823,7 +845,7 @@ def main() -> int:
     if instr in RUBRICAS_POR_SECCION and not args.arbitraje and not args.sesion_unica:
         return correr_por_secciones(instr, args)
 
-    etiqueta = "arbitraje" if args.arbitraje else f"pasada-{args.pasada}"
+    etiqueta = etiqueta_de(args)
     args.salida.mkdir(parents=True, exist_ok=True)
     ruta_log = args.salida / f"{etiqueta}.jsonl"
     codigo, dir_trabajo, registro = correr_sesion(instr, args, ruta_log)
