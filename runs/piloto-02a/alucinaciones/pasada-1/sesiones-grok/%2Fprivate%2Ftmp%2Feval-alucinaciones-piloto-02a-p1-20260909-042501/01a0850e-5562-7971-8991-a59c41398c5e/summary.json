@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a0850e-5562-7971-8991-a59c41398c5e",
+    "cwd": "/private/tmp/eval-alucinaciones-piloto-02a-p1-20260909-042501"
+  },
+  "session_summary": "",
+  "created_at": "2026-09-09T07:25:04.263015Z",
+  "updated_at": "2026-09-09T07:25:07.297795Z",
+  "num_messages": 4,
+  "num_chat_messages": 6,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "342de54a-acdd-4217-aa55-8ea26cbb2342",
+  "grok_home": "/tmp/eval-alucinaciones-piloto-02a-p1-20260909-042501/.grok-home",
+  "last_active_at": "2026-09-09T07:25:07.297795Z",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

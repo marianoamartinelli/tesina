@@ -1,0 +1,90 @@
+{
+  "params": {
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a0851f-40d2-7a23-9601-16dcac43177e",
+        "01a08521-1cc4-72e0-bebe-5e6fda1de9d1",
+        "01a08523-b3d2-7ad1-bf99-49b766de2211",
+        "01a08525-bf50-7d93-8d0d-251e1477d5a3",
+        "01a08523-b3c4-7881-8833-cc581596e682",
+        "01a08524-601c-7172-9808-2bdf3341d210",
+        "01a08526-2010-7932-8537-938a132c6bee",
+        "01a08527-defd-7b13-8e6d-dc5a7b7a8cde",
+        "01a08529-81ab-79a1-8cb5-9d8803c0e1c7",
+        "01a0852e-5bfe-7813-b3fd-41463fb82f79",
+        "01a08530-4561-7901-aadf-de336d3c6f5e",
+        "01a08525-6c9d-7953-9db9-d7ad403ba3af",
+        "01a0851f-a769-7be0-b66b-68bdc4df3d9c",
+        "01a08520-8e4e-7e82-a6b6-bf3b6f7c9b20",
+        "01a08524-e5c1-7493-8a04-d5c2803adcf4",
+        "01a0851f-74ee-77d3-9280-7e2e7999cfda",
+        "01a08529-066a-7803-bced-353678238d4c",
+        "01a08526-d9d1-7513-bc22-7f652e7a3bd1",
+        "01a0852d-fca9-7bf0-9c4a-6069b99cc7bf",
+        "01a08527-6194-7450-bf1f-d3d6bd3a7c7a"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica.md y explorar estructura de insumos",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Censo Parte A + criterios Parte B: backend",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Censo Parte A + criterios Parte B: web",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Censo Parte A + criterios Parte B: mobile",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "5": {
+          "content": "Escribir rubrica-completada.md, CSV de resultados y censo",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

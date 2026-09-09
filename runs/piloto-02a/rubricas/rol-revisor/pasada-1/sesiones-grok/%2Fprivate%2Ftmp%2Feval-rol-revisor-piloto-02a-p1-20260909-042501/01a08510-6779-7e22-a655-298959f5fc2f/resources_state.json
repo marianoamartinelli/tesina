@@ -1,0 +1,114 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08514-3334-7f52-b204-e0d605e9e094",
+        "01a08518-1cd4-7710-b02e-ec747da9b8f7",
+        "01a08517-d07e-7d23-b230-d0f875fcf136",
+        "01a08514-0d1b-7953-8ecb-bf919ab85467"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "explore": {
+          "content": "Explore workspace: reviews, snapshots, spec, historial",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "a": {
+          "content": "Verify a-fundaciones.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "b": {
+          "content": "Verify b-cuentas-y-autenticacion.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "c": {
+          "content": "Verify c-balances-y-ledger.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "d": {
+          "content": "Verify d-motor-de-matching.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "e": {
+          "content": "Verify e-settlement-y-fees.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "f": {
+          "content": "Verify f-wallet-hd-y-direcciones.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "g": {
+          "content": "Verify g-gestion-de-ordenes.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "h": {
+          "content": "Verify h-depositos-on-chain.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "i": {
+          "content": "Verify i-retiros-on-chain.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "j": {
+          "content": "Verify j-api-ws-market.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "k": {
+          "content": "Verify k-contrato-rest.md",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "report": {
+          "content": "Write structured report with RV-10",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": null,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": false,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

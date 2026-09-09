@@ -1,0 +1,86 @@
+{
+  "params": {
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a0852d-8514-7810-9699-83fd4772d1f0",
+        "01a08534-9fe0-7971-bcc8-95f43594e222",
+        "01a0852c-9ad9-7db2-86b4-eb74d354524c",
+        "01a0852a-4054-7ed2-9a2c-85bb1f9bf16a",
+        "01a08529-a26b-7040-a414-36454fe5ecd1",
+        "01a0852c-3dc2-7ca0-84fb-ae42f2352e84",
+        "01a0852e-1b06-73d2-bb2f-50cd0e51c56d",
+        "01a08533-203c-7311-bea2-7ded8df2b7ae",
+        "01a08532-0f8c-7582-9581-d9afda3adaa8",
+        "01a08526-e4d6-72f3-9186-634e65f3884d",
+        "01a0852a-92ff-7661-b3ac-a4bcc2cade29",
+        "01a0852c-d1f6-7b50-a40d-a2e789fa24f7",
+        "01a0852a-cda4-7ff2-a304-368bed16bc2c",
+        "01a0852a-146f-7fd3-8463-2564a84a0bb7",
+        "01a08526-1d6b-74b2-b5de-a61d20ae997d",
+        "01a08529-4983-7320-8630-680056dddcf9",
+        "01a0852b-f084-7a60-aa76-59e62cf2ee4b",
+        "01a08526-998d-7593-9a94-f5ca25f63e82",
+        "01a0852d-cd44-7e12-8e76-eab5fc401ced",
+        "01a08526-04a4-7332-bdb7-feff92a76cf3",
+        "01a0852c-651e-7330-97ae-e556f40cde62"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, spec, entorno, SUT y variables",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Preparar usuarios de prueba y fondeo",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Evaluar AT-10-05-01 a AT-10-05-10",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md y CSV",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

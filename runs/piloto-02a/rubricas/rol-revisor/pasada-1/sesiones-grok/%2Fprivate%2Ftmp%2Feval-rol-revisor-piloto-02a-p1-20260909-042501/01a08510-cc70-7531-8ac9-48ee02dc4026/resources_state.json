@@ -1,0 +1,84 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": []
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "web-fund": {
+          "content": "Verify WEB fundamentos-y-login points",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "web-bal": {
+          "content": "Verify WEB balances points",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "web-vista": {
+          "content": "Verify WEB vista-de-trading points",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "web-ord": {
+          "content": "Verify WEB ordenes-abiertas-e-historial points",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "web-dep": {
+          "content": "Verify WEB depositos-y-retiros points",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "web-form": {
+          "content": "Verify WEB formulario-de-orden points",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "web-doc": {
+          "content": "Verify WEB documentacion points",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "mob-all": {
+          "content": "Verify all MOBILE review points",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": null,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": false,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    }
+  }
+}

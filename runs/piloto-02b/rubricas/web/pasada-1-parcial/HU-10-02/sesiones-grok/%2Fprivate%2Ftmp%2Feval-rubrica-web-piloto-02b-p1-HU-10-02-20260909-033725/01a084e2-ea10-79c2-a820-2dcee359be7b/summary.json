@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a084e2-ea10-79c2-a820-2dcee359be7b",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02b-p1-HU-10-02-20260909-033725"
+  },
+  "session_summary": "Evaluate HU-10-02 trading view rubric",
+  "created_at": "2026-09-09T06:37:38.715420Z",
+  "updated_at": "2026-09-09T06:50:17.100642Z",
+  "num_messages": 381,
+  "num_chat_messages": 229,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "4bcdd5a1-5759-4260-82c5-346e96502d91",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02b-p1-HU-10-02-20260909-033725/.grok-home",
+  "last_active_at": "2026-09-09T06:50:17.100642Z",
+  "generated_title": "Evaluate HU-10-02 trading view rubric",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

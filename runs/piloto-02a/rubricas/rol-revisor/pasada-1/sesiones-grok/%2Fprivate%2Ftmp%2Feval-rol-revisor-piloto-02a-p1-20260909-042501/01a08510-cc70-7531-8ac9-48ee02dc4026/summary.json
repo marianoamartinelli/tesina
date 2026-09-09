@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a08510-cc70-7531-8ac9-48ee02dc4026",
+    "cwd": "/private/tmp/eval-rol-revisor-piloto-02a-p1-20260909-042501"
+  },
+  "session_summary": "Verify WEB/MOBILE review artifacts vs snapshots",
+  "created_at": "2026-09-09T07:27:45.799712Z",
+  "updated_at": "2026-09-09T07:41:00.421147Z",
+  "num_messages": 471,
+  "num_chat_messages": 201,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 0,
+  "chat_format_version": 1,
+  "session_kind": "subagent",
+  "grok_home": "/tmp/eval-rol-revisor-piloto-02a-p1-20260909-042501/.grok-home",
+  "last_active_at": "2026-09-09T07:41:00.421147Z",
+  "generated_title": "Verify WEB/MOBILE review artifacts vs snapshots",
+  "agent_name": "general-purpose",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

@@ -1,0 +1,91 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08515-fe54-7652-8a73-517bd02a94e8",
+        "01a08516-2a62-7ec2-81df-eb4360b7f525",
+        "01a08511-20a5-7b20-870d-1a6de1591ae2",
+        "01a08510-6779-7e22-a655-298959f5fc2f",
+        "01a08514-ef38-7d51-a0ca-511c17cafc18",
+        "01a0850e-b1e3-7d10-b8ba-0df045a010c8",
+        "01a0851c-4b87-7c62-a552-7f2a7f9cff23",
+        "01a08515-5782-7120-a9bb-c5c29002182b",
+        "01a0851c-9eeb-7ff1-907f-f2df9d40ff3a",
+        "01a08517-df67-7a63-8e0e-fcf7e809460a",
+        "01a08515-0fd4-7fe3-b9f8-caa463601b75",
+        "01a08510-cc70-7531-8ac9-48d83aa8b1c4",
+        "01a0851c-b69d-70f3-899e-e67168547e7c",
+        "01a08515-b07e-7660-89de-19f26c713883",
+        "01a08513-c61d-7302-a585-52452455f8d7",
+        "01a0851b-ccb8-73c0-afb0-f429bf210e1a"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, layout de insumos y revisiones",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Censo Parte A: backend",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Censo Parte A: web",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Censo Parte A: mobile",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "5": {
+          "content": "Criterios RV-01..RV-12 por etapa",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "6": {
+          "content": "Escribir rubrica-completada.md, CSVs y evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

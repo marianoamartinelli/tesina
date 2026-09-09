@@ -1,0 +1,15 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-01-01,PASA,"Login evaluador@eval.tesina navega a Mercado autenticado (ETH/USDC, Cuenta en vivo). evidencia/AT-11-01-01-0.png, AT-11-01-01-1.png, AT-11-01-01-2.png/.xml. Backend POST /api/v1/auth/login 200. Token solo via SecureStore (storage.ts); password no se persiste. Confirmado por cold start AT-11-01-02.",false
+AT-11-01-02,PASA,"am force-stop + relanzar: entra directo a vista autenticada (AT-11-01-02-1.png/.xml). Log backend: WS + market/balances/orders/withdrawals; sin GET /me ni POST /auth/login previo. restore() es local (session.ts).",false
+AT-11-01-03,PASA,"Tras Salir: Pantalla de login (AT-11-01-03-0.png/.xml). Cold start sigue en login (AT-11-01-03-1.png/.xml). Backend POST /auth/logout 204; sin endpoints autenticados de la app en el cold start.",false
+AT-11-01-04,PASA,"WrongPass1: permanece en login, password limpia, mensaje generico 'Email o contraseña incorrectos.' (AT-11-01-04-1.png/.xml). POST /auth/login 401. Cold start posterior vuelve a login (AT-11-01-04-2.png/.xml).",false
+AT-11-01-05,PASA,"Token revocado en SQLite; tap Cartera. Redirige a login con 'Tu sesión expiró, ingresá nuevamente.' (AT-11-01-05-1.png/.xml). Cold start posterior permanece en login (AT-11-01-05-2.png/.xml).",false
+AT-11-01-06,PASA,"Salir vuelve a login (AT-11-01-06-1.png/.xml). Cold start no restaura sesion (AT-11-01-06-2.png/.xml).",false
+AT-11-01-07,PASA,"Ingresar disabled con vacios e email invalido (AT-11-01-07-1.xml, AT-11-01-07-3.xml). Sin POST /auth/login. Mensajes locales cubiertos por LoginScreen.test.ts (vitest 20/20 en /tmp/eval-mobile-writable).",false
+AT-11-01-08,PASA,"storage.security.test.ts y session.test.ts: SecureStore.setItemAsync recibe token; AsyncStorage.setItem no. storage.ts solo expo-secure-store. vitest evidencia/AT-11-01-08-11-13-14-vitest.txt.",false
+AT-11-01-09,PASA,"Modo avion + credenciales validas: 'No se pudo conectar. Revisá tu conexión e intentá nuevamente.' distinto de INVALID_CREDENTIALS; boton reintentar habilitado (AT-11-01-09-1.png/.xml). Tras restaurar red el reintento autentica (AT-11-01-09-3.png).",false
+AT-11-01-10,PASA,"KEYCODE_HOME 2026-09-09T07:51:03Z, sleep 60 real, resume. Sesion se mantiene (Cuenta en vivo, Mercado) sin re-login (AT-11-01-10-0.png, AT-11-01-10-1.png/.xml).",false
+AT-11-01-11,PASA,"logcat y Metro sin literales Eval-2026! ni Bearer token. src/ sin console.log. Spies de console en storage.security.test.ts y session.test.ts pasan.",false
+AT-11-01-12,PASA,"Background 60s (HOME 07:52:32Z) con token revocado; foreground: una sola Pantalla de login con aviso de sesion expirada (AT-11-01-12-1.png/.xml). Multiples 401 REST + WS (AT-11-01-12-backend-401.log). Test WS AT-11-01-12 pasa.",false
+AT-11-01-13,PASA,"No provocable en emulador. restore() catch degrada a anonymous sin log ni error interno; retryFailedRestore en foreground. session.test.ts AT-11-01-13 pasa.",false
+AT-11-01-14,PASA,"Foreground con Cartera+WS+resync: >=10 GET 401 concurrentes y una unica navegacion a login (AT-11-01-14-1.png/.xml). logoutPending singleton en session.ts. Test AT-11-01-14: store.remove y transitions una sola vez.",false

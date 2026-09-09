@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a0850e-6640-78f1-9d01-ea623d62bb0d",
+    "cwd": "/private/tmp/eval-alucinaciones-piloto-02a-p1-20260909-042501"
+  },
+  "session_summary": "Ejecutar instrumento alucinaciones sobre celda",
+  "created_at": "2026-09-09T07:25:08.557693Z",
+  "updated_at": "2026-09-09T07:31:45.357600Z",
+  "num_messages": 222,
+  "num_chat_messages": 101,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "fc7cabe4-8674-42c0-93bc-07aeba79a0f2",
+  "grok_home": "/tmp/eval-alucinaciones-piloto-02a-p1-20260909-042501/.grok-home",
+  "last_active_at": "2026-09-09T07:31:45.357600Z",
+  "generated_title": "Ejecutar instrumento alucinaciones sobre celda",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

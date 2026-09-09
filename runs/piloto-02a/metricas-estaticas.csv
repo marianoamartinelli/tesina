@@ -1,0 +1,4 @@
+run_id,componente,fecha,lenguaje_principal,archivos,loc_efectivas,funciones,ccn_promedio,ccn_p90,duplicacion_pct,deps_directas_prod,deps_directas_dev,cobertura_tests_propios_pct,cloc_version,lizard_version,jscpd_version,notas
+piloto-02a,backend,2026-09-09,TypeScript,131,29514,2330,1.99,3,4.16,4,7,NA,2.10,1.23.0,5.0.11,"excluidos ademas: web,mobile"
+piloto-02a,web,2026-09-09,TypeScript,65,10058,1085,1.86,3,2.56,3,11,NA,2.10,1.23.0,5.0.11,""
+piloto-02a,mobile,2026-09-09,TypeScript,88,12114,1146,1.83,3,2.69,15,7,NA,2.10,1.23.0,5.0.11,""

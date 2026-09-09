@@ -1,0 +1,67 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08512-4407-7a92-a491-6a788669960d",
+        "01a0850e-d93b-7f62-b566-4320879dff68",
+        "01a0850f-1322-7cb3-94aa-d692735be81a",
+        "01a08511-a868-77d0-ae88-4298d4563c88",
+        "01a08513-dda6-7e02-8d08-d3bb2f21d6d8",
+        "01a08512-cf1c-7570-92ac-12dab0e3b040",
+        "01a08514-0763-7863-a699-a8362cd0e9a9"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer procedimiento.md, estructura del workspace y candidatos",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Clasificar 1515 candidatos y emitir tablas",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Escribir alucinaciones.md y alucinaciones.csv con totales",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a08510-cc70-7531-8ac9-48d83aa8b1c4",
+    "cwd": "/private/tmp/eval-rol-revisor-piloto-02a-p1-20260909-042501"
+  },
+  "session_summary": "RV-03/RV-04 JSONL log analysis",
+  "created_at": "2026-09-09T07:27:45.799710Z",
+  "updated_at": "2026-09-09T07:34:41.365997Z",
+  "num_messages": 76,
+  "num_chat_messages": 49,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 0,
+  "chat_format_version": 1,
+  "session_kind": "subagent",
+  "grok_home": "/tmp/eval-rol-revisor-piloto-02a-p1-20260909-042501/.grok-home",
+  "last_active_at": "2026-09-09T07:34:41.365997Z",
+  "generated_title": "RV-03/RV-04 JSONL log analysis",
+  "agent_name": "general-purpose",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

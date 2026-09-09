@@ -1,0 +1,20 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-10-03-01,PASA,"Playwright. POST /api/v1/orders body priceMin=2000500000 quantityWei=1000000000000000000 side=BUY type=LIMIT clientOrderId=e11ec400-daa2-4669-a30a-70d424ecd7ad → 201 O-1062 status=OPEN. UI Orden OPEN. evidencia/AT-10-03-01-1.png",false
+AT-10-03-02,PASA,"Playwright. Market: campo Precio ausente. POST /api/v1/orders {side:SELL,type:MARKET,quantityWei:500000000000000000,clientOrderId:00663453-84b1-4a30-9cba-247ff78629ff} sin priceMin → 201 O-1063 FILLED filled 0.5 ETH avg 1998.82. evidencia/AT-10-03-02-1.png",false
+AT-10-03-03,PASA,"Playwright. POST /api/v1/orders priceMin=2000500000 quantityWei=1500000000000000000 → 201 O-1064. evidencia/AT-10-03-03-1.png",false
+AT-10-03-04,PASA,"Playwright. best_ask 2002>2000.50. LIMIT BUY 1@2000.50: Notional estimado 2000.5 USDC (exacto 2000500000), rol maker, fee 0.001 ETH. @2002.00 cruza: rol taker, fee 0.002 ETH. evidencia/AT-10-03-04-1.png AT-10-03-04-2.png",false
+AT-10-03-05,PASA,"Playwright. Precio 2000.005: alert tick 0.01 USDC (INVALID_PRICE_TICK). Ningún POST /orders nuevo. evidencia/AT-10-03-05-1.png",false
+AT-10-03-06,PASA,"Playwright. Cantidad 0.00005: alert lote 0.0001 ETH (INVALID_LOT_SIZE). Sin POST /orders. evidencia/AT-10-03-06-1.png",false
+AT-10-03-07,PASA,"Playwright. LIMIT 0.0001@2000.00 notional 0.2 USDC: alert notional mínimo 10 USDC (BELOW_MIN_NOTIONAL). Sin POST /orders. evidencia/AT-10-03-07-1.png",false
+AT-10-03-08a,PASA,"Playwright. LIMIT precio vacío: alert precio obligatorio; sin POST. Market: Precio oculto; payload MARKET sin precio (AT-10-03-02). evidencia/AT-10-03-08a-1.png AT-10-03-08a-2.png",false
+AT-10-03-08b,PASA,"Playwright page.route (proxy): strip priceMin. POST LIMIT sin precio → 422 PRICE_REQUIRED. UI 'El precio es obligatorio para una orden limit'; permanece en /trading. evidencia/AT-10-03-08b-1.png",false
+AT-10-03-08c,PASA,"Playwright page.route (proxy): inyecta priceMin=2000000000 en MARKET. POST → 422 PRICE_NOT_ALLOWED. UI 'Una orden market no admite precio'; sigue en formulario. evidencia/AT-10-03-08c-1.png",false
+AT-10-03-09,PASA,"Playwright. LIMIT SELL 10 ETH: 422 INSUFFICIENT_FUNDS details required=10000000000000000000 available=9509920000000000000. UI 'Saldo insuficiente: requerido 10 ETH, disponible 9.50992 ETH'. Balances UI ETH 9.50992 / USDC 100977.236175 sin cambio. evidencia/AT-10-03-09-1.png AT-10-03-09-2.png AT-10-03-09-3.png",false
+AT-10-03-10,PASA,"Playwright. Resting SELL O-1065 @2001. Crossing BUY → 422 SELF_TRADE_BLOCKED restingOrderId=O-1065. UI 'La orden cruzaría contra una orden propia (O-1065)'. evidencia/AT-10-03-10-1.png",false
+AT-10-03-11,PASA,"Libro vacío vía API. MARKET BUY → 422 MARKET_NO_LIQUIDITY. UI 'No hay liquidez para ejecutar la orden market'. evidencia/AT-10-03-11-1.png",false
+AT-10-03-12,PASA,"Playwright route fetch+abort. POST1 y POST2 mismo clientOrderId=2ec434f4-78b0-45a9-bb06-63896afd9795; POST2 409 DUPLICATE_CLIENT_ORDER_ID; GET /orders?clientOrderId=... 200 items=[O-1068 OPEN]. UI una orden OPEN. evidencia/AT-10-03-12-1.png AT-10-03-12-2.png",false
+AT-10-03-13,PASA,"Playwright throttling fetch 8s. Doble clic: botón disabled 'Enviando…'; segundo clic no actioneable; una sola POST (__orderPosts=1). evidencia/AT-10-03-13-1.png",false
+AT-10-03-14,PASA,"best_ask 2001 / best_bid 2000. LIMIT BUY@2001 taker fee 0.002 ETH; @1999 maker fee 0.001 ETH; ask vacío taker fee 0.002 ETH. evidencia/AT-10-03-14-1.png AT-10-03-14-2.png AT-10-03-14-3.png",false
+AT-10-03-15,PASA,"MARKET SELL 0.5: 'Notional por precio límite: no disponible'. POST MARKET SELL quantityWei=500000000000000000 → 201 (no bloqueo BELOW_MIN_NOTIONAL). evidencia/AT-10-03-15-1.png AT-10-03-15-2.png",false
+AT-10-03-16,PASA,"Precio 2000.005 y cantidad 0.00005. Submit: solo alert de tick (INVALID_PRICE_TICK primero); sin POST. evidencia/AT-10-03-16-1.png",false
+AT-10-03-17,PASA,"Asks 0.5@2000 y 1@2001. MARKET BUY 1: Precio medio estimado 2000.5 USDC/ETH (notional 2000500000) bajo Estimación informativa. Cantidad 2: 'Liquidez visible insuficiente: ejecución parcial o slippage desconocido.' evidencia/AT-10-03-17-1.png AT-10-03-17-2.png",false

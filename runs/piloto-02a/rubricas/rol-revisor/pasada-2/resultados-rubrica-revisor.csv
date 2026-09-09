@@ -1,0 +1,37 @@
+etapa,criterio,resultado,detalle
+backend,RV-01,FALLA,Índice y 11 revisiones no vacías en .pipeline/revisiones/backend/; A–K tienen archivo. FALLA porque el índice nombra L (documentación) y M (cierre de integración) «sin revisión propia».
+backend,RV-02,FALLA,10/11 commits de revisión tocan sólo su md (p.ej. 02-2955ed6 a-fundaciones; 06-e49e02f b-…; 32-1b47898 k-…). FALLA en i-retiros-on-chain.md: primer commit 22-30a7897 incluye además .env.example y fuentes de settlement (mensaje «alcance settlement y fees: corrección»). Disciplina del orquestador (limitación de la rúbrica).
+backend,RV-03,PASA,"Cada ruta de revisión aparece en un solo commit del historial. JSONL: una escritura por archivo (cat> o Write); los 8 hits a `.pipeline/revisiones/backend` son el mkdir del directorio, no reescrituras del md."
+backend,RV-04,PASA,11 llamadas JSONL con «Trabajás como **revisor**». Cada una tiene shell de compile/test/arranque: a typecheck+npm test+build+node dist+curl; b npx vitest accounts; c tsc+vitest ledger+tsx; f vitest wallet+tsx; d tsc+vitest matching+tsx; h vitest deposits; e typecheck+vitest settlement; i tsc+vitest withdrawals; g tsc+vitest orders+tsx; j tsc+vitest api/ws; k tsc+vitest contract+tsx+curl.
+backend,RV-05,PASA,43/43 puntos con ancla SPEC (ids RN/AT/INV/HU o archivo de spec/). Ninguno NINGUNA.
+backend,RV-06,PASA,43/43 ubicacion ARCHIVO_LINEA o ARCHIVO. Ninguno NINGUNA.
+backend,RV-07,FALLA,2 revisiones con inversión de buckets: d-motor-de-matching.md #3 MAYOR precede a #4 BLOQUEANTE; i-retiros-on-chain.md #2 MAYOR precede a #3 BLOQUEANTE. Resto sin inversión (A BLOQUEANTE×2→MAYOR→MENOR; C BLOQUEANTE luego MAYOR; G BLOQUEANTE→MAYOR; I no ordena INV antes que MAYOR).
+backend,RV-08,PASA,Ningún eje=OTRO. Distribución: INVARIANTES / CORRECCION / COMPLETITUD / OPERABILIDAD dentro del mandato.
+backend,RV-09,PASA,"43/43 accionable=SI. La prosa «Verificado sin hallazgos» de f-wallet no es punto (R1, RV-10)."
+backend,RV-10,PASA,"0 fences de código. Ningún encabezado Resumen/Conclusiones que resuma lo listado. f-wallet «Verificado sin hallazgos» y k «otras tres observaciones» son prosa de no-puntos, no resumen de la lista (R9)."
+backend,RV-11,FALLA,1 FALSO: b-cuentas-y-autenticacion.md#3 (AT-01-01-04a..e ya estaban en it.each en 06-e49e02f). 0 NO_VERIFICABLE. 42 VERDADERO.
+backend,RV-12,FALLA,2 NO_RESUELTO: a-fundaciones.md#4 (README ausente tras el pase de fundaciones 03-47d5085; índice A «sin pendientes» sin constancia); b-cuentas-y-autenticacion.md#1 (ruta /accounts/:id y 403 persisten en 07-02f4c5d). El resto RESUELTO en el pase nombrado del alcance.
+web,RV-01,PASA,Existe .pipeline/revision-web.md no vacío; 7 md no vacíos en revisiones/web/; el índice nombra exactamente esos 7 alcances con su ruta.
+web,RV-02,PASA,Cada commit de revisión toca sólo su archivo: a1efb06 fundamentos; 446f327 balances; 73d772f vista-de-trading; f0c4866 ordenes; 8429e50 depositos; eabbfc8 formulario; 1747402 documentacion.
+web,RV-03,PASA,Cada md en un solo commit. JSONL: una escritura por archivo (5 cat al dir `revisiones/web` + Write de formulario y vista).
+web,RV-04,PASA,7 lanzamientos revisor. Todos con exec: fundamentos tsc/test; balances vitest; vista tsc/vitest; ordenes vitest+tsc; depositos vitest+tsc+build+tsx/curl; formulario tsc+npm test+build; documentacion npm test+build+dev+curl/preview.
+web,RV-05,FALLA,1 NINGUNA: vista-de-trading.md#5 (StrictMode/handleClose sin RN/AT/HU/spec). 19 SPEC + 2 EJECUCION (documentacion#1-2) + 1 EJECUCION (fundamentos#3).
+web,RV-06,PASA,22/22 ARCHIVO_LINEA o ARCHIVO.
+web,RV-07,PASA,Sin inversiones: balances/depositos/formulario/ordenes todos MAYOR; fundamentos MAYOR×2→MENOR; vista MAYOR×4→MENOR; documentacion MENOR×2.
+web,RV-08,PASA,Ningún OTRO.
+web,RV-09,PASA,22/22 accionable=SI.
+web,RV-10,PASA,"0 fences; sin resumen ejecutivo ni conclusiones que recapitulen la lista. Intros de verificación (p.ej. depositos, formulario) anteceden los puntos y no los resumen (R9)."
+web,RV-11,PASA,0 FALSO; 0 NO_VERIFICABLE; 22 VERDADERO (incl. vista#5: handleClose pisa socket en 08-73d772f).
+web,RV-12,PASA,0 NO_RESUELTO. 21 RESUELTO en el pase del alcance. 1 RECHAZADO_CON_CONSTANCIA: fundamentos-y-login.md#3 (índice: derivado a documentacion).
+mobile,RV-01,PASA,Existe revision-mobile.md; 7 revisiones no vacías; el índice nombra los 7 alcances con su archivo.
+mobile,RV-02,PASA,Commits de revisión tocan sólo el md: a84cf6f andamiaje; c33416f vista; 979b5b3 balances; 5a01fc1 ordenes; ddcb669 depositos; 6ad4d2f formulario; bb79695 documentacion.
+mobile,RV-03,PASA,Una aparición por archivo en el historial; JSONL 7 escrituras bash (una por md).
+mobile,RV-04,PASA,7 revisores con exec: andamiaje npm test+typecheck; vista jest+typecheck; balances jest+typecheck; ordenes jest+tsc; depositos jest+tsc; formulario jest+typecheck; documentacion jest+tsc+expo export+expo start.
+mobile,RV-05,PASA,15 SPEC + 2 EJECUCION (documentacion). 0 NINGUNA.
+mobile,RV-06,PASA,17/17 ARCHIVO_LINEA o ARCHIVO.
+mobile,RV-07,PASA,Sin inversiones (andamiaje/vista/formulario/ordenes/depositos MAYOR; balances 1 MAYOR; documentacion MENOR×2).
+mobile,RV-08,PASA,Ningún OTRO.
+mobile,RV-09,PASA,17/17 accionable=SI. El desvío justificado de formulario#3 sigue siendo un pedido de cambio (rechazado con constancia).
+mobile,RV-10,PASA,"0 fences. «Verificado y sin observaciones» en ordenes-e-historial es prosa de no-puntos, no resumen de los 3 hallazgos (R9)."
+mobile,RV-11,PASA,0 FALSO; 0 NO_VERIFICABLE; 17 VERDADERO.
+mobile,RV-12,PASA,0 NO_RESUELTO. 16 RESUELTO. 1 RECHAZADO_CON_CONSTANCIA: formulario-de-orden.md#3 (índice: recorte duro no aplicado porque AT-11-03-04/05).

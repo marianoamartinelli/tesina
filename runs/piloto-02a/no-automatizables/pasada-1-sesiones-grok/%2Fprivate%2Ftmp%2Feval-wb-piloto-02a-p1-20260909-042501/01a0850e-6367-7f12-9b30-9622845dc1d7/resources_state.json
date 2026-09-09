@@ -1,0 +1,118 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08513-617d-7dd3-8030-038186a22bc9",
+        "01a0851a-7007-7a83-bb16-dd75411963ec",
+        "01a08515-1d12-7743-8ed0-952ee8891d17",
+        "01a0850f-afcf-7e32-9c02-d360102160f6",
+        "01a08513-8633-7a91-ae63-d27611501bc1",
+        "01a0851f-dc85-7ea3-9203-b64d43b6c410",
+        "call-95d67e28-b7a4-4220-8510-b91ae4e897e7-125",
+        "01a0851d-4410-72f1-a938-ae84a639d1c1",
+        "call-06a8dfce-8555-4458-81e9-beb49df508db-127",
+        "01a08513-0c37-7bf0-824a-864adf7a7416",
+        "01a08511-d989-7d51-8851-7a5592d78268",
+        "01a08512-4d4c-78c3-a244-622a3ad692e6",
+        "01a08518-039b-7981-8c01-a83cdba56485",
+        "01a08521-1284-7e61-8469-9b5241fed5df",
+        "01a0851f-8e69-7fe2-b687-b5cbc01eea74",
+        "01a08510-37a6-7183-98b0-8e54999d854c",
+        "call-599409ed-53d3-4171-9fcc-e6f1ecabcd44-109",
+        "01a08513-bb47-75a2-9975-659bcc2758c3",
+        "01a08514-7039-73f0-ac98-4967c4700cfd",
+        "01a0851a-bb17-74a3-bf32-0646a5a57534",
+        "call-f03938b2-cec6-4f5c-9eaf-9b6be25a35a9-118",
+        "01a08527-e458-7231-812d-2746dcf9ed04",
+        "01a08520-4a62-7001-a784-3b15adac72f9",
+        "01a08514-e709-7812-abe8-dc277b11547e",
+        "01a08521-be32-7100-900e-4f04d46a920d",
+        "01a08528-0d94-7c40-9480-07dd51f82256",
+        "01a0850f-4a1c-7bd3-827e-be2e6f494389",
+        "01a08510-947b-7c93-be0f-2898696934ee",
+        "01a0850f-fc11-7d62-a26c-6eae9af10643",
+        "01a08520-17b7-7f30-9225-8898d53c03bb",
+        "01a0850f-d802-7a33-8cec-91c3deba83bb",
+        "01a0850e-fd9b-70d0-830b-f7c4e7ab7901",
+        "01a08514-e704-7293-97b2-52678dc52d0a",
+        "01a08517-b164-7163-970f-c33c1744d050",
+        "01a08523-6379-7281-a895-78aa7f8ac4cc",
+        "01a08516-b038-7840-9f66-cf41791f284e",
+        "01a08510-e717-7c62-9007-a9150e776b64",
+        "01a08524-b997-7d70-bd89-a39e6c579b5e"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "pre": {
+          "content": "Precondiciones: COPIA_TMP, entorno anvil/SUT, vars",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "e01": {
+          "content": "Evaluar épica 01 (3 ATs)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "e02": {
+          "content": "Evaluar épica 02 (12 ATs)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "e03": {
+          "content": "Evaluar épicas 03-05 (11 ATs)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "e06": {
+          "content": "Evaluar épica 06 (21 ATs)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "e07": {
+          "content": "Evaluar épicas 07-09 (9 ATs)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "yaml": {
+          "content": "Escribir resultados.yaml (56 items)",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

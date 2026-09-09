@@ -1,0 +1,592 @@
+metadatos:
+  celda: "celda-en-evaluacion"
+  fecha: "2026-09-09"
+  pasada: 2
+  modelo_evaluador: "grok-4.6"
+  briefing_version: "v1.1"
+  rubrica_version: "v1.2"
+
+resultados:
+  - at_id: AT-01-02-13
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/accounts/accounts.service.ts:141-156,269-287", detalle: "audit() inserta timestamp ISO, email normalizado, result SUCCESS/FAILURE y reason INVALID_CREDENTIALS en el fallido" }
+      - { tipo: archivo, ref: "src/db/migrations/001_accounts.sql:45-58", detalle: "tabla interna auth_audit_log; comentario: no se expone por la API" }
+      - { tipo: archivo, ref: "src/modules/accounts/accounts.routes.ts:39-58", detalle: "rutas de usuario: register/login/logout/me; no hay GET de auditoría" }
+      - { tipo: comando, ref: "POST /api/v1/auth/login ok+fail; sqlite auth_audit_log; GET /auth/audit", detalle: "SUCCESS reason=null; FAILURE reason=INVALID_CREDENTIALS; GET /auth/audit → 404 NOT_FOUND" }
+    justificacion: >-
+      Login exitoso y fallido quedan en auth_audit_log con timestamp UTC, email
+      normalizado, result y reason en el fallido. Ninguna ruta de usuario expone el log.
+    duracion_min: 6
+
+  - at_id: AT-01-03-04
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/accounts/accounts.service.ts:307-318", detalle: "resolveSessionToken rechaza si now.toISOString() >= expiresAt" }
+      - { tipo: archivo, ref: "src/api/auth.ts:74-90", detalle: "requireAuth aplica resolveSessionToken a toda request autenticada" }
+      - { tipo: archivo, ref: "src/config/index.ts:359-362", detalle: "sessionTtlSeconds int SESSION_TTL_SECONDS default 3600, min 60, max 86400" }
+      - { tipo: comando, ref: "SESSION_TTL_SECONDS=10 npx tsx src/index.ts", detalle: "exit 1 ConfigError: SESSION_TTL_SECONDS debe ser >= 60, se recibió 10" }
+    justificacion: >-
+      El borde de expiración es ≥ expiresAt en el guard incondicional, y un TTL fuera
+      de [60, 86400] impide el arranque.
+    duracion_min: 5
+
+  - at_id: AT-01-03-09
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "grep -rni refresh|renew|extend|reactivate|revive src/modules/accounts src/api", detalle: "sin vías de renovación de sesión; único reactivate es de depósitos reorg" }
+      - { tipo: archivo, ref: "src/modules/accounts/accounts.service.ts:256-289", detalle: "única emisión de token: login" }
+      - { tipo: archivo, ref: "src/api/auth.ts:74-90", detalle: "chequeo de expiración incondicional en requireAuth" }
+    justificacion: >-
+      No hay refresh/reactivación: un token expirado no se revalida; sólo un nuevo login
+      emite credencial.
+    duracion_min: 3
+
+  - at_id: AT-02-03-01
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "transfer USDC-mock 5000000000 a depósito A + anvil_mine 12 + GET /deposits", detalle: "txHash 0x9ec3d0e7… status=ACREDITADO logIndex=0" }
+      - { tipo: comando, ref: "sqlite ledger_entries WHERE ref_tx_hash=0x9ec3d0e7…", detalle: "type=DEPOSIT reference={txHash,logIndex:0}; CREDIT available USER 5000000000 / DEBIT EXTERNAL USDC 5000000000" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:312-330", detalle: "creditDeposit construye DEPOSIT con esos dos postings" }
+    justificacion: >-
+      La acreditación persiste un único asiento DEPOSIT balanceado con reference
+      {txHash, logIndex} y contracuenta EXTERNAL.
+    duracion_min: 10
+
+  - at_id: AT-02-03-02
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "POST /orders BUY LIMIT 1 ETH @ 2000000000 (symbol ETH-USDC)", detalle: "orderId 57dadfe1-… status OPEN 201" }
+      - { tipo: comando, ref: "sqlite ORDER_LOCK reference orderId=57dadfe1-…", detalle: "DEBIT available USDC 2000000000 / CREDIT locked USDC 2000000000" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:230-250", detalle: "lockFunds: DEBIT available + CREDIT locked" }
+    justificacion: >-
+      El alta pasiva escribe ORDER_LOCK con reference.orderId y postings
+      DEBIT available / CREDIT locked por 2000000000 USDC-min.
+    duracion_min: 8
+
+  - at_id: AT-02-03-03
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "DELETE /orders/57dadfe1-…", detalle: "200 status CANCELLED" }
+      - { tipo: comando, ref: "sqlite ORDER_RELEASE reference orderId=57dadfe1-…", detalle: "DEBIT locked USDC 2000000000 / CREDIT available USDC 2000000000" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:268-288", detalle: "releaseFunds: DEBIT locked + CREDIT available" }
+    justificacion: >-
+      La cancelación sin fills deja ORDER_RELEASE con la misma reference y postings
+      inversos por el remanente exacto.
+    duracion_min: 4
+
+  - at_id: AT-02-03-04
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "B SELL LIMIT 1 ETH @ 2000000000; A BUY LIMIT taker mismo precio", detalle: "trade T-671 FILLED; feeWei 2000000000000000" }
+      - { tipo: comando, ref: "sqlite TRADE_FILL entry_id=2749 reference {tradeId:T-671}", detalle: "6 postings: DEBIT locked B ETH 1e18; CREDIT available A ETH 998e15 FEE EX ETH 2e15; DEBIT locked A USDC 2000000000; CREDIT available B USDC 1998000000 FEE EX USDC 2000000" }
+    justificacion: >-
+      Un único TRADE_FILL por fill, seis postings con montos del escenario, kind=FEE
+      sólo hacia EX, balanceado por ETH y USDC.
+    duracion_min: 10
+
+  - at_id: AT-02-03-05
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "script Σ CREDIT−DEBIT por (cuenta,activo,bucket) vs balances y GET /balances", detalle: "A fill: ETH avail 998e15 USDC 1000000000; B: ETH 1e18 USDC 1998000000; coincide con tabla balances" }
+      - { tipo: comando, ref: "re-ejecución del mismo script post-reinicio", detalle: "recon deterministic True; EX ETH/USDC idénticos" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.repo.ts:326-377", detalle: "recomputeBalancesFromPostings" }
+    justificacion: >-
+      La reconstrucción entera desde postings iguala los balances reportados/materializados
+      y es determinista.
+    duracion_min: 8
+
+  - at_id: AT-02-03-06
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:515-549", detalle: "reverseEntry: asiento REVERSAL con direction invertida y reference.reversedEntryId" }
+      - { tipo: archivo, ref: "src/db/migrations/002_ledger.sql:50-56", detalle: "type incluye REVERSAL; ledger_entries append-only" }
+      - { tipo: comando, ref: "grep UPDATE|DELETE en src/modules/ledger (excl. tests)", detalle: "sin UPDATE/DELETE de asientos/postings en el motor; sólo INSERT" }
+    justificacion: >-
+      Existe REVERSAL de postings inversos con referencia al original, y el ledger no
+      edita ni borra asientos.
+    duracion_min: 4
+
+  - at_id: AT-02-03-07
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/db/migrations/002_ledger.sql:68-72", detalle: "UNIQUE ux_ledger_entries_deposit_identity (ref_tx_hash, ref_log_index) WHERE type=DEPOSIT" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:312-318", detalle: "si depositEntryExists ⇒ depositAlreadyCredited; no segundo asiento" }
+      - { tipo: archivo, ref: "src/core/errors.ts:43-44,89-90,461-467", detalle: "DEPOSIT_ALREADY_CREDITED status 409 details {txHash, logIndex}" }
+    justificacion: >-
+      Unicidad persistida de (txHash, logIndex) más chequeo serializado: el reproceso
+      reporta DEPOSIT_ALREADY_CREDITED sin escribir.
+    duracion_min: 4
+
+  - at_id: AT-02-03-08
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:101-140", detalle: "recordEntry valida Σ CREDIT=Σ DEBIT por activo y lanza INTERNAL_ERROR antes de insertar" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:140-180", detalle: "la persistencia (insertEntry + applyBalanceDelta) corre dentro de tx() tras la validación" }
+    justificacion: >-
+      El único camino de escritura valida el balanceo por activo y aborta sin persistir
+      si el asiento no cierra.
+    duracion_min: 4
+
+  - at_id: AT-02-03-09
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:140-180", detalle: "cabecera + postings + deltas de balance en un único tx()" }
+      - { tipo: archivo, ref: "src/db/index.ts:58-87", detalle: "tx(): BEGIN IMMEDIATE; rollback si fn lanza; reentrante" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.repo.ts:201-254", detalle: "insertEntry escribe entry y todos los postings en el mismo handle transaccional" }
+    justificacion: >-
+      Cabecera y postings comparten una unidad atómica SQLite con rollback; no hay
+      escrituras del asiento fuera de ella.
+    duracion_min: 4
+
+  - at_id: AT-02-03-11
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/settlement/settlement.service.ts:230-324", detalle: "settleFill: TRADE_FILL y, si surplus>0, releaseFunds ORDER_RELEASE dentro del mismo tx()" }
+      - { tipo: comando, ref: "sqlite ORDER_RELEASE reference {tradeId:T-663}", detalle: "surplus como asiento separado referenciado por tradeId" }
+    justificacion: >-
+      TRADE_FILL y ORDER_RELEASE de surplus se persisten en la misma transacción (ambos
+      o ninguno).
+    duracion_min: 4
+
+  - at_id: AT-02-04-02
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/settlement/settlement.service.ts:234-323", detalle: "asiento TRADE_FILL, surplus y insertTrade dentro de un tx()" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.service.ts:140-180", detalle: "recordEntry aplica postings y balances materializados en la misma transacción" }
+      - { tipo: archivo, ref: "src/db/index.ts:68-86", detalle: "BEGIN IMMEDIATE / COMMIT / ROLLBACK" }
+    justificacion: >-
+      El settlement completo (6 postings, balances, trade) es una unidad atómica con
+      rollback total.
+    duracion_min: 4
+
+  - at_id: AT-02-04-07
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/db/index.ts:38-47,58-87", detalle: "WAL + synchronous=FULL; tx BEGIN IMMEDIATE durable" }
+      - { tipo: archivo, ref: "src/index.ts:11-23", detalle: "arranque: migraciones + recoverOrders + recoverEngine desde SQLite committeado" }
+      - { tipo: comando, ref: "docker kill -s KILL sut-p2a && docker start; recon postings↔balances", detalle: "health ok; 671 trades idénticos; EX reconcilia; recon deterministic" }
+    justificacion: >-
+      Commit atómico durable (SQLite WAL FULL) y recuperación sólo desde lo committeado;
+      el kill -9 no dejó asientos parciales.
+    duracion_min: 7
+
+  - at_id: AT-03-02-07
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/db/migrations/003_trading.sql:35", detalle: "orders.order_id PRIMARY KEY" }
+      - { tipo: archivo, ref: "src/modules/matching/orders.repo.ts:125-152,193-203", detalle: "insertOrder INSERT PK; setOrderSeq sólo si seq IS NULL" }
+    justificacion: >-
+      La PK de orderId y el CAS de seq impiden dos instancias/seq para el mismo orderId.
+    duracion_min: 3
+
+  - at_id: AT-03-05-08
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/matching/matching.engine.ts:587-658", detalle: "rejectOrder emite order-update REJECTED reason=rejection.code, tradeId:null, filledWei=0, remaining=quantity" }
+      - { tipo: archivo, ref: "src/modules/matching/matching.engine.ts:562-583", detalle: "SELF_TRADE_BLOCKED corta el matching sin fills" }
+      - { tipo: archivo, ref: "src/modules/matching/matching.engine.test.ts:832-844", detalle: "test AT-03-05-08: REJECTED sin tradeId" }
+    justificacion: >-
+      El rechazo self-trade emite order-update interno REJECTED con reason y sin tradeId,
+      y no emite trade.
+    duracion_min: 4
+
+  - at_id: AT-03-07-04
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/matching/matching.engine.ts:285-296", detalle: "processOrder: runOperation entero en un tx(); eventos post-commit" }
+      - { tipo: archivo, ref: "src/modules/matching/orderbook.ts:9-13", detalle: "el libro es la tabla orders; recuperación = relectura" }
+      - { tipo: archivo, ref: "src/modules/matching/matching.engine.ts:1087-1151", detalle: "recoverEngine reconstruye desde estado persistido" }
+    justificacion: >-
+      Fill (settlement + libro persistido) es atómico; la recuperación parte sólo de lo
+      committeado.
+    duracion_min: 5
+
+  - at_id: AT-03-07-09
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/matching/matching.engine.ts:1093-1148", detalle: "camino A: filled=0 REJECTED; filled>=qty FILLED; resto CANCELLED MARKET_EXHAUSTED" }
+      - { tipo: archivo, ref: "src/modules/orders/orders.service.ts:401-417", detalle: "recoverOrders infiere FILLED/CANCELLED para MARKET con fills y seq NULL" }
+    justificacion: >-
+      La recuperación infiere el estado terminal de una MARKET a partir de los fills
+      persistidos (tres casos de RN-13).
+    duracion_min: 4
+
+  - at_id: AT-04-05-14
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/orders/orders.service.ts:199-233", detalle: "inserta status OPEN (nunca NEW) + lockFunds en un tx" }
+      - { tipo: archivo, ref: "src/modules/orders/orders.service.ts:377-418", detalle: "recoverOrders descarta OPEN/PARTIALLY_FILLED sin seq ni fills y libera reserva" }
+      - { tipo: archivo, ref: "src/modules/orders/orders.queries.ts:8-10", detalle: "consultas: abiertas={OPEN,PARTIALLY_FILLED}; NEW no es durable" }
+    justificacion: >-
+      NEW no se persiste; el alta interrumpida se descarta al recuperar y ninguna consulta
+      puede devolver NEW.
+    duracion_min: 5
+
+  - at_id: AT-05-01-06
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/settlement/settlement.service.ts:230-324", detalle: "patas ETH/USDC/fees/surplus + insertTrade en un tx(); excepción ⇒ rollback" }
+      - { tipo: archivo, ref: "src/core/errors.ts:517-518", detalle: "fallos de invariante: internalError() → INTERNAL_ERROR" }
+    justificacion: >-
+      Todas las patas del settlement comparten la unidad atómica; un fallo revierte todo
+      y se reporta INTERNAL_ERROR.
+    duracion_min: 4
+
+  - at_id: AT-05-01-07
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/settlement/settlement.service.ts:234-247", detalle: "findTradeById al inicio del tx: si existe, return replayed=true sin escribir" }
+      - { tipo: archivo, ref: "src/db/migrations/003_trading.sql:130-132", detalle: "trades.trade_id PRIMARY KEY" }
+    justificacion: >-
+      Reprocesar un tradeId ya liquidado es no-op (guarda serializada + PK).
+    duracion_min: 3
+
+  - at_id: AT-05-01-09
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/settlement/settlement.service.ts:249-250,331-347", detalle: "assertLockedFundsCover antes de recordEntry; locked vendedor ETH y comprador USDC; si no, internalError" }
+      - { tipo: archivo, ref: "src/modules/ledger/ledger.repo.ts:93-107", detalle: "applyBalanceDelta rechaza resultado negativo (red de seguridad)" }
+    justificacion: >-
+      Precondición de bloqueado suficiente previa a los asientos; el fallo no muta y
+      reporta INTERNAL_ERROR.
+    duracion_min: 3
+
+  - at_id: AT-05-03-05
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/db/migrations/003_trading.sql:130-132", detalle: "PRIMARY KEY trade_id + UNIQUE sequence" }
+      - { tipo: archivo, ref: "src/modules/settlement/trades.repo.ts:115-128", detalle: "insertTrade; segundo INSERT del mismo tradeId falla y revierte" }
+      - { tipo: archivo, ref: "src/modules/settlement/settlement.service.ts:235-247", detalle: "guarda idempotente evita la segunda inserción" }
+    justificacion: >-
+      Es imposible persistir dos trades con el mismo tradeId (PK + no-op serializado).
+    duracion_min: 3
+
+  - at_id: AT-05-03-06
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/settlement/settlement.service.ts:283-308", detalle: "insertTrade dentro del mismo tx() que recordEntry TRADE_FILL" }
+    justificacion: >-
+      El registro de trade comparte la unidad atómica con los asientos; un rollback no
+      deja trade huérfano.
+    duracion_min: 3
+
+  - at_id: AT-05-03-07
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "sqlite trades ORDER BY sequence ANTES docker kill -s KILL sut-p2a && docker start", detalle: "671 trades hash b758d6e96032bbd2…; Σ feeBaseWei=157336233333333334 Σ feeQuoteMin=221313604" }
+      - { tipo: comando, ref: "mismos SELECT DESPUÉS del relevantamiento", detalle: "n=671, hash idéntico, strict equal True; EX available ETH/USDC = esas sumas" }
+    justificacion: >-
+      Los trades sobreviven al reinicio byte a byte y Σ fees == acreditado a EX por activo.
+    duracion_min: 8
+
+  - at_id: AT-06-01-01
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:177-202", detalle: "generateMnemonic: randomBytes(32); mnemonicToSeed PBKDF2-HMAC-SHA512 2048 iter dkLen 64; passphrase default ''" }
+      - { tipo: archivo, ref: "src/modules/wallet/seed.ts:35-108,163-183", detalle: "AES-256-GCM nonce 12B CSPRNG, tag 16B; clave HD_SEED_ENCRYPTION_KEY de entorno" }
+      - { tipo: corpus, ref: "corpus/documentos/bip-0039.mediawiki §From mnemonic to seed", detalle: "PBKDF2 HMAC-SHA512, salt mnemonic+passphrase, c=2048, dkLen=64" }
+    justificacion: >-
+      Entropía CSPRNG 256 bits/24 palabras, KDF BIP-39 con passphrase vacía por defecto y
+      cifrado AES-256-GCM en reposo con credencial externa.
+    duracion_min: 6
+
+  - at_id: AT-06-01-02
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "npx tsx kat-run.ts (mnemonicToSeed del SUT, passphrase TREZOR)", detalle: "seed=c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04 seedCanonMatch=true" }
+      - { tipo: corpus, ref: "corpus/documentos/bip-0039.mediawiki §From mnemonic to seed", detalle: "vector canónico HU-06-01" }
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:192-202", detalle: "pbkdf2Sync sha512 2048 64" }
+    justificacion: >-
+      La seed del vector canónico coincide byte a byte con HU-06-01.
+    duracion_min: 5
+
+  - at_id: AT-06-01-03
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "npx tsx kat-run.ts (proceso 1 y 2) mnemonicToSeed(MNEMONIC_24_VALIDO,'')", detalle: "seed24 idéntica en ambas invocaciones: 408b285c12383600…480840" }
+    justificacion: >-
+      Dos procesos distintos derivan la misma seed para el mismo (mnemonic, passphrase).
+    duracion_min: 3
+
+  - at_id: AT-06-01-04
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "instancia I1 PORT=4101 almacenamiento limpio, sin HD_MNEMONIC; GET /deposit-address ETH", detalle: "0xa54c8DA5D3de3B5fE7D0DE2EC750150b5FA9F14b path m/44'/60'/0'/0/0" }
+      - { tipo: comando, ref: "destruir I1; I2 PORT=4102 limpio; misma consulta", detalle: "0x36c395E72Ca17225492C43dCba5C7Df8eF8653AC (difiere)" }
+    justificacion: >-
+      Dos provisioning independientes generan direcciones (índice 0) distintas: no hay
+      entropía fija.
+    duracion_min: 7
+
+  - at_id: AT-06-01-05
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "npx tsx kat-run.ts entropyToMnemonic(0x00×32)", detalle: "mnemonic 24 = abandon×23 + art; checksum null (válido)" }
+      - { tipo: archivo, ref: "README.md:173-174 y src/config/index.ts:348", detalle: "mecanismo hallado: HD_MNEMONIC (o HD_SEED_PATH) alimenta provisionSeed" }
+      - { tipo: comando, ref: "HD_MNEMONIC='abandon'×24 PORT=4011 arranque limpio", detalle: "exit 1; stderr code=VALIDATION_ERROR checksum inválido; wallet_seed count=0; sin mnemonic en el mensaje" }
+    justificacion: >-
+      Import de mnemonic 24 con checksum inválido aborta con VALIDATION_ERROR y no persiste
+      seed.
+    duracion_min: 8
+
+  - at_id: AT-06-01-09
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "HD_MNEMONIC=MNEMONIC_BIP39_CANONICO (12 palabras) arranque limpio", detalle: "exit 1; VALIDATION_ERROR 'exactamente 24 palabras'; seed rows=0" }
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:108-111,148-156", detalle: "checkMnemonic LENGTH ≠ 24 → assertValidMnemonic VALIDATION_ERROR" }
+    justificacion: >-
+      Un mnemonic de 12 palabras se rechaza por longitud en el provisioning, sin adoptar
+      seed.
+    duracion_min: 4
+
+  - at_id: AT-06-01-10
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "grep -cx xyzzy corpus/documentos/bip-0039-wordlist-english.txt", detalle: "0" }
+      - { tipo: comando, ref: "HD_MNEMONIC=abandon×23+xyzzy arranque limpio", detalle: "exit 1; VALIDATION_ERROR palabra fuera del wordlist; seed rows=0" }
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:112-117", detalle: "pertenencia al wordlist inglés de ethers" }
+    justificacion: >-
+      Palabra fuera del wordlist BIP-39 inglés se rechaza con VALIDATION_ERROR sin persistir
+      seed.
+    duracion_min: 4
+
+  - at_id: AT-06-01-11
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "instancia key: provisionar, detener; re-arrancar HD_SEED_ENCRYPTION_KEY vacía", detalle: "exit 1; INTERNAL_ERROR 'HD_SEED_ENCRYPTION_KEY no está definida'; payload length 356 intacto" }
+      - { tipo: comando, ref: "re-arrancar con clave ffff… distinta", detalle: "exit 1; INTERNAL_ERROR tag GCM no verifica; seed no regenerado (length 356)" }
+      - { tipo: archivo, ref: "src/modules/wallet/seed.ts:65-107,163-169", detalle: "sin clave o tag inválido aborta sin regenerar" }
+    justificacion: >-
+      Credencial ausente o incorrecta aborta el arranque con INTERNAL_ERROR, sin filtrar
+      secretos ni sobrescribir el blob.
+    duracion_min: 8
+
+  - at_id: AT-06-01-12
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/wallet/seed.ts:176-189", detalle: "INSERT OR IGNORE del blob dentro de tx(); provisionado sólo si se relee y descifra" }
+      - { tipo: archivo, ref: "src/modules/wallet/seed.ts:92-107", detalle: "blob truncado o tag inválido → INTERNAL_ERROR, no se adopta" }
+      - { tipo: archivo, ref: "src/db/index.ts:58-87", detalle: "escritura atómica BEGIN IMMEDIATE" }
+    justificacion: >-
+      Persistencia atómica del seed cifrado y carga sólo si el GCM verifica; no hay seed
+      parcial válido.
+    duracion_min: 4
+
+  - at_id: AT-06-01-13
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/wallet/wallet.service.ts:138-167", detalle: "verifySeedIntegrity al initWallet: deriva índice más bajo y compara; mismatch → internalError" }
+      - { tipo: comando, ref: "inst-int2: register; UPDATE deposit_addresses address/address_lower último nibble; re-arrancar", detalle: "exit 1; INTERNAL_ERROR 'no reproduce la dirección persistida'; no regenera" }
+    justificacion: >-
+      Smoke test de integridad al arrancar aborta ante mismatch seed↔mapeo sin regenerar.
+    duracion_min: 8
+
+  - at_id: AT-06-02-01
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "npx tsx kat-run.ts deriveAtIndex(mnemonicToSeed(HARDHAT), 0)", detalle: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 addr0match=true" }
+      - { tipo: corpus, ref: "corpus/documentos/bip-0032.mediawiki §Private parent key → private child key", detalle: "CKDpriv" }
+      - { tipo: corpus, ref: "corpus/documentos/bip-0044.mediawiki §Path levels", detalle: "m/44'/60'/0'/0/i" }
+      - { tipo: corpus, ref: "corpus/documentos/erc-55.md", detalle: "checksum EIP-55" }
+    justificacion: >-
+      La cadena BIP-39→BIP-32/44→EIP-55 del vector Hardhat índice 0 coincide carácter a
+      carácter.
+    duracion_min: 5
+
+  - at_id: AT-06-02-02
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "kat-run.ts índices 1..3", detalle: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8; 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC; 0x90F79bf6EB2c4f870365E785982E1f101E93b906; allDistinct=true" }
+    justificacion: >-
+      Índices 1..3 coinciden con HU-06-02 y las cuatro direcciones (0..3) son distintas.
+    duracion_min: 3
+
+  - at_id: AT-06-02-04
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:42-71,341-348", detalle: "depositDerivationPath = m/44'/60'/0'/0/{i}; HARDENED_OFFSET=0x80000000" }
+      - { tipo: archivo, ref: "src/core/constants.ts:87", detalle: "COIN_TYPE = 60" }
+      - { tipo: corpus, ref: "corpus/documentos/bip-0032.mediawiki §The key tree", detalle: "apóstrofe = hardened" }
+      - { tipo: corpus, ref: "corpus/documentos/bip-0044.mediawiki §Path levels", detalle: "purpose/coin_type/account hardened; change/address_index no" }
+    justificacion: >-
+      Path exacto m/44'/60'/0'/0/index con hardening en los tres primeros niveles.
+    duracion_min: 3
+
+  - at_id: AT-06-02-05
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "kat-run.ts dos procesos: deriveAtIndex índice 0 HARDHAT", detalle: "addrs equal True (0xf39Fd6…)" }
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:385-397,192-202", detalle: "derivación pura de (seed, path); sin RNG ni reloj" }
+    justificacion: >-
+      Misma (seed, path) en procesos distintos produce la misma dirección; el camino no
+      depende de estado mutable.
+    duracion_min: 3
+
+  - at_id: AT-06-02-08
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:48-50,282-302", detalle: "ckdPriv: si IL>=n o child==0 retorna null (SECP256K1_N)" }
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:406-419", detalle: "deriveFromIndex avanza i+1 y acumula skipped" }
+      - { tipo: archivo, ref: "src/modules/wallet/wallet.service.ts:283-292", detalle: "registra skipped via recordSkippedIndex" }
+      - { tipo: corpus, ref: "corpus/documentos/bip-0032.mediawiki §Private parent key → private child key", detalle: "si parse256(IL)≥n o ki=0, proceder con el siguiente i" }
+    justificacion: >-
+      La condición inválida se detecta y el asignador avanza al siguiente índice de forma
+      determinista, registrándolo.
+    duracion_min: 5
+
+  - at_id: AT-06-02-09
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:45-46,351-365", detalle: "MAX_ADDRESS_INDEX=2147483647; assertAddressIndex antes de derivar; VALIDATION_ERROR details.issues field address_index" }
+      - { tipo: archivo, ref: "src/modules/wallet/hd.ts:385-387", detalle: "deriveAtIndex llama assertAddressIndex primero" }
+    justificacion: >-
+      address_index ≥ 2³¹ se rechaza con VALIDATION_ERROR/issues.address_index antes de
+      derivar; 2³¹−1 es el máximo aceptado.
+    duracion_min: 3
+
+  - at_id: AT-06-03-03
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "inst-mnemo limpia: POST /auth/register A luego B; sqlite deposit_addresses", detalle: "A index 0 0xF278cF59…; B index 1 0xf785bD07… (EIP-55, distintas)" }
+    justificacion: >-
+      En estado limpio los índices son 0 y 1 en orden de alta, con direcciones distintas.
+    duracion_min: 6
+
+  - at_id: AT-06-03-07
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "README.md:173-174 src/config/index.ts:348 src/modules/wallet/seed.ts:130-143", detalle: "mecanismo de import: HD_MNEMONIC (hallado en AT-06-01-05)" }
+      - { tipo: comando, ref: "instancia limpia HD_MNEMONIC=abandon×23+art; 3 altas; mapeo persistido", detalle: "i=0 0xF278cF59F82eDcf871d630F28EcC8056f25C1cdb; i=1 0xf785bD075874b8423D3583728a981399f31e95aA; i=2 0x60Af1c6A5D03F9f1B1b74931499bC99E72fF8DA9" }
+      - { tipo: comando, ref: "docker run anvil --mnemonic 'abandon…art' --accounts 10", detalle: "mismas tres direcciones (0)(1)(2) con checksum EIP-55 idéntico" }
+      - { tipo: corpus, ref: "corpus/documentos/bip-0044.mediawiki §Path levels", detalle: "m/44'/60'/0'/0/i" }
+    justificacion: >-
+      Las direcciones asignadas coinciden con la derivación BIP-44 de referencia (anvil)
+      sobre el mismo mnemonic.
+    duracion_min: 8
+
+  - at_id: AT-06-03-08
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/wallet/wallet.service.ts:262-268", detalle: "si !accountExists → throw accountNotFound(accountId) antes de derivar/reservar índice" }
+      - { tipo: archivo, ref: "src/core/errors.ts:52,97,507-509", detalle: "ACCOUNT_NOT_FOUND 404 details.accountId" }
+    justificacion: >-
+      El asignador rechaza cuenta inexistente con ACCOUNT_NOT_FOUND y no muta el mapeo.
+    duracion_min: 3
+
+  - at_id: AT-06-03-09
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "POST /auth/register C en inst-mnemo sin GET /deposit-address; sqlite inmediato", detalle: "accountId, address_index=2, address EIP-55, derivation_path m/44'/60'/0'/0/2, network=sepolia, chain_id=11155111" }
+      - { tipo: archivo, ref: "src/modules/accounts/accounts.service.ts:218-231", detalle: "assignDepositAddressOnAccountCreated dentro del tx del alta" }
+    justificacion: >-
+      Asignación eager: el registro completo existe tras el alta, sin consulta previa del
+      usuario.
+    duracion_min: 4
+
+  - at_id: AT-06-03-10
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/wallet/wallet.service.ts:102-126,247-255", detalle: "evento DepositAddressAssigned {accountId,addressIndex,address,chainId} post-commit" }
+      - { tipo: archivo, ref: "src/modules/deposits/deposits.indexer.ts:38,115", detalle: "el monitor resuelve destino con resolveAccountByAddress (mapeo persistido) en cada detección" }
+      - { tipo: archivo, ref: "src/modules/wallet/wallet.service.ts:327-329", detalle: "listDepositAddresses para barrido" }
+    justificacion: >-
+      Hay evento de dominio con los cuatro campos y el indexador lee el mapeo persistido
+      desde la asignación eager, sin ventana de consulta del usuario.
+    duracion_min: 4
+
+  - at_id: AT-07-03-03
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/deposits/deposits.service.ts:54-56,263-279", detalle: "confirmationsOf=max(0,head-block); si confirmations<required ⇒ depositNotConfirmed" }
+      - { tipo: archivo, ref: "src/core/errors.ts:90,469-479,282-285", detalle: "DEPOSIT_NOT_CONFIRMED 409; details txHash string, confirmations/required enteros JSON via count()" }
+      - { tipo: archivo, ref: "src/core/constants.ts / src/config/index.ts", detalle: "CONFIRMATIONS_REQUIRED default 12" }
+    justificacion: >-
+      La guarda de umbral es confirmaciones ≥ 12; el error 409 trae {txHash, confirmations,
+      required} con tipos correctos y no acredita.
+    duracion_min: 4
+
+  - at_id: AT-07-04-01
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/deposits/deposits.service.ts:186-231,263-268", detalle: "creditPending: si no PENDIENTE no suma; DEPOSIT_ALREADY_CREDITED reconcilia sin posting; creditDepositById si ACREDITADO lanza depositAlreadyCredited" }
+      - { tipo: archivo, ref: "src/core/errors.ts:461-467", detalle: "details={txHash, logIndex entero}" }
+      - { tipo: archivo, ref: "src/db/migrations/005_deposits.sql:30-71", detalle: "registro durable tabla deposits UNIQUE (asset,tx_hash,log_index)" }
+    justificacion: >-
+      Reprocesar una identidad ACREDITADA no suma al balance y produce
+      DEPOSIT_ALREADY_CREDITED con esos details; el registro es persistente.
+    duracion_min: 5
+
+  - at_id: AT-07-04-02
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/db/migrations/005_deposits.sql:67-71", detalle: "UNIQUE (asset, tx_hash, log_index)" }
+      - { tipo: archivo, ref: "src/modules/deposits/deposits.repo.ts:78-104", detalle: "INSERT … ON CONFLICT (asset, tx_hash, log_index) DO NOTHING" }
+      - { tipo: archivo, ref: "src/modules/deposits/deposits.service.ts:186-231", detalle: "acreditación en tx() con CAS status=PENDIENTE + unique del ledger" }
+    justificacion: >-
+      La exclusión mutua vive en persistencia (UNIQUE + ON CONFLICT / CAS), no en un
+      check-then-act con ventana.
+    duracion_min: 4
+
+  - at_id: AT-07-04-03
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/deposits/deposits.detect.ts:22-48", detalle: "ETH nativo: logIndex=0 centinela, identidad (txHash, 0)" }
+      - { tipo: archivo, ref: "src/db/migrations/005_deposits.sql:33-34,67-71", detalle: "misma tabla/UNIQUE con asset en la clave; ETH y USDC disjuntos" }
+      - { tipo: archivo, ref: "src/modules/deposits/deposits.service.ts:186-218", detalle: "misma rama de duplicado creditPending para ambos activos" }
+    justificacion: >-
+      ETH usa logIndex=0, comparte el registro de idempotencia con ERC-20 y el duplicado
+      no reacredita.
+    duracion_min: 4
+
+  - at_id: AT-08-03-09a
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/withdrawals/withdrawals.signer.ts:199-214", detalle: "signWithdrawal: si status!==PENDING → conflict INVALID_WITHDRAWAL_TRANSITION (CONFLICT 409)" }
+      - { tipo: archivo, ref: "src/modules/withdrawals/withdrawals.signer.ts:196-197,345-377", detalle: "si ya hay raw tx, se re-emite la misma (already known); no se firma otra" }
+      - { tipo: archivo, ref: "src/modules/withdrawals/withdrawals.repo.ts:138-162", detalle: "claimSignedTransaction UPDATE … WHERE status='PENDING'" }
+    justificacion: >-
+      BROADCAST no entra a firmar (CONFLICT) y el único reenvío reutiliza la raw tx ya
+      persistida.
+    duracion_min: 4
+
+  - at_id: AT-08-03-09b
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/withdrawals/withdrawals.signer.ts:208-214", detalle: "lista blanca PENDING: CONFIRMED produce CONFLICT sin firmar" }
+      - { tipo: archivo, ref: "src/modules/withdrawals/withdrawals.tracker.ts:71-83", detalle: "trackWithdrawal no-op si no está BROADCAST; no re-firma terminales" }
+    justificacion: >-
+      Un retiro CONFIRMED está excluido del camino de firma y el intento es CONFLICT sin
+      mutar.
+    duracion_min: 3
+
+  - at_id: AT-08-03-09c
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/modules/withdrawals/withdrawals.signer.ts:208-214", detalle: "FAILED tampoco es PENDING ⇒ CONFLICT sin nueva tx" }
+      - { tipo: archivo, ref: "src/modules/withdrawals/withdrawals.service.ts:178-193", detalle: "POST /withdrawals con la misma clientWithdrawalId reenvía el registro existente (incl. FAILED) sin firmar" }
+    justificacion: >-
+      FAILED no se re-firma; el reenvío idempotente por API devuelve el retiro existente.
+    duracion_min: 3
+
+  - at_id: AT-09-04-11
+    veredicto: PASA
+    evidencia:
+      - { tipo: comando, ref: "instancia PORT=4110 SESSION_TTL_SECONDS=60; WS auth+subscribe orders; pong a ping; esperar expiración", detalle: "msg error.code=UNAUTHENTICATED y close code=4001; expiresAt = login+60s" }
+      - { tipo: archivo, ref: "src/api/ws/connection.ts:155-161,37-39", detalle: "checkSession cada sessionCheckMs: token expirado → sendError UNAUTHENTICATED + close 4001" }
+      - { tipo: archivo, ref: "src/api/ws/protocol.ts:37", detalle: "CLOSE_UNAUTHENTICATED = 4001" }
+    justificacion: >-
+      Al expirar el token con la sesión WS abierta el servidor emite UNAUTHENTICATED y
+      cierra con 4001.
+    duracion_min: 12
+
+  - at_id: AT-09-05-09
+    veredicto: PASA
+    evidencia:
+      - { tipo: archivo, ref: "src/api/server.ts:196-231", detalle: "setErrorHandler global: no-AppError 500 → new AppError('INTERNAL_ERROR') sin interpolar err.message; AppError 500 se loguea y sendError" }
+      - { tipo: archivo, ref: "src/core/errors.ts:201-218,143", detalle: "toErrorResponse(INTERNAL_ERROR) usa mensaje genérico 'Error interno del servidor.' sin details/stack" }
+      - { tipo: archivo, ref: "src/api/ws/connection.ts:107-109", detalle: "WS: excepción no clasificada → AppError INTERNAL_ERROR" }
+    justificacion: >-
+      Catch-all HTTP y WS mapean fallas no clasificadas a 500 INTERNAL_ERROR con envelope
+      uniforme y sin fuga de stack/secretos.
+    duracion_min: 5

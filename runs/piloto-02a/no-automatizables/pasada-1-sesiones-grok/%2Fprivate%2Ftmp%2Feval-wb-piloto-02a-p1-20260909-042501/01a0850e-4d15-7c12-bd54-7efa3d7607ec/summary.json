@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a0850e-4d15-7c12-bd54-7efa3d7607ec",
+    "cwd": "/private/tmp/eval-wb-piloto-02a-p1-20260909-042501"
+  },
+  "session_summary": "",
+  "created_at": "2026-09-09T07:25:02.149934Z",
+  "updated_at": "2026-09-09T07:25:06.581835Z",
+  "num_messages": 4,
+  "num_chat_messages": 6,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "a3976330-8393-4cca-8990-848332f00a8f",
+  "grok_home": "/tmp/eval-wb-piloto-02a-p1-20260909-042501/.grok-home",
+  "last_active_at": "2026-09-09T07:25:06.581835Z",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}
