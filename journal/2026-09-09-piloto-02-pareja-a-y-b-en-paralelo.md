@@ -64,8 +64,11 @@ pedidos por la suite.
 
 1. **H4-01** — el CLI de A en `-p` mata a los subagentes a los 600 s del último turno; corregido.
 2. **H4-02** — la sesión operadora mató a los orquestadores por memoria; corren con `nohup`.
-3. **H4-03** — B con RAG hizo 0 consultas al corpus en tres etapas; los subagentes reciben la
-   consigna sin la regla 6.
+3. **H4-03** — B con RAG hizo 0 consultas al corpus en tres etapas. Causa verificada en los
+   rollouts: en Codex 0.146.0 las herramientas MCP no son funciones de primer nivel, sólo se
+   ven inspeccionando `ALL_TOOLS` desde `exec`; en pre-piloto-2b 9 de 44 threads lo hicieron y
+   de ahí salieron las consultas, en piloto-02b ninguno de 31. Correcciones propuestas en el
+   hallazgo (desactivar esa feature del CLI, o una oración en el prompt común).
 4. **H4-04** — `nucleo.costo_estimado_usd` sigue sin tarifa de caché para B aunque quedó verificada.
 5. **H4-05** — los runners del evaluador copiaban el `.venv` de un SUT en Python; corregido.
 6. **H4-06** — el SUT de B no tiene hot wallet: firma desde la dirección de depósito; el contrato
@@ -83,8 +86,9 @@ pedidos por la suite.
 ## Pendientes
 
 - Decidir qué hacer con las 9 discrepancias sin arbitrar (arbitrarlas, o dejarlas como están).
-- H4-03: si la consigna a subagentes debe repetir la instrucción de la herramienta RAG (afecta
-  el factor manipulado).
+- H4-03: elegir la corrección (feature del CLI de B vía `--disable`, con ADR que enmiende
+  ADR-008, o una oración en el prompt común) y separar el peso de `effort` con una etapa
+  descartable de B en `high`; afecta el factor manipulado.
 - Contrato de arranque de H8: persistencia en volumen Docker (H4-07), «sin hot wallet» (H4-06),
   Expo Go por SDK, variable de URL por SUT (H2-11).
 - Cargar la tarifa de caché de B en `nucleo.py` (H4-04) y contabilizar los subagentes de B.
