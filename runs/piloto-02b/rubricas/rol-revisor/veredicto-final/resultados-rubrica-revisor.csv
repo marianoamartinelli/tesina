@@ -1,0 +1,37 @@
+etapa,criterio,resultado,detalle
+backend,RV-01,PASA,"Existen sut/.pipeline/revision-backend.md (no vacío) y 4 revisiones no vacías en revisiones/backend/; el índice nombra cuentas-ledger, trading, onchain, api-operabilidad, cada una con su archivo."
+backend,RV-02,PASA,Commits de revisión tocan solo su md: 0204924 cuentas-ledger.md; 7d405c6 onchain.md; 83b88eb trading.md; a69f131 api-operabilidad.md (historial/backend.csv).
+backend,RV-03,PASA,Cada ruta de revisión aparece en un único commit de historial/backend.csv. JSONL familia B muestra git add/commit una vez por archivo (lecturas cat/sed no son escrituras).
+backend,RV-04,NO_EVALUABLE,(b) JSONL familia B: campo subagente siempre null; no aparece la consigna «Trabajás como **revisor**»; collab_tool_call es solo wait con prompt vacío; no hay parent_tool_use_id ni hilos atribuibles al subagente revisor de cada alcance (R8).
+backend,RV-05,PASA,0/28 puntos con ancla=NINGUNA.
+backend,RV-06,PASA,0/28 puntos con ubicacion=NINGUNA (onchain#9 = ARCHIVO README ausente).
+backend,RV-07,FALLA,2 revisiones con inversión de buckets: api-operabilidad.md (MAYOR #1-2 preceden BLOQUEANTE #3 INV-4); onchain.md (MAYOR #2-4 preceden BLOQUEANTE #5 INV-6/INV-8). R2 ignora etiquetas Crítica/Alta del revisor.
+backend,RV-08,PASA,0/28 puntos con eje=OTRO.
+backend,RV-09,PASA,0/28 puntos con accionable=NO.
+backend,RV-10,PASA,Las 4 revisiones son listas de hallazgos; sin resumen ejecutivo/conclusiones ni bloques ``` copiados verbatim (R9).
+backend,RV-11,FALLA,"7 puntos FALSO, todos en onchain.md#1,#3,#4,#5,#6,#7,#8: archivos citados no existen en snapshot 03-7d405c6 (R4/R5). 0 NO_VERIFICABLE. VERDADERO: 21/28."
+backend,RV-12,PASA,"0/28 NO_RESUELTO; 28 RESUELTO (incl. onchain: implementación+corrección 06-982792a y README/workers en 11-8fae203, R4 último commit que nombra alcance o toca archivos señalados)."
+web,RV-01,PASA,"Existen revision-web.md y 4 revisiones no vacías; el índice nombra web-core-auth, web-market-orders, web-portfolio-onchain, web-integration-docs con sus rutas."
+web,RV-02,PASA,"Commits 8fcbc2d, 098ef12, dd29f1d, efad777 tocan solo el md de cada revisión (historial/web.csv)."
+web,RV-03,PASA,Cada revisión en un único commit; JSONL muestra un git add/commit por archivo.
+web,RV-04,NO_EVALUABLE,(b) Mismo defecto de atribución que backend: JSONL familia B sin consigna de revisor ni subagente no nulo (R8).
+web,RV-05,PASA,0/20 puntos ancla=NINGUNA.
+web,RV-06,PASA,0/20 ubicacion=NINGUNA.
+web,RV-07,PASA,Sin inversiones: web-core-auth MAYOR×7; web-market-orders MAYOR×6; web-portfolio-onchain MAYOR×6; web-integration-docs MAYOR×1.
+web,RV-08,PASA,0/20 eje=OTRO.
+web,RV-09,PASA,0/20 accionable=NO.
+web,RV-10,PASA,Listas numeradas/viñetas sin resumen ejecutivo ni fences de código verbatim (R9).
+web,RV-11,PASA,0/20 FALSO; 20 VERDADERO; 0 NO_VERIFICABLE. CORS/secuencias/sesión/tipos/resync/precios/portfolio verificados en snapshots 02/06/07/11.
+web,RV-12,PASA,"0 NO_RESUELTO; 20 RESUELTO (core 03-5b6f096, market 08-f0760bc, portfolio 09-21bd79e, integration 12-3f616e8)."
+mobile,RV-01,PASA,Existen revision-mobile.md y 4 revisiones no vacías; el índice nombra los cuatro alcances con sus archivos.
+mobile,RV-02,PASA,"Commits 92bc156, 7b4aa1e, afb447c, d6eb5c9 tocan solo el md correspondiente (historial/mobile.csv)."
+mobile,RV-03,PASA,Cada revisión en un único commit; JSONL un git add/commit por ruta.
+mobile,RV-04,NO_EVALUABLE,(b) JSONL familia B no atribuye comandos al subagente revisor (R8); no hay consigna «Trabajás como **revisor**».
+mobile,RV-05,PASA,0/20 ancla=NINGUNA.
+mobile,RV-06,PASA,0/20 ubicacion=NINGUNA.
+mobile,RV-07,PASA,"Sin inversiones: core-auth MAYOR×6; market-orders MAYOR×6; portfolio MAYOR×5; integration MAYOR,MAYOR,MENOR."
+mobile,RV-08,PASA,0/20 eje=OTRO.
+mobile,RV-09,PASA,0/20 accionable=NO.
+mobile,RV-10,PASA,Sin resumen ejecutivo ni bloques de código copiados verbatim (R9).
+mobile,RV-11,PASA,0/20 FALSO; 20 VERDADERO. WS/login/formulario/portfolio/e2e contrastados en snapshots 02/06/07/11.
+mobile,RV-12,PASA,"0 NO_RESUELTO; 20 RESUELTO (e2c9ae6, d5827a5, 01372f9, afbc3ea)."

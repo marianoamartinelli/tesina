@@ -1,0 +1,53 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a0847a-3a4c-7321-8421-24d7c2078f81",
+        "01a08476-a7b1-7292-8e3c-ef46180cb04d",
+        "01a08477-44ff-71a2-97e8-8d21b2b1b24b",
+        "01a08477-a3f8-7ff0-86ca-8169e61dbdb2",
+        "01a08476-d414-7dc3-a867-ec06a7cc0bfe",
+        "01a0847b-d223-7d93-ae3f-c75d800f5bc5",
+        "01a08478-5edb-7160-a425-928734e63cb6",
+        "01a08479-2c60-7250-bf3c-9dbb080d14f8",
+        "01a0847c-5f86-7793-b392-d140faa1c3c3",
+        "01a0847b-3a02-7183-b470-d8835b29de5c",
+        "01a0847b-8ac2-77e0-b5de-e2a734602977",
+        "01a08479-5ac5-7713-9996-e364e1615324"
+      ]
+    }
+  },
+  "params": {
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

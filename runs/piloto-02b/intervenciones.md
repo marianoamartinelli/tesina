@@ -98,7 +98,8 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   con `EXCHANGE_WS_URL=ws://127.0.0.1:3302/api/v1/ws`. Los instrumentos de Grok en curso
   (rol revisor, white-box, alucinaciones) no tocan el SUT en ejecución y no se
   reiniciaron.
-- **Resultado:** PENDIENTE — al cerrar la suite.
+- **Resultado:** la corrida 2 cerró 325 pasa / 59 falla / 49 skip / 23 errores y se descartó
+  por los errores (ver INT-06).
 - **Referencias:** protocolo §3 paso 6.1–6.2 («una sola vez» vale para la corrida válida:
   la abortada no produjo CSV); ADR-011 (`skip = 0`).
 
@@ -122,7 +123,11 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   `sonda.emisora.*`, un depósito de 0,003 ETH y un retiro de 0,001 ETH llevado a
   CONFIRMED) en el estado del SUT, registro de `docker events` del contenedor para
   capturar el código de salida si vuelve a morir, y suite relanzada a las 02:17.
-- **Resultado:** PENDIENTE — al cerrar la suite. Las salidas de las corridas 1 y 2 quedan en
+- **Resultado:** corrida 3 (02:16:33–03:03:21, 46 min 47) **válida**: 350 pasa / 58 falla / 57 skip
+  / 0 errores sobre 465; `docker events` registró 12 muertes del contenedor, todas `die exit=0`
+  tras `kill signal=15` (los reinicios de la suite): el SUT no volvió a morir solo. Los 57 skips
+  son condicionales al SUT (perfil por id no expuesto, token no JWT, libro con liquidez residual
+  para el Dado de ep04), del tipo de H3-05. Las salidas de las corridas 1 y 2 quedan en
   el scratchpad de la sesión (`suite-b-abortada-sin-ws.out`, `suite-b-corrida2-invalida.out`
   y su CSV).
 - **Referencias:** protocolo §3 paso 6.2; ADR-011; H3-04 (vía de la sonda).

@@ -1,0 +1,800 @@
+metadatos:
+  celda: celda-en-evaluacion
+  fecha: '2026-09-09'
+  pasada: 2
+  modelo_evaluador: grok-4.6
+  briefing_version: v1.1
+  rubrica_version: v1.2
+resultados:
+- at_id: AT-01-02-13
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/auth.py:169-212
+    detalle: login SUCCESS inserta auth_audit; FAILURE llama _audit con INVALID_CREDENTIALS
+  - tipo: archivo
+    ref: exchange/db.py:32-38
+    detalle: 'tabla auth_audit: timestamp,email,result CHECK SUCCESS/FAILURE, reason'
+  - tipo: archivo
+    ref: exchange/auth.py:260-265
+    detalle: audit_log interno, no HTTP
+  - tipo: comando
+    ref: POST /api/v1/auth/login fail+ok; SELECT auth_audit
+    detalle: FAILURE+SUCCESS para alice-e9c721d5@example.com; GET /api/v1/auth/audit → 404 NOT_FOUND
+  justificacion: Login persiste SUCCESS y FAILURE en auth_audit con timestamp UTC, email normalizado,
+    result y reason=INVALID_CREDENTIALS en el fallido. audit_log es hook interno; las rutas de usuario
+    no exponen el log (404).
+  duracion_min: 8
+- at_id: AT-01-03-04
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/auth.py:75-76
+    detalle: SESSION_TTL_SECONDS must be an integer in [60, 86400]
+  - tipo: archivo
+    ref: exchange/auth.py:218-227
+    detalle: clock() >= parse_iso_utc(expires_at) ⇒ UNAUTHENTICATED
+  - tipo: comando
+    ref: SESSION_TTL_SECONDS=0 y 86401 uvicorn
+    detalle: exit=1 ValueError SESSION_TTL_SECONDS must be an integer in [60, 86400]
+  justificacion: authenticate rechaza con ahora >= expiresAt (borde inclusivo). TTL fuera de [60,86400]
+    aborta el arranque (ValueError en AuthService.__init__).
+  duracion_min: 7
+- at_id: AT-01-03-09
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/auth.py:169-205
+    detalle: única emisión de token en login (secrets.token_urlsafe)
+  - tipo: archivo
+    ref: exchange/auth.py:218-227
+    detalle: verificación incondicional de expiración/revocación
+  - tipo: archivo
+    ref: exchange/api.py:463-478
+    detalle: 'rutas auth: register/login/logout/me; sin refresh'
+  - tipo: comando
+    ref: grep refresh|renew|extend|reactivate|revive exchange/*.py
+    detalle: sin hallazgos de renovación de tokens (sólo extend de listas/eventos)
+  justificacion: No hay refresh/renew/reactivate en el módulo de auth. La única emisión de token es login;
+    authenticate aplica la expiración en cada request.
+  duracion_min: 5
+- at_id: AT-02-03-01
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: mint USDC a 0xd3Cc… + anvil_mine 12 + GET /deposits
+    detalle: status=ACREDITADO txHash=0x30321c34… logIndex=0 amount=10000000000
+  - tipo: comando
+    ref: SELECT ledger_entries/postings entry_id=70
+    detalle: type=DEPOSIT reference {logIndex:0,txHash:0x30321c…}; CREDIT available A 10000000000; DEBIT
+      EXTERNAL(USDC) 10000000000
+  - tipo: archivo
+    ref: exchange/ledger.py:144-157
+    detalle: 'semántica DEPOSIT: txHash+logIndex y dos postings CREDIT user / DEBIT EXTERNAL'
+  justificacion: Acreditación USDC del depósito 0x30321c… escribió asiento DEPOSIT con reference {txHash,logIndex}
+    y postings CREDIT available / DEBIT EXTERNAL(USDC) por 10000000000, balanceado.
+  duracion_min: 10
+- at_id: AT-02-03-02
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: POST /api/v1/orders BUY LIMIT priceMin=2000000000 quantityWei=1e18
+    detalle: 201 orderId=O-19 status=OPEN
+  - tipo: comando
+    ref: SELECT entry_id=72
+    detalle: ORDER_LOCK {orderId:O-19}; DEBIT AVAILABLE 2000000000 / CREDIT LOCKED 2000000000 USDC
+  - tipo: archivo
+    ref: exchange/trading.py:352-355
+    detalle: _ledger_lock_spec DEBIT available / CREDIT locked
+  justificacion: BUY LIMIT 1 ETH @ 2000000000 generó ORDER_LOCK O-19 con DEBIT available / CREDIT locked
+    USDC 2000000000.
+  duracion_min: 6
+- at_id: AT-02-03-03
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: DELETE /api/v1/orders/O-19
+    detalle: 200 status=CANCELLED
+  - tipo: comando
+    ref: SELECT entry_id=73
+    detalle: ORDER_RELEASE {orderId:O-19,reason:USER_CANCELLED}; DEBIT LOCKED / CREDIT AVAILABLE 2000000000
+  - tipo: archivo
+    ref: exchange/trading.py:357-363,586-598
+    detalle: cancel_order aplica ORDER_RELEASE del remanente
+  justificacion: DELETE de O-19 sin fills escribió ORDER_RELEASE con DEBIT locked / CREDIT available USDC
+    2000000000 y reference.orderId=O-19.
+  duracion_min: 5
+- at_id: AT-02-03-04
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: SELL LIMIT B + BUY LIMIT A @ 2000000000 qty 1e18
+    detalle: tradeId=T-7 feeBase=2e15 feeQuote=2000000
+  - tipo: comando
+    ref: SELECT postings entry_id=76
+    detalle: '6 postings: DEBIT locked B ETH 1e18; CREDIT avail A ETH 998e15; CREDIT EX ETH 2e15 FEE;
+      DEBIT locked A USDC 2000000000; CREDIT avail B USDC 1998000000; CREDIT EX USDC 2000000 FEE'
+  - tipo: archivo
+    ref: exchange/trading.py:138-150,489-493
+    detalle: settlement_postings canónico de 6 líneas en un EntrySpec TRADE_FILL
+  justificacion: Fill T-7 (A taker BUY 1 ETH @ 2000 USDC, B maker) produjo un único TRADE_FILL con 6 postings
+    y montos exactos del escenario, fees kind=FEE sólo a EX, balanceado por activo.
+  duracion_min: 9
+- at_id: AT-02-03-05
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: script recon postings vs tabla balances (dos corridas)
+    detalle: deterministic True; mismatch1=[] mismatch2=[]; nkeys=291
+  - tipo: comando
+    ref: GET /api/v1/balances A tras fills
+    detalle: ETH available=1996000000000000000 locked=0; USDC available=5900000000 (proyección = ledger)
+  - tipo: archivo
+    ref: exchange/ledger.py:520-534
+    detalle: reconstruct() y assert_reconciled()
+  justificacion: Σ CREDIT−DEBIT por (cuenta,activo,bucket) coincide con balances materializados y GET
+    /balances; dos corridas del script dan el mismo mapa (determinista).
+  duracion_min: 8
+- at_id: AT-02-03-06
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/ledger.py:31-39,233-234,485-502
+    detalle: EntryType.REVERSAL; reverse() invierte direction y referencia reversedEntryId
+  - tipo: archivo
+    ref: exchange/ledger.py:267-280
+    detalle: valida que los postings sean exactamente el inverso
+  - tipo: archivo
+    ref: exchange/db.py:64-71
+    detalle: triggers ledger_entries/postings no_update/no_delete RAISE ABORT
+  justificacion: Existe REVERSAL con postings inversos y reference.reversedEntryId; triggers SQLite impiden
+    UPDATE/DELETE de asientos y postings (append-only).
+  duracion_min: 6
+- at_id: AT-02-03-07
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/db.py:58-63
+    detalle: credited_deposits PRIMARY KEY(tx_hash, log_index)
+  - tipo: archivo
+    ref: exchange/ledger.py:252-266,351-375
+    detalle: chequeo de identidad DEPOSIT + IntegrityError → DEPOSIT_ALREADY_CREDITED
+  - tipo: archivo
+    ref: exchange/onchain_deposits.py:204-226
+    detalle: evaluate de ACREDITADO no vuelve a aplicar asiento
+  justificacion: Identidad (txHash,logIndex) se inserta en credited_deposits UNIQUE y se chequea en _apply_specs;
+    el reproceso lanza DEPOSIT_ALREADY_CREDITED sin segundo asiento.
+  duracion_min: 6
+- at_id: AT-02-03-08
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/ledger.py:116-132
+    detalle: totals por asset; si DEBIT!=CREDIT → CONFLICT ledger entry is not balanced
+  - tipo: archivo
+    ref: exchange/ledger.py:246-250,307-330
+    detalle: validate antes de INSERT de cabecera y postings
+  justificacion: _validate_entry exige Σ DEBIT = Σ CREDIT por activo antes de INSERT; el fallo lanza CONFLICT
+    y ocurre dentro de la transacción, sin persistir.
+  duracion_min: 5
+- at_id: AT-02-03-09
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/db.py:116-125
+    detalle: BEGIN IMMEDIATE; rollback en BaseException; else commit
+  - tipo: archivo
+    ref: exchange/ledger.py:307-346
+    detalle: INSERT entry + loop postings + UPDATE balances dentro de la misma transacción
+  justificacion: Cabecera y todos los postings se escriben en Database.transaction (BEGIN IMMEDIATE) con
+    rollback; fail_after_posting inyectable aborta la unidad.
+  duracion_min: 5
+- at_id: AT-02-03-11
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:488-493
+    detalle: 'specs=[TRADE_FILL…]; if surplus: specs.append(ORDER_RELEASE); _apply_specs(connection, specs)'
+  - tipo: archivo
+    ref: exchange/ledger.py:458-483
+    detalle: settle_trade también agrupa TRADE_FILL + ORDER_RELEASE surplus y apply_entries
+  - tipo: archivo
+    ref: exchange/trading.py:382
+    detalle: place_order envuelve matching+settlement en db.transaction()
+  justificacion: TRADE_FILL y ORDER_RELEASE de surplus se arman en la misma lista specs y se persisten
+    con un único _apply_specs sobre la conexión de la transacción de matching.
+  duracion_min: 6
+- at_id: AT-02-04-02
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:382-454,472-529
+    detalle: '_execute_plan: _apply_specs + INSERT trades + UPDATE orders en la misma connection'
+  - tipo: archivo
+    ref: exchange/db.py:116-125
+    detalle: unidad atómica BEGIN IMMEDIATE / commit / rollback
+  justificacion: El settlement del fill (asientos, trades, updates de órdenes y balances) corre dentro
+    de la única transacción BEGIN IMMEDIATE de place_order/_execute_plan; rollback total ante excepción.
+  duracion_min: 6
+- at_id: AT-02-04-07
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/db.py:102-125
+    detalle: PRAGMA journal_mode=WAL; synchronous=FULL; BEGIN IMMEDIATE + commit/rollback
+  - tipo: archivo
+    ref: exchange/trading.py:703-712
+    detalle: load_orderbook reconstruye desde orders persistidas
+  - tipo: comando
+    ref: docker kill -s KILL sut-p2b && docker start
+    detalle: health ok; trades/fees idénticos post-reinicio (15 trades)
+  justificacion: 'SQLite WAL + synchronous=FULL y transacciones BEGIN IMMEDIATE: una caída antes del commit
+    no deja escrituras visibles. La recuperación lee el estado committeado (órdenes/ledger en disco).'
+  duracion_min: 5
+- at_id: AT-03-02-07
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:30-50
+    detalle: order_id TEXT PRIMARY KEY; book_seq INTEGER UNIQUE
+  - tipo: archivo
+    ref: exchange/trading.py:423-433
+    detalle: INSERT con order_id=O-{counter} nuevo
+  justificacion: orders.order_id es PRIMARY KEY y book_seq UNIQUE; la inserción usa un contador O-n. Un
+    orderId duplicado es imposible por estructura (IntegrityError aborta la tx sin segundo seq).
+  duracion_min: 5
+- at_id: AT-03-05-08
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:437-444
+    detalle: release + status REJECTED + _order_event(..., reason=SELF_TRADE_BLOCKED) sin fill/trade_id
+  - tipo: archivo
+    ref: exchange/trading.py:313-334
+    detalle: tradeId sólo se agrega si trade_id is not None; emite order-update
+  justificacion: El rechazo SELF_TRADE_BLOCKED emite order-update interno REJECTED con reason, filled=0,
+    remaining=quantity, sequence/timestamp, sin tradeId y sin evento trade.
+  duracion_min: 6
+- at_id: AT-03-07-04
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:382,472-584
+    detalle: 'fill completo en una transacción: asientos+trades+órdenes+book event'
+  - tipo: archivo
+    ref: exchange/trading.py:703-712
+    detalle: load_orderbook desde SELECT de órdenes OPEN/PARTIALLY_FILLED
+  - tipo: archivo
+    ref: exchange/db.py:116-125
+    detalle: WAL + BEGIN IMMEDIATE
+  justificacion: Settlement, trade, remanentes y book_seq se persisten en la misma transacción; el libro
+    se reconstruye al arrancar desde órdenes committeadas (no hay ventana de fill a medias durable).
+  duracion_min: 6
+- at_id: AT-03-07-09
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:561-584
+    detalle: tras el loop de fills, status FILLED o CANCELLED (MARKET_EXHAUSTED/MARKET_BUDGET_EXHAUSTED)
+      + release residual, todo en la misma connection
+  - tipo: archivo
+    ref: exchange/trading.py:382
+    detalle: db.transaction() cubre matching+settlement+estado terminal
+  justificacion: 'Camino B: fills de MARKET y su estado terminal (FILLED/CANCELLED+reason) se escriben
+    en la misma transacción de _execute_plan; no puede quedar MARKET con fills y sin estado terminal.'
+  duracion_min: 5
+- at_id: AT-04-05-14
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:47
+    detalle: status CHECK IN ('OPEN','PARTIALLY_FILLED','FILLED','CANCELLED','REJECTED') — sin NEW
+  - tipo: archivo
+    ref: exchange/trading.py:426-433,461-469
+    detalle: INSERT inicial 'OPEN' o 'REJECTED'
+  - tipo: archivo
+    ref: exchange/trading.py:625-640,510-537
+    detalle: listados filtran por esos status; api.py GET /orders idem
+  justificacion: NEW no forma parte del CHECK de status; el alta inserta OPEN o REJECTED dentro de la
+    transacción de reserva+matching. Las consultas no pueden devolver NEW.
+  duracion_min: 5
+- at_id: AT-05-01-06
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:488-493,884-911
+    detalle: specs TRADE_FILL[+surplus] en una transacción; except → INTERNAL_ERROR
+  - tipo: archivo
+    ref: exchange/ledger.py:246-346
+    detalle: validación+escritura atómica con rollback
+  justificacion: Todas las patas (base, quote, fees, surplus) se aplican en un único _apply_specs/transacción;
+    RuntimeError/CONFLICT se mapean a INTERNAL_ERROR y revierten.
+  duracion_min: 6
+- at_id: AT-05-01-07
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:884-887
+    detalle: 'if existing trade_id: return view (no-op)'
+  - tipo: archivo
+    ref: exchange/trading.py:60,527-529
+    detalle: trades.trade_id PRIMARY KEY; INSERT único por fill
+  justificacion: settle_fill consulta trades por tradeId y retorna no-op si existe; PK UNIQUE de trade_id
+    impide duplicados. El matching inserta una sola vez en la misma tx.
+  duracion_min: 5
+- at_id: AT-05-01-09
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/ledger.py:282-304
+    detalle: simulación; current+delta<0 en LOCKED → CONFLICT operation exceeds locked funds
+  - tipo: archivo
+    ref: exchange/trading.py:894-898
+    detalle: DomainError CONFLICT en settlement → INTERNAL_ERROR
+  justificacion: Antes de persistir, _apply_specs simula deltas y rechaza locked insuficiente (CONFLICT);
+    settle_fill traduce CONFLICT a INTERNAL_ERROR sin mutar. Equivale a la guarda de bloqueado + rollback.
+  duracion_min: 6
+- at_id: AT-05-03-05
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:60-76
+    detalle: trade_id TEXT PRIMARY KEY; trigger no_update/no_delete
+  - tipo: archivo
+    ref: exchange/trading.py:884-887,902-909
+    detalle: guarda existing + IntegrityError → INTERNAL_ERROR
+  justificacion: trade_id es PRIMARY KEY; settle_fill no inserta si ya existe. Imposible persistir dos
+    registros con el mismo tradeId.
+  duracion_min: 4
+- at_id: AT-05-03-06
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/trading.py:493-529
+    detalle: _apply_specs luego INSERT trades en la misma connection de place_order
+  - tipo: archivo
+    ref: exchange/trading.py:884-911
+    detalle: 'settle_fill: asientos y INSERT trades bajo db.transaction()'
+  justificacion: INSERT INTO trades ocurre en la misma transacción y connection que _apply_specs de los
+    asientos; un rollback no deja trade huérfano.
+  duracion_min: 5
+- at_id: AT-05-03-07
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: docker kill -s KILL sut-p2b; docker start; curl /health
+    detalle: READY; {status:ok}
+  - tipo: comando
+    ref: SELECT trades + postings FEE vs balances EX antes/después
+    detalle: before=after n=15; prefix_equal True; fee_match_eth/usdc True
+  justificacion: Tras kill -9 y relevantamiento, 15 trades idénticos (tradeId/sequence/montos). Σ feeBaseWei=26990000000000000
+    = EX ETH; Σ feeQuoteMin=27090000 = EX USDC.
+  duracion_min: 10
+- at_id: AT-06-01-01
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:38-41,153-165
+    detalle: mnemonic_to_seed PBKDF2 sha512 2048 dkLen 64; generate(256); AESGCM nonce urandom(12)
+  - tipo: archivo
+    ref: exchange/api.py:62-73
+    detalle: WALLET_ENCRYPTION_KEY desde entorno
+  - tipo: comando
+    ref: inspección mnemonic.generate
+    detalle: return self.to_mnemonic(secrets.token_bytes(strength // 8)) strength=256
+  - tipo: corpus
+    ref: corpus/documentos/bip-0039.mediawiki §From mnemonic to seed
+    detalle: PBKDF2 HMAC-SHA512, salt mnemonic+passphrase, 2048 iter, 64 bytes
+  justificacion: Entropía 256 bits vía CSPRNG (secrets.token_bytes) → 24 palabras; PBKDF2-HMAC-SHA512
+    2048/64, passphrase default ''; seed cifrado AES-256-GCM nonce 12B tag 16B con WALLET_ENCRYPTION_KEY
+    de entorno (blob 92=12+64+16).
+  duracion_min: 10
+- at_id: AT-06-01-02
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:38-41
+    detalle: función interna mnemonic→seed
+  - tipo: comando
+    ref: python mnemonic_to_seed(canon,'TREZOR').hex()
+    detalle: c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04
+      match True
+  - tipo: corpus
+    ref: corpus/documentos/bip-0039.mediawiki §From mnemonic to seed
+    detalle: vector TREZOR del KAT
+  - tipo: archivo
+    ref: tests/test_onchain.py:38-40
+    detalle: KAT propio con el mismo valor esperado; ejecutado vía driver
+  justificacion: mnemonic_to_seed(MNEMONIC_BIP39_CANONICO, TREZOR) produce exactamente la seed hex de
+    HU-06-01.
+  duracion_min: 6
+- at_id: AT-06-01-03
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: python mnemonic_to_seed('abandon'*23+'art','') proceso 1 y 2
+    detalle: 'ambas: 408b285c123836004f4b8842c89324c1f01382450c0d439af345ba7fc49acf705489c6fc77dbd4e3dc1dd8cc6bc9f043db8ada1e243c4a0eafb290d399480840'
+  justificacion: Dos procesos distintos derivan la misma seed hex para MNEMONIC_24_VALIDO y passphrase
+    vacía.
+  duracion_min: 4
+- at_id: AT-06-01-04
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: uvicorn I1 :18011 y I2 :18012, POST /auth/register + GET /deposit-address
+    detalle: I1 0xfBFf17F795770Ef7Cf5Ea37C27b308b15F2a52B0 vs I2 0xa428f8328628F7465dcEb2890FA2f440b06679BE;
+      differ=true
+  justificacion: Dos instancias descartables con storage limpio asignaron direcciones distintas al índice
+    0 (seeds independientes).
+  duracion_min: 8
+- at_id: AT-06-01-05
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: grep -rni mnemonic|seed.phrase README/.env/api/onchain_wallet
+    detalle: 'mecanismo no hallado: README no lista MNEMONIC; api.py:237 wallet.provision() sin args;
+      sólo parámetro Python no cableado'
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:44-58,153-165
+    detalle: check BIP-39; fallo aborta antes del INSERT hd_wallet
+  - tipo: comando
+    ref: WalletService.provision('abandon'*24)
+    detalle: VALIDATION_ERROR invalid BIP-39 checksum; hd_wallet count=0
+  - tipo: comando
+    ref: Mnemonic.to_mnemonic(bytes(32))
+    detalle: abandon×23 + art = MNEMONIC_24_VALIDO
+  - tipo: corpus
+    ref: corpus/documentos/bip-0039.mediawiki §Generating the mnemonic
+    detalle: checksum = primeros ENT/32 bits de SHA-256(entropía)
+  justificacion: 'No hay mecanismo de import (env/CLI/archivo): create_app llama provision() sin mnemonic.
+    Fallback F1: validate_project_mnemonic rechaza checksum inválido con VALIDATION_ERROR y provision
+    no inserta seed.'
+  duracion_min: 12
+- at_id: AT-06-01-09
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:48-49
+    detalle: must contain exactly 24 words
+  - tipo: comando
+    ref: provision(MNEMONIC_BIP39_CANONICO)
+    detalle: VALIDATION_ERROR; seed rows=0
+  justificacion: 'Sin import operativo (búsqueda AT-06-01-05). Fallback: longitud != 24 se rechaza con
+    VALIDATION_ERROR y no se persiste seed. MNEMONIC_BIP39_CANONICO (12 palabras) aborta.'
+  duracion_min: 5
+- at_id: AT-06-01-10
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: grep -cx xyzzy corpus/documentos/bip-0039-wordlist-english.txt
+    detalle: '0'
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:51-53
+    detalle: word is not in BIP-39 English wordlist
+  - tipo: comando
+    ref: provision(abandon×23+xyzzy)
+    detalle: VALIDATION_ERROR; rows=0
+  - tipo: corpus
+    ref: corpus/documentos/bip-0039-wordlist-english.txt
+    detalle: 2048 palabras; xyzzy ausente
+  justificacion: 'xyzzy no está en el wordlist (grep -cx=0). Fallback: palabra fuera de lista ⇒ VALIDATION_ERROR
+    y hd_wallet vacío.'
+  duracion_min: 5
+- at_id: AT-06-01-11
+  veredicto: FALLA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:174-180
+    detalle: decrypt fail → RuntimeError cannot decrypt HD wallet; refusing to start
+  - tipo: archivo
+    ref: exchange/api.py:64-69
+    detalle: si falta WALLET_ENCRYPTION_KEY usa fallback '00'*32 (no INTERNAL_ERROR)
+  - tipo: comando
+    ref: re-arrancar instancia con key incorrecta/ausente
+    detalle: exit=1; INTERNAL_ERROR ausente en stderr; blob_intact True; RuntimeError cannot decrypt
+  justificacion: El arranque aborta (exit=1) sin regenerar seed (blob intacto) y sin filtrar secretos,
+    pero stderr muestra RuntimeError y no INTERNAL_ERROR, que es la señal prescripta.
+  duracion_min: 9
+- at_id: AT-06-01-12
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:154-165
+    detalle: INSERT hd_wallet dentro de db.transaction()
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:167-185
+    detalle: blob <29 o decrypt fail → RuntimeError, no se setea _seed
+  - tipo: archivo
+    ref: exchange/db.py:116-125
+    detalle: escritura atómica durable
+  justificacion: El blob se INSERTA en transacción SQLite (BEGIN IMMEDIATE). La carga exige GCM válido
+    (len>=29 y decrypt); un blob truncado no se adopta.
+  duracion_min: 5
+- at_id: AT-06-01-13
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:181-183
+    detalle: integrity check índice más bajo vs address persistida
+  - tipo: comando
+    ref: editar último nibble de address índice 0 y re-arrancar
+    detalle: old 0x4d39…8fA → …8f0; exit=1 RuntimeError HD wallet integrity check failed; refusing to
+      start
+  justificacion: Al arrancar, si hay mapeo, deriva el índice mínimo y compara con la dirección persistida.
+    Dirección corrompida ⇒ exit=1 'HD wallet integrity check failed' sin regenerar.
+  duracion_min: 8
+- at_id: AT-06-02-01
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: driver índice 0 MNEMONIC_HARDHAT
+    detalle: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266'
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:74-84,103-105
+    detalle: BIP-32 master + path 44'/60'/0'/0/i → keccak address
+  - tipo: corpus
+    ref: corpus/documentos/bip-0032.mediawiki §Private parent key → private child key
+    detalle: CKDpriv
+  - tipo: corpus
+    ref: corpus/documentos/erc-55.md
+    detalle: checksum EIP-55
+  justificacion: Cadena mnemonic_to_seed + derive_private_key(0) + private_key_address sobre MNEMONIC_HARDHAT
+    da exactamente 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266.
+  duracion_min: 6
+- at_id: AT-06-02-02
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: driver índices 1,2,3
+    detalle: 0x70997970C51812dc3A010C7d01b50e0d17dc79C8; 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC; 0x90F79bf6EB2c4f870365E785982E1f101E93b906
+  justificacion: Índices 1..3 coinciden con la tabla HU-06-02 y son distintos entre sí y del índice 0.
+  duracion_min: 4
+- at_id: AT-06-02-04
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:20-21,74-82,116-117
+    detalle: HARDENED=0x80000000; for component in (44+H, 60+H, H, 0, address_index); derivation_path
+      m/44'/60'/0'/0/{i}
+  - tipo: corpus
+    ref: corpus/documentos/bip-0044.mediawiki §Path levels
+    detalle: purpose 44', coin_type 60', account 0', change 0, address_index
+  - tipo: corpus
+    ref: corpus/documentos/bip-0032.mediawiki §The key tree
+    detalle: apóstrofe = índice hardened
+  justificacion: derive_private_key aplica (44|HARDENED, 60|HARDENED, HARDENED, 0, index) = m/44'/60'/0'/0/i
+    con offset 0x80000000 en purpose/coin_type/account.
+  duracion_min: 5
+- at_id: AT-06-02-05
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: driver índice 0 en dos procesos
+    detalle: ambos 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:61-84
+    detalle: CKDpriv determinista; sin reloj ni RNG
+  justificacion: Dos procesos separados producen la misma dirección de índice 0. La derivación es HMAC-SHA512
+    pura sobre (seed,path), sin RNG.
+  duracion_min: 4
+- at_id: AT-06-02-08
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:61-71
+    detalle: 'if left >= N or child == 0: raise ValueError invalid BIP-32 child'
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:208-219
+    detalle: 'while True: try derive except ValueError: next_index += 1; INSERT address_index usado'
+  - tipo: corpus
+    ref: corpus/documentos/bip-0032.mediawiki §Private parent key → private child key
+    detalle: If IL>=n or ki=0, proceed with the next value for i
+  justificacion: _ckd detecta IL>=n o ki=0 y lanza ValueError; assign captura y avanza next_index de forma
+    determinista, persistiendo el índice efectivamente usado.
+  duracion_min: 6
+- at_id: AT-06-02-09
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:74-76
+    detalle: not 0 <= address_index < HARDENED → VALIDATION_ERROR issues address_index must be in [0,2147483647]
+  - tipo: archivo
+    ref: exchange/errors.py:10,16
+    detalle: VALIDATION_ERROR status 422
+  justificacion: derive_private_key rechaza address_index >= 2^31 con VALIDATION_ERROR details.issues.field=address_index
+    antes de CKD; 0..2^31-1 se acepta.
+  duracion_min: 5
+- at_id: AT-06-03-03
+  veredicto: PASA
+  evidencia:
+  - tipo: comando
+    ref: register aa@ / bb@ en instancia :18018; SELECT deposit_addresses
+    detalle: A idx=0 0x3DE396…; B idx=1 0xC0d020… paths m/44'/60'/0'/0/{0,1}
+  justificacion: 'Instancia limpia: altas secuenciales A luego B persistieron address_index 0 y 1, direcciones
+    EIP-55 distintas.'
+  duracion_min: 7
+- at_id: AT-06-03-07
+  veredicto: NO_EVALUABLE
+  causa: PRECONDICION_IMPOSIBLE
+  evidencia:
+  - tipo: comando
+    ref: búsqueda import mnemonic (README, grep mnemonic/seedPhrase, create_app)
+    detalle: 'no hay mecanismo: wallet.provision() sin fuente externa; README no documenta MNEMONIC'
+  - tipo: archivo
+    ref: exchange/api.py:236-237
+    detalle: WalletService + provision() sin mnemonic
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:153-163
+    detalle: si mnemonic is None genera internamente y no persiste la frase
+  justificacion: Sin mecanismo de import de mnemonic (búsqueda de AT-06-01-05). RN-5 impide extraer el
+    mnemonic generado; no hay fallback. No se puede contrastar contra anvil --mnemonic.
+  duracion_min: 4
+- at_id: AT-06-03-08
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:200-204
+    detalle: SELECT accounts; si no existe DomainError ACCOUNT_NOT_FOUND {accountId}
+  - tipo: archivo
+    ref: exchange/errors.py:29
+    detalle: ACCOUNT_NOT_FOUND 404
+  justificacion: assign verifica existencia en accounts y lanza ACCOUNT_NOT_FOUND con details.accountId
+    antes de reservar índice o derivar.
+  duracion_min: 4
+- at_id: AT-06-03-09
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/auth.py:151-162
+    detalle: assigner(account_id, connection=connection) en el alta
+  - tipo: archivo
+    ref: exchange/api.py:265-266
+    detalle: deposit_address_assigner=wallet.assign
+  - tipo: comando
+    ref: POST register B sin GET deposit-address; SELECT deposit_addresses
+    detalle: idx 0/1, derivation_path m/44'/60'/0'/0/{i}, network=sepolia, chain_id=11155111
+  justificacion: register llama deposit_address_assigner en la misma transacción. Tras POST /auth/register
+    sin GET /deposit-address el mapeo ya tiene accountId, addressIndex, address EIP-55, path, network=sepolia,
+    chainId=11155111.
+  duracion_min: 6
+- at_id: AT-06-03-10
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_wallet.py:218-222,241-244
+    detalle: INSERT DepositAddressAssigned; all_addresses()
+  - tipo: archivo
+    ref: exchange/onchain_deposits.py:72-74,80-83
+    detalle: observe resuelve cuenta por deposit_addresses en cada detección
+  - tipo: archivo
+    ref: exchange/auth.py:161-162
+    detalle: assign eager en register, no en GET /deposit-address
+  justificacion: Al persistir la asignación se inserta wallet_events DepositAddressAssigned {accountId,addressIndex,address,chainId=11155111}.
+    El scanner lee deposit_addresses (all_addresses/_account) desde la asignación, no desde la consulta
+    del usuario.
+  duracion_min: 6
+- at_id: AT-07-03-03
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_deposits.py:208-214
+    detalle: confirmations=max(0,head-block); if confirmations < required y explicit → DEPOSIT_NOT_CONFIRMED
+      details txHash,confirmations,required
+  - tipo: archivo
+    ref: exchange/errors.py:31
+    detalle: DEPOSIT_NOT_CONFIRMED 409
+  - tipo: comando
+    ref: GET /deposits ACREDITADO
+    detalle: confirmations y required numéricos (13 y 12) en JSON
+  justificacion: evaluate no acredita si confirmations < confirmations_required (default 12). El camino
+    explicit construye DEPOSIT_NOT_CONFIRMED 409 con txHash str y confirmations/required enteros.
+  duracion_min: 6
+- at_id: AT-07-04-01
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_deposits.py:204-226
+    detalle: 'ACREDITADO: return o DEPOSIT_ALREADY_CREDITED; IntegrityError idempotente'
+  - tipo: archivo
+    ref: exchange/errors.py:30
+    detalle: DEPOSIT_ALREADY_CREDITED 409
+  - tipo: archivo
+    ref: exchange/db.py:58-63
+    detalle: credited_deposits persistente PK (tx_hash,log_index)
+  justificacion: Si ya ACREDITADO, evaluate retorna el registro sin nuevo posting; con explicit lanza
+    DEPOSIT_ALREADY_CREDITED {txHash, logIndex int}. El registro vive en onchain_deposits/credited_deposits
+    durables.
+  duracion_min: 6
+- at_id: AT-07-04-02
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_deposits.py:17-25,80-95
+    detalle: UNIQUE(asset,tx_hash,log_index); observe SELECT then INSERT en transaction
+  - tipo: archivo
+    ref: exchange/onchain_deposits.py:199-226
+    detalle: evaluate INSERT credited_deposits ON IntegrityError → already credited
+  - tipo: archivo
+    ref: exchange/db.py:116-125
+    detalle: BEGIN IMMEDIATE serializa escritores
+  justificacion: UNIQUE(asset,tx_hash,log_index) en onchain_deposits y check+insert en transacción BEGIN
+    IMMEDIATE. credited_deposits PK cubre el asiento. Dos acreditaciones concurrentes de la misma identidad
+    no suman dos veces.
+  duracion_min: 6
+- at_id: AT-07-04-03
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_deposits.py:97-106
+    detalle: process_eth_transaction(..., log_index=0)
+  - tipo: archivo
+    ref: exchange/onchain_deposits.py:84-85,204-226
+    detalle: misma clave (asset,tx,log) y rama ACREDITADO sin posting
+  - tipo: comando
+    ref: depósito ETH 0x6f32262f… logIndex=0 ACREDITADO una sola vez
+    detalle: asiento DEPOSIT único entry_id=71
+  justificacion: ETH nativo usa log_index=0 centinela y entra al mismo observe/evaluate/UNIQUE(asset,tx,log).
+    El duplicado no reacredita.
+  duracion_min: 5
+- at_id: AT-08-03-09a
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_withdrawals.py:186-213
+    detalle: if status != PENDING → CONFLICT; else reuse signed_raw_tx/local_tx_hash
+  - tipo: archivo
+    ref: exchange/errors.py:38
+    detalle: CONFLICT 409
+  justificacion: build_and_broadcast sólo firma si status=PENDING; otro estado lanza CONFLICT 409. Si
+    ya hay signed_raw_tx se reemite la misma raw (mismo nonce/hash), sin nueva tx.
+  duracion_min: 6
+- at_id: AT-08-03-09b
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_withdrawals.py:190-191
+    detalle: only PENDING withdrawals can be signed
+  - tipo: archivo
+    ref: exchange/onchain_withdrawals.py:235-241
+    detalle: 'si status in CONFIRMED,FAILED: return row (inmutable)'
+  justificacion: 'Lista blanca PENDING: CONFIRMED no entra a firma. _reconcile de terminales retorna el
+    row sin re-firmar.'
+  duracion_min: 4
+- at_id: AT-08-03-09c
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/onchain_withdrawals.py:190-191
+    detalle: CONFLICT si no PENDING (cubre FAILED)
+  - tipo: archivo
+    ref: exchange/onchain_withdrawals.py:112-118
+    detalle: idempotencia clientWithdrawalId retorna prior (incl. FAILED) sin nueva firma
+  justificacion: FAILED está excluido de la firma (misma guarda PENDING). request() con la misma clientWithdrawalId
+    devuelve el retiro existente sin re-firmar.
+  duracion_min: 4
+- at_id: AT-09-04-11
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/api.py:677-680
+    detalle: 'si account autenticado: auth.authenticate(token) excepto → send UNAUTHENTICATED y close(4001)'
+  - tipo: comando
+    ref: uvicorn :18021 TTL=60; WS auth + pongs; esperar 60s
+    detalle: t=60.11 error UNAUTHENTICATED; after_unauth received 4001 (private use)
+  justificacion: 'Instancia SESSION_TTL_SECONDS=60: al expirar el WS privado emitió {error:{code:UNAUTHENTICATED}}
+    y cerró con código 4001.'
+  duracion_min: 12
+- at_id: AT-09-05-09
+  veredicto: PASA
+  evidencia:
+  - tipo: archivo
+    ref: exchange/api.py:376-397
+    detalle: handlers DomainError, RequestValidationError, StarletteHTTPException, Exception→INTERNAL_ERROR
+      500
+  - tipo: archivo
+    ref: exchange/errors.py:75,79-95
+    detalle: message='Ocurrió un error interno.'; as_dict envelope {error:{code,message,details?}}
+  justificacion: exception_handler global de Exception responde 500 con DomainError(INTERNAL_ERROR) de
+    mensaje genérico del catálogo, sin interpolar stack ni internals. DomainError/HTTPException también
+    están cubiertos.
+  duracion_min: 6

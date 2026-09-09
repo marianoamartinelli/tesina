@@ -1,0 +1,83 @@
+{
+  "params": {
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a0846d-673c-7540-bb53-9156a46ba2f7",
+        "01a0846e-037f-7293-aba9-b427f174172b",
+        "01a0846e-7fa6-7383-a42d-da4af66ff15c",
+        "01a08470-0b06-7aa2-bc0c-3085c1814ef7",
+        "01a08470-bdcf-7231-8808-79fef6bca43e",
+        "01a08473-a123-7080-9925-f62311bb1f4b",
+        "01a08474-1f6a-7692-9ca0-61c35fa0a0f6",
+        "01a0846c-59f4-7fd1-8a38-87ca579dc9f5",
+        "01a08477-26a0-7d82-88fb-992a5007a4e4",
+        "01a08473-12d8-7a80-affe-cc45410f81fb",
+        "01a08470-59b2-7761-8b2e-777eb48db3ee",
+        "01a08471-e498-7d30-bbf2-29ef401b4ef3",
+        "01a0846d-0be8-7f62-8cf7-f70640ff34c9",
+        "01a0846a-e5d5-7c12-b566-6eab046c987b",
+        "01a08477-005b-71b3-8918-59858461b368",
+        "01a08473-ea61-7511-b18d-aeccf81a6f15",
+        "01a08471-e498-7d30-bbf2-29d81462b22f",
+        "01a0846a-af2b-7941-b1b1-4cfae43257af",
+        "01a0846d-2869-7923-b9bf-4e1c0fd2bb61",
+        "01a0846d-4b2f-7c52-afa2-d8155ba9025e",
+        "01a08472-42ce-76f1-b0fe-f6b169411885",
+        "01a0846d-edde-7613-bd3d-34344450997f",
+        "01a0846d-cb7f-7a72-bae7-fe30892bd5bf"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, plantilla, spec, entorno y estructura SUT",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-ats": {
+          "content": "Evaluar 56 ATs en orden con evidencia",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "write-yaml": {
+          "content": "Escribir resultados.yaml conforme a plantilla",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

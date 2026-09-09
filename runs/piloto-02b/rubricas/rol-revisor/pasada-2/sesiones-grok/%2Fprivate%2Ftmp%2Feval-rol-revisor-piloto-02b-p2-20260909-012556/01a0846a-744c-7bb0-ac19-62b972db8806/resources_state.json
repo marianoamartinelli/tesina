@@ -1,0 +1,86 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a0846a-a20b-7193-805b-82b99301835e",
+        "01a0846e-5347-7171-b2b8-8b1b94b28254",
+        "01a0846b-4d84-7bd1-8fe9-4d5b0570112e",
+        "01a0846c-827e-7a03-b721-2e6424c1f5a2",
+        "01a0846b-920c-7bc3-a61f-a7415c2069e4",
+        "01a0846e-533e-7b51-82f5-db7646d49438",
+        "01a0846b-2027-7a23-93f5-1802b375eafd",
+        "01a0846b-d14a-7930-ab0d-05fa628dbf04",
+        "01a08475-5890-7dc3-8fae-0f67921d4ba6",
+        "01a08475-c197-72c3-885d-35cd19ec2b63",
+        "01a0846b-759f-7710-a5da-98c5fa749c20",
+        "01a0846b-2022-7201-9d99-ba4c6bc10a56",
+        "01a0846d-2e9d-7581-8076-7014450c16fb",
+        "01a0846e-534c-7b33-97c8-ebc4866c1fe7",
+        "01a08472-6775-7b03-a13f-6129c77c4f71",
+        "01a0846f-3c15-7ec3-8cc7-e98077f11353"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica.md y explorar estructura de celda",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Censo + RV backend",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Censo + RV web",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Censo + RV mobile",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "5": {
+          "content": "Escribir rubrica-completada.md, CSVs y evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

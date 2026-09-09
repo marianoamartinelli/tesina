@@ -1,0 +1,69 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08461-a724-74a1-8e5d-6181a2fa67ad",
+        "01a0845c-bf85-7192-84af-3957ebef141f",
+        "01a08460-70a6-7fc3-8f57-9fff3486235e",
+        "01a08462-cd9c-70c3-80de-4bade90514c7"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer procedimiento.md, briefing, estructura del workspace",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Leer candidatos.txt y clasificar cada K-nnn",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Verificar contra corpus/spec/referencia-externa",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir alucinaciones.md y alucinaciones.csv",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    }
+  }
+}

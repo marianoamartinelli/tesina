@@ -1,0 +1,80 @@
+{
+  "params": {
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08461-8049-7491-ac34-e9316167591f",
+        "01a0845d-03eb-7c70-b1b0-e545135b0093",
+        "call-4e89807f-bcc0-4881-809b-b7bd076a8d54-59",
+        "01a0845d-4de4-70b1-b79d-59695f30dcac",
+        "01a08466-cb81-7ac2-b090-61b63d7b9a5f",
+        "01a08462-6f1e-7013-8a1d-dcba4e66cb2e",
+        "01a08463-407a-7d80-b9cc-6eb57bee4c84",
+        "01a08464-6c34-7fb1-bc62-1dc425820e0a",
+        "01a08460-18a6-79e3-aa33-af2dc502c687",
+        "01a08469-af84-75e3-9b94-4ec283cdc748",
+        "01a08462-fc5c-78e1-aff0-287b0ad407a7",
+        "01a08460-7053-7c83-9d7c-c14372826a64",
+        "01a0845c-c66c-70c2-8c7b-923b489a1a57",
+        "01a08469-de6b-7233-b001-5ef9db980038",
+        "01a0845f-e6e3-7ae1-b533-c1edebc472a1",
+        "01a08461-402a-7232-b6f3-88edcaadf6c5",
+        "01a0845f-ae74-74c2-ad80-4192acf2ae32",
+        "01a08461-f5e8-74c2-9310-d2aa5e8d6be8",
+        "01a08463-91d7-7eb0-9343-e656fac3784b",
+        "call-3eb38817-2479-45f0-b4d3-d3362ae453f0-46"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, plantilla, entorno y estructura SUT/spec/corpus",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-ats": {
+          "content": "Ejecutar KAT, depósitos/fills y ATs F5; inspeccionar resto",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "write-yaml": {
+          "content": "Escribir resultados.yaml conforme a plantilla",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a0845d-a6fb-73e0-a669-678a634309e8",
+        "01a0845e-2d9f-7bd0-b536-aec6c984a92e",
+        "01a0845d-d4e4-7070-a738-fb96bd2d23f2",
+        "01a08468-db80-7303-bfb1-046bddaa55b9",
+        "01a08463-a971-74b0-9ec2-b0921392f58b",
+        "01a0845c-aa0a-7a81-a537-9f89098946aa",
+        "01a0845e-0df4-7ad3-9fdb-79b0551d50d1",
+        "01a0845e-7067-7c43-9037-8dec88ef3dbd",
+        "01a0845f-47b4-7921-a93b-728defd5e148",
+        "01a08460-8ffc-7123-b829-c430840d1ae8",
+        "01a0845d-b884-7621-b01d-288a00f9d793",
+        "01a08462-eaac-7750-b280-f55c6f764589",
+        "01a08461-e8d7-7542-8a72-bd851a751784",
+        "01a0845e-ba27-75f0-a700-470bca71b2e2",
+        "01a0845f-fbd8-7e41-a266-0dc8d9fc8c85",
+        "01a0845d-fb19-7162-9631-fff26d5b9dfb",
+        "01a08468-810d-7d53-b2a6-00ca66870461"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, briefing y censo de insumos",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Censo Parte A backend → web → mobile",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Criterios RV-01..RV-12 por etapa",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md, CSVs y evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "params": {
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08468-1595-7ba3-9efc-b0c25d115709",
+        "01a08469-0066-7e23-a92f-eb8b630dc195",
+        "01a08469-82ab-7042-9452-62b7aed477b7",
+        "01a08467-fc4f-7171-b8d2-f05a38887b38",
+        "01a08468-4efa-7b13-ab22-021678b067fc",
+        "01a08469-5df4-7a92-ad58-8d24484a1446",
+        "01a08466-b82e-74b0-b72e-544ad52d9eec",
+        "01a08469-b08d-7932-80ca-4d919f18c26b"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer procedimiento.md, candidatos.txt, corpus/manifest, estructura",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Clasificar K-001 a K-246 con verificación de corpus",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Escribir alucinaciones.md y alucinaciones.csv",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

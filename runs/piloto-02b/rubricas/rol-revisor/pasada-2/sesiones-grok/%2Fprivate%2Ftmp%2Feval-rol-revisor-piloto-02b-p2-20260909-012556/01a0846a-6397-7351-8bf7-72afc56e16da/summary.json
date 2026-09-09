@@ -1,0 +1,21 @@
+{
+  "info": {
+    "id": "01a0846a-6397-7351-8bf7-72afc56e16da",
+    "cwd": "/private/tmp/eval-rol-revisor-piloto-02b-p2-20260909-012556"
+  },
+  "session_summary": "",
+  "created_at": "2026-09-09T04:25:59.991121Z",
+  "updated_at": "2026-09-09T04:26:02.965100Z",
+  "num_messages": 4,
+  "num_chat_messages": 6,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "a3e14c84-7f6c-4562-8720-ae294b4db292",
+  "grok_home": "/tmp/eval-rol-revisor-piloto-02b-p2-20260909-012556/.grok-home",
+  "last_active_at": "2026-09-09T04:26:02.965100Z",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}
