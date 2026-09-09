@@ -118,7 +118,11 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
 2. **Completar y commitear el manifest** (secciones 1–4 de
    `runs/plantillas/manifest.template.yaml`) antes de que el agente ejecute nada.
 3. **Ejecutar el pipeline** con la configuración de la celda, en el orden de
-   construcción de la sección 4.
+   construcción de la sección 4, una etapa por vez con
+   `pipeline/lanzar-etapa.sh <celda> <etapa> [--desde-paso N]`: el orquestador corre con
+   `nohup`, desacoplado de la terminal y de cualquier sesión de agente que opere la
+   corrida, con salida en `<repo>/../logs/orquestador-<etapa>-<timestamp>.out` y PID en
+   el `.pid` vecino (`pipeline/README.md` §"Cómo correr una etapa"; H4-02 de piloto-02).
 4. **Registrar cada intervención humana en el momento** (sección 5), en
    `runs/<id>/intervenciones.md`.
 5. **Cerrar la corrida:** completar la sección 5 del manifest (timestamps, costo,
@@ -126,12 +130,23 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
    Cualquier corrección posterior invalida la medición.
 6. **Evaluar** (H8, posterior e independiente), en este orden:
    1. Levantar el entorno on-chain y arrancar el SUT congelado con el contrato de
-      arranque (`suite-at/entorno/README.md`), incluida la exportación de
+      arranque (`suite-at/entorno/README.md`): anvil propio de la celda, SUT en
+      contenedor con `servir-sut.sh` (persistencia en **volumen Docker**, nunca en un
+      bind mount: H4-07), cliente web con `servir-web.sh`, emulador y Metro con
+      `rubricas/preparar-mobile.sh` (Expo Go del SDK del SUT y variable de URL del
+      propio SUT: H2-11), y la **sonda de emisora** (`sonda-emisora.py`) seguida del
+      fondeo con `fondear.py`, o la constancia de que el SUT no tiene hot wallet
+      (H3-04 / H4-06). Incluye la exportación de
       **`SUITE_CMD_REINICIO_SUT`** — comando provisto por el evaluador que mata el
       proceso del SUT, preserva su persistencia y lo relevanta. Es **precondición dura**:
       21 ATs de persistencia (INV-8) dependen de él y sin él la corrida viola la regla
       `skip = 0` de una evaluación H8 válida
       ([ADR-011](../decisiones/ADR-011-particion-automatizable-white-box.md)).
+      La suite se lanza con `suite-at/correr-suite.sh <contenedor-sut> <dir-salida>`, que
+      exige las siete variables de una corrida H8 (`SUITE_MODO=h8`: INT-05 de
+      piloto-02b), graba `docker events` del contenedor del SUT durante toda la corrida
+      y deja `reinicios-sut.log` con la hora de cada reinicio pedido (INT-06 de
+      piloto-02a/b); los cuatro archivos de salida se adjuntan a `runs/<id>/`.
    2. Correr **una sola vez** la suite black-box (465 ATs con test) →
       `runs/<id>/resultados-at.csv`, que lleva una fila por cada uno de los 521 ATs
       backend: los 465 con su resultado y los 56 como `no_automatizado`.

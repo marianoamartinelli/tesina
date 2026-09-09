@@ -48,6 +48,7 @@ import subprocess
 
 import pytest
 
+from helpers import reinicios
 from helpers.cuentas import login
 from helpers.espera import esperar_hasta
 from helpers.montos import SIMBOLO, a_str, assert_monto, es_monto_valido
@@ -459,6 +460,7 @@ def reiniciar_sut(api) -> None:
             f"{VAR_REINICIO_SUT} no configurada: los tests de persistencia (HU-03-07) "
             "requieren que el evaluador provea el comando de reinicio abrupto del SUT"
         )
+    reinicios.registrar("antes", comando)
     resultado = subprocess.run(comando, shell=True, capture_output=True, text=True, timeout=120)
     assert resultado.returncode == 0, (
         f"el comando de reinicio del SUT falló ({resultado.returncode}): "
@@ -472,6 +474,7 @@ def reiniciar_sut(api) -> None:
             return False
 
     esperar_hasta(_responde, timeout=90, mensaje="el SUT no volvió a responder tras el reinicio")
+    reinicios.registrar("despues", comando)
 
 
 def relogin(usuario) -> None:

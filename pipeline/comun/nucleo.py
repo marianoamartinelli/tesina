@@ -51,12 +51,20 @@ RUTA_SERVIDOR_MCP = Path(__file__).resolve().parent / "rag" / "servidor_mcp.py"
 #
 # Verificados el 2026-08-16 contra la documentación de cada proveedor; el detalle,
 # las URLs y la comparación del pareo están en `runs/piloto-01/precio-gpt-5-6-sol.md`
-# (ítem 20 de la checklist H6, pendiente de ratificación del tesista).
+# (ítem 20 de la checklist H6; la tarifa de caché se cargó el 2026-09-09, hallazgo
+# H4-04 de piloto-02).
 #
 # `umbral_tramo_largo` = tokens de INPUT a partir de los cuales el request COMPLETO
 # se factura al tramo largo; None = el proveedor no tiene tramo largo. Un modelo sin
 # precio verificado se registra con un string (el motivo), nunca con un número
 # plausible: `costo_estimado_usd` devuelve entonces `(None, motivo)`.
+#
+# `entrada_cacheada` / `entrada_cacheada_tramo_largo` = tarifa de la entrada **cacheada**
+# en cada tramo (`runs/piloto-01/precio-gpt-5-6-sol.md` §2: 0,50 y 1,00). Un modelo sin
+# esa clave cobra la entrada cacheada como fresca y lo dice en el motivo. Por qué
+# importa, medido en la pre-piloto (H-14): en la etapa backend de `pre-piloto-b` el 95 %
+# de los tokens de entrada fueron cacheados (16,5 M de 17,3 M); en piloto-02b, 60,6 M
+# de 61,1 M. Ignorarlo multiplicó la estimación por ~19.
 PRECIO_PENDIENTE = (
     "PENDIENTE-ARRANQUE: precio por token no verificado contra la documentación del "
     "proveedor"
@@ -69,23 +77,13 @@ PRECIOS_USD_POR_MTOK: dict[str, dict[str, float | int | None] | str] = {
     },
     "gpt-5.6-sol": {
         "entrada": 5.0,
+        "entrada_cacheada": 0.5,
         "salida": 30.0,
         "umbral_tramo_largo": 272_000,
         "entrada_tramo_largo": 10.0,
+        "entrada_cacheada_tramo_largo": 1.0,
         "salida_tramo_largo": 45.0,
     },
-}
-
-# Tarifa de la entrada **cacheada**, en USD por millón de tokens. Separada de
-# PRECIOS_USD_POR_MTOK porque su uso es una decisión del tesista (ítem 20 de la
-# checklist H6) y no un precio más: dejarla en None hace que `costo_estimado_usd`
-# cobre la entrada cacheada como entrada fresca, que es lo que hacía antes.
-#
-# Por qué importa, medido en la pre-piloto (hallazgo H-14): en la etapa backend de
-# `pre-piloto-b`, **el 95 % de los tokens de entrada fueron cacheados** (16,5 M de
-# 17,3 M). Ignorarlo multiplicó la estimación por ~19.
-PRECIO_ENTRADA_CACHEADA_USD_POR_MTOK: dict[str, float | None] = {
-    "gpt-5.6-sol": None,   # PENDIENTE: tarifa a verificar y ratificar (ítem 20)
 }
 
 _CAMPOS_CONFIG = {"celda", "harness", "modelo", "effort", "rag", "etapas"}
@@ -384,10 +382,10 @@ def costo_estimado_usd(modelo: str, tokens_entrada: int, tokens_salida: int,
     documentación del proveedor. Una tarifa plana al tramo corto subestima y una
     plana al tramo largo sobreestima.
 
-    Usa precios de lista sin descuento por caché: `turn.completed` reporta la
-    entrada cacheada y la escritura de caché como clases de token separadas, y si
-    esas tarifas entran o no en la estimación es decisión del tesista (ítem 20 de
-    la checklist H6).
+    La entrada cacheada (`tokens_entrada_cacheados`, incluida en `tokens_entrada`)
+    se cobra a la tarifa `entrada_cacheada` del tramo que corresponda; la escritura
+    de caché no se estima aparte. Si el modelo no tiene tarifa de caché cargada, se
+    cobra como entrada fresca y el motivo lo dice.
 
     **Todavía no la llama el orquestador**: se computa sobre los `evento_cli` ya
     registrados en el JSONL. Cablearla al bucle exige conocer los nombres exactos
@@ -411,12 +409,13 @@ def costo_estimado_usd(modelo: str, tokens_entrada: int, tokens_salida: int,
     precio_salida = precios["salida_tramo_largo"] if tramo_largo else precios["salida"]
 
     cacheados = min(max(tokens_entrada_cacheados, 0), tokens_entrada)
-    precio_cache = PRECIO_ENTRADA_CACHEADA_USD_POR_MTOK.get(modelo)
+    precio_cache = precios.get(
+        "entrada_cacheada_tramo_largo" if tramo_largo else "entrada_cacheada")
     if cacheados and precio_cache is None:
-        # Sin tarifa ratificada, la entrada cacheada se cobra como fresca (lo que hacía
-        # antes) pero el motivo viaja con el número, para que nadie lo lea como exacto.
+        # Sin tarifa de caché cargada, la entrada cacheada se cobra como fresca, pero el
+        # motivo viaja con el número, para que nadie lo lea como exacto.
         motivo = (f"{cacheados} tokens de entrada cacheada cobrados como entrada fresca: "
-                  f"tarifa de caché no ratificada para {modelo!r} (ítem 20)")
+                  f"sin tarifa de caché cargada para {modelo!r} en PRECIOS_USD_POR_MTOK")
         frescos, cacheados = tokens_entrada, 0
     else:
         motivo = None
