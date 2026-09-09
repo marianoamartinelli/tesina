@@ -53,3 +53,18 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   → 200. **Criterio de avance cumplido.** Stack: Python 3.11 + FastAPI + SQLite. Contenedor
   eliminado; el `build/` que dejó pip se borró; árbol limpio salvo `.pipeline/`.
 - **Referencias:** protocolo §4.1/§4.2; ADR-021.
+
+## INT-03 — Smoke check de avance de la etapa web
+
+- **Timestamp:** 2026-09-08 23:41 (-03)
+- **Etapa/componente:** web / procedimiento de avance de etapa
+- **Categoría causa raíz:** no aplica (protocolo §4.2, ADR-021)
+- **Disparador:** cierre de la etapa web (exit 0, evento `fin` a las 23:40:23; 1 h 34 de
+  pared en una sola invocación; HEAD `f3fcac7`, 26 commits en total, índice
+  `.pipeline/revision-web.md`).
+- **Intervención:** en contenedor `tesina/agente-b:piloto-01` con el repo montado, en
+  `web/`: `npm ci` y `npm run build` (`tsc -b && vite build`, el build documentado en el
+  README del SUT).
+- **Resultado:** build exit 0 (`✓ built in 563ms`, bundle 207,72 kB). **Criterio de avance
+  cumplido.** Stack: Vite + React + TypeScript. Árbol limpio salvo `.pipeline/`.
+- **Referencias:** protocolo §4.1/§4.2; ADR-020/021.
