@@ -34,18 +34,71 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
 
 ## H4-03 — B con RAG no consultó el corpus ni una vez en las tres etapas
 
-- **Celda:** piloto-02b (B). **Componente:** factor RAG / servidor MCP.
-- **Observado:** los cuatro `-rag.jsonl` de la corrida sólo tienen eventos
-  `servidor_rag_inicio` (4 + 5 + 11 + 14: el CLI levanta el servidor una vez por sesión y
-  por subagente) y **cero** `consulta`. El servidor estuvo disponible y la regla 6 de
-  `sistema.md` lo instruye. En piloto-01, A hizo 47 consultas.
+- **Celda:** piloto-02b (B). **Componente:** factor RAG / servidor MCP / forma en que
+  Codex expone las herramientas MCP.
+- **Observado:** los cuatro `-rag.jsonl` tienen 34 `servidor_rag_inicio` (4 + 5 + 11 + 14)
+  y **cero** `consulta_rag`; los 31 rollouts de `sesiones-codex/` (4 threads principales
+  + 27 hijos con `parent_thread_id`) no tienen ningún `mcp_tool_call_end` ni mencionan
+  `consultar_corpus`. A hizo 17 consultas en piloto-02a, **todas desde subagentes**
+  (`parent_tool_use_id` no nulo en las 17 `tool_use mcp__corpus__consultar_corpus`; el
+  agente principal, 0). pre-piloto-2b (2026-09-07) hizo 17 con la **misma imagen**
+  (`agente_b` `sha256:d15e8712…`, CLI 0.146.0 adentro; el host tiene 0.153.4), el mismo
+  `sistema.md` (sha `b2732f2c…` en los dos logs) y los mismos flags salvo `effort`
+  (`high` → `medium`, ADR-027 D2) y el prompt de rol (`prepiloto/roles/implementador.md`,
+  que no menciona la herramienta, → `orquestador.md`, que la repite en sus dos bloques).
 - **Por qué importa:** es el factor manipulado del 2×2. Si B no usa la herramienta, la
-  celda b-con-rag se vuelve indistinguible de b-sin-rag por construcción, y eso es un
-  resultado del experimento (adopción de la herramienta), no un defecto del harness.
-  pre-piloto-2b sí consultó (15 en backend, 2 en mobile) con los prompts viejos de 3 pasos:
-  el orquestador de ADR-027 delega en subagentes que reciben la consigna sin la regla 6.
-- **Estado:** medido; a discutir si la consigna a subagentes debe repetir la instrucción
-  de la herramienta (ADR-027 D1 ya hace viajar la instrucción condicional de ADR-025 D1).
+  celda b-con-rag es indistinguible de b-sin-rag por construcción. 8 de los 31 threads
+  tienen BIP-39/32/44, EIP-55/155 o keccak en sus llamadas a `exec` (código y comandos):
+  trabajaron esos estándares sin consultar.
+- **Causa (verificada en los rollouts).** En este modo de Codex (`multi_agent_version: v2`,
+  herramienta `exec` con runtime JS), las herramientas MCP **no son funciones de primer
+  nivel**: la única forma de llamar `consultar_corpus` es
+  `tools.mcp__corpus__consultar_corpus(...)` dentro de `exec`, y la única forma de saber
+  que existe es inspeccionar `ALL_TOOLS` desde `exec`. Evidencia: en los 75 rollouts de
+  las dos corridas no hay ningún `function_call` con nombre `mcp__…`; las 23
+  `mcp_tool_call_end` de pre-piloto-2b tienen `call_id` con prefijo `exec-` (17 `Ok` = las
+  17 `consulta_rag` del log). En pre-piloto-2b, 9 de 44 threads corrieron un
+  `ALL_TOOLS.filter(/BIP|EIP|ERC|on-chain|standard/i …)` (6 principales, 3 hijos) y
+  encontraron la herramienta con su descripción de `etapas.yaml`; los 13 threads que
+  consultaron son ésos o hijos (forks con historia completa) de uno de ésos. En piloto-02b,
+  **ningún** thread inspeccionó `ALL_TOOLS`. La regla 6 de `sistema.md` dice «si entre
+  tus herramientas hay una…»: en B, la herramienta no está a la vista; hay que ir a
+  buscarla, y a `effort medium` con el prompt de orquestador nadie fue.
+  - Descartado: que los hijos no hereden el MCP. Cada hijo arranca su propio servidor
+    (un `servidor_rag_inicio` por thread) y en pre-piloto-2b 7 hijos lo llamaron.
+  - Descartado: versión, flags o imagen distintos entre corridas (manifests §3 y
+    `session_meta.cli_version` de los rollouts).
+  - Descartado: que la consigna a los hijos vaya sin la instrucción. Los hijos son forks
+    del padre con su historia completa, así que llevan `sistema.md` (regla 6) en su
+    mensaje `developer` (rollout hijo `…00-25-32`, ítem 4). El texto de la consigna en sí
+    **no es recuperable**: Codex lo persiste como `encrypted_content` en el rollout y no lo
+    emite en `--json`. Que el orquestador haya copiado la regla 3 de los bloques es
+    plausible, no verificado.
+  - Sin separar: cuánto pesa `effort` (`high` → `medium`) y cuánto el cambio de prompt de
+    rol. Con estos logs no se distingue. La prueba que los separa es una etapa descartable
+    de B con RAG en `effort high` y el prompt de orquestador: si consulta, es el effort.
+- **Corrección propuesta (no implementada; no es un bug de flag ni de ruta del harness).**
+  Dos opciones, con su costo:
+  1. *Harness B, sin tocar el prompt.* Ver si la *feature* de Codex que envuelve las
+     herramientas en el runtime `exec` se puede desactivar con `--disable` (como `apps`,
+     `browser_use`, `computer_use` en `FEATURES_DESACTIVADAS`), para que
+     `consultar_corpus` sea una función de primer nivel como en A. Requiere una sesión de
+     control en la imagen (`codex features list` y un `codex exec` mínimo con el MCP):
+     costo de tokens marginal, más un ADR que enmiende ADR-008 declarando la asimetría
+     (A ya expone la herramienta directamente; esto igualaría a B). Si la *feature* no es
+     desactivable, la opción cae.
+  2. *Prompt, byte-idéntico en las 4 celdas (ADR-027 D1).* Una oración en la regla 6 de
+     `sistema.md` y en las reglas 3 de los dos bloques de `orquestador.md`, del tipo «antes
+     de decidir que no la tenés, revisá la lista completa de herramientas disponibles,
+     incluidas las que sólo se listan desde tu entorno de ejecución». Es vendor-neutral en
+     la letra pero sólo cambia algo en B; queda declarado como ajuste al factor, no al
+     modelo. Costo: cero tokens; toca el prompt antes de las corridas oficiales.
+  No hacer nada también es una opción: el resultado sería «B con esta configuración no
+  adopta la herramienta», que es un hallazgo del experimento y deja la celda b-con-rag sin
+  contraste real con b-sin-rag.
+- **Estado:** causa verificada (exposición de la herramienta en Codex + nadie la buscó);
+  pendiente decidir entre las dos correcciones y correr la prueba de `effort` si se quiere
+  el dato.
 
 ## H4-04 — `nucleo.costo_estimado_usd` sigue sin tarifa de caché para B aunque el precio quedó verificado
 
