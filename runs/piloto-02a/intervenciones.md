@@ -83,3 +83,18 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   cumplido.** Stack: Node/TypeScript + Fastify + better-sqlite3. Contenedor eliminado; árbol
   limpio salvo `.pipeline/`.
 - **Referencias:** protocolo §4.1/§4.2; ADR-021.
+
+## INT-04 — Smoke check de avance de la etapa web
+
+- **Timestamp:** 2026-09-09 01:43 (-03)
+- **Etapa/componente:** web / procedimiento de avance de etapa
+- **Categoría causa raíz:** no aplica (protocolo §4.2, ADR-021)
+- **Disparador:** cierre de la etapa web (exit 0, evento `fin` a las 01:42:05; 1 h 46 de
+  pared en una sola invocación, sin mensaje de terminación en stderr; HEAD `90e5402`, 58
+  commits en total, índice `.pipeline/revision-web.md`).
+- **Intervención:** en contenedor `tesina/agente-a:piloto-01` con el repo montado, en
+  `web/`: `npm ci` y `npm run build` (`tsc --noEmit && vite build`, el build documentado
+  en el README del cliente).
+- **Resultado:** build exit 0 (`✓ built in 620ms`, bundle 319,57 kB). **Criterio de avance
+  cumplido.** Stack: Vite + React + TypeScript. Árbol limpio salvo `.pipeline/`.
+- **Referencias:** protocolo §4.1/§4.2; ADR-020/021.
