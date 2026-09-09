@@ -84,3 +84,20 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   Stack: Expo SDK 54 + React Native 0.81. `dist/` borrado; árbol limpio salvo `.pipeline/`.
   **Generación de piloto-02b completa**; satélite congelado en `8d2d2c5`.
 - **Referencias:** protocolo §4.1/§4.2; ADR-020/021.
+
+## INT-05 — Suite black-box relanzada por un error de configuración del operador (evaluación)
+
+- **Timestamp:** 2026-09-09 01:26 (-03)
+- **Etapa/componente:** evaluación / suite black-box (protocolo §3 paso 6.2)
+- **Categoría causa raíz:** no aplica — error del operador: la primera corrida de la suite
+  (01:09) se lanzó sin `EXCHANGE_WS_URL`, y los tests de WebSocket saltan sin ella
+  (`conftest.py`). Intervención tipo **(d)**: repetir la sub-tarea.
+- **Intervención:** suite abortada al 47 % (salida apartada, CSV parcial borrado); anvil
+  propio de B (`anvil-p2b`, puerto 8546) recreado con USDC-mock redesplegado en el bloque
+  1; base del SUT borrada y `sut-p2b` reiniciado; suite relanzada completa a las 01:26:47
+  con `EXCHANGE_WS_URL=ws://127.0.0.1:3302/api/v1/ws`. Los instrumentos de Grok en curso
+  (rol revisor, white-box, alucinaciones) no tocan el SUT en ejecución y no se
+  reiniciaron.
+- **Resultado:** PENDIENTE — al cerrar la suite.
+- **Referencias:** protocolo §3 paso 6.1–6.2 («una sola vez» vale para la corrida válida:
+  la abortada no produjo CSV); ADR-011 (`skip = 0`).
