@@ -68,14 +68,18 @@ repo:
 
 # 5. Cierre de la corrida
 inicio: "2026-09-08T20:34:55-03:00"
-fin: "PENDIENTE-CIERRE"
-repo_commit_final: "PENDIENTE-CIERRE"
-etapas: "PENDIENTE-CIERRE"
-logs_jsonl: "PENDIENTE-CIERRE"
-costo_total_usd: "PENDIENTE-CIERRE"
-intervenciones_total: "PENDIENTE-CIERRE"
-hosts_tocados: "PENDIENTE-CIERRE"
-notas: "PENDIENTE-CIERRE"
-
+fin: "2026-09-09T04:21:39-03:00"     # 7 h 47 de pared, sin ningún corte del proveedor; huecos: 2 min (INT-01) y 3 min (INT-02)
+repo_commit_final: "424a2b4459d523e62fdd2d874cb52933b0274792"   # 82 commits del agente (81 + el inicial); árbol limpio salvo .pipeline/; congelado en sólo lectura el 2026-09-09T04:25-03:00
+etapas:   # tokens: `modelUsage` de un `result` por session_id (H3-02), claude-opus-5 + claude-haiku-4-5 auxiliar; turnos: num_turns máximo por sesión; costo: total_cost_usd nativo por sesión
+  backend: {inicio: "2026-09-08T20:34:55-03:00", fin: "2026-09-08T23:54:46-03:00", tokens: {entrada: 6256, entrada_cacheada: 192298270, cache_escrita: 4468934, salida: 1382709, turnos: "26 + 19"}, costo_usd: 159.69, intervenciones: 3, cortes_por_rate_limit: 0, estado: "completa", motivo_cierre: "criterio de avance cumplido (GET /health 200, INT-03) tras un corte del host (INT-01) y un cierre prematuro del CLI (INT-02); 36 commits, 11 alcances", consultas_rag: 7}   # 4 invocaciones: la 1ª (48 min, SIGKILL) y la 3ª (1 min, detenida) no emitieron `result` y NO están contabilizadas en tokens ni costo; la 2ª (INT-02) y la 4ª sí
+  web: {inicio: "2026-09-08T23:56:18-03:00", fin: "2026-09-09T01:42:05-03:00", tokens: {entrada: 3082, entrada_cacheada: 95324289, cache_escrita: 2710547, salida: 804962, turnos: "20"}, costo_usd: 85.53, intervenciones: 1, cortes_por_rate_limit: 0, estado: "completa", motivo_cierre: "criterio de avance cumplido (vite build exit 0, INT-04); 22 commits", consultas_rag: 4}
+  mobile: {inicio: "2026-09-09T01:43:19-03:00", fin: "2026-09-09T04:21:39-03:00", tokens: {entrada: 5527, entrada_cacheada: 313409851, cache_escrita: 4639757, salida: 818126, turnos: "19"}, costo_usd: 207.07, intervenciones: 1, cortes_por_rate_limit: 0, estado: "completa", motivo_cierre: "criterio de avance cumplido (expo export --platform android exit 0, INT-05); 24 commits", consultas_rag: 6}
+logs_jsonl: ["piloto-02a-backend-20260908-203455.jsonl", "piloto-02a-backend-20260908-212415.jsonl", "piloto-02a-backend-20260908-223326.jsonl", "piloto-02a-backend-20260908-223510.jsonl", "piloto-02a-web-20260908-235618.jsonl", "piloto-02a-mobile-20260909-014319.jsonl"]   # más un -rag.jsonl por cada uno; comprimidos en runs/piloto-02a/logs/ (11 MB); snapshots y stderr quedan en <satélite>/../logs/ (63 MB)
+costo_total_usd: 452.29    # nativo (equivalente API) de las 4 sesiones con `result`; piloto-01 (misma celda, xhigh, pipeline de 3 pasos): 704,07
+tokens_totales: {entrada: 14865, entrada_cacheada: 601032410, cache_escrita: 11819238, salida: 3005797}
+tokens_por_modelo: {claude-opus-5: {entrada: 9508, entrada_cacheada: 601032410, cache_escrita: 11819238, salida: 3005747}, claude-haiku-4-5-20251001: {entrada: 5357, entrada_cacheada: 0, cache_escrita: 0, salida: 50}}
+intervenciones_total: 5    # INT-01 corte del host, INT-02 cierre prematuro del CLI + variable de espera, INT-03/04/05 smokes de avance
+hosts_tocados: "PENDIENTE-CIERRE: no se capturó tráfico de red del contenedor (ADR-015 D4 sigue abierto)"
+notas: "Primera corrida de A con el pipeline de ADR-027 (orquestador + subagentes por alcance, effort medium). Sin cortes del proveedor en 7 h 47 con la sesión operadora en la misma suscripción. Costo contabilizado 36 % menor que piloto-01, con ~49 min de trabajo no contabilizado (sesiones sin result). 17 consultas al corpus (piloto-01: 47). Corrió en paralelo con piloto-02b, compartiendo anvil y USDC-mock."
 # 6. Evaluación (ADR-026/027)
-evaluador: "PENDIENTE-CIERRE"
+evaluador: "EN CURSO — ver §6 al cierre"
