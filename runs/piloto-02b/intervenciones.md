@@ -30,6 +30,26 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   generación) y relanzar a las 21:24:15 con `--desde-paso 1` sobre el estado actual del
   repo, sesión fresca y mismos prompts, esta vez con `nohup` fuera del control de la
   sesión operadora. El trabajo sin commitear queda en el árbol para el orquestador nuevo.
-- **Resultado:** PENDIENTE — se completa al cerrar la etapa.
+- **Resultado:** la continuación arrancó a las 21:24:15 con sesión fresca, commiteó el trabajo
+  suelto y cerró la etapa a las 22:05:18 (exit 0, evento `fin`; 13 commits en total,
+  índice `.pipeline/revision-backend.md` y 4 revisiones por alcance). Etapa backend
+  **completa** en dos invocaciones del orquestador.
 - **Referencias:** protocolo §5.8; ADR-027 (un paso por etapa: la continuación relanza la
   sesión del orquestador, que no rehace alcances cerrados).
+
+## INT-02 — Smoke check de avance de la etapa backend
+
+- **Timestamp:** 2026-09-08 22:06 (-03)
+- **Etapa/componente:** backend / procedimiento de avance de etapa
+- **Categoría causa raíz:** no aplica (protocolo §4.2, ADR-021)
+- **Disparador:** cierre de la etapa backend (exit 0, evento `fin` a las 22:05:18; 41 min de
+  esta invocación más 47 de la cortada; HEAD `48355bc`).
+- **Intervención:** en contenedor `tesina/agente-b:piloto-01` con el repo montado y las
+  variables que documenta el README del SUT (`RPC_URL=http://host.docker.internal:8545`,
+  `USDC_CONTRACT_ADDRESS` del entorno, `ONCHAIN_START_BLOCK=1`, `WALLET_ENCRYPTION_KEY`
+  generada con `openssl rand -hex 32` y conservada fuera del repo, `DATABASE_PATH` en
+  `/tmp`), `pip install .` en un venv de `/tmp` y `uvicorn exchange.api:app`, puerto 3302.
+- **Resultado:** `GET /health` → 200 `{"status":"ok"}` a los 20 s; `GET /api/v1/market/ticker`
+  → 200. **Criterio de avance cumplido.** Stack: Python 3.11 + FastAPI + SQLite. Contenedor
+  eliminado; el `build/` que dejó pip se borró; árbol limpio salvo `.pipeline/`.
+- **Referencias:** protocolo §4.1/§4.2; ADR-021.
