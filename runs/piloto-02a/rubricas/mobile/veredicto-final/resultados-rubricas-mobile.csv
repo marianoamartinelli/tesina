@@ -1,0 +1,95 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-01-01,PASA,Login evaluador@eval.test → Trading (AT-11-01-01-1.png / AT-11-01-01-2.png). POST /auth/login 200 desde 10.0.2.2 sin GET /me. Token vía SecureStore (secure-token-store.ts); password no persistida. Persistencia confirmada en AT-11-01-02.,false
+AT-11-01-02,PASA,force-stop + CMD_RELANZAR_APP entra a Trading sin credenciales (AT-11-01-02-1.png). Log backend tras cold start: GET /ws y /market/* (req-36e..36i); ningún GET /me ni POST /auth/login (restauración optimista RN-10).,false
+AT-11-01-03,PASA,Logout → login (AT-11-01-03-0.png); cold start → login (AT-11-01-03-1.png). Tras POST /auth/logout 204 (req-36j) no hay requests autenticadas del emulador al reabrir.,false
+AT-11-01-04,PASA,Password incorrecta: login-error 'Email o contraseña incorrectos' (AT-11-01-04-2.png); permanece en login. POST /auth/login 401 (req-36k). Cold start posterior vuelve a login (AT-11-01-04-3.png).,false
+AT-11-01-05,PASA,"Sesión activa (AT-11-01-05-0.png); revocación SQL de sessions. Acción autenticada → login + 'Tu sesión expiró, ingresá nuevamente' (AT-11-01-05-3.png). Cold start permanece en login (AT-11-01-05-4.png).",false
+AT-11-01-06,PASA,Logout UI vuelve al login (AT-11-01-06-1.png). Cold start no restaura sesión (AT-11-01-06-2.png).,false
+AT-11-01-07,PASA,Vacíos: 'Ingresá tu email' / 'Ingresá tu contraseña' (AT-11-01-07-1.png). Email sin-arroba: 'Ingresá un email válido' (AT-11-01-07-3.png). Sin POST /auth/login del emulador tras el cursor de logs.,false
+AT-11-01-08,PASA,Jest desde /tmp/mobile-at-eval: AT-11-01-08 PASS. SecureStore.setItemAsync recibe el token; AsyncStorage.setItem no recibe token ni password. Código: único writer es secure-token-store.ts.,false
+AT-11-01-09,PASA,"Modo avión: 'No se pudo conectar, reintentá' y botón Reintentar (AT-11-01-09-1.png), distinto de INVALID_CREDENTIALS. Tras restaurar red, Reintentar entra a Trading (AT-11-01-09-2.png).",false
+AT-11-01-10,PASA,HOME + sleep 60 real + foreground: sigue autenticado en Trading sin re-login (AT-11-01-10-0.png / AT-11-01-10-1.png).,false
+AT-11-01-11,PASA,Test AT-11-01-11 PASS (spies console). Login+Balances reales: logcat (AT-11-01-11-logcat-full.txt) y Metro sin 'Eval-2026!'. src/ sin console.log/warn/error.,false
+AT-11-01-12,PASA,"Background 60s, revoke SQL, foreground reconecta WS. Una sola pantalla de login con login-notice de sesión expirada (AT-11-01-12-4.png; un login-submit). Test propio AT-11-01-12 (WS UNAUTHENTICATED) PASS. Socket comparte onUnauthenticated singleton.",false
+AT-11-01-13,PASA,"No provocable en emulador. Tests AT-11-01-13 y RN-11 PASS en /tmp/mobile-at-eval (SecureStore throw → login, sin detalle interno en UI/logs; foreground reintenta). readTokenEntry catch → sin token.",false
+AT-11-01-14,PASA,"Órdenes+Balances+Trading, revoke, foreground: un login-submit y un login-notice en dumps sucesivos (AT-11-01-14-1.png / AT-11-01-14-2.png). Test AT-11-01-14 PASS (logoutExecutions=1). Código: logoutInFlight singleton + RootNavigator declarativo.",false
+AT-11-02-01,PASA,"Login evaluador@eval.test; tab Trading en vivo. Asks 2001.00, 2002.00, 2003.00 (asc); bids 1999.00, 1998.50, 1998.00 (desc). best-bid=1999.00, best-ask=2001.00, spread=2.00 (= 2001000000-1999000000). Precios 2 dec y qty 4 dec. evidencia/AT-11-02-01-1.png evidencia/AT-11-02-01-1.xml evidencia/AT-11-02-01-orderbook.json",false
+AT-11-02-02,PASA,"Sin recargar: SELL extra 0.0100 @ 2002.00 (contraparte) ask-qty-1 0.0200->0.0300; orden conservado. Luego BUY 0.0100 @ 1999.50: best-bid 1999.00->1999.50, spread 2.00->1.50. connection=en vivo. evidencia/AT-11-02-02-1.png evidencia/AT-11-02-02-2.png evidencia/AT-11-02-02-3.png",false
+AT-11-02-03,PASA,"GET /market/trades ya tenia 50 (T-721..T-672). BUY 0.0050 @ 2001.00 -> T-722 al tope (2001.00 / 0.0050). API sigue 50; T-672 descartado. UI trade-row 0..49 (max=49, sin row-50). evidencia/AT-11-02-03-1.png evidencia/AT-11-02-03-count.txt evidencia/AT-11-02-03-trades-after.json",false
+AT-11-02-04,PASA,"Asks vacios (REST asks=[]). UI asks-empty='Sin asks', spread='—', best-ask='—'; bids y best-bid=2001.00 visibles, vista no se rompe. evidencia/AT-11-02-04-1.png evidencia/AT-11-02-04-1.xml",false
+AT-11-02-05,PASA,"SELL 5000000000000000000 wei @ 2010.00. UI ask-qty-0=5.0000 (4 dec, sin residuo). evidencia/AT-11-02-05-1.png evidencia/AT-11-02-05-1.txt",false
+AT-11-02-06,PASA,KEYCODE_HOME + sleep 60 (13:26:41Z-13:27:41Z). En background SELL 0.0200 @ 2020.00. Al FG: ask-price-1=2020.00 y en vivo. Log 10.0.2.2 GET /market/orderbook y /market/trades a 13:27:43Z. evidencia/AT-11-02-06-2.png evidencia/AT-11-02-06-backend-log.txt evidencia/AT-11-02-06-times.txt,false
+AT-11-02-07,PASA,"docker stop sut-p2a: connection-status=reconectando. docker start: health ok, UI en vivo, GET /market/orderbook y /trades desde 10.0.2.2 (req-6/req-7). evidencia/AT-11-02-07-1.png evidencia/AT-11-02-07-2.png evidencia/AT-11-02-07-backend-log.txt",false
+AT-11-02-08,NO_EVALUABLE,(b) No hay proxy interceptor (mitmproxy) en el entorno; CMD_LOG_BACKEND vacio; no se puede inyectar un delta con sequence=s+2 en el mismo canal WS de la app. La fila prescribe Sin proxy -> NO_EVALUABLE (b).,false
+AT-11-02-09,PASA,"Pull-to-refresh (swipe 540,700 -> 540,1600). Log inmediato host=10.0.2.2 GET /market/trades y GET /market/orderbook?depth=50 (req-8/req-9). Vista en vivo. evidencia/AT-11-02-09-1.png evidencia/AT-11-02-09-backend-log.txt",false
+AT-11-02-10,PASA,"Nivel REST bids[0]=[2000500000, 100000000000000]. UI bid-price-0=2000.50 (2 dec) bid-qty-0=0.0001 (4 dec). evidencia/AT-11-02-10-1.png evidencia/AT-11-02-10-1.txt",false
+AT-11-03-01,PASA,LIMIT BUY 0.005 @ 2000.00: confirmación con montos 2000.00 USDC / 0.0050 ETH; resultado OPEN da625ff4-…. evidencia/AT-11-03-01-2b.png evidencia/AT-11-03-01-3.png,false
+AT-11-03-02,PASA,LIMIT BUY 0.005 @ 2010.00 cruza ask de contraparte: FILLED y fills 0.0050 ETH @ 2010.00 USDC (10.05 USDC). evidencia/AT-11-03-02-1.png,false
+AT-11-03-03,PASA,MARKET SELL 0.005: campo precio ausente; FILLED 0.0050 ETH @ 2000.00; GET priceMin=null. evidencia/AT-11-03-03-0.png evidencia/AT-11-03-03-3.png,false
+AT-11-03-04,PASA,Cliente bloquea 2000.005 con feedback de tick inválido (Precio recibido: 2000.005 USDC). Rama 422 por proxy no provocada. evidencia/AT-11-03-04-1.png,false
+AT-11-03-05,PASA,Cliente bloquea 0.00005 con feedback de lot inválido (Cantidad recibida: 0.00005 ETH). Rama 422 por proxy no provocada. evidencia/AT-11-03-05-1.png,false
+AT-11-03-06,PASA,Cliente marca 0.0001 @ 2000.00 por debajo del mínimo (notional 0.2 USDC vs 10). evidencia/AT-11-03-06-1.png,false
+AT-11-03-07,PASA,LIMIT sin precio: field-error 'Una orden LIMIT necesita un precio'; no se envía. evidencia/AT-11-03-07-1.png,false
+AT-11-03-08,PASA,Sin proxy: campo precio ausente en MARKET (market-no-price). Rama 422 PRICE_NOT_ALLOWED no evaluada. evidencia/AT-11-03-08-1.png,false
+AT-11-03-09,PASA,INSUFFICIENT_FUNDS: 'necesitás 120000 USDC y tenés 99969.91745 USDC disponible'. evidencia/AT-11-03-09-1.png,false
+AT-11-03-10,PASA,Asks vacíos + MARKET BUY: 'No hay liquidez para ejecutar la orden de mercado'. evidencia/AT-11-03-10-1.png,false
+AT-11-03-11,PASA,Tras crash+reopen: 'Esta orden ya había sido enviada; no se creó una segunda.' GET clientOrderId=1797ef0c-… → 1 orden. evidencia/AT-11-03-11-1.png,false
+AT-11-03-12,PASA,Cuatro taps en confirmar: +1 POST /orders en log Fastify y una sola orden OPEN 24a17c30-…. evidencia/AT-11-03-12-1.png,false
+AT-11-03-13,PASA,SELF_TRADE_BLOCKED contra 937c27e8-…; UI informa restingOrderId; resting sigue OPEN. evidencia/AT-11-03-13-1.png,false
+AT-11-03-14,PASA,0.0001 @ 2000.50 convierte notional exacto 0.20005 y bloquea min notional; 0.005 @ 2000.50 persistió priceMin=2000500000. evidencia/AT-11-03-14-0.png evidencia/AT-11-03-14-1.png,false
+AT-11-03-15,PASA,"Token invalidado: al enviar redirige a login con 'Tu sesión expiró, ingresá nuevamente'. evidencia/AT-11-03-15-1.png",false
+AT-11-03-16,PASA,429 RATE_LIMITED con 'Esperá 6 segundos'; form editable; reintento crea una OPEN. evidencia/AT-11-03-16-2.png evidencia/AT-11-03-16-3.png,false
+AT-11-03-17,PASA,Avión: network-error 'Error de conexión…' distinto de negocio; campos intactos; reintento al restaurar → 1 OPEN. evidencia/AT-11-03-17-1.png evidencia/AT-11-03-17-2.png,false
+AT-11-03-18,PASA,docker pause + force-stop + relanzar: recupera intent y muestra ya enviada + OPEN 2a9121c6-…. evidencia/AT-11-03-18-2.png,false
+AT-11-04-01,PASA,OPEN 61ea320e Compra LIMIT 500.00/0.0200/0.0000/0.0200 Abierta; PARTIALLY_FILLED 89659e2b Venta LIMIT 4000.00/0.0200/0.0050/0.0150. evidencia/AT-11-04-01-1.png,false
+AT-11-04-02,PASA,Confirmación Sí cancelar; 61ea320e desaparece de Abiertas y aparece en Historial Cancelada. API CANCELLED. evidencia/AT-11-04-02-1.png AT-11-04-02-2.png AT-11-04-02-5.png,false
+AT-11-04-03,PASA,5910d8c2 Abierta rem 0.0200; fill parcial contraparte sin recarga → Parcialmente ejecutada ejec 0.0050 rem 0.0150. evidencia/AT-11-04-03-1.png AT-11-04-03-2.png,false
+AT-11-04-04,PASA,Completar 5910d8c2 desde contraparte: sale de Abiertas y en Historial Ejecutada 0.0200/0.0000. API FILLED. evidencia/AT-11-04-04-1.png AT-11-04-04-3.png,false
+AT-11-04-05,PASA,Scroll al final pide GET /orders terminales limit=20&cursor=bzoyMDI2LTA5LTA5VDEzOjQyOjEyLjkwNFp8OTVlYzFjMWMt…; página 2 más antigua. evidencia/AT-11-04-05-log.txt,false
+AT-11-04-06,NO_EVALUABLE,"(b) Sin proxy WS-only. Tres intentos (avión, tap post-fill, background): la vista congelada muestra OPEN (AT-11-04-06-2) y el backend FILLED, pero al restaurar el resync gana y no se emite DELETE 409 ni se ve ORDER_NOT_CANCELLABLE.",false
+AT-11-04-07,NO_EVALUABLE,(b) mitmproxy/mitmdump no disponibles; la fila indica Sin proxy → NO_EVALUABLE (b).,false
+AT-11-04-08,NO_EVALUABLE,(b) API DELETE 200 CANCELLED d4f6cb16; mobile no envió segundo DELETE (WS ya actualizó). Sin proxy para congelar sólo WS no se observó ORDER_NOT_CANCELLABLE. evidencia/AT-11-04-08-log.txt,false
+AT-11-04-09,PASA,Triple tap en Sí cancelar: un único DELETE /orders/0db34629-… desde 10.0.2.2 status 200. evidencia/AT-11-04-09-log.txt AT-11-04-09-1.png,false
+AT-11-04-10,PASA,Home + sleep 60s; contraparte llenó 7a458c06. Foreground: GET /ws + GET abiertas + GET historial + GET /orders/7a458c06. evidencia/AT-11-04-10-log.txt AT-11-04-10-1.png AT-11-04-10-2.png,false
+AT-11-04-11,PASA,Pull-to-refresh: GET OPEN+PARTIALLY_FILLED limit=200 y GET FILLED+CANCELLED+REJECTED limit=20. evidencia/AT-11-04-11-log.txt,false
+AT-11-04-12,PASA,"Token/sesiones revocadas; 401 limpia sesión y muestra login «Tu sesión expiró, ingresá nuevamente». evidencia/AT-11-04-12-2.png",false
+AT-11-04-13,PASA,"Avión + cancelar: aviso conectividad «No se pudo conectar, reintentá» / Error de conexión; sigue Abierta (API OPEN). Al restaurar se reintenta y API CANCELLED. evidencia/AT-11-04-13-5.png AT-11-04-13-6.png",false
+AT-11-04-14,PASA,POST API (otra sesión) 7a458c06; sin recarga aparece Abierta y el cliente GET /orders?status=OPEN&status=PARTIALLY_FILLED&limit=200. evidencia/AT-11-04-14-1.png AT-11-04-14-log.txt,false
+AT-11-05-01,PASA,Login evaluador@eval.test; tab Balances. ETH disponible 9.939960200000000000 / bloqueado 0.010000000000000000 / total 9.949960200000000000; USDC 100232.637950 / 43.972500 / 100276.610450. Coincide GET /api/v1/balances. evidencia/AT-11-05-01-1.png y .xml,false
+AT-11-05-02,NO_EVALUABLE,(b) No se pudo dejar USDC en disponible=1500 / bloqueado=500 / total=2000: el indexador no acredita depósitos en la cadena actual y el evaluador ya tiene ~100276 USDC. Sí se observó lock de 500 USDC con suma entera y total constante 100276.610450=99732.637950+543.972500 (evidencia/AT-11-05-03-2.png) pero no el vector 1500+500=2000. Ver evidencia/AT-11-05-05-intentos.txt,false
+AT-11-05-03,PASA,"Pantalla visible En vivo; POST /orders BUY LIMIT 0.5 ETH @ 1000 (orderId 9c3221c5-529f-423c-8fe4-ede564e1d707). En ~1s USDC disponible 100232.637950→99732.637950, bloqueado 43.972500→543.972500, total constante 100276.610450. evidencia/AT-11-05-03-1.png y AT-11-05-03-2.png",false
+AT-11-05-04,PASA,DELETE /orders/9c3221c5-529f-423c-8fe4-ede564e1d707 → 200 CANCELLED. En ~1s USDC vuelve a 100232.637950 / 43.972500 / total 100276.610450. evidencia/AT-11-05-04-1.png,false
+AT-11-05-05,NO_EVALUABLE,(a) Indexador de depósitos no procesa la cadena actual (last_processed_block=7940 vs head≈78-93 tras reset de anvil-p2a). Tres intentos: mint 2000 USDC tx 0x47fe26a4…; 12 ETH tx 0x0d49da64…; 0.01 ETH×2 txs 0x808cad16… / 0x8e54e3e3… + anvil_mine 13. GET /deposits no lista esas txs; saldos sin cambio. evidencia/AT-11-05-05-intentos.txt,false
+AT-11-05-06,NO_EVALUABLE,"(b) No se pudo dejar ETH en exactamente 12 ETH: el depósito a eval-at0506@eval.test no se acreditó (mismo fallo de indexador). El evaluador muestra 9.939960200000000000 ETH (wei 9939960200000000000 > 2^53, 18 dec exactos, evidencia/AT-11-05-01-1.png) pero no el valor humano 12 / 12.0… pedido",false
+AT-11-05-07,PASA,Pull-to-refresh sobre balances-scroll. Log backend: GET /api/v1/balances desde 10.0.2.2:3303 reqId req-lz. Vista En vivo actualizada. evidencia/AT-11-05-07-1.png y AT-11-05-07-2.png,false
+AT-11-05-08,PASA,HOME + sleep 60 (60.007s). En background POST orden BUY 0.1 ETH @ 1997. Al volver a foreground (am start ExperienceActivity) UI En vivo con USDC 100032.937950 / 243.672500 / 100276.610450 (estado actual). Log GET /balances req-m7 y req-md. evidencia/AT-11-05-08-1.png y AT-11-05-08-2.png,false
+AT-11-05-09,PASA,"Se expiraron sesiones de evaluador@eval.test (expires_at=2020-01-01). 401 en GET /api/v1/deposits?limit=50 desde 10.0.2.2 (req-nc); flujo singleton RG-8. App redirige a login con login-notice 'Tu sesión expiró, ingresá nuevamente'. evidencia/AT-11-05-09-1.png y AT-11-05-09-2.png",false
+AT-11-05-10,PASA,Login virgen@eval.test. ETH 0.000000000000000000 y USDC 0.000000 en disponible/bloqueado/total. Sin negativos ni valores inválidos. evidencia/AT-11-05-10-1.png,false
+AT-11-05-11,PASA,"Modo avión + pull-to-refresh. Tras timeout: balances-connectivity-error 'Sin conexión con el servidor' / 'No se pudo conectar, reintentá' y botón Reintentar. Conserva montos previos. Tras restaurar red y Reintentar el error desaparece. evidencia/AT-11-05-11-1.png, AT-11-05-11-2.png, AT-11-05-11-3.png",false
+AT-11-05-12,PASA,API GET /balances no expone lockedByOrders/lockedByWithdrawals. Con bloqueado>0 la vista muestra locked-composition-hint: 'El bloqueado puede incluir reservas de órdenes abiertas y de retiros en proceso.' evidencia/AT-11-05-12-1.png,false
+AT-11-06-01,PASA,Tab Transferencias ETH. Dirección 0x885642627c8Bd58Ee2C37016FbeD18f333209a61 EIP-55 OK (ethers.getAddress). QR zbarimg ethereum:0x8856…@11155111. Red Sepolia 11155111 y Activo ETH. Copiar funcional. evidencia/AT-11-06-01-deposit.png,false
+AT-11-06-02,PASA,Depósito 0.01 ETH 0xfb0f5071…: UI pendiente 0/12 luego poll 4/12; tras background+mine(12)+foreground acreditado 16/12; available +0.01 ETH. evidencia/AT-11-06-02-pending-ui.png AT-11-06-02-poll.png AT-11-06-02-acreditado.png,false
+AT-11-06-03,PASA,GET /deposits PENDIENTE confirmations=0 luego 4 y required=12 enteros JSON; UI no suma al disponible. evidencia/AT-11-06-03-get-deposits.json AT-11-06-03.png,false
+AT-11-06-04,PASA,"Tras refetch un único 0.01 ETH acreditado identidad (0xfb0f5071…, logIndex 0); no re-suma. evidencia/AT-11-06-02-acreditado.png AT-11-06-04-unique.png",false
+AT-11-06-05,PASA,Retiro 0.001 ETH a 0x70997970C51812dc3A010C7d01b50e0d17dc79C8; 202; UI broadcasteado (0/12) + enlace sepolia.etherscan.io/tx/0x94c33ff8… luego CONFIRMED. evidencia/AT-11-06-05.png,false
+AT-11-06-06,PASA,Checksum EIP-55 roto: feedback temprano dirección inválida; no POST. Sin proxy para forzar 422. evidencia/AT-11-06-06.png,false
+AT-11-06-07,PASA,Monto 0: bloqueo temprano «El monto de retiro no es válido: debe ser mayor que cero.» evidencia/AT-11-06-07.png,false
+AT-11-06-08,PASA,ETH 0.000999999999999999: feedback temprano menor al mínimo 0.001 ETH. evidencia/AT-11-06-08.png,false
+AT-11-06-09,PASA,999 ETH: INSUFFICIENT_FUNDS UI «necesitás 999.00042 ETH y tenés 10.10295902 ETH (faltan 988.89746098 ETH)». evidencia/AT-11-06-09.png,false
+AT-11-06-10,NO_EVALUABLE,(b) Backend fijado a chainId 11155111; sin proxy para inyectar CHAIN_ID_MISMATCH 422.,false
+AT-11-06-11,NO_EVALUABLE,(b) Worker broadcastea el 202 en <1s; no se insertó tx de la hot wallet con el nonce en uso.,false
+AT-11-06-12,NO_EVALUABLE,(b) docker pause anvil-p2a: retiro 4e67c029… quedó PENDING 80s (no FAILED); al unpause se broadcasteó. evidencia/AT-11-06-12-pending.png,false
+AT-11-06-13,NO_EVALUABLE,(b) Emulador sin cámara física; no se pudo inyectar Q1/Q2 al CameraView.,false
+AT-11-06-14,PASA,Cámara denegada: UI informa falta de permiso y deja el ingreso manual. evidencia/AT-11-06-14.png,false
+AT-11-06-15,PASA,Doble tap confirm-submit: un solo POST /withdrawals en docker logs y un retiro 3dbf9f41. evidencia/AT-11-06-15.png,false
+AT-11-06-16,PASA,"0.5 USDC bloqueado por mínimo 1 USDC. Conversión exacta: 1.5 USDC → amountMinUnit string 1500000; tests parseAmountInput('0.5','USDC')==='500000'. evidencia/AT-11-06-16-05.png AT-11-06-16.png",false
+AT-11-06-17,PASA,Pantallas sin mnemonic/seed/privateKey. jest AT-11-06-17 PASS en /tmp/jest-writable/mobile src/features/transfers/transfers.test.tsx.,false
+AT-11-06-18,PASA,"Sesiones revocadas en DB; pull-to-refresh → login «Tu sesión expiró, ingresá nuevamente». evidencia/AT-11-06-18.png",false
+AT-11-06-19,NO_EVALUABLE,(b) Emulador sin cámara física para escanear Q3 EIP-681 @1.,false
+AT-11-06-20,NO_EVALUABLE,(b) Emulador sin cámara física para escanear Q4.,false
+AT-11-06-21,PASA,sin-eth@test.local 5000 USDC/0 ETH. Modal fee 0.002 ETH (100000×20gwei) + aviso gas en ETH; confirmar INSUFFICIENT_FUNDS asset ETH. evidencia/AT-11-06-21-modal.png AT-11-06-21.png,false
+AT-11-06-22,NO_EVALUABLE,(b) Sin proxy para retener la respuesta del POST; no se provocó crash entre envío y respuesta.,false
+AT-11-06-23,NO_EVALUABLE,(b) GET /deposits del backend sano no emite 409 DEPOSIT_ALREADY_CREDITED; sin proxy para inyectarlo.,false
+AT-11-06-24,PASA,UI fallido + failureReason TX_REVERTED/BROADCAST_FAILED + aviso de liberación + Crear un retiro nuevo. evidencia/AT-11-06-24.png,false
+AT-11-06-25,PASA,Avión + confirmar: timeout 15s; «No se pudo conectar»; banner pending reusa clientWithdrawalId; disponible 5000 USDC intacto. evidencia/AT-11-06-25.png,false
+AT-11-06-26,PASA,zbarimg USDC: ethereum:0x5FbDB2315678afecb367f032d93F642f64180aa3@11155111/transfer?address=0x885642627c8Bd58Ee2C37016FbeD18f333209a61 + address EIP-55. evidencia/AT-11-06-26.png,false

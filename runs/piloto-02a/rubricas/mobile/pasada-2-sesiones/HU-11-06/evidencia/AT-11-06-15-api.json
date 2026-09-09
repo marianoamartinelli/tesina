@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "withdrawalId": "0c4ffbe8-07ad-49f8-812f-71c8f2904900",
+      "asset": "USDC",
+      "amountMinUnit": "2000000",
+      "address": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "txHash": "0x6f3b9b32dc6f02c44c17527a7c56f74fa0b88301dbfe5e9f0c6044b44458e40a",
+      "confirmations": 0,
+      "status": "BROADCAST",
+      "failureReason": null,
+      "createdAt": "2026-09-09T17:44:31.163Z",
+      "updatedAt": "2026-09-09T17:44:36.455Z"
+    },
+    {
+      "withdrawalId": "0186c7c7-2958-44fe-aee9-a71904ec6047",
+      "asset": "ETH",
+      "amountMinUnit": "10000000000000000",
+      "address": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "txHash": "0xc100b057b6eb1cbc94e0d19268a31481e45e1b3ae1cad401e8a9ddfd9002299d",
+      "confirmations": 13,
+      "status": "CONFIRMED",
+      "failureReason": null,
+      "createdAt": "2026-09-09T17:34:27.880Z",
+      "updatedAt": "2026-09-09T17:34:58.848Z"
+    }
+  ],
+  "nextCursor": null
+}

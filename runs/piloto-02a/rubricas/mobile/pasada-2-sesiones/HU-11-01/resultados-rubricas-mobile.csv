@@ -1,0 +1,15 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-01-01,PASA,"Login evaluador@eval.test navega a Trading (evidencia/AT-11-01-01-2.png). POST /api/v1/auth/login desde 10.0.2.2 (AT-11-01-01-backend.log). Token solo SecureStore (secure-token-store.ts); password no persistida. Cold start AT-11-01-02 confirma persistencia.",false
+AT-11-01-02,PASA,"Task-kill + CMD_RELANZAR_APP entra a Trading sin credenciales (AT-11-01-02-1.png). Backend: ws+market publico, GET /me=0 y login=0 (AT-11-01-02-backend.log). Restauración optimista.",false
+AT-11-01-03,PASA,"Tras logout (AT-11-01-03-logout.png) cold start muestra login (AT-11-01-03-1.png) y log backend sin requests (AT-11-01-03-backend.log).",false
+AT-11-01-04,PASA,"Credenciales invalidas: mensaje generico Email o contraseña incorrectos, permanece en login (AT-11-01-04-2.png). POST /auth/login 401 req-z1. Cold start vuelve a login (AT-11-01-04-3.png).",false
+AT-11-01-05,PASA,"Sesion activa; revoke SQL sesiones evaluador; GET /balances 401; UI login con Tu sesión expiró (AT-11-01-05-2.png). Cold start no restaura (AT-11-01-05-3.png).",false
+AT-11-01-06,PASA,"Logout UI vuelve a login (AT-11-01-06-2.png). Cold start pide credenciales (AT-11-01-06-3.png).",false
+AT-11-01-07,PASA,"Vacios: Ingresá tu email / Ingresá tu contraseña (AT-11-01-07-2.png). Email sin-arroba: Ingresá un email válido (AT-11-01-07-3.png). Backend sin peticiones (AT-11-01-07-backend.log).",false
+AT-11-01-08,PASA,"Jest login.test.tsx AT-11-01-08 PASS en copia .tmp-mobile-w (AT-11-01-08-11-13-14-jest.log). Codigo: token solo SecureStore.setItemAsync; AsyncStorage no recibe token ni password.",false
+AT-11-01-09,PASA,"Modo avion + credenciales validas: No se pudo conectar, reintentá y boton Reintentar (AT-11-01-09-2.png), distinto de INVALID_CREDENTIALS; permanece en login. Red restaurada.",false
+AT-11-01-10,PASA,"HOME + sleep 60.01s real (AT-11-01-10-sleep.txt); al volver sigue Trading sin re-login (AT-11-01-10-2.png).",false
+AT-11-01-11,PASA,"Jest AT-11-01-11 PASS. logcat durante login sin Eval-2026! ni Bearer (AT-11-01-11-logcat.txt). src/ sin console.log. client.ts no loguea token.",false
+AT-11-01-12,PASA,"Background 60s con canales privados, revoke SQL, foreground: una sola pantalla login Tu sesión expiró (AT-11-01-12-final.png). 5x GET /ws + 401 REST concurrentes (AT-11-01-12-retry-backend.log).",false
+AT-11-01-13,PASA,"Jest AT-11-01-13 y RN-11 PASS. readTokenEntry catch degrada a sin token sin loguear (secure-token-store.ts).",false
+AT-11-01-14,PASA,"Foreground con balances+ordenes+market: 401 concurrentes y una sola navegacion a login (AT-11-01-14-1.png). Jest logoutExecutions=1. logoutInFlight singleton en session-store.ts.",false

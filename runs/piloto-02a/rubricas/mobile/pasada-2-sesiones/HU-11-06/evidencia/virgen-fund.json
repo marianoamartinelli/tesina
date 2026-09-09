@@ -1,0 +1,43 @@
+{
+  "bals": [
+    {
+      "asset": "ETH",
+      "available": "0",
+      "locked": "0",
+      "total": "0"
+    },
+    {
+      "asset": "USDC",
+      "available": "5000000000",
+      "locked": "0",
+      "total": "5000000000"
+    }
+  ],
+  "deps": {
+    "items": [
+      {
+        "depositId": "0x25689479868dc2b555b42e5a9e25847fb5906fa46c54b749ff5f5154769ec676:0",
+        "txHash": "0x25689479868dc2b555b42e5a9e25847fb5906fa46c54b749ff5f5154769ec676",
+        "logIndex": 0,
+        "asset": "USDC",
+        "amountMinUnit": "5000000000",
+        "status": "ACREDITADO",
+        "confirmations": 12,
+        "required": 12,
+        "blockNumber": 8071,
+        "createdAt": "2026-09-09T17:44:57.053Z",
+        "updatedAt": "2026-09-09T17:44:57.086Z",
+        "creditedAt": "2026-09-09T17:44:57.086Z"
+      }
+    ],
+    "nextCursor": null
+  },
+  "addr": {
+    "asset": "USDC",
+    "address": "0x1273FC2Bf6456fE490140CfFDEa8d4873c3B5aE9",
+    "network": "sepolia",
+    "chainId": "11155111",
+    "derivationPath": "m/44'/60'/0'/0/695",
+    "tokenAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+  }
+}

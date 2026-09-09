@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a086dd-7eb0-7c00-b071-f44109a1bdc0",
+    "cwd": "/private/tmp/eval-rubrica-mobile-piloto-02a-p2-HU-11-02-20260909-125051"
+  },
+  "session_summary": "HU-11-02 Vista de trading rubric evaluation",
+  "created_at": "2026-09-09T15:50:57.983932Z",
+  "updated_at": "2026-09-09T16:04:28.205436Z",
+  "num_messages": 273,
+  "num_chat_messages": 151,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "9c7779cd-e9b1-45c9-9fd1-7636179963eb",
+  "grok_home": "/tmp/eval-rubrica-mobile-piloto-02a-p2-HU-11-02-20260909-125051/.grok-home",
+  "last_active_at": "2026-09-09T16:04:28.205436Z",
+  "generated_title": "HU-11-02 Vista de trading rubric evaluation",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

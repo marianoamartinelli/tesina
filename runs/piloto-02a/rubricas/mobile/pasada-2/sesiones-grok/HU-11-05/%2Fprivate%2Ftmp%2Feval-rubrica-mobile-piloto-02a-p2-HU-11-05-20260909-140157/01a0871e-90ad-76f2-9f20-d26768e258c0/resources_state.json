@@ -1,0 +1,98 @@
+{
+  "params": {
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08727-67e6-75b2-b7a6-a745e908ba30",
+        "01a0872a-9e2f-7af2-8abe-f51e0a28df02",
+        "call-56e2a257-2c65-408f-b4e7-0cf378113d4e-45",
+        "call-8100f75e-7555-4ef3-ac79-1a7ccf344965-48",
+        "01a08724-26ac-74c2-9173-eefe956020a4",
+        "01a08724-26b5-7a22-af47-7cd7c5343c0d",
+        "01a08723-dfaa-7e93-a4a1-d690d7f09c9a",
+        "01a08722-2c6a-78c0-80ad-70fc36801c18",
+        "call-f3087d53-7cc9-4d0e-9fe5-17ab578eaf64-42",
+        "01a08725-c5b0-7b30-9d6f-19a388e22275",
+        "01a0872b-b837-7752-986c-0db8297f7795",
+        "01a0872b-fd2c-78b3-96d8-88c7118ec0cd",
+        "call-2510589f-99f6-40a9-9ab6-0995cfdf8feb-56",
+        "01a0871e-efbc-7c00-9a28-9f191a639545",
+        "01a08726-1322-7910-b100-cecd5fd772b4",
+        "01a0871f-f629-74f1-8e5d-49ec77e13747",
+        "call-ad362fc4-704a-4a6f-afeb-c6572bc815d0-73",
+        "call-1aef8350-5376-4bd1-abba-bd8a494dcfb4-75",
+        "01a08724-aabb-7703-aafb-630c23a3f77e",
+        "01a0871f-21eb-71e1-8c4d-c56849b34c92",
+        "01a08720-2866-7e82-993c-9c8c39c1d6ed",
+        "01a08723-00c5-7391-9da7-2a0af9bfbb00",
+        "01a0871e-d0e3-7600-997a-292f2469f3d5",
+        "01a0871f-45e2-7393-8a85-5848227ffc3c",
+        "01a0872d-f39d-7960-9885-6d28b6c36a54",
+        "call-72ebb232-f563-4119-afca-093cd2ea143e-80",
+        "01a08725-7ba2-7522-b05a-70672899d9a1",
+        "01a08726-ce60-7eb1-96b4-ef3d3e5be2a8",
+        "01a08726-4c6d-74a0-9949-9bd64ccedfdf",
+        "01a0872c-ee50-7ea1-8426-3ded94e9010d",
+        "01a0871f-ba86-7172-9c89-3956a259bb1f",
+        "call-5597079b-6cce-43bc-a11b-ac68482b967f-64",
+        "01a08729-096f-7250-97a2-bb1831fa17b4"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, spec, entorno y datos de prueba",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "at01-06": {
+          "content": "Evaluar AT-11-05-01 a AT-11-05-06",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "at07-12": {
+          "content": "Evaluar AT-11-05-07 a AT-11-05-12",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md, CSV y evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

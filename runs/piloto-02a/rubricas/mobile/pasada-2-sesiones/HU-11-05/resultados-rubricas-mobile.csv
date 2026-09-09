@@ -1,0 +1,13 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-05-01,PASA,"Login evaluador@eval.test. ETH 10.049830200000000000/0.000000000000000000/10.049830200000000000; USDC 99921.812250/95.999900/100017.812150. evidencia/AT-11-05-01-1.png",false
+AT-11-05-02,PASA,"USDC disponible 1500.000000 bloqueado 500.000000 total 2000.000000 (INV-3). evidencia/AT-11-05-02-1.png",false
+AT-11-05-03,PASA,"WS en vivo: USDC 1500/500/2000 -> 1480.000000/520.000000/2000.000000 al POST LIMIT BUY. evidencia/AT-11-05-03-1.png y AT-11-05-03-2.png",false
+AT-11-05-04,PASA,"DELETE orden 704d7d24: bloqueado baja y disponible sube a 1500/500/2000 en vivo. evidencia/AT-11-05-04-1.png",false
+AT-11-05-05,PASA,"Deposito ETH 12 wei=12000000000000000000 tx 0xdc926d4a 12 confirmaciones ACREDITADO; disponible 0 -> 12.000000000000000000. evidencia/AT-11-05-05-1.png y AT-11-05-05-2.png",false
+AT-11-05-06,PASA,"ETH 12000000000000000000 wei se muestra 12.000000000000000000 sin perdida. evidencia/AT-11-05-06-1.png",false
+AT-11-05-07,PASA,"Pull-to-refresh dispara GET /api/v1/balances host 10.0.2.2:3303 (docker logs sut-p2a req-bj). evidencia/AT-11-05-07-2.png y AT-11-05-07-log.txt",false
+AT-11-05-08,PASA,"Background sleep 60s; cancel + deposito 1 USDC; foreground muestra USDC 2001.000000 y GET balances+ws desde emulador. evidencia/AT-11-05-08-1.png y AT-11-05-08-2.png",false
+AT-11-05-09,PASA,"Sesiones revocadas en SQLite; pull-to-refresh redirige a login 'Tu sesion expiro, ingresa nuevamente'. evidencia/AT-11-05-09-1.png",false
+AT-11-05-10,PASA,"virgen@eval.test: ETH 0.000000000000000000 y USDC 0.000000 en disponible/bloqueado/total sin negativos. evidencia/AT-11-05-10-1.png",false
+AT-11-05-11,PASA,"docker stop sut-p2a: error de conectividad 'Sin conexion con el servidor' (balances-connectivity-error) conserva ceros; Reintentar tras docker start. evidencia/AT-11-05-11-2.png",false
+AT-11-05-12,PASA,"API sin lockedByOrders/lockedByWithdrawals; con bloqueado 500 USDC muestra locked-composition-hint de ordenes y retiros. evidencia/AT-11-05-12-1.png",false

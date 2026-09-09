@@ -1,0 +1,8 @@
+{
+  "asset": "USDC",
+  "address": "0xE7eF1d71b7D2dc8420a84F4F7C64DC985cb3c0C3",
+  "network": "sepolia",
+  "chainId": "11155111",
+  "derivationPath": "m/44'/60'/0'/0/693",
+  "tokenAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+}

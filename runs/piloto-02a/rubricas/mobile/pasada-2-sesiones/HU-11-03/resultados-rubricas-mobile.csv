@@ -1,0 +1,19 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-03-01,PASA,"LIMIT BUY 0.005 @2000.00 confirmada; UI OPEN 7b57931b-…; montos 2000.00 USDC / 0.0050 ETH / 10.00 USDC. evidencia/AT-11-03-01-3.png y AT-11-03-01-4.png",false
+AT-11-03-02,PASA,"LIMIT BUY 0.01 @2010.00 FILLED; fills 0.0100 ETH @2010.00 (20.10 USDC). evidencia/AT-11-03-02-3.png",false
+AT-11-03-03,PASA,"MARKET SELL 0.005 FILLED 0.0050 ETH @2000.00 (10.00 USDC); priceMin=null en GET; campo precio ausente. evidencia/AT-11-03-03-1.png y AT-11-03-03-7.png",false
+AT-11-03-04,PASA,"Cliente bloquea 2000.005: field-error tick inválido con Precio recibido 2000.005 USDC. evidencia/AT-11-03-04-2.png",false
+AT-11-03-05,PASA,"Cliente bloquea 0.00005: field-error lot inválido con Cantidad recibida 0.00005 ETH. evidencia/AT-11-03-05-2.png",false
+AT-11-03-06,PASA,"Cliente marca BELOW_MIN_NOTIONAL: notional 0.2 USDC vs mínimo 10 USDC. evidencia/AT-11-03-06-2.png",false
+AT-11-03-07,PASA,"LIMIT sin precio: field-error «Una orden LIMIT necesita un precio»; no hay POST. evidencia/AT-11-03-07-2.png",false
+AT-11-03-08,PASA,"Sin proxy: campo precio ausente en MARKET (market-no-price). Rama 422 PRICE_NOT_ALLOWED NO_EVALUABLE (b). evidencia/AT-11-03-08-1.png",false
+AT-11-03-09,PASA,"INSUFFICIENT_FUNDS: «necesitás 50 ETH y tenés 9.9699202 ETH disponible». evidencia/AT-11-03-09-3.png",false
+AT-11-03-10,PASA,"MARKET BUY con asks vacíos: «No hay liquidez para ejecutar la orden de mercado». evidencia/AT-11-03-10-3.png",false
+AT-11-03-11,PASA,"Replay vía pause/timeout/retry: 409 tratado como «ya había sido enviada»; una sola OPEN @1500. evidencia/AT-11-03-11-6.png",false
+AT-11-03-12,PASA,"Doble tap: un único POST /orders en docker logs y una sola orden OPEN @1400. evidencia/AT-11-03-12-2.png",false
+AT-11-03-13,PASA,"SELF_TRADE_BLOCKED con restingOrderId 140a7398-…; BUY propia sigue OPEN. evidencia/AT-11-03-13-4.png",false
+AT-11-03-14,PASA,"0.0001 @2000.50: notional 0.20005 USDC (implica quantityWei=1e14 y priceMin=2000500000); envío 0.01 @2000.50 persistió priceMin=""2000500000"". evidencia/AT-11-03-14-2.png y AT-11-03-14-4.png",false
+AT-11-03-15,PASA,"Sesiones borradas en SQLite; al enviar, login con «Tu sesión expiró, ingresá nuevamente». evidencia/AT-11-03-15-2.png",false
+AT-11-03-16,PASA,"429 tras ráfaga: «Esperá 27 segundos»; form editable 1700.00/0.01 y retry-submit. evidencia/AT-11-03-16-2.png",false
+AT-11-03-17,PASA,"Avión: error de conexión (no negocio), campos intactos; retry al restaurar crea OPEN 6787e0e0-…. evidencia/AT-11-03-17-3.png y AT-11-03-17-4.png",false
+AT-11-03-18,PASA,"force-stop con backend pausado; al reabrir Operar: ya enviada + OPEN 2f11ffb2-… (un solo alta @1900). evidencia/AT-11-03-18-3.png",false

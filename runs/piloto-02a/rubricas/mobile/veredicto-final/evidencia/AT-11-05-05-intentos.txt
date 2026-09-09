@@ -1,0 +1,5 @@
+Intentos de depósito AT-11-05-05 (y setup AT-02/06):
+1) 2026-09-09 mint 2000 USDC a 0x604f52EF42aFD67741A4ff66e032a64aDe3A74C5 (eval-at0502@test.local) tx 0x47fe26a43b0136f655a8a7bc83f9dc2ed5e259e8b87853ae178941ef7de5e5a6 block 51 + anvil_mine 13. GET /deposits vacío; balances 0.
+2) 12 ETH a 0xaBE10c87511459238137B8782E9C28a38Aae0F8C (eval-at0506@eval.test) tx 0x0d49da643eff377c8f0bce33570daa9354a76dcf148be352923e4a45ae6f1950 block 65 + mine 13. No acreditado.
+3) 0.01 ETH a evaluador 0xE7eF1d71b7D2dc8420a84F4F7C64DC985cb3c0C3 tx 0x808cad16786b711453b37c2840923a99f8440542b8c5ba3ca5262f6b81ba0d6a block 79 y tx 0x8e54e3e3fcb0c43e5334eeac74f06dd1ce2679bfeff97447dde328f09e461864 block 93. GET /deposits no lista esas txs; balances ETH sin cambio.
+Indexador SUT: last_processed_block=7940, head_block≈78–93 tras reset de anvil-p2a. Últimos ticks: RpcTransportError luego reorg ancestor 7940. Cadena actual no se reescanea.

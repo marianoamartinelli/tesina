@@ -1,0 +1,2 @@
+2026-09-09T16:02:19.126781257Z {"level":30,"time":1788969739126,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-5","req":{"method":"GET","url":"/api/v1/market/trades?limit=50","host":"10.0.2.2:3303","remoteAddress":"172.64.155.209","remotePort":32173},"msg":"incoming request"}
+2026-09-09T16:02:19.128661590Z {"level":30,"time":1788969739127,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-6","req":{"method":"GET","url":"/api/v1/market/orderbook?depth=50","host":"10.0.2.2:3303","remoteAddress":"172.64.155.209","remotePort":16472},"msg":"incoming request"}

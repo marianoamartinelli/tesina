@@ -1,0 +1,30 @@
+{
+  "tx": "0x726b8b72f569c6da76707960ea5693f8c449c0bacdc02494654d9a0ad11b1386",
+  "deposit": {
+    "depositId": "0x726b8b72f569c6da76707960ea5693f8c449c0bacdc02494654d9a0ad11b1386:0",
+    "txHash": "0x726b8b72f569c6da76707960ea5693f8c449c0bacdc02494654d9a0ad11b1386",
+    "logIndex": 0,
+    "asset": "ETH",
+    "amountMinUnit": "50000000000000000",
+    "status": "PENDIENTE",
+    "confirmations": 0,
+    "required": 12,
+    "blockNumber": 8029,
+    "createdAt": "2026-09-09T17:26:13.362Z",
+    "updatedAt": "2026-09-09T17:26:13.362Z"
+  },
+  "balances_before": [
+    {
+      "asset": "ETH",
+      "available": "10049830200000000000",
+      "locked": "0",
+      "total": "10049830200000000000"
+    },
+    {
+      "asset": "USDC",
+      "available": "99921812250",
+      "locked": "95999900",
+      "total": "100017812150"
+    }
+  ]
+}

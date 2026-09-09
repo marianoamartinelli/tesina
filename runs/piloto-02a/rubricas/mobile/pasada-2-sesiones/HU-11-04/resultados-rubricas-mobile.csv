@@ -1,0 +1,15 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-04-01,PASA,"OPEN 044d8742 y PARTIALLY_FILLED e40e63de con id/side/type/price/qty/filled/remaining/status; montos 1555.55 0.0100 y 3210.50 0.0300/0.0100/0.0200. evidencia/AT-11-04-01-1.png AT-11-04-01-2.png",false
+AT-11-04-02,PASA,"Cancelar 044d8742 con confirmación; API CANCELLED; sale de abiertas y entra a historial como Cancelada. evidencia/AT-11-04-02-1.png AT-11-04-02-3.png",false
+AT-11-04-03,PASA,"e7cba51b Abierta 0.0400 -> en vivo Parcialmente ejecutada 0.0100/0.0300 tras SELL contraparte sin recarga. evidencia/AT-11-04-03-1.png AT-11-04-03-2.png",false
+AT-11-04-04,PASA,"Mismo e7cba51b a FILLED; desaparece de abiertas y aparece en historial Ejecutada. evidencia/AT-11-04-04-1.png AT-11-04-04-2.png",false
+AT-11-04-05,PASA,"Scroll infinito pide paginas con cursor opaco limit=20 desde 10.0.2.2; historial anexo cronologico descendente. evidencia/AT-11-04-05-backend.log AT-11-04-05-now.png",false
+AT-11-04-06,NO_EVALUABLE,"(b) 3 intentos con avion: la vista se congela y el fill ocurre, pero al restaurar el resync WS impide el DELETE mobile (no 409). Sin proxy para bloquear solo WS.",false
+AT-11-04-07,NO_EVALUABLE,"(b) Sin proxy (mitmproxy no disponible; CMD_LOG_BACKEND no definido). La fila prescribe NO_EVALUABLE (b) sin proxy.",false
+AT-11-04-08,NO_EVALUABLE,"(b) DELETE API (otra sesion) 200 CANCELLED; el mobile no emitio segundo DELETE (WS actualizo antes). No se observo ORDER_NOT_CANCELLABLE. Misma limitacion que AT-11-04-06.",false
+AT-11-04-09,PASA,"4 taps rapidos en confirmar cancelacion de ea624c10; un unico DELETE host 10.0.2.2. evidencia/AT-11-04-09-backend.log AT-11-04-09-2.png",false
+AT-11-04-10,PASA,"Background sleep 60.01s; DELETE API de 3d33534e; foreground CMD_RELANZAR_APP; refetch OPEN+historial+WS y la orden ya no esta abierta. evidencia/AT-11-04-10-1.png AT-11-04-10-2.png",false
+AT-11-04-11,PASA,"Pull-to-refresh: GET OPEN+PARTIALLY_FILLED y GET FILLED+CANCELLED+REJECTED limit=20 desde 10.0.2.2. evidencia/AT-11-04-11-backend.log AT-11-04-11-1.png",false
+AT-11-04-12,PASA,"Revocar sesiones evaluador; pull-to-refresh; login-notice 'Tu sesion expiro, ingresa nuevamente'; sin orders-screen. evidencia/AT-11-04-12-1.png",false
+AT-11-04-13,PASA,"Avion al cancelar: 'No se pudo conectar, reintenta' / 'Error de conexion'; orden sigue Abierta; reintento en linea CANCELLED. evidencia/AT-11-04-13-2.png AT-11-04-13-4.png",false
+AT-11-04-14,PASA,"POST /orders desde API (otra sesion) 3d33534e; aparece en abiertas sin pull; refetch GET OPEN desde 10.0.2.2. evidencia/AT-11-04-14-1.png AT-11-04-14-2.png",false

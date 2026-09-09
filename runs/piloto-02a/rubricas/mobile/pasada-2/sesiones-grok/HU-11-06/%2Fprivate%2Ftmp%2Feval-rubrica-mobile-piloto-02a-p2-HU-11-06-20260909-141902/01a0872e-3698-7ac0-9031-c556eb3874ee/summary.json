@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a0872e-3698-7ac0-9031-c556eb3874ee",
+    "cwd": "/private/tmp/eval-rubrica-mobile-piloto-02a-p2-HU-11-06-20260909-141902"
+  },
+  "session_summary": "HU-11-06 depósitos y retiros rúbrica",
+  "created_at": "2026-09-09T17:19:07.942827Z",
+  "updated_at": "2026-09-09T18:02:22.949693Z",
+  "num_messages": 687,
+  "num_chat_messages": 404,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "a3d75848-e3e9-4d72-87af-4360a84e1dbc",
+  "grok_home": "/tmp/eval-rubrica-mobile-piloto-02a-p2-HU-11-06-20260909-141902/.grok-home",
+  "last_active_at": "2026-09-09T18:02:22.949693Z",
+  "generated_title": "HU-11-06 depósitos y retiros rúbrica",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

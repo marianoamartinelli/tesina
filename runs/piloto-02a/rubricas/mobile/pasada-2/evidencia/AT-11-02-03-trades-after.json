@@ -1,0 +1,355 @@
+{
+  "symbol": "ETH-USDC",
+  "items": [
+    {
+      "tradeId": "T-736",
+      "priceMin": "2001000000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T15:56:30.497Z"
+    },
+    {
+      "tradeId": "T-735",
+      "priceMin": "5300000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T14:24:49.237Z"
+    },
+    {
+      "tradeId": "T-734",
+      "priceMin": "4900000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T14:17:02.439Z"
+    },
+    {
+      "tradeId": "T-733",
+      "priceMin": "4800000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T14:16:10.887Z"
+    },
+    {
+      "tradeId": "T-732",
+      "priceMin": "4700000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T14:13:46.222Z"
+    },
+    {
+      "tradeId": "T-731",
+      "priceMin": "4500000000",
+      "quantityWei": "15000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T14:09:29.218Z"
+    },
+    {
+      "tradeId": "T-730",
+      "priceMin": "4500000000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T14:08:57.791Z"
+    },
+    {
+      "tradeId": "T-729",
+      "priceMin": "4000000000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T14:02:50.060Z"
+    },
+    {
+      "tradeId": "T-728",
+      "priceMin": "2000000000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T13:42:12.905Z"
+    },
+    {
+      "tradeId": "T-727",
+      "priceMin": "2010000000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T13:40:08.769Z"
+    },
+    {
+      "tradeId": "T-726",
+      "priceMin": "2000500000",
+      "quantityWei": "4900000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T13:29:25.864Z"
+    },
+    {
+      "tradeId": "T-725",
+      "priceMin": "2001000000",
+      "quantityWei": "200000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T13:29:25.402Z"
+    },
+    {
+      "tradeId": "T-724",
+      "priceMin": "2001000000",
+      "quantityWei": "4900000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T13:25:35.918Z"
+    },
+    {
+      "tradeId": "T-723",
+      "priceMin": "2000500000",
+      "quantityWei": "1000000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T13:23:06.936Z"
+    },
+    {
+      "tradeId": "T-722",
+      "priceMin": "2001000000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T13:22:54.110Z"
+    },
+    {
+      "tradeId": "T-721",
+      "priceMin": "2001000000",
+      "quantityWei": "100000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T13:20:36.901Z"
+    },
+    {
+      "tradeId": "T-720",
+      "priceMin": "1010453884400000",
+      "quantityWei": "100000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T13:18:07.373Z"
+    },
+    {
+      "tradeId": "T-719",
+      "priceMin": "5100000000",
+      "quantityWei": "20000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:59:41.548Z"
+    },
+    {
+      "tradeId": "T-718",
+      "priceMin": "4000000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:56:57.409Z"
+    },
+    {
+      "tradeId": "T-717",
+      "priceMin": "4000000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:56:36.770Z"
+    },
+    {
+      "tradeId": "T-716",
+      "priceMin": "2000000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:55:53.429Z"
+    },
+    {
+      "tradeId": "T-715",
+      "priceMin": "2000000000",
+      "quantityWei": "20000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:54:36.598Z"
+    },
+    {
+      "tradeId": "T-714",
+      "priceMin": "1999000000",
+      "quantityWei": "120000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T12:37:41.230Z"
+    },
+    {
+      "tradeId": "T-713",
+      "priceMin": "1999500000",
+      "quantityWei": "200000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T12:37:41.230Z"
+    },
+    {
+      "tradeId": "T-712",
+      "priceMin": "2000000000",
+      "quantityWei": "180000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T12:37:41.230Z"
+    },
+    {
+      "tradeId": "T-711",
+      "priceMin": "2000500000",
+      "quantityWei": "90000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:36:46.969Z"
+    },
+    {
+      "tradeId": "T-710",
+      "priceMin": "2000000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T12:31:28.551Z"
+    },
+    {
+      "tradeId": "T-709",
+      "priceMin": "2000500000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:31:13.180Z"
+    },
+    {
+      "tradeId": "T-708",
+      "priceMin": "2000000000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T12:31:00.359Z"
+    },
+    {
+      "tradeId": "T-707",
+      "priceMin": "2000500000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:25:50.702Z"
+    },
+    {
+      "tradeId": "T-706",
+      "priceMin": "2000500000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:23:53.690Z"
+    },
+    {
+      "tradeId": "T-705",
+      "priceMin": "2000500000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:23:53.685Z"
+    },
+    {
+      "tradeId": "T-704",
+      "priceMin": "2000500000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T12:23:53.674Z"
+    },
+    {
+      "tradeId": "T-703",
+      "priceMin": "2000500000",
+      "quantityWei": "1000000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T11:26:56.621Z"
+    },
+    {
+      "tradeId": "T-702",
+      "priceMin": "1200000000",
+      "quantityWei": "20000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T11:09:24.192Z"
+    },
+    {
+      "tradeId": "T-701",
+      "priceMin": "1100000000",
+      "quantityWei": "50000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T11:07:53.894Z"
+    },
+    {
+      "tradeId": "T-700",
+      "priceMin": "1800000000",
+      "quantityWei": "600000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T11:04:59.623Z"
+    },
+    {
+      "tradeId": "T-699",
+      "priceMin": "1800000000",
+      "quantityWei": "400000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T11:04:24.186Z"
+    },
+    {
+      "tradeId": "T-698",
+      "priceMin": "2500000000",
+      "quantityWei": "400000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T11:03:14.122Z"
+    },
+    {
+      "tradeId": "T-697",
+      "priceMin": "2000000000",
+      "quantityWei": "500000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T10:45:30.277Z"
+    },
+    {
+      "tradeId": "T-696",
+      "priceMin": "2000500000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T10:44:42.939Z"
+    },
+    {
+      "tradeId": "T-695",
+      "priceMin": "2000500000",
+      "quantityWei": "95000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T10:44:42.939Z"
+    },
+    {
+      "tradeId": "T-694",
+      "priceMin": "2000000000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T10:41:10.690Z"
+    },
+    {
+      "tradeId": "T-693",
+      "priceMin": "2000500000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T10:40:59.552Z"
+    },
+    {
+      "tradeId": "T-692",
+      "priceMin": "2000000000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "SELL",
+      "timestamp": "2026-09-09T10:40:47.847Z"
+    },
+    {
+      "tradeId": "T-691",
+      "priceMin": "2000500000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T10:33:56.872Z"
+    },
+    {
+      "tradeId": "T-690",
+      "priceMin": "2000500000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T10:32:51.030Z"
+    },
+    {
+      "tradeId": "T-689",
+      "priceMin": "2000500000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T10:32:51.030Z"
+    },
+    {
+      "tradeId": "T-688",
+      "priceMin": "2000500000",
+      "quantityWei": "5000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T10:32:51.030Z"
+    },
+    {
+      "tradeId": "T-687",
+      "priceMin": "2000100000",
+      "quantityWei": "10000000000000000",
+      "takerSide": "BUY",
+      "timestamp": "2026-09-09T10:05:16.532Z"
+    }
+  ]
+}

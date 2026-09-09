@@ -1,0 +1,17 @@
+{
+  "GET /api/v1/balances (evaluador)": [
+    {
+      "asset": "ETH",
+      "available": "10049830200000000000",
+      "locked": "0",
+      "total": "10049830200000000000"
+    },
+    {
+      "asset": "USDC",
+      "available": "99921812250",
+      "locked": "95999900",
+      "total": "100017812150"
+    }
+  ],
+  "note": "No lockedByOrders / lockedByWithdrawals fields (HU-09-01 RN-9)."
+}

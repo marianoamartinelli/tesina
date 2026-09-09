@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "depositId": "0x726b8b72f569c6da76707960ea5693f8c449c0bacdc02494654d9a0ad11b1386:0",
+      "txHash": "0x726b8b72f569c6da76707960ea5693f8c449c0bacdc02494654d9a0ad11b1386",
+      "logIndex": 0,
+      "asset": "ETH",
+      "amountMinUnit": "50000000000000000",
+      "status": "PENDIENTE",
+      "confirmations": 3,
+      "required": 12,
+      "blockNumber": 8029,
+      "createdAt": "2026-09-09T17:26:13.362Z",
+      "updatedAt": "2026-09-09T17:26:13.362Z"
+    },
+    {
+      "depositId": "0x554d91eee1cb52c3ce35b2c8e6ff7abd6994a349129ea48d955c442b31d7e285:0",
+      "txHash": "0x554d91eee1cb52c3ce35b2c8e6ff7abd6994a349129ea48d955c442b31d7e285",
+      "logIndex": 0,
+      "asset": "USDC",
+      "amountMinUnit": "100000000000",
+      "status": "ACREDITADO",
+      "confirmations": 241,
+      "required": 12,
+      "blockNumber": 7791,
+      "createdAt": "2026-09-09T12:56:51.553Z",
+      "updatedAt": "2026-09-09T12:56:51.597Z",
+      "creditedAt": "2026-09-09T12:56:51.597Z"
+    },
+    {
+      "depositId": "0xb42bcd78bb6ce014db1778bc483e6d714ee6e1a4ed65963773486279ffaebae4:0",
+      "txHash": "0xb42bcd78bb6ce014db1778bc483e6d714ee6e1a4ed65963773486279ffaebae4",
+      "logIndex": 0,
+      "asset": "ETH",
+      "amountMinUnit": "10000000000000000000",
+      "status": "ACREDITADO",
+      "confirmations": 242,
+      "required": 12,
+      "blockNumber": 7790,
+      "createdAt": "2026-09-09T12:56:51.548Z",
+      "updatedAt": "2026-09-09T12:56:51.595Z",
+      "creditedAt": "2026-09-09T12:56:51.595Z"
+    }
+  ],
+  "nextCursor": null
+}

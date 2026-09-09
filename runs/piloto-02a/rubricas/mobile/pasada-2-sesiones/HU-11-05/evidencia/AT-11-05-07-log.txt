@@ -1,0 +1,4 @@
+Pull-to-refresh on balances-scroll (swipe 540,500 -> 540,1200).
+docker logs sut-p2a immediately after:
+{"level":30,"time":1788973866578,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-bj","req":{"method":"GET","url":"/api/v1/balances","host":"10.0.2.2:3303","remoteAddress":"172.64.155.209","remotePort":63660},"msg":"incoming request"}
+Host 10.0.2.2:3303 = emulador (no el cliente API del host).

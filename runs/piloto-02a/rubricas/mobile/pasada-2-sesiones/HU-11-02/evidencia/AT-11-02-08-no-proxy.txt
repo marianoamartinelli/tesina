@@ -1,0 +1,4 @@
+CMD_LOG_BACKEND unset
+SUITE_CMD_REINICIO_SUT unset
+mitmproxy/mitmdump/charles/proxyman: no processes
+listeners relevantes: Expo 8081, backend docker 3303. Sin interceptor para inyectar update WS con sequence=s+2.

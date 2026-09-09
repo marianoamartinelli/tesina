@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a0871e-90ad-76f2-9f20-d26768e258c0",
+    "cwd": "/private/tmp/eval-rubrica-mobile-piloto-02a-p2-HU-11-05-20260909-140157"
+  },
+  "session_summary": "Evaluate HU-11-05 Balances rubric entries",
+  "created_at": "2026-09-09T17:02:02.429344Z",
+  "updated_at": "2026-09-09T17:19:01.775959Z",
+  "num_messages": 364,
+  "num_chat_messages": 201,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "dfce1dcc-7c67-46c4-9b08-d9b328bf5141",
+  "grok_home": "/tmp/eval-rubrica-mobile-piloto-02a-p2-HU-11-05-20260909-140157/.grok-home",
+  "last_active_at": "2026-09-09T17:19:01.775959Z",
+  "generated_title": "Evaluate HU-11-05 Balances rubric entries",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

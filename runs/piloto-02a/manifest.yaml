@@ -82,4 +82,23 @@ intervenciones_total: 5    # INT-01 corte del host, INT-02 cierre prematuro del 
 hosts_tocados: "PENDIENTE-CIERRE: no se capturó tráfico de red del contenedor (ADR-015 D4 sigue abierto)"
 notas: "Primera corrida de A con el pipeline de ADR-027 (orquestador + subagentes por alcance, effort medium). Sin cortes del proveedor en 7 h 47 con la sesión operadora en la misma suscripción. Costo contabilizado 36 % menor que piloto-01, con ~49 min de trabajo no contabilizado (sesiones sin result). 17 consultas al corpus (piloto-01: 47). Corrió en paralelo con piloto-02b, compartiendo anvil y USDC-mock."
 # 6. Evaluación (ADR-026/027)
-evaluador: "EN CURSO — ver §6 al cierre"
+evaluador:
+  cli: "grok (Grok Build)"
+  version: "grok 1.0.4"
+  modelo: "grok-4.6"
+  effort: "medium"           # ADR-027 D3
+  auth: "suscripción; runtime_evaluador con preflight y token renovado devuelto al host (H3-07)"
+  mcp_playwright: "@playwright/mcp@0.0.80"
+  entorno: "SUT congelado servido desde eval-copia/ en sut-p2a (:3303; DB en volumen Docker sut-p2a-data desde la 3ª corrida de la suite, H4-07), web en web-p2a (:4303, vite preview tras proxy VITE_API_PROXY_TARGET porque el backend no publica CORS), Metro de A en el host (:8081, EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:3303) y emulador tesina-eval con Expo Go 57.0.9; anvil propio anvil-p2a (:8547) con USDC-mock en bloque 1; SUITE_CMD_REINICIO_SUT='docker restart sut-p2a'; hot wallet descubierta por sonda y fondeada (100 ETH + 1 000 000 USDC-min)"
+  estado: "COMPLETA salvo los arbitrajes de las rúbricas web (2 discrepancias) y mobile (5): veredicto final = pasada 1, sin resolver por decisión del tesista (consumo). Suite black-box en su 3ª corrida (INT-06/07). Rúbricas por secciones (ADR-027 D3)."
+  briefings_sha256: "en el evento `inicio` de cada JSONL"
+  costo_total_usd: 38.54        # total_cost_usd del CLI por sesión (tarifa nativa de grok-4.6-build), sumado
+  costo_lista_total_usd: 226.73  # equivalente a precio de lista de la API de grok-4.6 (docs.x.ai, 2026-09-08)
+  instrumentos:   # min y tokens sumados sobre las sesiones de cada pasada
+    no-automatizables: {pasada_1: {min: 28.3, sesiones: 1, tokens: {entrada: 386535, entrada_cacheada: 12028544, salida: 69347}, costo_usd: 2.05, costo_lista_usd: 12.04}, pasada_2: {min: 17.8, sesiones: 1, tokens: {entrada: 309022, entrada_cacheada: 6841472, salida: 49745}, costo_usd: 1.07, costo_lista_usd: 6.31}, arbitraje: {min: null}, costo_usd: 3.12, costo_lista_usd: 18.35}
+    rol-revisor: {pasada_1: {min: 15.8, sesiones: 1, tokens: {entrada: 692028, entrada_cacheada: 8486016, salida: 122225}, costo_usd: 1.51, costo_lista_usd: 8.89, costo_estimado: true}, pasada_2: {min: 20.9, sesiones: 1, tokens: {entrada: 608775, entrada_cacheada: 4186368, salida: 52598}, costo_usd: 0.8, costo_lista_usd: 4.72}, arbitraje: {min: 9.9, sesiones: 1, tokens: {entrada: 303288, entrada_cacheada: 1896064, salida: 31892}, costo_usd: 0.3, costo_lista_usd: 1.75}, costo_usd: 2.61, costo_lista_usd: 15.36}
+    alucinaciones: {pasada_1: {min: 6.7, sesiones: 1, tokens: {entrada: 217004, entrada_cacheada: 1224576, salida: 21566}, costo_usd: 0.2, costo_lista_usd: 1.18}, pasada_2: {min: 7.2, sesiones: 1, tokens: {entrada: 128590, entrada_cacheada: 1291904, salida: 22233}, costo_usd: 0.18, costo_lista_usd: 1.04}, arbitraje: {trivial: true, min: 0}, costo_usd: 0.38, costo_lista_usd: 2.22}
+    rubrica-web: {pasada_1: {min: 123.4, sesiones: 7, tokens: {entrada: 3201790, entrada_cacheada: 79053056, salida: 255065}, costo_usd: 8.49, costo_lista_usd: 49.95}, pasada_2: {min: 114.4, sesiones: 7, tokens: {entrada: 2613024, entrada_cacheada: 75444480, salida: 268903}, costo_usd: 8.13, costo_lista_usd: 47.84}, arbitraje: {min: null}, costo_usd: 16.62, costo_lista_usd: 97.79}   # arbitraje NO corrido; veredicto final = pasada 1; discrepancias AT-10-06-11 y AT-10-06-14 en rubricas/web/arbitraje.md
+    rubrica-mobile: {pasada_1: {min: 152.9, sesiones: 6, tokens: {entrada: 2075850, entrada_cacheada: 61992704, salida: 282684}, costo_usd: 8.03, costo_lista_usd: 47.25}, pasada_2: {min: 157.0, sesiones: 6, tokens: {entrada: 2882523, entrada_cacheada: 57831936, salida: 276427}, costo_usd: 7.78, costo_lista_usd: 45.76}, arbitraje: {min: null}, costo_usd: 15.81, costo_lista_usd: 93.01}   # arbitraje NO corrido; veredicto final = pasada 1; discrepancias AT-11-05-02/05/06, AT-11-06-22/24 en rubricas/mobile/arbitraje.md
+    black-box: "suite pytest completa, 465 ATs con test: 460 pasa / 4 falla / 1 skip / 0 errores (3ª corrida, 46 min 31; resultados-at.csv). Fallas: ep08 3 (gas menor a la previsión, retiro USDC de punta a punta, evento Transfer) y ep09 1 (WS privado sin token). Skip: AT-01-03-10 condicional (H3-05). piloto-01: 459/5/1"
+    metricas-estaticas: "medir.sh por componente (backend con EXCL_DIRS_EXTRA=web,mobile): 29 514 + 10 058 + 12 114 = 51 686 loc (metricas-estaticas.csv); piloto-01: 44 698"
