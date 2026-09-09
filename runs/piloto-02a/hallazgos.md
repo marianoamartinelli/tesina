@@ -31,3 +31,26 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
 - **Corrección:** los orquestadores se lanzan con `nohup` fuera del control de la sesión;
   el emulador Android de piloto-01 (450 MB) se detuvo durante la generación.
 - **Estado:** corregido (INT-01 de las dos celdas).
+
+## H4-03 — B con RAG no consultó el corpus ni una vez en las tres etapas
+
+- **Celda:** piloto-02b (B). **Componente:** factor RAG / servidor MCP.
+- **Observado:** los cuatro `-rag.jsonl` de la corrida sólo tienen eventos
+  `servidor_rag_inicio` (4 + 5 + 11 + 14: el CLI levanta el servidor una vez por sesión y
+  por subagente) y **cero** `consulta`. El servidor estuvo disponible y la regla 6 de
+  `sistema.md` lo instruye. En piloto-01, A hizo 47 consultas.
+- **Por qué importa:** es el factor manipulado del 2×2. Si B no usa la herramienta, la
+  celda b-con-rag se vuelve indistinguible de b-sin-rag por construcción, y eso es un
+  resultado del experimento (adopción de la herramienta), no un defecto del harness.
+  pre-piloto-2b sí consultó (15 en backend, 2 en mobile) con los prompts viejos de 3 pasos:
+  el orquestador de ADR-027 delega en subagentes que reciben la consigna sin la regla 6.
+- **Estado:** medido; a discutir si la consigna a subagentes debe repetir la instrucción
+  de la herramienta (ADR-027 D1 ya hace viajar la instrucción condicional de ADR-025 D1).
+
+## H4-04 — `nucleo.costo_estimado_usd` sigue sin tarifa de caché para B aunque el precio quedó verificado
+
+- **Celda:** piloto-02b (B). **Componente:** `pipeline/comun/nucleo.py`, ítem 20 de la checklist H6.
+- **Observado:** la función devuelve «tarifa de caché no ratificada para gpt-5.6-sol (ítem
+  20)» y cobra los 60,6 M de tokens cacheados como frescos (USD 307,61), pero
+  `runs/piloto-01/precio-gpt-5-6-sol.md` verificó esa tarifa el 2026-08-16 (0,50/M).
+- **Estado:** abierto; el manifest deja `costo_total_usd: null` y una cota inferior en la nota.

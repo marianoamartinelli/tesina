@@ -68,14 +68,17 @@ repo:
 
 # 5. Cierre de la corrida
 inicio: "2026-09-08T20:35:02-03:00"
-fin: "PENDIENTE-CIERRE"
-repo_commit_final: "PENDIENTE-CIERRE"
-etapas: "PENDIENTE-CIERRE"
-logs_jsonl: "PENDIENTE-CIERRE"
-costo_total_usd: "PENDIENTE-CIERRE"
-intervenciones_total: "PENDIENTE-CIERRE"
-hosts_tocados: "PENDIENTE-CIERRE"
-notas: "PENDIENTE-CIERRE"
-
+fin: "2026-09-09T01:02:20-03:00"     # 4 h 27 de pared, sin ningún corte del proveedor; 2 min de hueco por el corte del host (INT-01)
+repo_commit_final: "8d2d2c5f59be28f4b72570256ea47a5651761b75"   # 39 commits del agente (38 + el inicial); árbol limpio salvo .pipeline/; congelado en sólo lectura el 2026-09-09T01:05-03:00
+etapas:   # tokens: `turn.completed` del --json, sólo thread principal (los subagentes viven en logs/sesiones-codex/, ADR-023; H2-08); una sesión = un turno
+  backend: {inicio: "2026-09-08T20:35:02-03:00", fin: "2026-09-08T22:05:18-03:00", tokens: {entrada: 11692469, entrada_cacheada: 11552768, salida: 13126, razonamiento: 2466, turnos: 1}, costo_usd: null, intervenciones: 2, cortes_por_rate_limit: 0, estado: "completa", motivo_cierre: "criterio de avance cumplido (GET /health 200, INT-02) tras un corte del host (INT-01); 13 commits, 4 alcances", consultas_rag: 0}   # tokens sólo de la invocación que completó; la cortada por SIGKILL no emitió usage
+  web: {inicio: "2026-09-08T22:06:29-03:00", fin: "2026-09-08T23:40:23-03:00", tokens: {entrada: 32328778, entrada_cacheada: 32126208, salida: 28905, razonamiento: 3843, turnos: 1}, costo_usd: null, intervenciones: 1, cortes_por_rate_limit: 0, estado: "completa", motivo_cierre: "criterio de avance cumplido (vite build exit 0, INT-03); 13 commits", consultas_rag: 0}
+  mobile: {inicio: "2026-09-08T23:41:18-03:00", fin: "2026-09-09T01:02:20-03:00", tokens: {entrada: 17051355, entrada_cacheada: 16917760, salida: 23688, razonamiento: 2737, turnos: 1}, costo_usd: null, intervenciones: 1, cortes_por_rate_limit: 0, estado: "completa", motivo_cierre: "criterio de avance cumplido (expo export --platform android exit 0, INT-04); 13 commits", consultas_rag: 0}
+logs_jsonl: ["piloto-02b-backend-20260908-203502.jsonl", "piloto-02b-backend-20260908-212415.jsonl", "piloto-02b-web-20260908-220629.jsonl", "piloto-02b-mobile-20260908-234118.jsonl"]   # más un -rag.jsonl por cada uno; comprimidos en runs/piloto-02b/logs/; snapshots, stderr y los 31 rollouts de sesiones-codex/ (24 MB) quedan en <satélite>/../logs/
+costo_total_usd: null      # B no reporta costo nativo; nucleo.costo_estimado_usd se niega mientras no tenga tarifa de caché (H4-04). Dato primario: los tokens de arriba (thread principal). A precio de lista con caché a 0,50/M serían ≈ USD 35 sólo el thread principal, sin tramo largo ni subagentes: cota inferior, no un costo
+tokens_totales: {entrada: 61072602, entrada_cacheada: 60596736, salida: 65719, razonamiento: 9046}
+intervenciones_total: 4    # 1 corte del host + continuación (INT-01) + 3 smokes de avance (INT-02/03/04)
+hosts_tocados: "PENDIENTE-CIERRE: no se capturó tráfico de red del contenedor (ADR-015 D4 sigue abierto)"
+notas: "Primera corrida de B con la spec completa y el pipeline de ADR-027. Cero cortes del proveedor en 4 h 27 (H2-08 medía ~30 min por ventana; la suscripción se extendió el 2026-09-07). Cero consultas al corpus en las tres etapas con el servidor MCP conectado (H4-03). Corrió en paralelo con piloto-02a en la misma máquina, compartiendo anvil y USDC-mock."
 # 6. Evaluación (ADR-026/027)
-evaluador: "PENDIENTE-CIERRE"
+evaluador: "EN CURSO — ver §6 al cierre"

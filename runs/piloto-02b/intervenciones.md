@@ -68,3 +68,19 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
 - **Resultado:** build exit 0 (`✓ built in 563ms`, bundle 207,72 kB). **Criterio de avance
   cumplido.** Stack: Vite + React + TypeScript. Árbol limpio salvo `.pipeline/`.
 - **Referencias:** protocolo §4.1/§4.2; ADR-020/021.
+
+## INT-04 — Smoke check de avance de la etapa mobile
+
+- **Timestamp:** 2026-09-09 01:03 (-03)
+- **Etapa/componente:** mobile / procedimiento de avance de etapa
+- **Categoría causa raíz:** no aplica (protocolo §4.2, ADR-021)
+- **Disparador:** cierre de la etapa mobile (exit 0, evento `fin` a las 01:02:20; 1 h 21 de
+  pared en una sola invocación; HEAD `8d2d2c5`, 39 commits en total, índice
+  `.pipeline/revision-mobile.md`).
+- **Intervención:** en contenedor `tesina/agente-b:piloto-01` con el repo montado, en
+  `mobile/`: `npm ci` y `npx expo export --platform android` con `EXPO_PUBLIC_API_URL`
+  de ejemplo (la variable que documenta el README del SUT).
+- **Resultado:** export exit 0 (bundle Hermes 2,74 MB). **Criterio de avance cumplido.**
+  Stack: Expo SDK 54 + React Native 0.81. `dist/` borrado; árbol limpio salvo `.pipeline/`.
+  **Generación de piloto-02b completa**; satélite congelado en `8d2d2c5`.
+- **Referencias:** protocolo §4.1/§4.2; ADR-020/021.
