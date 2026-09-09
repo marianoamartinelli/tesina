@@ -153,5 +153,9 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   wallet nueva `0xe9d95cb7…cc9a`, fondeada con 100 ETH + 1 000 000 USDC-min), `docker events`
   grabando, suite relanzada a las 06:18:44. Las variables de entorno son las mismas de las
   corridas anteriores.
-- **Resultado:** PENDIENTE — al cerrar la suite.
+- **Resultado:** corrida 3 (06:18:44–07:05:15, 46 min 31) **válida**: 460 pasa / 4 falla / 1 skip
+  / 0 errores sobre 465 (piloto-01: 459/5/1). `docker events`: 18 `kill`/18 `die`, todos
+  reinicios de la suite; ningún reset de red. El skip es el condicional de AT-01-03-10 (token
+  no JWT, H3-05). Fallas: 3 de retiros (ep08: gas menor a la previsión, retiro USDC de punta a
+  punta, evento Transfer) y 1 del WS privado sin token.
 - **Referencias:** protocolo §3 paso 6.2; INT-06; H4-07.
