@@ -1,0 +1,2 @@
+{"level":30,"time":1788960548782,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-8","req":{"method":"GET","url":"/api/v1/market/trades?limit=50","host":"10.0.2.2:3303","remoteAddress":"172.64.155.209","remotePort":56793},"msg":"incoming request"}
+{"level":30,"time":1788960548786,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-9","req":{"method":"GET","url":"/api/v1/market/orderbook?depth=50","host":"10.0.2.2:3303","remoteAddress":"172.64.155.209","remotePort":58421},"msg":"incoming request"}

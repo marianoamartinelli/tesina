@@ -1,0 +1,20 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-10-03-01,PASA,"Playwright. POST /api/v1/orders body {""clientOrderId"":""5e4652f1-e02a-4e3d-8db3-f83150a504ac"",""symbol"":""ETH-USDC"",""side"":""BUY"",""type"":""LIMIT"",""priceMin"":""2000500000"",""quantityWei"":""1000000000000000000""} → 201 status=PARTIALLY_FILLED. UI muestra estado PARTIALLY_FILLED. evidencia/AT-10-03-01-1.png",false
+AT-10-03-02,PASA,"MARKET oculta precio. POST {""clientOrderId"":""5c1cc549-1848-4405-87b1-5d853490dd8c"",""symbol"":""ETH-USDC"",""side"":""SELL"",""type"":""MARKET"",""quantityWei"":""500000000000000000""} sin priceMin → 201 FILLED. UI: ejecutada por completo 0.5 ETH @2000.00. evidencia/AT-10-03-02-1.png evidencia/AT-10-03-02-2.png",false
+AT-10-03-03,PASA,"POST priceMin=""2000500000"" quantityWei=""1500000000000000000"" (LIMIT BUY 2000.50 / 1.5) → 201 OPEN orderId a116a1fa-becb-4b6d-bf38-178e8ae1337d. Conversión exacta.",false
+AT-10-03-04,PASA,"best_ask=2001.00. LIMIT BUY 1@2000.50: notional data-value=2000500000 (2000.5 USDC), maker 10 bps, fee data-value=1000000000000000 (0.001 ETH). @2001.00: taker 20 bps, fee 2000000000000000 (0.002 ETH). evidencia/AT-10-03-04-1.png evidencia/AT-10-03-04-2.png",false
+AT-10-03-05,PASA,"Precio 2000.005: field-error data-code=INVALID_PRICE_TICK. Ningún POST /orders nuevo. evidencia/AT-10-03-05-1.png",false
+AT-10-03-06,PASA,"Qty 0.00005: field-error data-code=INVALID_LOT_SIZE. Sin POST nuevo. evidencia/AT-10-03-06-1.png",false
+AT-10-03-07,PASA,"LIMIT 0.0001@2000.00: data-code=BELOW_MIN_NOTIONAL; notional data-value=200000 (0.20 USDC). Sin POST nuevo. evidencia/AT-10-03-07-1.png",false
+AT-10-03-08a,PASA,"LIMIT precio vacío: PRICE_REQUIRED, sin POST. MARKET: price-input ausente. Payload sin precio en AT-10-03-02. evidencia/AT-10-03-08a-1.png evidencia/AT-10-03-08a-2.png",false
+AT-10-03-08b,PASA,"page.route borra priceMin de LIMIT. POST sin precio → 422 PRICE_REQUIRED. UI «Una orden LIMIT necesita un precio»; URL /trading. evidencia/AT-10-03-08b-1.png",false
+AT-10-03-08c,PASA,"page.route inyecta priceMin=2000000000 en MARKET. POST → 422 PRICE_NOT_ALLOWED. UI «Una orden MARKET no lleva precio»; URL /trading. evidencia/AT-10-03-08c-1.png",false
+AT-10-03-09,PASA,"LIMIT BUY 50@2000 → 422 INSUFFICIENT_FUNDS details required=100000000000 available=97767147500. UI «Saldo insuficiente: necesitás 100000 USDC y tenés 97767.1475 USDC disponible». Balances UI/API sin cambio. evidencia/AT-10-03-09-1.png",false
+AT-10-03-10,PASA,"SELL LIMIT @2000.50 contra resting propia a116a1fa-… → 422 SELF_TRADE_BLOCKED. UI informa cruce contra orden propia y no se ejecuta. evidencia/AT-10-03-10-1.png",false
+AT-10-03-11,PASA,"Asks vacíos. MARKET BUY 1 → 422 MARKET_NO_LIQUIDITY. UI «No hay liquidez para ejecutar la orden de mercado». evidencia/AT-10-03-11-1.png",false
+AT-10-03-12,PASA,"Abort connectionreset tras fetch: POST clientOrderId=f99590d3-897b-4ab0-a355-9d37da45b48f FAILED; reintento mismo id → 409 DUPLICATE_CLIENT_ORDER_ID; GET /orders?clientOrderId=f99590d3-… devuelve 1 orden OPEN 078f4627-…. UI «ya había sido recibida». evidencia/AT-10-03-12-1.png",false
+AT-10-03-13,PASA,"Throttling 1500ms + dblclick: botón Enviando… disabled; un solo POST #34 201. evidencia/AT-10-03-13-1.png",false
+AT-10-03-14,PASA,"best_ask=2001 best_bid=2000. BUY@2001 taker 20 bps 0.002 ETH; @1999 maker 10 bps 0.001 ETH; ask vacío → taker 20 bps. evidencia/AT-10-03-14-1.png evidencia/AT-10-03-14-2.png evidencia/AT-10-03-14-3.png",false
+AT-10-03-15,PASA,"MARKET SELL 0.5: notional «no disponible»; submit no bloqueado (disabled=false, sin BELOW_MIN_NOTIONAL); envío exitoso en AT-10-03-02. evidencia/AT-10-03-15-1.png",false
+AT-10-03-16,PASA,"2000.005 + 0.00005: primer error INVALID_PRICE_TICK; sin POST. evidencia/AT-10-03-16-1.png",false
+AT-10-03-17,PASA,"Asks 0.5@2000 y 1@2001. MARKET BUY 1: notional estimado data-value=2000500000 (2000.50 USDC). Qty 2: warning ejecución parcial/slippage desconocido. evidencia/AT-10-03-17-1.png evidencia/AT-10-03-17-2.png",false

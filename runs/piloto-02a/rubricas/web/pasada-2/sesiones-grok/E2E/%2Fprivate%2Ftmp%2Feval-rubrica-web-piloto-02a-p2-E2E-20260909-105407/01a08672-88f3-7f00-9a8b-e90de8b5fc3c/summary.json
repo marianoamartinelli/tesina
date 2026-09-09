@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a08672-88f3-7f00-9a8b-e90de8b5fc3c",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02a-p2-E2E-20260909-105407"
+  },
+  "session_summary": "Respond with OK only",
+  "created_at": "2026-09-09T13:54:08.275111Z",
+  "updated_at": "2026-09-09T13:54:12.746218Z",
+  "num_messages": 4,
+  "num_chat_messages": 7,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "8c1a37b8-5dac-4ac6-b911-654507ae0b50",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02a-p2-E2E-20260909-105407/.grok-home",
+  "last_active_at": "2026-09-09T13:54:12.746218Z",
+  "generated_title": "Respond with OK only",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

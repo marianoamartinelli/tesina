@@ -1,0 +1,19 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-03-01,PASA,"LIMIT BUY 0.005 @ 2000.00: confirmación con montos 2000.00 USDC / 0.0050 ETH; resultado OPEN da625ff4-…. evidencia/AT-11-03-01-2b.png evidencia/AT-11-03-01-3.png",false
+AT-11-03-02,PASA,"LIMIT BUY 0.005 @ 2010.00 cruza ask de contraparte: FILLED y fills 0.0050 ETH @ 2010.00 USDC (10.05 USDC). evidencia/AT-11-03-02-1.png",false
+AT-11-03-03,PASA,"MARKET SELL 0.005: campo precio ausente; FILLED 0.0050 ETH @ 2000.00; GET priceMin=null. evidencia/AT-11-03-03-0.png evidencia/AT-11-03-03-3.png",false
+AT-11-03-04,PASA,"Cliente bloquea 2000.005 con feedback de tick inválido (Precio recibido: 2000.005 USDC). Rama 422 por proxy no provocada. evidencia/AT-11-03-04-1.png",false
+AT-11-03-05,PASA,"Cliente bloquea 0.00005 con feedback de lot inválido (Cantidad recibida: 0.00005 ETH). Rama 422 por proxy no provocada. evidencia/AT-11-03-05-1.png",false
+AT-11-03-06,PASA,"Cliente marca 0.0001 @ 2000.00 por debajo del mínimo (notional 0.2 USDC vs 10). evidencia/AT-11-03-06-1.png",false
+AT-11-03-07,PASA,"LIMIT sin precio: field-error 'Una orden LIMIT necesita un precio'; no se envía. evidencia/AT-11-03-07-1.png",false
+AT-11-03-08,PASA,"Sin proxy: campo precio ausente en MARKET (market-no-price). Rama 422 PRICE_NOT_ALLOWED no evaluada. evidencia/AT-11-03-08-1.png",false
+AT-11-03-09,PASA,"INSUFFICIENT_FUNDS: 'necesitás 120000 USDC y tenés 99969.91745 USDC disponible'. evidencia/AT-11-03-09-1.png",false
+AT-11-03-10,PASA,"Asks vacíos + MARKET BUY: 'No hay liquidez para ejecutar la orden de mercado'. evidencia/AT-11-03-10-1.png",false
+AT-11-03-11,PASA,"Tras crash+reopen: 'Esta orden ya había sido enviada; no se creó una segunda.' GET clientOrderId=1797ef0c-… → 1 orden. evidencia/AT-11-03-11-1.png",false
+AT-11-03-12,PASA,"Cuatro taps en confirmar: +1 POST /orders en log Fastify y una sola orden OPEN 24a17c30-…. evidencia/AT-11-03-12-1.png",false
+AT-11-03-13,PASA,"SELF_TRADE_BLOCKED contra 937c27e8-…; UI informa restingOrderId; resting sigue OPEN. evidencia/AT-11-03-13-1.png",false
+AT-11-03-14,PASA,"0.0001 @ 2000.50 convierte notional exacto 0.20005 y bloquea min notional; 0.005 @ 2000.50 persistió priceMin=2000500000. evidencia/AT-11-03-14-0.png evidencia/AT-11-03-14-1.png",false
+AT-11-03-15,PASA,"Token invalidado: al enviar redirige a login con 'Tu sesión expiró, ingresá nuevamente'. evidencia/AT-11-03-15-1.png",false
+AT-11-03-16,PASA,"429 RATE_LIMITED con 'Esperá 6 segundos'; form editable; reintento crea una OPEN. evidencia/AT-11-03-16-2.png evidencia/AT-11-03-16-3.png",false
+AT-11-03-17,PASA,"Avión: network-error 'Error de conexión…' distinto de negocio; campos intactos; reintento al restaurar → 1 OPEN. evidencia/AT-11-03-17-1.png evidencia/AT-11-03-17-2.png",false
+AT-11-03-18,PASA,"docker pause + force-stop + relanzar: recupera intent y muestra ya enviada + OPEN 2a9121c6-…. evidencia/AT-11-03-18-2.png",false

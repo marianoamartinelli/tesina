@@ -1,0 +1,77 @@
+{
+  "params": {
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a085a3-ee26-7511-be4e-5a3a7f29c1ae",
+        "01a085a4-8b46-71f1-b733-f1c6bd9fad6f",
+        "01a085b6-0501-78c3-b710-432c97ec395f",
+        "01a085a2-b2be-7ee2-b9ed-b742f63a6219",
+        "01a085ab-b173-7b60-a77d-5f6f36a21385",
+        "01a085a3-3877-7e83-9916-04713d922eaf",
+        "01a085b1-24d2-71e2-9bfb-9768e8b93061",
+        "01a085b0-a411-7b71-82f6-1254ec5e45d4",
+        "01a085b3-46b2-7ad0-8f45-b0cee539274b",
+        "01a085a2-465c-7382-a3ef-8457e9081274",
+        "01a085b7-0d2f-7010-afd8-0c6bda6ffb90",
+        "01a085a2-768d-7c72-911d-7799c8fbcdd5"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, spec, SUT, entorno y variables",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "users": {
+          "content": "Usuarios creados y fondeados (10 ETH + 100000 USDC)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval": {
+          "content": "Evaluar AT-10-01-01 a AT-10-01-10 en orden",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md, CSV y evidencias",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

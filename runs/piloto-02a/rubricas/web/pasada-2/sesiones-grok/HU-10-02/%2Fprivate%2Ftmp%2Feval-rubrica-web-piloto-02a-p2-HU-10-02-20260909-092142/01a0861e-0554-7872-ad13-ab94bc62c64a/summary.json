@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a0861e-0554-7872-ad13-ab94bc62c64a",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02a-p2-HU-10-02-20260909-092142"
+  },
+  "session_summary": "HU-10-02 Vista de trading rúbrica",
+  "created_at": "2026-09-09T12:21:49.537154Z",
+  "updated_at": "2026-09-09T12:33:38.466473Z",
+  "num_messages": 371,
+  "num_chat_messages": 221,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "74658898-9b9b-4b84-b5f9-53d36c60a2a2",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02a-p2-HU-10-02-20260909-092142/.grok-home",
+  "last_active_at": "2026-09-09T12:33:38.466473Z",
+  "generated_title": "HU-10-02 Vista de trading rúbrica",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

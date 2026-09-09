@@ -1,0 +1,78 @@
+{
+  "params": {
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08628-abd1-7423-980f-ec20434c722c",
+        "01a0861e-3e88-7ec0-b8f4-31371a053a33",
+        "01a0861e-7067-7952-88ca-f14648503282",
+        "01a08626-da85-74f3-ac10-ea6d4983d4cd",
+        "01a08621-b2ca-71f2-996d-758448e62ad2",
+        "01a08626-9e8b-7ab2-b048-71934339a3c7",
+        "01a08622-d0cc-7792-9ab2-ba3a247ebe94",
+        "01a08620-f9f0-7282-b35f-d8f79aead880",
+        "01a08621-454f-74c0-bd59-25cc126d666d",
+        "01a0861e-555d-7e10-9057-cfe060d7f18f",
+        "01a0861f-e956-7502-858f-1146b2225e3a",
+        "01a08626-6c74-7ba1-8efc-38bddcdaca5a",
+        "01a0861e-f2a1-7f13-aa53-866cb9acb14b",
+        "01a08622-5330-7c91-887d-125af5ab1fdd",
+        "01a08626-4b60-7850-ab23-1f4d04284b5f",
+        "01a08627-1a9c-79a3-aed0-8f3451de6779",
+        "01a08621-fea1-75c0-b9ac-1484349941bd",
+        "01a0861e-a693-7323-8885-30a79959dd58"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, spec, entorno y preparar datos de prueba",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "at01": {
+          "content": "Evaluar AT-10-02-01 a AT-10-02-11",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md, CSV y evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

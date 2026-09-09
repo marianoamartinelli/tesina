@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a085f3-7b4d-7ac2-9c96-1885d099d7a0",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02a-p1-HU-10-06-20260909-083514"
+  },
+  "session_summary": "HU-10-06 depósitos y retiros rúbrica",
+  "created_at": "2026-09-09T11:35:21.691778Z",
+  "updated_at": "2026-09-09T12:00:50.781405Z",
+  "num_messages": 869,
+  "num_chat_messages": 518,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "ab8e1d77-e0b7-40aa-b1bd-b3804b5d0a5a",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02a-p1-HU-10-06-20260909-083514/.grok-home",
+  "last_active_at": "2026-09-09T12:00:50.781405Z",
+  "generated_title": "HU-10-06 depósitos y retiros rúbrica",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

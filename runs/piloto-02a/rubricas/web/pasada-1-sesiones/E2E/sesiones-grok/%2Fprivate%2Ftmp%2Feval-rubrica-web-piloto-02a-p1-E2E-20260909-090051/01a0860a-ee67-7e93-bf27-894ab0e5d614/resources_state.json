@@ -1,0 +1,79 @@
+{
+  "params": {
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a0860b-2cfa-7791-a553-d3ea474d3eab",
+        "01a0860c-a93f-7d90-a1fd-9acfe592f223",
+        "01a0860d-45c3-75a2-b653-c54bfaadccc4",
+        "01a0860d-b455-7810-a801-400effd21baf",
+        "01a08611-96a0-7fa2-8991-87b206d5d88e",
+        "01a08610-0081-7133-9284-14901b595336",
+        "01a0860c-d2a7-72b1-849f-a060d9dd1ced",
+        "01a0860f-e11d-7b32-8ba0-35bcca5ac16a",
+        "01a0860b-50d3-7e20-b425-657dcb606428",
+        "01a08611-4ebc-77a2-92de-dd720ca75b67",
+        "01a08612-86b3-7e01-9c36-7938ded6c604",
+        "01a0860b-e7e6-7401-9889-434bcc837b7b",
+        "01a0860c-7bb7-70e3-876a-4a9b1768f6c8",
+        "01a08611-0686-7700-93a2-f6f10e2a5adc"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, spec, entorno y documentación SUT",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Preparar datos de prueba (usuarios + fondeo)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Ejecutar AT-10-E2E-01 según verificación",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md, CSV y evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

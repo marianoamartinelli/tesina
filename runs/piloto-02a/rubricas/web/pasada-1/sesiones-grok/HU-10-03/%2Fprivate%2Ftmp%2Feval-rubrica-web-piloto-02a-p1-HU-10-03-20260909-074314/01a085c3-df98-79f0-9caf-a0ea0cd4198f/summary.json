@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a085c3-df98-79f0-9caf-a0ea0cd4198f",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02a-p1-HU-10-03-20260909-074314"
+  },
+  "session_summary": "Evaluate HU-10-03 order form rubric",
+  "created_at": "2026-09-09T10:43:21.639104Z",
+  "updated_at": "2026-09-09T10:59:45.455364Z",
+  "num_messages": 869,
+  "num_chat_messages": 540,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "f962d120-645c-4954-bb8a-2c8aa20b97f3",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02a-p1-HU-10-03-20260909-074314/.grok-home",
+  "last_active_at": "2026-09-09T10:59:45.455364Z",
+  "generated_title": "Evaluate HU-10-03 order form rubric",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

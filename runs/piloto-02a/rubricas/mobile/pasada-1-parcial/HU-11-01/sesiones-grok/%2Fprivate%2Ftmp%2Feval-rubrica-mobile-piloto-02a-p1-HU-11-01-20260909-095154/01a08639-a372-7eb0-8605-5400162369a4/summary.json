@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a08639-a372-7eb0-8605-5400162369a4",
+    "cwd": "/private/tmp/eval-rubrica-mobile-piloto-02a-p1-HU-11-01-20260909-095154"
+  },
+  "session_summary": "HU-11-01 login token persistence rubric",
+  "created_at": "2026-09-09T12:51:59.485915Z",
+  "updated_at": "2026-09-09T13:16:02.047304Z",
+  "num_messages": 443,
+  "num_chat_messages": 253,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "4356d1d0-0e1d-41a8-8bbf-102cb83a24ef",
+  "grok_home": "/tmp/eval-rubrica-mobile-piloto-02a-p1-HU-11-01-20260909-095154/.grok-home",
+  "last_active_at": "2026-09-09T13:16:02.047304Z",
+  "generated_title": "HU-11-01 login token persistence rubric",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

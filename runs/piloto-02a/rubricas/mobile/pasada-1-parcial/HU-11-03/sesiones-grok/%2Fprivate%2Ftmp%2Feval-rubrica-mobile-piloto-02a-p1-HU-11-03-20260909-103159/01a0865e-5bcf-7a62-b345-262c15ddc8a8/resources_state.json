@@ -1,0 +1,115 @@
+{
+  "params": {
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "call-26c53f37-7d8e-4a1c-a306-1772285f8970-105",
+        "01a0865f-8e33-7803-9058-50925771ac28",
+        "01a0865f-fdf4-7c30-a9f1-d2ec1212182f",
+        "01a0865f-8e3d-7f12-af0a-1f3749d3b507",
+        "01a08667-d653-7991-b256-2a321a184995",
+        "call-e579e929-6d5a-401a-9ce0-c63fa7563efd-85",
+        "call-3d44d327-cbae-43b3-b501-b8e43b049fc6-87",
+        "call-a3b50cbb-b02a-48d3-86c3-f9df7d563d69-81",
+        "01a0865f-b506-7232-b7c8-3fa28fda8e97",
+        "call-617be627-cb15-40a0-beff-63bb3fa939bf-72",
+        "01a08676-3c3b-74d3-9008-2d3d8bab8e54",
+        "01a08664-b78f-7cc2-9edb-a144bc8af0cd",
+        "call-d3325484-e1e6-48d4-bae9-838fc0afdf2c-103",
+        "01a08667-7437-7f41-8ffa-37612ed50e66",
+        "01a08669-3548-7801-91e8-4edf4ea2a3c0",
+        "01a08663-9fc8-72e0-91cd-02dbd8e58ebb",
+        "call-8200bb9a-427f-4f0f-8cf6-6649a6c22f2b-67",
+        "01a0866e-7297-7e51-b310-150454dd3553",
+        "call-5bee12aa-268c-4792-9019-51e84a5deea5-109",
+        "01a08672-8548-7c70-b762-e3de7ac27db5",
+        "01a08667-8689-7540-9554-8318189e8753",
+        "call-e8fdf487-2af3-4a30-a8ca-2652cef18be0-77",
+        "01a08662-787e-7c23-9c00-d1786e1cdafd",
+        "01a08663-8d4a-75f3-9f5b-b27f224d4e05",
+        "01a0866e-4227-7602-9518-33760ea91262",
+        "01a0865f-0b1d-7132-8950-98573d3ea0f2",
+        "01a0865e-ea20-7661-ad62-4427ebe62201",
+        "01a0865f-5204-7a42-aa34-96499b9dac11",
+        "01a08660-9ee7-71d2-b3c4-db1b8d8db8bc",
+        "call-194486ae-996b-491f-b70c-0e1430cebd3b-89",
+        "call-3e600450-2ba3-406c-8613-feae6d2f7036-101",
+        "call-ed96bd42-9d4c-4c7f-99b3-76ac1e80f9d5-107",
+        "call-8922c8fd-d04a-443a-92cf-0ae825c4efc3-83",
+        "01a08674-8c8d-78b3-8db7-9820a9a55adc",
+        "01a0865e-9052-7813-a29c-a0bd66c545cf",
+        "call-d4762d81-121a-4dd0-bd35-e2ddcd61f7e3-69",
+        "01a08662-a723-7cb1-9717-e77c47522bdc",
+        "01a08662-e5b8-7050-ad0f-5f4a9f18cbcc",
+        "01a0865f-2dfc-7ab3-b607-5bea5be47610",
+        "01a08661-2e8e-7e53-9ef1-c98d3e36fd36",
+        "01a0865e-b0b5-72b1-9300-49132bd839af",
+        "call-b602a78d-ef19-4e64-afbc-ee514d6a9888-93",
+        "call-6d053c05-3c26-4a44-ae54-be70ac368a4d-112",
+        "call-e6b0d76c-4171-404a-ad7e-910fd38252c4-98",
+        "01a0865f-d552-7252-ace8-e18cdfa894ed",
+        "01a08666-c92c-7a83-95bd-01feb9f0dce2",
+        "call-f926e36d-debc-478e-be97-41051a505207-60",
+        "01a08664-4696-70a1-831b-d6e3e0cce602",
+        "01a08664-6f8e-70d0-a22d-be8f0312f2c5",
+        "call-3b9f41b3-9a83-4c03-bb2a-059622c1a3a9-91"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, spec, entorno y estado de la app",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Preparar datos de prueba (precondición 3)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Evaluar AT-11-03-01 a AT-11-03-18",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md, CSV y evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a08613-5a14-74e2-844a-e3d5f758ac24",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02a-p2-HU-10-01-20260909-091002"
+  },
+  "session_summary": "HU-10-01 login screen rubric evaluation",
+  "created_at": "2026-09-09T12:10:10.338305Z",
+  "updated_at": "2026-09-09T12:21:41.618903Z",
+  "num_messages": 560,
+  "num_chat_messages": 334,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "cb6a88df-7ccf-4771-9097-175c15575402",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02a-p2-HU-10-01-20260909-091002/.grok-home",
+  "last_active_at": "2026-09-09T12:21:41.618903Z",
+  "generated_title": "HU-10-01 login screen rubric evaluation",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

@@ -1,0 +1,23 @@
+{"ts":"2026-09-09T12:21:43.531Z","type":"mcp_config_resolved","servers":[{"name":"playwright","transport":"stdio","source":"local"}],"disabled":[]}
+{"ts":"2026-09-09T12:21:43.547Z","type":"mcp_server_starting","server_name":"playwright","transport":"stdio","target":"npx -y @playwright/mcp@0.0.80 --headless","timeout_sec":30}
+{"ts":"2026-09-09T12:21:46.789Z","type":"mcp_server_connected","server_name":"playwright","transport":"stdio","tool_count":24,"duration_ms":3241,"tools":["browser_close","browser_resize","browser_console_messages","browser_handle_dialog","browser_evaluate","browser_file_upload","browser_drop","browser_find","browser_fill_form","browser_press_key","browser_type","browser_navigate","browser_navigate_back","browser_network_requests","browser_network_request","browser_run_code_unsafe","browser_take_screenshot","browser_snapshot","browser_click","browser_drag","browser_hover","browser_select_option","browser_tabs","browser_wait_for"]}
+{"ts":"2026-09-09T12:21:46.789Z","type":"mcp_init_completed","total_servers":1,"succeeded":1,"failed":0,"auth_required":0,"total_tools":24,"duration_ms":3242,"is_reinit":false}
+{"ts":"2026-09-09T12:21:46.793Z","type":"turn_started","session_id":"01a0861d-ed93-7f73-90fb-6eba4302b0fe","turn_number":0,"model_id":"grok-4.6","yolo_mode":true,"conversation_message_count":3,"session_relationship":"primary","schema_version":"1.0"}
+{"ts":"2026-09-09T12:21:46.859Z","type":"loop_started","loop_index":0}
+{"ts":"2026-09-09T12:21:46.859Z","type":"phase_changed","phase":"waiting_for_model"}
+{"ts":"2026-09-09T12:21:47.965Z","type":"first_token"}
+{"ts":"2026-09-09T12:21:47.966Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:47.966Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:47.966Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:47.999Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:47.999Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:47.999Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:47.999Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:48.050Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:48.050Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:48.051Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:48.051Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:48.099Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:48.099Z","type":"phase_changed","phase":"streaming_reasoning"}
+{"ts":"2026-09-09T12:21:48.160Z","type":"phase_changed","phase":"streaming_text"}
+{"ts":"2026-09-09T12:21:48.226Z","type":"turn_ended","outcome":"completed"}

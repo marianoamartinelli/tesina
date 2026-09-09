@@ -1,0 +1,100 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08650-e452-7800-bf97-49f3dd09c23f",
+        "01a08658-9b01-7143-bcad-1f1e10eb340e",
+        "01a08650-035e-7191-8137-0c0bc44fe356",
+        "call-e1a3f5e4-e526-4a90-a40c-e4f4f93e46d8-74",
+        "01a0865b-a2eb-7321-9289-ba1808ad133d",
+        "01a0865d-d4f7-7921-a33b-f635149019bb",
+        "01a08654-c7d9-7f40-b256-bdeab5a52ace",
+        "01a08651-6f24-7212-82a9-69e0dc4f80da",
+        "01a08653-b084-78d1-bea1-e232edd23cf1",
+        "01a08651-38de-7603-b931-2d03e1577cf1",
+        "01a08658-150c-7fc2-9a10-c21575fc16e6",
+        "01a08654-268f-7533-b660-18069c63d84b",
+        "01a08650-b791-7193-9ac8-645df5d22504",
+        "01a08650-42ce-7892-be94-8d4cef9e03bb",
+        "01a08653-4a0e-7423-b08c-79cbe4c47b9d",
+        "01a08655-05f4-7263-ad02-96e3ed7ea95c",
+        "01a08653-c5b7-7800-96bc-8d17af2ec67c",
+        "01a0865c-256e-7600-8601-2963d763b76b",
+        "01a08650-833b-7191-9f24-df22ccb13aae",
+        "01a08658-df97-7fe1-840a-106457838176",
+        "01a0865c-7f9f-70e0-a5ab-b2f86243386c",
+        "01a08650-9c8a-7a71-9a22-a41ceca8e0d0",
+        "01a0865a-b4f1-7b20-9930-9e465915c581",
+        "01a0865b-e5e6-7c23-8cb9-6993033374b6",
+        "01a08653-3738-7b61-8378-841e9e51733d",
+        "01a08655-ef4c-7460-ade7-d5a889f45992",
+        "01a08650-5f6d-7b43-a37b-94b75c410f6c",
+        "01a08655-8469-7473-8f66-5b51096d133b",
+        "01a08653-f543-72e2-b501-af167aea505b",
+        "call-a01b60b5-1995-49af-8ff3-3edca5553f2f-65",
+        "01a08658-6793-7422-99a3-45f83a1cef16",
+        "call-b417a696-d7bb-42cc-b49d-0a4140b9574f-71",
+        "01a08651-a242-7b41-952e-57930502295b",
+        "01a08650-2908-7d51-af69-889d1e03dfe8",
+        "01a0864f-f094-7733-b21b-073ccd9b7da4"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "prep": {
+          "content": "Leer rúbrica HU-11-02, spec, entorno y estado de la app",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "datos": {
+          "content": "Usuarios evaluador/contraparte/virgen ya existían; saldos 10 ETH / 100000 USDC; libro sembrado",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-ats": {
+          "content": "Evaluar AT-11-02-01 a AT-11-02-10 con evidencia",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "salida": {
+          "content": "Escribir rubrica-completada.md y CSV de resultados",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

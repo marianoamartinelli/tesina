@@ -1,0 +1,15 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-01-01,PASA,"Login evaluador@eval.test → Trading (AT-11-01-01-1.png / AT-11-01-01-2.png). POST /auth/login 200 desde 10.0.2.2 sin GET /me. Token vía SecureStore (secure-token-store.ts); password no persistida. Persistencia confirmada en AT-11-01-02.",false
+AT-11-01-02,PASA,"force-stop + CMD_RELANZAR_APP entra a Trading sin credenciales (AT-11-01-02-1.png). Log backend tras cold start: GET /ws y /market/* (req-36e..36i); ningún GET /me ni POST /auth/login (restauración optimista RN-10).",false
+AT-11-01-03,PASA,"Logout → login (AT-11-01-03-0.png); cold start → login (AT-11-01-03-1.png). Tras POST /auth/logout 204 (req-36j) no hay requests autenticadas del emulador al reabrir.",false
+AT-11-01-04,PASA,"Password incorrecta: login-error 'Email o contraseña incorrectos' (AT-11-01-04-2.png); permanece en login. POST /auth/login 401 (req-36k). Cold start posterior vuelve a login (AT-11-01-04-3.png).",false
+AT-11-01-05,PASA,"Sesión activa (AT-11-01-05-0.png); revocación SQL de sessions. Acción autenticada → login + 'Tu sesión expiró, ingresá nuevamente' (AT-11-01-05-3.png). Cold start permanece en login (AT-11-01-05-4.png).",false
+AT-11-01-06,PASA,"Logout UI vuelve al login (AT-11-01-06-1.png). Cold start no restaura sesión (AT-11-01-06-2.png).",false
+AT-11-01-07,PASA,"Vacíos: 'Ingresá tu email' / 'Ingresá tu contraseña' (AT-11-01-07-1.png). Email sin-arroba: 'Ingresá un email válido' (AT-11-01-07-3.png). Sin POST /auth/login del emulador tras el cursor de logs.",false
+AT-11-01-08,PASA,"Jest desde /tmp/mobile-at-eval: AT-11-01-08 PASS. SecureStore.setItemAsync recibe el token; AsyncStorage.setItem no recibe token ni password. Código: único writer es secure-token-store.ts.",false
+AT-11-01-09,PASA,"Modo avión: 'No se pudo conectar, reintentá' y botón Reintentar (AT-11-01-09-1.png), distinto de INVALID_CREDENTIALS. Tras restaurar red, Reintentar entra a Trading (AT-11-01-09-2.png).",false
+AT-11-01-10,PASA,"HOME + sleep 60 real + foreground: sigue autenticado en Trading sin re-login (AT-11-01-10-0.png / AT-11-01-10-1.png).",false
+AT-11-01-11,PASA,"Test AT-11-01-11 PASS (spies console). Login+Balances reales: logcat (AT-11-01-11-logcat-full.txt) y Metro sin 'Eval-2026!'. src/ sin console.log/warn/error.",false
+AT-11-01-12,PASA,"Background 60s, revoke SQL, foreground reconecta WS. Una sola pantalla de login con login-notice de sesión expirada (AT-11-01-12-4.png; un login-submit). Test propio AT-11-01-12 (WS UNAUTHENTICATED) PASS. Socket comparte onUnauthenticated singleton.",false
+AT-11-01-13,PASA,"No provocable en emulador. Tests AT-11-01-13 y RN-11 PASS en /tmp/mobile-at-eval (SecureStore throw → login, sin detalle interno en UI/logs; foreground reintenta). readTokenEntry catch → sin token.",false
+AT-11-01-14,PASA,"Órdenes+Balances+Trading, revoke, foreground: un login-submit y un login-notice en dumps sucesivos (AT-11-01-14-1.png / AT-11-01-14-2.png). Test AT-11-01-14 PASS (logoutExecutions=1). Código: logoutInFlight singleton + RootNavigator declarativo.",false

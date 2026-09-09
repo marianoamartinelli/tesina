@@ -1,0 +1,366 @@
+### Page
+- Page URL: http://127.0.0.1:4303/transfers
+- Page Title: Exchange ETH/USDC
+- Console: 5 errors, 0 warnings
+### Snapshot
+```yaml
+- generic [ref=e12]:
+  - banner [ref=e13]:
+    - generic [ref=e14]: ETH / USDC-mock
+    - navigation "Secciones" [ref=e15]:
+      - link "Trading" [ref=e16] [cursor=pointer]:
+        - /url: /trading
+      - link "Órdenes" [ref=e17] [cursor=pointer]:
+        - /url: /orders
+      - link "Balances" [ref=e18] [cursor=pointer]:
+        - /url: /balances
+      - link "Depósitos y retiros" [ref=e19] [cursor=pointer]:
+        - /url: /transfers
+    - generic [ref=e20]:
+      - generic [ref=e21]: eval-web@test.local
+      - button "Salir" [ref=e22] [cursor=pointer]
+  - main [ref=e23]:
+    - generic [ref=e619]:
+      - heading "Depósitos y retiros" [level=1] [ref=e620]
+      - region [ref=e621]:
+        - heading "Depósitos" [level=2] [ref=e622]
+        - generic [ref=e623]:
+          - heading "Tu dirección de depósito" [level=3] [ref=e624]
+          - paragraph [ref=e625]:
+            - code [ref=e626]: "0x885642627c8Bd58Ee2C37016FbeD18f333209a61"
+          - paragraph [ref=e627]:
+            - button "Copiar dirección" [ref=e628] [cursor=pointer]
+          - paragraph [ref=e629]:
+            - text: "Contrato del USDC-mock:"
+            - code [ref=e630]: "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+          - note [ref=e631]:
+            - text: "Red:"
+            - strong [ref=e632]: Sepolia
+            - text: (chainId 11155111). Enviá únicamente
+            - strong [ref=e633]: ETH
+            - text: o el
+            - strong [ref=e634]: USDC-mock
+            - text: "del proyecto a esta dirección: los envíos desde otras redes o de otros activos"
+            - strong [ref=e635]: no se acreditan
+            - text: . Un depósito se acredita recién con 12 confirmaciones.
+        - generic [ref=e636]:
+          - heading "Depósitos detectados" [level=3] [ref=e637]
+          - paragraph [ref=e638]:
+            - text: El estado se actualiza consultando al servidor periódicamente (no hay canal en vivo de depósitos).
+            - button "Actualizar" [ref=e639] [cursor=pointer]
+          - table [ref=e640]:
+            - rowgroup [ref=e641]:
+              - row [ref=e642]:
+                - columnheader "Activo" [ref=e643]
+                - columnheader "Monto" [ref=e644]
+                - columnheader "Estado" [ref=e645]
+                - columnheader "Transacción" [ref=e646]
+            - rowgroup [ref=e647]:
+              - row [ref=e648]:
+                - cell "ETH" [ref=e649]
+                - cell "0.002" [ref=e650]
+                - cell "ACREDITADO" [ref=e651]
+                - cell "0xe3520295e82e7f2c76cb79ee0c56333783611ce963bf18b56ba41b36e11e262b (logIndex 0)" [ref=e652]:
+                  - link [ref=e653] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xe3520295e82e7f2c76cb79ee0c56333783611ce963bf18b56ba41b36e11e262b
+                    - code [ref=e654]: "0xe3520295e82e7f2c76cb79ee0c56333783611ce963bf18b56ba41b36e11e262b"
+                  - generic [ref=e655]: (logIndex 0)
+              - row [ref=e656]:
+                - cell "USDC" [ref=e657]
+                - cell "100000" [ref=e658]
+                - cell "ACREDITADO" [ref=e659]
+                - cell "0x9c3cd9681d6c3ae50f14af74e8e881efed02ae1e66a20ca636131cc7b0e1c76b (logIndex 0)" [ref=e660]:
+                  - link [ref=e661] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x9c3cd9681d6c3ae50f14af74e8e881efed02ae1e66a20ca636131cc7b0e1c76b
+                    - code [ref=e662]: "0x9c3cd9681d6c3ae50f14af74e8e881efed02ae1e66a20ca636131cc7b0e1c76b"
+                  - generic [ref=e663]: (logIndex 0)
+              - row [ref=e664]:
+                - cell "USDC" [ref=e665]
+                - cell "64" [ref=e666]
+                - cell "ACREDITADO" [ref=e667]
+                - cell "0xc2c0e51f540f1e845d49e89b6c307db4dc8d959fc66d6553a48899bd5e55a89d (logIndex 0)" [ref=e668]:
+                  - link [ref=e669] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xc2c0e51f540f1e845d49e89b6c307db4dc8d959fc66d6553a48899bd5e55a89d
+                    - code [ref=e670]: "0xc2c0e51f540f1e845d49e89b6c307db4dc8d959fc66d6553a48899bd5e55a89d"
+                  - generic [ref=e671]: (logIndex 0)
+              - row [ref=e672]:
+                - cell "USDC" [ref=e673]
+                - cell "148.1025" [ref=e674]
+                - cell "ACREDITADO" [ref=e675]
+                - cell "0x784c56d568ba4f0eabe8029659118f3ef57ee8b5a9e9da822e7e8022c34adff6 (logIndex 0)" [ref=e676]:
+                  - link [ref=e677] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x784c56d568ba4f0eabe8029659118f3ef57ee8b5a9e9da822e7e8022c34adff6
+                    - code [ref=e678]: "0x784c56d568ba4f0eabe8029659118f3ef57ee8b5a9e9da822e7e8022c34adff6"
+                  - generic [ref=e679]: (logIndex 0)
+              - row [ref=e680]:
+                - cell "ETH" [ref=e681]
+                - cell "0.37032104" [ref=e682]
+                - cell "ACREDITADO" [ref=e683]
+                - cell "0xf8340cb49e9e93ad3dd01b7e6317bbb9c29b55c73ae43610170173aa0425ec1d (logIndex 0)" [ref=e684]:
+                  - link [ref=e685] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xf8340cb49e9e93ad3dd01b7e6317bbb9c29b55c73ae43610170173aa0425ec1d
+                    - code [ref=e686]: "0xf8340cb49e9e93ad3dd01b7e6317bbb9c29b55c73ae43610170173aa0425ec1d"
+                  - generic [ref=e687]: (logIndex 0)
+              - row [ref=e688]:
+                - cell "ETH" [ref=e689]
+                - cell "0.01" [ref=e690]
+                - cell "DESCARTADO (REORG) — el bloque quedó huérfano por una reorganización de la cadena" [ref=e691]:
+                  - text: DESCARTADO (REORG)
+                  - generic [ref=e692]: — el bloque quedó huérfano por una reorganización de la cadena
+                - cell "0xcd3826ffd57ac60ee5119a9a8caecca4e49f76ded98aae19418d031373aadcc5 (logIndex 0)" [ref=e693]:
+                  - link [ref=e694] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xcd3826ffd57ac60ee5119a9a8caecca4e49f76ded98aae19418d031373aadcc5
+                    - code [ref=e695]: "0xcd3826ffd57ac60ee5119a9a8caecca4e49f76ded98aae19418d031373aadcc5"
+                  - generic [ref=e696]: (logIndex 0)
+              - row [ref=e697]:
+                - cell "ETH" [ref=e698]
+                - cell "0.05" [ref=e699]
+                - cell "ACREDITADO" [ref=e700]
+                - cell "0x82fd79c4c118da65a4e89c477289484d82e6efefc7463afe7fb48d4fbc4d464a (logIndex 0)" [ref=e701]:
+                  - link [ref=e702] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x82fd79c4c118da65a4e89c477289484d82e6efefc7463afe7fb48d4fbc4d464a
+                    - code [ref=e703]: "0x82fd79c4c118da65a4e89c477289484d82e6efefc7463afe7fb48d4fbc4d464a"
+                  - generic [ref=e704]: (logIndex 0)
+              - row [ref=e705]:
+                - cell "USDC" [ref=e706]
+                - cell "100000" [ref=e707]
+                - cell "ACREDITADO" [ref=e708]
+                - cell "0x220c8c42bab055b3985d1f02b2c02894cff5aa958222d0744a6f6c3d0ee282e2 (logIndex 0)" [ref=e709]:
+                  - link [ref=e710] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x220c8c42bab055b3985d1f02b2c02894cff5aa958222d0744a6f6c3d0ee282e2
+                    - code [ref=e711]: "0x220c8c42bab055b3985d1f02b2c02894cff5aa958222d0744a6f6c3d0ee282e2"
+                  - generic [ref=e712]: (logIndex 0)
+              - row [ref=e713]:
+                - cell "ETH" [ref=e714]
+                - cell "10" [ref=e715]
+                - cell "ACREDITADO" [ref=e716]
+                - cell "0x68a19c0f3dc180e8c296c56d7dfb26959edc8cfbf8980f5e5b8ec012baa3d12c (logIndex 0)" [ref=e717]:
+                  - link [ref=e718] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x68a19c0f3dc180e8c296c56d7dfb26959edc8cfbf8980f5e5b8ec012baa3d12c
+                    - code [ref=e719]: "0x68a19c0f3dc180e8c296c56d7dfb26959edc8cfbf8980f5e5b8ec012baa3d12c"
+                  - generic [ref=e720]: (logIndex 0)
+      - region [ref=e721]:
+        - heading "Retiros" [level=2] [ref=e722]
+        - paragraph [ref=e723]:
+          - text: Los retiros se envían en
+          - strong [ref=e724]: Sepolia
+          - text: (chainId 11155111); es la única red disponible. Se consideran finalizados con 12 confirmaciones.
+        - generic [ref=e725]:
+          - generic [ref=e726]: Activo
+          - combobox "Activo" [ref=e727]:
+            - option "ETH"
+            - option "USDC" [selected]
+          - generic [ref=e728]: Dirección destino
+          - textbox "Dirección destino" [ref=e729]:
+            - /placeholder: 0x…
+            - text: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+          - generic [ref=e730]: Monto
+          - textbox "Monto" [ref=e731]: "2"
+          - paragraph [ref=e732]: "Mínimo de retiro: 1 USDC"
+          - paragraph [ref=e733]: "Disponible: 99979 USDC"
+          - status [ref=e931]: Retiro solicitado por 2 USDC.
+          - button "Retirar" [ref=e734] [cursor=pointer]
+        - generic [ref=e831]:
+          - heading "Seguimiento del retiro" [level=3] [ref=e832]
+          - paragraph [ref=e833]: CONFIRMED — confirmado
+          - paragraph [ref=e834]:
+            - text: 2 USDC a
+            - code [ref=e835]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+            - text: en Sepolia (chainId 11155111).
+          - paragraph [ref=e932]:
+            - link [ref=e933] [cursor=pointer]:
+              - /url: https://sepolia.etherscan.io/tx/0x04832d66f6cd2a609ffb52bdead59dd979e8fdd27756832555895e869f8c6f09
+              - text: Ver transacción
+              - code [ref=e934]: "0x04832d66f6cd2a609ffb52bdead59dd979e8fdd27756832555895e869f8c6f09"
+              - text: en el explorer de Sepolia
+        - generic [ref=e735]:
+          - heading "Retiros" [level=3] [ref=e736]
+          - status [ref=e737]: En vivo
+          - table [ref=e738]:
+            - rowgroup [ref=e739]:
+              - row [ref=e740]:
+                - columnheader "Activo" [ref=e741]
+                - columnheader "Monto" [ref=e742]
+                - columnheader "Destino" [ref=e743]
+                - columnheader "Estado" [ref=e744]
+                - columnheader "Transacción" [ref=e745]
+            - rowgroup [ref=e746]:
+              - row [ref=e935]:
+                - cell "USDC" [ref=e936]
+                - cell "2" [ref=e937]
+                - cell [ref=e938]:
+                  - code [ref=e939]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e940]
+                - cell [ref=e941]:
+                  - link [ref=e942] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x04832d66f6cd2a609ffb52bdead59dd979e8fdd27756832555895e869f8c6f09
+                    - code [ref=e943]: "0x04832d66f6cd2a609ffb52bdead59dd979e8fdd27756832555895e869f8c6f09"
+              - row [ref=e944]:
+                - cell "USDC" [ref=e911]
+                - cell "2" [ref=e912]
+                - cell [ref=e913]:
+                  - code [ref=e914]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell [ref=e945]:
+                  - text: FAILED — fallido
+                  - generic [ref=e930]:
+                    - text: "Falló: la transacción fue minada pero revertida. Tu saldo disponible fue restaurado por el servidor; este retiro es definitivo y no se reintenta."
+                    - button "Crear un retiro nuevo" [ref=e946] [cursor=pointer]
+                - cell [ref=e922]:
+                  - link [ref=e923] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xee45eb0b1681a0527167e0205cf35ac6bdc55ffe38dddd258ce0756357c838cf
+                    - code [ref=e924]: "0xee45eb0b1681a0527167e0205cf35ac6bdc55ffe38dddd258ce0756357c838cf"
+              - row [ref=e907]:
+                - cell "ETH" [ref=e863]
+                - cell "0.1" [ref=e864]
+                - cell [ref=e865]:
+                  - code [ref=e866]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e908]
+                - cell [ref=e868]:
+                  - link [ref=e869] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x7b848568ccb8271dfdc3a1fe67a9dbda375e394a68763f3d4aafdfc54afea2f9
+                    - code [ref=e870]: "0x7b848568ccb8271dfdc3a1fe67a9dbda375e394a68763f3d4aafdfc54afea2f9"
+              - row [ref=e871]:
+                - cell "USDC" [ref=e872]
+                - cell "3" [ref=e873]
+                - cell [ref=e874]:
+                  - code [ref=e875]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e876]
+                - cell [ref=e877]:
+                  - link [ref=e878] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x64b3d049de2216fe8ef72c498d6c2092cddf0c2b1915b2c68864268e850a9471
+                    - code [ref=e879]: "0x64b3d049de2216fe8ef72c498d6c2092cddf0c2b1915b2c68864268e850a9471"
+              - row [ref=e880]:
+                - cell "USDC" [ref=e881]
+                - cell "2" [ref=e882]
+                - cell [ref=e883]:
+                  - code [ref=e884]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e885]
+                - cell [ref=e886]:
+                  - link [ref=e887] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xa6992e7d591a025fed4f6da73819c930b96e3f757a396c6951ffd6b264033dd3
+                    - code [ref=e888]: "0xa6992e7d591a025fed4f6da73819c930b96e3f757a396c6951ffd6b264033dd3"
+              - row [ref=e889]:
+                - cell "USDC" [ref=e890]
+                - cell "2" [ref=e891]
+                - cell [ref=e892]:
+                  - code [ref=e893]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e894]
+                - cell [ref=e895]:
+                  - link [ref=e896] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x8288a12f01e9c8f64e81e9ca4c6628389e2ae82b67b48c8028b25c729d1a82ce
+                    - code [ref=e897]: "0x8288a12f01e9c8f64e81e9ca4c6628389e2ae82b67b48c8028b25c729d1a82ce"
+              - row [ref=e898]:
+                - cell "USDC" [ref=e899]
+                - cell "2" [ref=e900]
+                - cell [ref=e901]:
+                  - code [ref=e902]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e903]
+                - cell [ref=e904]:
+                  - link [ref=e905] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xb58e4a329775d3ebb6dfb49f709566f92c07d0fb51844c4397947ed348afae64
+                    - code [ref=e906]: "0xb58e4a329775d3ebb6dfb49f709566f92c07d0fb51844c4397947ed348afae64"
+              - row [ref=e851]:
+                - cell "USDC" [ref=e837]
+                - cell "25" [ref=e838]
+                - cell [ref=e839]:
+                  - code [ref=e840]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e852]
+                - cell [ref=e848]:
+                  - link [ref=e849] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x7493ec6bb63ddb751e984e04f77775e7b8a21ed6499890288825156c49689eff
+                    - code [ref=e850]: "0x7493ec6bb63ddb751e984e04f77775e7b8a21ed6499890288825156c49689eff"
+              - row [ref=e747]:
+                - cell "ETH" [ref=e748]
+                - cell "0.001" [ref=e749]
+                - cell [ref=e750]:
+                  - code [ref=e751]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e752]
+                - cell [ref=e753]:
+                  - link [ref=e754] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x50bf4cb1bd578806bdf5bfaa35ba27c36cb84ddb45a93d73b084f319f4133c4b
+                    - code [ref=e755]: "0x50bf4cb1bd578806bdf5bfaa35ba27c36cb84ddb45a93d73b084f319f4133c4b"
+              - row [ref=e756]:
+                - cell "USDC" [ref=e757]
+                - cell "1" [ref=e758]
+                - cell [ref=e759]:
+                  - code [ref=e760]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e761]
+                - cell [ref=e762]:
+                  - link [ref=e763] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x8943a879b713f674782b733f908395bb4c0b36af1da378e12537bf875dca9d18
+                    - code [ref=e764]: "0x8943a879b713f674782b733f908395bb4c0b36af1da378e12537bf875dca9d18"
+              - row [ref=e765]:
+                - cell "USDC" [ref=e766]
+                - cell "2" [ref=e767]
+                - cell [ref=e768]:
+                  - code [ref=e769]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e770]
+                - cell [ref=e771]:
+                  - link [ref=e772] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x54cd7ace7b6111eb2baf9d3c2a35c3bb1cfcdd5d600ae568328d312fb072ef2c
+                    - code [ref=e773]: "0x54cd7ace7b6111eb2baf9d3c2a35c3bb1cfcdd5d600ae568328d312fb072ef2c"
+              - row [ref=e774]:
+                - cell "USDC" [ref=e775]
+                - cell "5" [ref=e776]
+                - cell [ref=e777]:
+                  - code [ref=e778]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e779]
+                - cell [ref=e780]:
+                  - link [ref=e781] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x40dcd38036776b18b30a8896ff10cf8b2ed91a3bbe2992bade920238e895162a
+                    - code [ref=e782]: "0x40dcd38036776b18b30a8896ff10cf8b2ed91a3bbe2992bade920238e895162a"
+              - row [ref=e783]:
+                - cell "USDC" [ref=e784]
+                - cell "2" [ref=e785]
+                - cell [ref=e786]:
+                  - code [ref=e787]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell [ref=e788]:
+                  - text: FAILED — fallido
+                  - generic [ref=e789]:
+                    - text: "Falló: la transacción fue minada pero revertida. Tu saldo disponible fue restaurado por el servidor; este retiro es definitivo y no se reintenta."
+                    - button "Crear un retiro nuevo" [ref=e790] [cursor=pointer]
+                - cell [ref=e791]:
+                  - link [ref=e792] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x9d514c823922f2493905a2d7880333ac7d0831fc443dfa814877e81ca6682111
+                    - code [ref=e793]: "0x9d514c823922f2493905a2d7880333ac7d0831fc443dfa814877e81ca6682111"
+              - row [ref=e794]:
+                - cell "ETH" [ref=e795]
+                - cell "0.1" [ref=e796]
+                - cell [ref=e797]:
+                  - code [ref=e798]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e799]
+                - cell [ref=e800]:
+                  - link [ref=e801] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xc7b5362036414fc4ad08df7b95721362363e1f3dfd9da0cb481293ff61809142
+                    - code [ref=e802]: "0xc7b5362036414fc4ad08df7b95721362363e1f3dfd9da0cb481293ff61809142"
+              - row [ref=e803]:
+                - cell "USDC" [ref=e804]
+                - cell "4" [ref=e805]
+                - cell [ref=e806]:
+                  - code [ref=e807]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e808]
+                - cell [ref=e809]:
+                  - link [ref=e810] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0xa1d2aac0657302cf16ad36aaf30561d90059a46dea6db7f516cb65d1bd04e930
+                    - code [ref=e811]: "0xa1d2aac0657302cf16ad36aaf30561d90059a46dea6db7f516cb65d1bd04e930"
+              - row [ref=e812]:
+                - cell "USDC" [ref=e813]
+                - cell "2" [ref=e814]
+                - cell [ref=e815]:
+                  - code [ref=e816]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e817]
+                - cell [ref=e818]:
+                  - link [ref=e819] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x483d375bc19125628b1bb183cf86efd52ed315c0a3907dda2dbe239a3616e7d5
+                    - code [ref=e820]: "0x483d375bc19125628b1bb183cf86efd52ed315c0a3907dda2dbe239a3616e7d5"
+              - row [ref=e821]:
+                - cell "USDC" [ref=e822]
+                - cell "25" [ref=e823]
+                - cell [ref=e824]:
+                  - code [ref=e825]: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+                - cell "CONFIRMED — confirmado" [ref=e826]
+                - cell [ref=e827]:
+                  - link [ref=e828] [cursor=pointer]:
+                    - /url: https://sepolia.etherscan.io/tx/0x5e29c5367e7961773a8fc14aee61fc3a5956d9b7e0cc02760284aff20c6ac60d
+                    - code [ref=e829]: "0x5e29c5367e7961773a8fc14aee61fc3a5956d9b7e0cc02760284aff20c6ac60d"
+```

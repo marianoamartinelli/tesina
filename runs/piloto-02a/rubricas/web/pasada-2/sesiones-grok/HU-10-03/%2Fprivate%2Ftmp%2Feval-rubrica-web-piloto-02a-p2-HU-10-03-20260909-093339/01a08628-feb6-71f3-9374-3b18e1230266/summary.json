@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a08628-feb6-71f3-9374-3b18e1230266",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02a-p2-HU-10-03-20260909-093339"
+  },
+  "session_summary": "HU-10-03 Formulario de orden rubric evaluation",
+  "created_at": "2026-09-09T12:33:48.738872Z",
+  "updated_at": "2026-09-09T12:51:52.624147Z",
+  "num_messages": 682,
+  "num_chat_messages": 413,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "0c7e61f9-aff0-4ece-b703-9d976ef6ec25",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02a-p2-HU-10-03-20260909-093339/.grok-home",
+  "last_active_at": "2026-09-09T12:51:52.624147Z",
+  "generated_title": "HU-10-03 Formulario de orden rubric evaluation",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

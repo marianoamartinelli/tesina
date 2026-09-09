@@ -1,0 +1,111 @@
+{
+  "params": {
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08660-9f51-7212-8baa-0d8b086d8108",
+        "01a0865c-f2fa-7b61-a701-5e2b8ed62d36",
+        "01a08665-d3f1-7573-bc7f-ad069fcc1635",
+        "01a08666-9505-7253-8e24-fae319ae4744",
+        "01a0865e-aea9-7850-904b-1353ebdf900a",
+        "01a08663-137f-7e23-a8eb-eafe0751bc3d",
+        "01a08672-428c-76c0-9aec-7e5e8117a5f6",
+        "01a08665-c1d5-72b0-9a53-fc390d1a5f64",
+        "01a0865f-2e8b-7d01-8182-7eb80d9b8665",
+        "01a0866a-bce2-79d3-a069-e676bb0f3a5e",
+        "01a0866b-98c7-79b0-9ba4-d62f9e059b73",
+        "01a0865e-41d8-7703-a2cb-dba90faf4986",
+        "01a08660-7c30-7591-b6f0-e1882aa70cbe",
+        "01a08664-52b7-7971-8610-2dc73e40272a",
+        "call-169c6492-5d7a-4292-9ce8-f0c8bdb25765-162",
+        "01a0866d-4d62-7251-b738-1f68b68808d1",
+        "01a08670-9951-7771-909f-534180d8dce6",
+        "01a08660-0343-7360-921b-a0bb34a43c18",
+        "01a08663-aeb1-7302-be03-543e7f57750c",
+        "01a08662-a7c9-76d3-a9e5-c01e27c63e64",
+        "01a08669-31f2-7b91-a066-7347ce373748",
+        "01a0865f-eb06-7401-ad05-3bd9d06378ea",
+        "01a0866d-cb48-7f93-aa9c-b8e4742f6493",
+        "01a0865c-c0b4-7101-814c-e64417d78794",
+        "01a0866c-5722-7c51-aa4c-b8bca5dcdd45",
+        "01a08671-32a5-7481-a267-048dffc8f7a7",
+        "01a0866a-09e2-76b2-9331-972e8114bf83",
+        "01a0866a-47ea-7e00-9cf6-f3f50bc959ac",
+        "01a08670-d1ac-76a1-b386-cb1366a931b0",
+        "01a08672-1f73-7b43-b6c1-dc4ec7680784",
+        "01a0865f-1936-7d40-b26f-44b548a026c4",
+        "call-d2c565ef-6d97-4ec8-8686-5b23b7c4e646-13",
+        "01a08665-b2d9-7921-a1de-bfe06ea7b545",
+        "01a08668-13fc-7d12-b718-2f17d48f76f4",
+        "01a0865c-a955-7c40-93e4-d92b14232654",
+        "01a08668-a497-7683-acc5-b2e9f2ee4e61",
+        "01a08669-2086-7f21-8a69-bc1780c84c72",
+        "01a0866b-c86f-75e1-adfa-f2c3325b9b6e",
+        "01a0866c-cff6-7f81-a412-b0e14d4a0145",
+        "01a08661-0d26-7693-8ea6-068152453c0b",
+        "01a08667-d6be-7373-8876-2d019b0d8d10",
+        "call-cd77aa0e-2f34-4615-8894-6faf96078e1a-213",
+        "01a08670-34e7-7b32-b310-18401a462a67",
+        "01a08668-de18-74c1-a4c2-fd14355e9b3c",
+        "01a08665-a4f0-7f12-85e3-b1ad888773ea",
+        "01a0866c-020d-7820-ae35-e459b5e41452"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, spec, entorno, SUT y crear/fondear usuarios de prueba",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-01-08": {
+          "content": "Evaluar AT-10-06-01 a AT-10-06-08",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-09-16": {
+          "content": "Evaluar AT-10-06-09 a AT-10-06-16",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md y resultados-rubricas-web.csv",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

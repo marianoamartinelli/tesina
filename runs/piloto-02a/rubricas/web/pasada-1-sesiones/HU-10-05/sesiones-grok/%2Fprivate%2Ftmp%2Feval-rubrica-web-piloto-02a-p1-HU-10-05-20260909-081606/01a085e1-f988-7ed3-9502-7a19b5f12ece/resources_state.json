@@ -1,0 +1,101 @@
+{
+  "params": {
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a085e4-758a-76d0-a1cd-abf015a97114",
+        "01a085e2-3924-7632-8906-67fddfd37179",
+        "01a085e5-0142-7550-8df3-7933b47ba676",
+        "01a085e9-0f3d-7650-adad-9069c387ce4a",
+        "01a085ec-350d-70f2-bbf4-e75f8f95c023",
+        "01a085f2-a70c-7ee3-a7fb-4d09e210c806",
+        "01a085e2-861e-7f21-9760-8026eac9ad7a",
+        "01a085e6-de74-77e0-9770-9f64ae51885e",
+        "01a085e8-8f8f-7003-8766-3eb02889d2f0",
+        "01a085f0-0bda-7562-aa00-42571da4ccee",
+        "01a085e8-5c26-75a3-83db-83fb1e4e4d26",
+        "01a085ef-b1d9-79c1-ae0d-35e7135cfb5a",
+        "01a085e2-5e2c-70a1-b6a1-d364712ccec4",
+        "01a085e4-b7e1-7310-99cd-b479464946a0",
+        "01a085e9-b31b-7953-baab-cae2f0d62a95",
+        "01a085ea-0fce-7713-8be4-d9241eba3cc7",
+        "01a085eb-c5ee-7d72-8fd5-eb6d8751cfb6",
+        "call-964026fd-eda1-4ac9-904f-d0a2e1c41f0b-43",
+        "01a085eb-5e1d-7403-8e41-e9e91abb1eb5",
+        "01a085e4-d3cb-72d2-a028-150156f8549b",
+        "01a085e3-e27b-7bd2-b99c-a266fc5c94a8"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica HU-10-05, spec, entorno y docs SUT",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Preparar usuarios de prueba y fondeo (precondición 3)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Evaluar AT-10-05-01 a AT-10-05-10 en orden",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md y CSV de salida",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3a": {
+          "content": "AT-10-05-01..05 PASA",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3b": {
+          "content": "AT-10-05-06 vacio + 07a/b inject WS",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3c": {
+          "content": "AT-10-05-08 WS kill + 09 retiro + 10 snapshot fail",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}
