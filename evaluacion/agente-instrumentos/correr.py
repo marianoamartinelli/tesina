@@ -60,7 +60,8 @@ RUBRICAS = RAIZ / "evaluacion" / "rubricas"
 ENTORNO = RAIZ / "evaluacion" / "suite-at" / "entorno"
 WHITE_BOX = RAIZ / "evaluacion" / "agente-evaluador"
 
-EXCLUIDOS_SUT = (".git", "node_modules", ".expo", "dist", "build")
+EXCLUIDOS_SUT = (".git", "node_modules", ".expo", "dist", "build",
+                 ".venv", "__pycache__", ".pytest_cache", "*.egg-info")  # los cuatro últimos: SUT en Python (piloto-02b), H4-05
 ETAPAS = ("backend", "web", "mobile")
 
 # Qué copia el runner para cada instrumento, según el §2 de su briefing.

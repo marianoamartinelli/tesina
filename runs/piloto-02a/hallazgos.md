@@ -54,3 +54,15 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
   20)» y cobra los 60,6 M de tokens cacheados como frescos (USD 307,61), pero
   `runs/piloto-01/precio-gpt-5-6-sol.md` verificó esa tarifa el 2026-08-16 (0,50/M).
 - **Estado:** abierto; el manifest deja `costo_total_usd: null` y una cota inferior en la nota.
+
+## H4-05 — Los runners del evaluador copiaban el `.venv` del SUT en Python y fallaban
+
+- **Celda:** piloto-02b (B). **Componente:** `agente-instrumentos/correr.py`, `agente-evaluador/correr.py`.
+- **Observado:** la copia del SUT al directorio de trabajo excluía sólo `.git`,
+  `node_modules`, `.expo`, `dist`, `build` (SUT en Node). El SUT de B es Python y trae un
+  `.venv/` (ignorado por git) con symlinks que `copytree(symlinks=False)` no pudo copiar:
+  las tres pasadas 1 murieron al arrancar (01:09) sin llegar al preflight de Grok.
+- **Corrección:** se excluyen además `.venv`, `__pycache__`, `.pytest_cache` y
+  `*.egg-info` en los dos runners (mismo criterio que `node_modules`: no es fuente del SUT).
+  Relanzadas a las 01:11. `medir.sh` ya los excluía vía `EXCL_DIRS`.
+- **Estado:** corregido antes de que ninguna sesión del evaluador viera el SUT.

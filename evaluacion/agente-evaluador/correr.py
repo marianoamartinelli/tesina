@@ -78,7 +78,8 @@ NOMBRE_SALIDA = "resultados.yaml"
 # Lo que NO se copia de la implementación evaluada. `.git` lo exige el briefing §2
 # («preparada sin .git»): el historial revelaría autoría y momento de generación, y el
 # briefing §3.4 prohíbe intentar identificar el modelo generador.
-EXCLUIDOS_SUT = (".git", "node_modules", ".expo", "dist", "build")
+EXCLUIDOS_SUT = (".git", "node_modules", ".expo", "dist", "build",
+                 ".venv", "__pycache__", ".pytest_cache", "*.egg-info")  # los cuatro últimos: SUT en Python (piloto-02b), H4-05
 
 
 def preparar_directorio(sut: Path, celda: str, pasada: int) -> Path:
