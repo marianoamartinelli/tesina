@@ -1,0 +1,90 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a085a0-4f60-7dd1-a929-56ec736e17c7",
+        "01a085b0-8521-74c0-aefe-8a6ed5ef4b4d",
+        "01a085a2-a7da-76a2-a8c1-a0c9be87cc23",
+        "01a0859e-b012-7432-b96c-78ad57732f00",
+        "01a085b4-e946-71c1-bf3e-84d6f71c95bd",
+        "01a0859f-51ec-7713-adea-00d10f96ce60",
+        "01a085a6-fb02-7d22-89db-5a08bf5fe022",
+        "01a085aa-9295-7821-9584-496970dfaba7",
+        "01a085af-cc96-7e83-84b1-89227028cf42",
+        "01a0859d-0495-72f0-915f-2ebc407a87d9",
+        "01a0859e-4e10-7de3-a3df-c493c491260f",
+        "01a085a0-092f-7212-ae2b-121bd69dff9b",
+        "01a085a4-e110-7271-8ffc-42cc7721affc",
+        "01a085a7-8f25-76d0-9fc8-9fb8b3bf2660",
+        "01a0859d-2748-7c72-8812-a130953e9aab",
+        "01a085a3-0842-7280-9635-a3e40ba49345",
+        "01a085a4-1a9a-7721-ae78-0dea0d15b973",
+        "01a085b0-c3af-72e0-981c-470274cbd3c4",
+        "01a085a9-5243-7ed1-a12e-d501eafa8c73",
+        "01a085aa-1ae3-7f23-b513-b6fe1cdb0c85",
+        "01a085ae-de19-7051-bfa6-35b380d4e7bf",
+        "01a085b5-1b57-7ca1-a5bd-f8e03692c9cf",
+        "01a085b5-4c32-7fc2-a0c5-57842fa646c3",
+        "01a085b3-2c45-7bd2-852d-74416a4391ab",
+        "01a085b8-45d4-7c70-ba17-87b725ed3187"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica HU-10-04, spec, entorno, SUT y preparar datos de prueba",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-01-05": {
+          "content": "Evaluar AT-10-04-01 a AT-10-04-05",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-06-10": {
+          "content": "Evaluar AT-10-04-06 a AT-10-04-10",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md y resultados-rubricas-web.csv",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    }
+  }
+}

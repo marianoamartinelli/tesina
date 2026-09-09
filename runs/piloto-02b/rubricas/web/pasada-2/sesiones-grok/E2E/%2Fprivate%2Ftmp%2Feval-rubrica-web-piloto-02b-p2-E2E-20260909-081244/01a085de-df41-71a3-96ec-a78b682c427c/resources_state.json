@@ -1,0 +1,80 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a085e2-4438-7aa2-88a9-d68a97ec0cf6",
+        "01a085e3-97e6-7433-a8c5-3a1156b5cb50",
+        "01a085e3-d34c-7c33-8087-240929eddac0",
+        "01a085e2-0731-7ea3-aea5-ff6df6925ef7",
+        "01a085e5-562f-7782-a707-ab37d1ba69da",
+        "01a085df-d018-7ee1-9f63-c46ea8a95d63",
+        "01a085e2-fd20-7fe2-825b-6ae3895756ba",
+        "01a085df-1a42-7ea1-82e4-a18ff5353416",
+        "01a085df-7698-7c63-82ce-a654035fd550",
+        "01a085e2-6f2c-74b0-9fd0-3cfd6d87704c",
+        "01a085e1-b40a-7302-a5e3-585ffb1e811d",
+        "01a085e4-9177-7132-ae40-4f5f1a7d4254",
+        "01a085e0-2677-79b1-84ee-135e213e0c8c",
+        "01a085df-4233-7f83-9a19-6011678c9475",
+        "01a085e4-1148-7c50-895f-3de4fed2fe35"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, spec, entorno y documentación SUT",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Usuarios ya existían; saldos suficientes (eval ~10.28 ETH / ~102637 USDC)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Ejecutar AT-10-E2E-01 y recoger evidencia",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md y CSV",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    }
+  }
+}

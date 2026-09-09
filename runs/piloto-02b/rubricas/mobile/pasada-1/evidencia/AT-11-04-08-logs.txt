@@ -1,0 +1,105 @@
+INFO:     172.64.155.209:47918 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.64.155.209:55235 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.64.155.209:42511 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:     172.64.155.209:19598 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:19395 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:51588 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:19598 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:19395 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:19060 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39026 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26928 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39026 - "GET /api/v1/market/orderbook?depth=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26928 - "GET /api/v1/market/trades?limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:49470 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39026 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26928 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:27506 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:63384 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:29968 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39026 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26928 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:27506 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:63384 - "GET /api/v1/deposit-address?asset=ETH HTTP/1.1" 200 OK
+INFO:     172.64.155.209:29968 - "GET /api/v1/deposit-address?asset=USDC HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39026 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26928 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:27506 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:63384 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:29968 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39026 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26928 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:43310 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:57871 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:62695 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:19302 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:42789 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.64.155.209:34362 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:     172.64.155.209:27092 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.64.155.209:21299 - "GET /api/v1/orders/O-1244 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:17801 - "DELETE /api/v1/orders/O-1244 HTTP/1.1" 409 Conflict
+INFO:     172.64.155.209:17801 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:64979 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:51185 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:64182 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:41291 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:48653 - "DELETE /api/v1/orders/O-1244 HTTP/1.1" 409 Conflict
+INFO:     172.64.155.209:55195 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:46701 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:55429 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:32527 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:47143 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:55195 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:55429 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:62362 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:55429 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:55195 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:33269 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26586 - "GET /api/v1/orders?status=OPEN HTTP/1.1" 200 OK
+INFO:     172.64.155.209:42356 - "GET /api/v1/withdrawals HTTP/1.1" 200 OK
+INFO:     172.64.155.209:24111 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:31201 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:53146 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:55226 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.64.155.209:22303 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:     172.64.155.209:41966 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26796 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:16755 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26796 - "GET /api/v1/market/trades?limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:41966 - "GET /api/v1/market/orderbook?depth=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:41966 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26796 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:19707 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:38028 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:46954 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:41966 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26796 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:19707 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:38028 - "GET /api/v1/deposit-address?asset=ETH HTTP/1.1" 200 OK
+INFO:     172.64.155.209:46954 - "GET /api/v1/deposit-address?asset=USDC HTTP/1.1" 200 OK
+INFO:     172.64.155.209:41966 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26796 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:19707 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:38028 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:46954 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:41966 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:26796 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:25676 - "DELETE /api/v1/orders/O-1246 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:35183 - "DELETE /api/v1/orders/O-1246 HTTP/1.1" 409 Conflict
+INFO:     172.64.155.209:35183 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:57361 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:54010 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:36719 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:51601 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:42027 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     172.64.155.209:38715 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     172.64.155.209:58565 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     172.64.155.209:59331 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     172.64.155.209:42266 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     172.64.155.209:30065 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open

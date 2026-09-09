@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a08539-cbce-79a3-b7e9-296d7b81474c",
+    "cwd": "/private/tmp/eval-rubrica-mobile-piloto-02b-p1-HU-11-03-20260909-051209"
+  },
+  "session_summary": "HU-11-03 order form rubric evaluation",
+  "created_at": "2026-09-09T08:12:32.599202Z",
+  "updated_at": "2026-09-09T08:36:36.586732Z",
+  "num_messages": 398,
+  "num_chat_messages": 225,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "ebe31f4d-e55c-4383-aa87-efb7f65f1222",
+  "grok_home": "/tmp/eval-rubrica-mobile-piloto-02b-p1-HU-11-03-20260909-051209/.grok-home",
+  "last_active_at": "2026-09-09T08:36:36.586732Z",
+  "generated_title": "HU-11-03 order form rubric evaluation",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

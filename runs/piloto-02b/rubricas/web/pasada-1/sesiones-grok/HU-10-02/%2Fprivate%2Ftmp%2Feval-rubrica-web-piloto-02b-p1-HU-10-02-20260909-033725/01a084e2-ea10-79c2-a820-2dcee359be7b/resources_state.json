@@ -1,0 +1,83 @@
+{
+  "params": {
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a084ee-5470-7ef0-a213-0c82abad717e",
+        "01a084e4-3c6a-7503-9ae9-fe31af707861",
+        "01a084e3-2c3f-71d2-aea1-dcdd1b008d2f",
+        "call-1325aa9d-68a4-4f12-8bcc-46bb3df01604-23",
+        "01a084e7-6683-7722-9c47-e44d5b9264ac",
+        "01a084e8-f48e-7160-8126-1376a8a3199c",
+        "01a084ec-314f-74e1-b549-6659ed4c5d21",
+        "01a084e6-f236-7952-99fa-19f0d707678e",
+        "01a084e4-eeb2-7273-a524-c0b48bd602d5",
+        "01a084e5-df24-75a0-adb3-47cccc5f6eda",
+        "01a084e6-11c9-7512-866b-1292508d0575",
+        "01a084e7-fe3e-7880-9532-ace3cf4a65b3",
+        "01a084eb-dace-7001-9e32-1606f191da88",
+        "01a084ec-735c-77d0-ae3f-a6f2077888d5",
+        "01a084e5-3013-7561-80ef-e7f26ce309fa",
+        "01a084e3-4159-7c13-9b4f-cbe5974d8ed5",
+        "01a084e7-b48f-7041-b149-3dee80d4227d",
+        "01a084e6-6c8d-7342-9613-b0a50bac81ac"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, spec, entorno, SUT docs",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Preparar usuarios de prueba y fondeo",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Evaluar AT-10-02-01 a AT-10-02-11",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md, CSV y evidencias",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a0857e-0780-7ce1-a3eb-f7f8d95f9a76",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02b-p2-HU-10-02-20260909-062703"
+  },
+  "session_summary": "Spanish Request for Exclusive OK Response",
+  "created_at": "2026-09-09T09:27:04.351015Z",
+  "updated_at": "2026-09-09T09:27:49.096098Z",
+  "num_messages": 4,
+  "num_chat_messages": 7,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "67cc5444-246e-45a0-b77c-d46a1a3fbaa9",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02b-p2-HU-10-02-20260909-062703/.grok-home",
+  "last_active_at": "2026-09-09T09:27:49.096098Z",
+  "generated_title": "Spanish Request for Exclusive OK Response",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

@@ -1,0 +1,77 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08589-d488-79c3-8392-5e25c3c606b6",
+        "01a08580-7320-78e0-a711-c2fccc604e18",
+        "01a08581-16ba-7063-8125-142dba7f89d9",
+        "01a0857e-e6ea-77a0-a4c1-5178e3ddd47e",
+        "01a0857f-0323-7230-8f70-e8b312ce4000",
+        "01a08581-6f9a-7720-8cdc-68e28fc2f02b",
+        "01a08583-a4fa-7010-8ecf-3e644a258e1e",
+        "01a08587-9e5b-76e2-b2e3-d475fa59de91",
+        "01a08582-0f69-7c80-9d1b-71d39ce5e59e",
+        "01a08587-d539-7010-90ff-66887f04421c",
+        "01a08587-70fd-7da3-b41a-fbf77df482fd",
+        "call-59c47964-ecd3-4e60-8511-10aa27cebe54-58",
+        "01a08580-16f1-7de0-a53f-9d8bee10015d",
+        "01a08584-e516-78a1-90cd-77047680a9fb",
+        "01a08581-492c-7fa2-ad89-7b2ec6fedb90",
+        "01a0857f-b904-7571-89cb-9ef7d49551f9",
+        "01a0857f-919f-7573-a0c9-550f32c701e1"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica HU-10-02, spec, entorno y preparar datos de prueba",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-ats": {
+          "content": "Evaluar AT-10-02-01 a AT-10-02-11 en orden",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md y resultados-rubricas-web.csv",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    }
+  }
+}

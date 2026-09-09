@@ -1,0 +1,11 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-02-01,PASA,"Bids desc 1999.00/1998.00/1997.00, asks asc 2001.00…; best 1999.00/2001.00 spread 2.00 entero; qty a 4 dec. evidencia/AT-11-02-01-1.png xml.",false
+AT-11-02-02,PASA,"Contraparte agregó 0.5 ETH SELL @ 2001.00; nivel 0.2000→0.7000 en vivo, orden conservado, spread 2.00. evidencia/AT-11-02-02-1.png xml.",false
+AT-11-02-03,PASA,"Lista API 50; nuevo T-677 2100.00/0.0100 al tope; fondo T-628 y T-626/T-627 descartados; 2 y 4 dec. evidencia/AT-11-02-03-1.png y AT-11-02-03-2.png.",false
+AT-11-02-04,PASA,"Asks vacíos tras cancelar O-1166; Mejor ask y Spread '—'; Bids intactos; vista no se rompe. evidencia/AT-11-02-04-1.png xml.",false
+AT-11-02-05,PASA,"Nivel q_wei=5000000000000000000 mostrado 5.0000 exacto @ 2200.00. evidencia/AT-11-02-05-1.png xml.",false
+AT-11-02-06,PASA,"HOME + sleep 60; libro cambiado en bg (1996.00/2.0000, 2211.00/0.2500); al fg WS+GET orderbook?depth=50 y trades?limit=50; ● En vivo. evidencia/AT-11-02-06-1.png y AT-11-02-06-backend.log.",false
+AT-11-02-07,PASA,"docker stop: ◌ Reconectando; docker start: snapshot GET orderbook/trades y ● En vivo. evidencia/AT-11-02-07-1.png, AT-11-02-07-2.png, AT-11-02-07-backend.log.",false
+AT-11-02-08,NO_EVALUABLE,"(b) Sin proxy interceptor en el entorno; no se puede inyectar delta WS con sequence=s+2. La rúbrica prescribe NO_EVALUABLE (b) sin proxy.",false
+AT-11-02-09,PASA,"PTR swipe; log GET /api/v1/market/orderbook?depth=50 y /market/trades?limit=50 200; vista en vivo. evidencia/AT-11-02-09-1.png y AT-11-02-09-backend.log.",false
+AT-11-02-10,PASA,"Nivel price_min=2000500000 q_wei=100000000000000 → UI 2000.50 y 0.0001 (tick 2 / lot 4). evidencia/AT-11-02-10-1.png xml.",false

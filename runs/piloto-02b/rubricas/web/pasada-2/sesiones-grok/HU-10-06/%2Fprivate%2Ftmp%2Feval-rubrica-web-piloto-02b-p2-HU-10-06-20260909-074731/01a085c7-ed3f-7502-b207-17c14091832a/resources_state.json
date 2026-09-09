@@ -1,0 +1,113 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a085dd-1681-79d1-9e7c-9848fb4d643d",
+        "01a085c9-b926-7072-b619-45f1134cdec0",
+        "01a085cf-465a-77c1-98f4-4fc9d39dba7c",
+        "01a085d0-2a5e-7e12-bed2-dd944f0e3cad",
+        "01a085d6-4369-7080-9058-5a80b5b8ab94",
+        "01a085cb-2e9a-7233-bdeb-a1f48d8a4883",
+        "01a085db-85d3-7ed3-9968-466ac2e85443",
+        "01a085de-8c11-7650-8933-50c720cbf36b",
+        "01a085d1-9473-7f23-9394-d42ce498c792",
+        "01a085ca-c204-7692-889f-b598f0f34da0",
+        "01a085d0-e341-7f63-ae9c-dbfd025a9c17",
+        "01a085d3-bebe-7221-82ff-e037015dbc88",
+        "01a085d4-f412-71c3-93bd-14a8b625759d",
+        "01a085cc-23fb-78b1-804e-70ec2b34b6ec",
+        "01a085c8-ed24-7ee1-be69-9bc0c4124499",
+        "01a085cd-e382-7753-996c-d88b71c2af8d",
+        "01a085d0-5bb4-7990-9990-d02f69196535",
+        "01a085d1-f952-7412-87dc-fe3db61c2836",
+        "01a085d6-12ac-72a3-b81b-3eefba2b7b45",
+        "01a085dc-91ac-74d0-baf7-84f651544663",
+        "01a085c8-79c6-7413-b162-3fa533953408",
+        "call-e4b9a362-e31e-4695-bce5-bb0c2751e886-71",
+        "01a085da-6f42-7fd1-93c4-ae488c769110",
+        "01a085c8-4c38-71d2-a85b-5f24025a6da8",
+        "01a085cc-4ba2-7d91-b0f7-2f84e57fac79",
+        "01a085cc-8196-7053-9637-2eed080106a1",
+        "01a085dd-f3a8-7e90-8f02-03d476f5271f",
+        "01a085da-452c-74d0-9da4-92a463ebda98",
+        "01a085ca-6089-76b2-91ce-984037e3a688",
+        "01a085ca-a372-7982-a684-22aed5ec81d2",
+        "01a085d1-08bf-7c62-b7c7-6c439cefc6db",
+        "01a085d9-4266-7891-b39f-78597e1fadf3",
+        "01a085d9-a9bb-7c53-a544-6e312d3f6ba1",
+        "01a085c8-a70d-78e0-a04d-5828c887099b",
+        "01a085de-1a7a-72f3-931e-2bfe845a3cb4",
+        "01a085d2-6367-7b03-87a0-8d2ad3a45e7c",
+        "01a085d4-045a-7cb3-af25-35552bc06790",
+        "01a085dc-2030-7b10-805d-c909f652adf9",
+        "01a085d3-8818-7c43-9a6e-48649bcc69a9",
+        "01a085ce-cb2d-70f3-b719-d96943138bd3",
+        "01a085cf-9a6f-7b63-b230-1190ab71cd19",
+        "01a085d4-3d3f-7c01-bf36-69b21da9764b",
+        "01a085c8-2cbb-7463-bfe9-a707fb51fe37",
+        "01a085ca-80b0-7533-91a3-7481d375b811",
+        "01a085d9-8edb-7231-966e-fb0b8a1dcb4f",
+        "01a085d0-97f7-7011-8a83-67df7b10e6ec",
+        "call-4192bce2-2d73-4075-acb3-59d38fb120c5-97",
+        "01a085d5-61a7-7f21-b891-4a541de2873b",
+        "01a085d4-6a16-7c70-b195-e97bf4925522",
+        "01a085cf-0520-70b3-8156-eb2d94068837",
+        "01a085da-01a4-7523-bd46-1cafe2497547",
+        "01a085db-0d78-71b0-9af0-5ff5f022b02d",
+        "01a085cf-f9ea-70c2-8f86-1e62646ebe94"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica HU-10-06, spec, entorno, SUT y preparar datos de prueba",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-ats": {
+          "content": "Evaluar AT-10-06-01 a AT-10-06-16 en orden con evidencia",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md y resultados-rubricas-web.csv",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    }
+  }
+}

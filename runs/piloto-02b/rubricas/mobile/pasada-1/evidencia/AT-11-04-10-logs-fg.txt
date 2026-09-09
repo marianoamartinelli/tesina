@@ -1,0 +1,28 @@
+INFO:     172.64.155.209:38591 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:     172.64.155.209:46752 - "GET /api/v1/orders/O-1248 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:32946 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:47938 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39881 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:57203 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:44258 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:32946 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:47938 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:44258 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39881 - "GET /api/v1/deposit-address?asset=ETH HTTP/1.1" 200 OK
+INFO:     172.64.155.209:57203 - "GET /api/v1/deposit-address?asset=USDC HTTP/1.1" 200 OK
+INFO:     172.64.155.209:47938 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:44258 - "GET /api/v1/withdrawals HTTP/1.1" 200 OK
+INFO:     172.64.155.209:32946 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39881 - "GET /api/v1/orders?status=OPEN HTTP/1.1" 200 OK
+INFO:     172.64.155.209:57203 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:32946 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:47938 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:44258 - "GET /api/v1/orders?status=CANCELLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39881 - "GET /api/v1/orders?status=FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:57203 - "GET /api/v1/orders?status=REJECTED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:32946 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:47938 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:46685 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open
+INFO:     172.64.155.209:21787 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open

@@ -1,0 +1,13 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-05-01,PASA,"Login evaluador@eval.test; Cartera muestra ETH 10.5228401/0/10.5228401 y USDC 98888.615082/56/98944.615082 (suma exacta). evidencia/AT-11-05-01-1.png",false
+AT-11-05-02,PASA,"saldos@eval.test con BUY O-1255 bloqueando 500 USDC: UI Disponible 1500 Bloqueado 500 Total 2000. evidencia/AT-11-05-02-1.png",false
+AT-11-05-03,PASA,"Pantalla visible; POST O-1256 bloquea 100 USDC; UI 1500/500/2000 -> 1400/600/2000 total constante. evidencia/AT-11-05-03-1.png y AT-11-05-03-2.png",false
+AT-11-05-04,PASA,"Cancelar O-1256 en UI; bloqueado 600->500 disponible 1400->1500 total 2000. evidencia/AT-11-05-04-1.png AT-11-05-04-2.png AT-11-05-04-3.png",false
+AT-11-05-05,PASA,"Deposito 11 ETH tx 0x238f74... 12 confirmaciones ACREDITADO; UI ETH Disponible 1->12. evidencia/AT-11-05-05-1.png y AT-11-05-05-2.png",false
+AT-11-05-06,PASA,"ETH available 12000000000000000000 wei; UI muestra 12 exacto. evidencia/AT-11-05-06-1.png",false
+AT-11-05-07,PASA,"PTR; docker logs GET /api/v1/balances 200 y vista 12 ETH / 2000 USDC. evidencia/AT-11-05-07-1.png",false
+AT-11-05-08,PASA,"HOME sleep 60.008s; cancel O-1255 en background; foreground resync UI USDC 2000/0/2000 + GET balances y WS. evidencia/AT-11-05-08-1.png y AT-11-05-08-2.png",false
+AT-11-05-09,PASA,"Sesiones de saldos revocadas; PTR; redirige a login 'Tu sesion expiro, ingresa nuevamente.'. evidencia/AT-11-05-09-1.png y AT-11-05-09-2.png",false
+AT-11-05-10,PASA,"virgen@eval.test: ETH y USDC 0/0/0 sin negativos. evidencia/AT-11-05-10-1.png",false
+AT-11-05-11,PASA,"docker pause sut-p2b; PTR muestra 'Sin conexion con el backend. Reintenta.' conservando 0/0/0; unpause+PTR rehidrata. evidencia/AT-11-05-11-4.png y AT-11-05-11-5.png",false
+AT-11-05-12,PASA,"API sin lockedByOrders/lockedByWithdrawals; con bloqueado 500 muestra texto informativo de ordenes y retiros. evidencia/AT-11-05-12-1.png",false

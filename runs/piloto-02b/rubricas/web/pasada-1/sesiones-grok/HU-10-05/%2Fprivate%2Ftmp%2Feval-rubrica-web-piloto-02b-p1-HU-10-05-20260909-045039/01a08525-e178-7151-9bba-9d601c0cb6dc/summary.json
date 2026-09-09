@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a08525-e178-7151-9bba-9d601c0cb6dc",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02b-p1-HU-10-05-20260909-045039"
+  },
+  "session_summary": "HU-10-05 Balances rubric evaluation",
+  "created_at": "2026-09-09T07:50:47.427428Z",
+  "updated_at": "2026-09-09T08:07:04.008181Z",
+  "num_messages": 427,
+  "num_chat_messages": 256,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "61d414dd-1000-4ead-87de-407dbb8d1397",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02b-p1-HU-10-05-20260909-045039/.grok-home",
+  "last_active_at": "2026-09-09T08:07:04.008181Z",
+  "generated_title": "HU-10-05 Balances rubric evaluation",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

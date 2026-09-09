@@ -1,0 +1,143 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08598-a65a-7cc0-aef4-99b8beb7ed56",
+        "01a08591-ba51-7781-b1c2-cc3c0e8581d3",
+        "call-4c84a479-7665-440f-9b0a-cb1e6986a0a4-119",
+        "01a0858e-a893-7cd2-bdc3-3f0f6acbc328",
+        "01a08595-d32b-7692-8384-29444abeb9d5",
+        "01a0858d-251e-7e32-bf60-40aa564e68fa",
+        "01a085a3-f67d-7423-9997-84ec3fbe83ee",
+        "01a085a8-b7aa-7832-ab4f-c0e52f052424",
+        "01a0858f-372f-77c0-9f8d-cb20b389d858",
+        "01a08588-2a35-7d02-b9c0-86385766f528",
+        "01a0858d-ad7a-7952-9c1d-661cc5ba55b4",
+        "01a085a6-0353-7112-be83-926df29ab824",
+        "01a085a9-173c-73e2-8325-5d42e9291db5",
+        "01a0859b-23a4-7110-ba05-dcb4f756c44b",
+        "01a08593-2575-72a0-9b88-5d59b4e849dc",
+        "call-2965930f-5c0a-495e-a897-e48d02f98b9f-109",
+        "01a08599-9286-7ab0-91b5-8c70dc2d40e5",
+        "01a08587-c705-7d41-9016-6472f93b0b6d",
+        "01a085a6-0347-77b0-9974-c7d18390fdc8",
+        "call-cf469966-749a-4975-8752-4491cfe3cc42-105",
+        "call-1ff85f85-e0de-4c22-8f51-5f4bdffe2113-46",
+        "01a085a1-9d7a-7a01-8809-7c513ee5db81",
+        "01a085a7-03f4-7163-b415-d0d101a5bcd6",
+        "01a085a7-6af1-7f62-85f8-c1454460e059",
+        "01a08593-c868-7103-9b23-01daed990bda",
+        "01a085b1-e0e2-7032-9993-bb3002f52b85",
+        "01a085a4-9cfe-7a53-a56a-f9d1900c3782",
+        "01a08586-dd3b-7923-837b-f6ae3e796aac",
+        "01a08596-9403-7121-ac64-f2457c6851f9",
+        "01a085a2-9a25-7220-a9dc-04d6a5077f83",
+        "01a085ad-32de-74d0-8fda-db3a7668add6",
+        "01a085ae-769b-7991-8ee9-46662c9d8e5b",
+        "01a0858c-52cf-7e70-b4d8-8c8125129294",
+        "01a08594-6edb-7e33-9827-8792e257ac47",
+        "01a085a6-7255-7ee1-8b81-39d14c32dc36",
+        "01a085a4-71ab-7811-ac89-c8d1149fc110",
+        "call-00221cc0-524f-4be2-b462-d915ea0376dc-128",
+        "01a08599-cdff-7ef3-96d3-5012bffd19e1",
+        "01a0859a-9ba7-7682-89b9-7fbc89b8cb92",
+        "01a085b1-8a84-7053-866a-13c58ffb1b17",
+        "01a085ab-66ed-7711-be98-07dca04c3b0b",
+        "01a085b4-6415-75f1-91ab-8d18b27e8b3c",
+        "01a08592-d168-71b1-937f-577fa0af43e7",
+        "01a085b2-35a8-7ef0-8aa0-f9e22ba1569c",
+        "call-c58cf258-cba7-4d15-8bf9-b61c36007120-58",
+        "call-37762cb5-6e7e-41e1-9677-38bb092ef852-131",
+        "01a085a1-1cf2-7f01-81b4-a118179b04de",
+        "01a0859c-ba38-7f53-a231-92ce51f56ad3",
+        "01a085a2-11eb-7c61-aaf8-eafc55842713",
+        "01a0858f-93d3-79e3-97f6-dfaaad34e46d",
+        "01a08588-f249-7e12-96d2-726b313b9375",
+        "call-add7f707-5dce-4a05-b81e-f5a712c37c68-63",
+        "01a085a0-0ae7-76c0-92d8-a07115c1f4ef",
+        "01a085a3-2088-7471-bccd-5c3920bb97e8",
+        "01a085af-416a-7502-a2d6-a2e32c72489f",
+        "01a08598-fdc1-7ce0-8b6f-823ab7259317",
+        "01a0858a-4e70-79b2-b481-43ee17df28bd",
+        "01a0859a-4071-7773-ba4b-a20b4edc4307",
+        "01a0859f-5e9f-7fa3-885e-405202895e91",
+        "01a0859f-ab93-7a61-8e02-6512dd727581",
+        "call-32a0f61b-fb10-4a97-a458-9bcd14bea372-75",
+        "01a0858e-4755-78d1-85c1-4ae4e31891ce",
+        "01a08592-21e4-71c3-abd9-a495429cc2e1",
+        "01a0859e-8520-7b00-b769-37326fe68f18",
+        "01a085a9-e497-7a73-b3a1-e3eeaabe28b9",
+        "call-9ebe9001-4dab-4f45-9763-f9d0116d45ef-116",
+        "01a085a9-ac1b-7a42-a1ac-37a4921b4c33",
+        "call-02ec91af-9b94-42b6-99bd-192ebc0a56eb-90",
+        "01a085ab-ba29-7051-88b7-c119b9d4947a",
+        "call-9b974cd5-b0d7-4641-8360-f26121395eba-48",
+        "01a085b5-9611-73e2-8ebd-8a38d864ab6f",
+        "01a085a8-150f-7ab1-b310-f59806801ede",
+        "01a085ac-ffd3-7b42-bd99-e20fc02e5f81",
+        "01a08586-ab1b-7321-85d5-96fa7b5a786b",
+        "01a085b6-6590-7db0-a2ae-e465f25a823a",
+        "01a085b1-4741-71c3-9d32-aef37d7f3228",
+        "01a0859e-f268-79b2-b78c-ef3e44c365e7",
+        "call-52e3baa8-2e01-4d35-8be6-47763a31ee59-113",
+        "01a0858b-e87c-7bf1-a297-e47fa205594f",
+        "01a08596-fd09-7e83-bf94-76ff6171cbc3",
+        "01a0859d-6b4b-7df0-bda9-127a780d7ce7",
+        "01a085b0-b95c-7fe0-9239-ab679cab22ef",
+        "01a085a7-cb6a-76d1-a076-7889ea857eea"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, spec, entorno, variables y datos de prueba",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-ats": {
+          "content": "Evaluar AT-11-06-01 a AT-11-06-26 en orden",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md y CSV con evidencia",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

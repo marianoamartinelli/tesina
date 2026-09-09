@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a084ee-9a3e-7d62-ab9c-1faef6c3bbe3",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02b-p1-HU-10-03-20260909-035017"
+  },
+  "session_summary": "HU-10-03 formulario de orden rúbrica",
+  "created_at": "2026-09-09T06:50:24.714881Z",
+  "updated_at": "2026-09-09T07:26:15.510892Z",
+  "num_messages": 970,
+  "num_chat_messages": 601,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "e1f84da4-48ac-4455-a3ef-cb3ae813fee5",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02b-p1-HU-10-03-20260909-035017/.grok-home",
+  "last_active_at": "2026-09-09T07:26:15.510892Z",
+  "generated_title": "HU-10-03 formulario de orden rúbrica",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

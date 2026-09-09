@@ -1,0 +1,76 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08571-0229-7170-9245-56c730e49f75",
+        "01a08560-cb85-7cf2-a195-d8a9090b24b0",
+        "01a08563-af2b-7422-863d-7c956418bb07",
+        "01a0856b-b306-7661-99c6-ebd430c48a41",
+        "01a0856e-fb5a-7093-b530-d1263c9fba72",
+        "01a08564-7d1e-7b53-946b-8ff1bbfb83e7",
+        "01a08562-d875-7f41-859a-f161797abe6e",
+        "01a08561-1581-7c72-998f-6a7262ac38db",
+        "01a08561-98ea-7992-8256-ec784596a8f7",
+        "01a08563-5220-79b0-a16d-bc29f9d0f05a",
+        "01a0856d-a04f-7482-a4a5-bdbae2555cf8"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica, spec, entorno y docs SUT",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Preparar datos de prueba (usuarios + fondeo)",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Ejecutar AT-10-E2E-01 con evidencia",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md y CSV",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  }
+}

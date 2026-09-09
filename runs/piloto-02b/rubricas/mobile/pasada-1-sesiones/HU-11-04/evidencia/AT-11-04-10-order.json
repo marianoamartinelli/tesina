@@ -1,0 +1,18 @@
+{
+  "orderId": "O-1248",
+  "clientOrderId": "707a3033-9591-4507-9cc5-0c3ffd05824e",
+  "symbol": "ETH-USDC",
+  "side": "SELL",
+  "type": "LIMIT",
+  "priceMin": "7700000000",
+  "filledWei": "0",
+  "remainingWei": "25000000000000000",
+  "executedQuoteMin": "0",
+  "avgPriceMin": null,
+  "feeWei": "0",
+  "feeUsdcMin": "0",
+  "status": "OPEN",
+  "createdAt": "2026-09-09T08:55:27.058Z",
+  "updatedAt": "2026-09-09T08:55:27.058Z",
+  "quantityWei": "25000000000000000"
+}

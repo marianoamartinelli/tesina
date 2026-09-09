@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a085de-df41-71a3-96ec-a78b682c427c",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02b-p2-E2E-20260909-081244"
+  },
+  "session_summary": "Rubrica-web pasada 2 AT-10-E2E-01 integración",
+  "created_at": "2026-09-09T11:12:51.025130Z",
+  "updated_at": "2026-09-09T11:20:13.503662Z",
+  "num_messages": 362,
+  "num_chat_messages": 196,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "ff7c1cbe-a32c-46bc-8123-e869a5369eff",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02b-p2-E2E-20260909-081244/.grok-home",
+  "last_active_at": "2026-09-09T11:20:13.503662Z",
+  "generated_title": "Rubrica-web pasada 2 AT-10-E2E-01 integración",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

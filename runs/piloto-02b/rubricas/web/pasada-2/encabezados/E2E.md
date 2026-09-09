@@ -1,0 +1,5 @@
+celda: celda-en-evaluacion
+pasada: 2
+fecha: 2026-09-09
+
+**Datos de prueba (regla 3.1):** POST `/api/v1/auth/register` para `eval-web@test.local`, `contraparte@test.local` y `vacio-web@test.local` con password `Eval-2026!` respondió 409 `EMAIL_ALREADY_EXISTS` (cuentas de una sesión anterior). Login 200 con esa password. Saldos ya cubrían la precondición 3: eval-web ETH available `10284419820000000000` (~10.28 ETH) / USDC `102637610500` (~102637.61); contraparte ETH `19226755800000000000` / USDC `202234573139`; vacio-web ETH/USDC `0`. No se fondeó adicional a las cuentas. Direcciones de depósito eval `0xe7633319199068913CE1A5704D2B17D48531217f`, contraparte `0x86E67338413995daef0a94119C39a39bA9c52E32`. Para el eslabón de retiro se minteó USDC extra a la hot wallet del SUT `0x1ae72fa7988cf6b58084c34db990132605f3ec60` (ya tenía ~199.89 ETH) vía `eth_sendTransaction` mint en el RPC del SUT `http://127.0.0.1:8546` (el backend usa `RPC_URL=http://host.docker.internal:8546`; USDC `0x5FbDB2315678afecb367f032d93F642f64180aa3`) y se minaron confirmaciones con `anvil_mine`.

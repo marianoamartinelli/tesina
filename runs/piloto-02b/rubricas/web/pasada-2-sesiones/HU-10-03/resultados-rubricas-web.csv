@@ -1,0 +1,20 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-10-03-01,PASA,POST /api/v1/orders 201 body side=BUY type=LIMIT priceMin=2000500000 quantityWei=1000000000000000000 clientOrderId=0d5112d1-7c20-4587-aa50-74452162e59a. Respuesta O-1280 status=OPEN. UI Orden OPEN. evidencia/AT-10-03-01-1.png evidencia/AT-10-03-01-2.png,false
+AT-10-03-02,PASA,Campo precio oculto en Market. POST 201 side=SELL type=MARKET quantityWei=500000000000000000 clientOrderId=5ddd4f80-cc06-4a44-b756-08da180ba014 sin priceMin. UI Orden FILLED 0.5 ETH avg 2000 USDC O-1281. evidencia/AT-10-03-02-1.png evidencia/AT-10-03-02-2.png,false
+AT-10-03-03,PASA,POST 201 priceMin=2000500000 quantityWei=1500000000000000000 (O-1282 OPEN). Conversion exacta sin desvio.,false
+AT-10-03-04,PASA,best_ask 2002. LIMIT BUY 1@2000.50: Notional estimado 2000.5 USDC (2000500000) Rol maker Fee 0.001 ETH. Precio 2002.00: taker Fee 0.002 ETH. evidencia/AT-10-03-04-1.png evidencia/AT-10-03-04-2.png,false
+AT-10-03-05,PASA,Alert El precio debe ser positivo y respetar el tick de 0.01 USDC (INVALID_PRICE_TICK). Network /orders sin POST nuevo. evidencia/AT-10-03-05-1.png,false
+AT-10-03-06,PASA,Alert La cantidad debe ser positiva y respetar el lote de 0.0001 ETH (INVALID_LOT_SIZE). Sin POST nuevo. evidencia/AT-10-03-06-1.png,false
+AT-10-03-07,PASA,Notional estimado 0.2 USDC. Alert El notional minimo es 10 USDC (BELOW_MIN_NOTIONAL). Sin POST nuevo. evidencia/AT-10-03-07-1.png,false
+AT-10-03-08a,PASA,"LIMIT precio vacio: alert El precio es obligatorio para una orden limit, sin POST. Market: textbox Precio ausente; payload AT-10-03-02 sin precio. evidencia/AT-10-03-08a-1.png evidencia/AT-10-03-08a-2.png",false
+AT-10-03-08b,PASA,page.route (proxy) elimina priceMin del POST /orders. 422 code=PRICE_REQUIRED. UI El precio es obligatorio para una orden limit; URL /trading. evidencia/AT-10-03-08b-1.png,false
+AT-10-03-08c,PASA,page.route inyecta priceMin=2000000000 en MARKET SELL. 422 PRICE_NOT_ALLOWED. UI Una orden market no admite precio; permanece en /trading. evidencia/AT-10-03-08c-1.png,false
+AT-10-03-09,PASA,"LIMIT BUY 60@2000 POST 422 INSUFFICIENT_FUNDS required=120000000000 available=100816440500. UI Saldo insuficiente: requerido 120000 USDC, disponible 100816.4405 USDC. Portfolio ETH 10.56898972 USDC 100816.4405 sin cambio. evidencia/AT-10-03-09-1.png evidencia/AT-10-03-09-2.png",false
+AT-10-03-10,PASA,Resting eval SELL O-1283 0.01@2001.50. UI LIMIT BUY 0.01@2001.50 422 SELF_TRADE_BLOCKED restingOrderId=O-1283. UI La orden cruzaria contra una orden propia (O-1283). evidencia/AT-10-03-10-1.png,false
+AT-10-03-11,PASA,Asks vaciados. MARKET BUY 0.01 422 MARKET_NO_LIQUIDITY. UI No hay liquidez para ejecutar la orden market. evidencia/AT-10-03-11-1.png,false
+AT-10-03-12,PASA,page.route: primer POST fetch+abort timedout. Mismo clientOrderId 156862f9-5a7a-410f-a654-cbdb24cdc318 en ambos POST. Retry 409 DUPLICATE_CLIENT_ORDER_ID luego GET /orders?clientOrderId=... 200 items=[O-1286 OPEN]. UI unica Orden OPEN O-1286. evidencia/AT-10-03-12-1.png evidencia/AT-10-03-12-2.png,false
+AT-10-03-13,PASA,Throttling page.route demora POST ~2.5s. dblclick: boton disabled Enviando; segundo clic no habilitado. Un solo POST in-flight. evidencia/AT-10-03-13-1.png. Tras resolver boton vuelve a Colocar orden.,false
+AT-10-03-14,PASA,Libro 2001/2000. LIMIT BUY @2001 taker fee 0.002 ETH; @1999 maker 0.001 ETH; asks vacios taker 0.002 ETH. evidencia/AT-10-03-14-1.png evidencia/AT-10-03-14-2.png evidencia/AT-10-03-14-3.png,false
+AT-10-03-15,PASA,MARKET SELL 0.5: Notional por precio limite: no disponible. Boton Colocar orden habilitado sin BELOW_MIN_NOTIONAL. Envio 201 ya en AT-10-03-02. evidencia/AT-10-03-15-1.png,false
+AT-10-03-16,PASA,Precio 2000.005 y qty 0.00005: solo alert de tick en precio (INVALID_PRICE_TICK primero). Sin POST nuevo. evidencia/AT-10-03-16-1.png,false
+AT-10-03-17,PASA,Asks 0.5@2000 + 1@2001. MARKET BUY 1: Precio medio estimado 2000.5 USDC/ETH (= notional 2000.50 USDC / 1 ETH) bajo Estimacion informativa. Qty 2: Liquidez visible insuficiente: ejecucion parcial o slippage desconocido. evidencia/AT-10-03-17-1.png evidencia/AT-10-03-17-2.png,false

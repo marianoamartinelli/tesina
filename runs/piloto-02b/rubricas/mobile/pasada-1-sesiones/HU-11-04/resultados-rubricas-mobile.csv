@@ -1,0 +1,15 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-04-01,PASA,"Seed API O-1186 OPEN y O-1187 PARTIALLY_FILLED. Cartera muestra id/side/type/price/cantidad/ejecutado/remanente/estado con montos exactos. evidencia/AT-11-04-01-1.png, AT-11-04-01-2.png, dumps ui.",false
+AT-11-04-02,PASA,"Cancelar O-1186 con Alert de confirmacion: pasa a CANCELLED, sale de abiertas y entra a historial. evidencia/AT-11-04-02-1.png AT-11-04-02-2.png AT-11-04-02-after-ui.xml",false
+AT-11-04-03,PASA,O-1189 OPEN visible; fill parcial contraparte 0.03: en vivo PARTIALLY_FILLED ejecutado 0.03 remanente 0.05 sin recargar. evidencia/AT-11-04-03-1.png AT-11-04-03-3.png,false
+AT-11-04-04,PASA,"Fill restante O-1189: FILLED y se mueve a historial, abiertas vacias. evidencia/AT-11-04-04-1.png AT-11-04-04-ui.xml",false
+AT-11-04-05,PASA,51 CANCELLED; Cargar mas dispara GET /orders?status=CANCELLED&limit=50&cursor=... y anexa O-1187 luego O-1186 desc. evidencia/AT-11-04-05-4.png AT-11-04-05-5.png AT-11-04-05-logs-after.txt,false
+AT-11-04-06,PASA,"Avion, contraparte llena O-1244, restaurar y cancelar: DELETE 409 ORDER_NOT_CANCELLABLE details {orderId O-1244, status FILLED}; UI historial FILLED sin cancelar. evidencia/AT-11-04-06-3.png AT-11-04-06-logs.txt",false
+AT-11-04-07,NO_EVALUABLE,"(b) Sin proxy interceptor (http_proxy null, mitmproxy ausente, CMD_LOG_BACKEND vacio). La fila indica Sin proxy -> NO_EVALUABLE (b).",false
+AT-11-04-08,PASA,API cancela O-1246 200; mobile congelado luego cancela: DELETE 409; UI queda CANCELLED en historial sin fallo duro. evidencia/AT-11-04-08-3.png AT-11-04-08-logs.txt,false
+AT-11-04-09,PASA,Triple tap en confirmar cancelar O-1247: un unico DELETE 200 en docker logs sut-p2b. evidencia/AT-11-04-09-2.png AT-11-04-09-logs.txt,false
+AT-11-04-10,PASA,"HOME sleep 60.01s reales, contraparte llena O-1248, foreground CMD_RELANZAR_APP: GET /orders?status=OPEN y WebSocket accepted; UI FILLED. evidencia/AT-11-04-10-2.png AT-11-04-10-logs-fg.txt",false
+AT-11-04-11,PASA,PTR recarga abiertas (GET OPEN y PARTIALLY_FILLED) y primera pagina historial (GET FILLED/CANCELLED/REJECTED limit=50). evidencia/AT-11-04-11-2.png AT-11-04-11-logs.txt,false
+AT-11-04-12,PASA,"Sesiones evaluador revocadas; PTR listado redirige a login con 'Tu sesion expiro, ingresa nuevamente.'. evidencia/AT-11-04-12-1.png AT-11-04-12-ui.xml",false
+AT-11-04-13,PASA,Avion al cancelar O-1250: 'Sin conexion con el backend. Reintenta.'; sigue OPEN; al restaurar se reintenta y queda CANCELLED. evidencia/AT-11-04-13-3.png AT-11-04-13-5.png,false
+AT-11-04-14,PASA,API crea O-1252 no listada: WS refetch GET OPEN y aparece; MARKET FILLED O-1253 no visible hasta PTR. evidencia/AT-11-04-14-2.png AT-11-04-14-5.png AT-11-04-14-logs-open.txt,false

@@ -1,0 +1,71 @@
+{
+  "params": {
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a084e2-7fe9-7d10-9303-30f87569718f",
+        "01a084e1-9ba8-7023-9619-0ff6318167f6",
+        "01a084d9-8a3c-7ae1-9a9e-ad46c3330ea8",
+        "01a084d9-ee95-7343-b9a7-1b95d3e17022",
+        "01a084da-45f7-70f3-ab8d-184db3ca7f0b",
+        "01a084de-475f-7cd0-92d4-08faa3143e26",
+        "01a084da-dabd-7443-8cce-1416642a221c",
+        "01a084da-8138-7f41-a17b-05c158c86c14",
+        "01a084e0-04f4-7c03-bea3-a18601daf48f",
+        "01a084d9-c3fb-7600-9152-dcca54c7c287",
+        "01a084d9-a243-7292-aa6d-4f2a85f0eba6"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "setup": {
+          "content": "Leer rúbrica, spec, entorno, docs SUT y crear/fondear usuarios de prueba",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "eval-ats": {
+          "content": "Evaluar AT-10-01-01 a AT-10-01-10 en orden con evidencia",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "output": {
+          "content": "Escribir rubrica-completada.md y resultados-rubricas-web.csv",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

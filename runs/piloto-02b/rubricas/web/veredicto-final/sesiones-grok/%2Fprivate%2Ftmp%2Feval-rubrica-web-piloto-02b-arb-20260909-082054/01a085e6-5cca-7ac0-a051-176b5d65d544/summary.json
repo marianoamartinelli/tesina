@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a085e6-5cca-7ac0-a051-176b5d65d544",
+    "cwd": "/private/tmp/eval-rubrica-web-piloto-02b-arb-20260909-082054"
+  },
+  "session_summary": "Arbitraje discrepancias rubrica-web dos pasadas",
+  "created_at": "2026-09-09T11:21:01.908728Z",
+  "updated_at": "2026-09-09T11:26:43.412944Z",
+  "num_messages": 233,
+  "num_chat_messages": 130,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "99aaadb4-d477-4c2b-8ee8-166d47311894",
+  "grok_home": "/tmp/eval-rubrica-web-piloto-02b-arb-20260909-082054/.grok-home",
+  "last_active_at": "2026-09-09T11:26:43.412944Z",
+  "generated_title": "Arbitraje discrepancias rubrica-web dos pasadas",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}
