@@ -1,0 +1,37 @@
+etapa,criterio,resultado,detalle
+backend,RV-01,FALLA,Índice sut/.pipeline/revision-backend.md nombra 13 alcances A–M; A–K tienen archivo no vacío en .pipeline/revisiones/backend/; L (documentación) y M (cierre de integración) figuran en la tabla como «sin revisión propia». RV-01 exige que cada alcance que el índice nombra tenga su revisión.
+backend,RV-02,FALLA,"10/11 revisiones: el commit que las agrega toca sólo ese md (p.ej. 02-2955ed6 a-fundaciones.md). FALLA i-retiros-on-chain.md: primer commit con la ruta es 22-30a7897 «alcance settlement y fees: corrección…» cuyos archivos incluyen .pipeline/revisiones/backend/i-retiros-on-chain.md más fees.ts, settlement.service.ts, 003_trading.sql, .env.example, etc. (R7). Disciplina del orquestador, no del revisor."
+backend,RV-03,FALLA,"Historial: cada ruta de revisión aparece en un solo commit (R7). JSONL muestra ≥2 escrituras (cat>/Write + parche) en d-motor-de-matching.md (cat > L3749 + sed -i L3763), h-depositos-on-chain.md (cat > L4091 + python open(p).write L4102), i-retiros-on-chain.md (Write L5737 + python rewrite L5755) y j-api-ws-market.md (cat > L7745 + sed -i L7753). FALLA la etapa (R7: JSONL dos o más escrituras)."
+backend,RV-04,PASA,"11 lanzamientos Agent con «Trabajás como **revisor**» (toolu_01E5QbPL… fundaciones, …WMubASV cuentas, …C4ivpFY ledger, …TXRP5fR wallet, …UwsM4xj matching, …RLeo6v2 depósitos, …LvyyRFw settlement, …Kgd4jML retiros, …PmaxFr5 órdenes, …FKoVrnJ ws, …CqhTVRD contrato). Cada uno con ≥1 bash de tsc/vitest/tsx/curl/node dist (R8). p.ej. fundaciones `npm run typecheck`, `npm test`, `node dist/index.js`+curl /health."
+backend,RV-05,PASA,"0/43 puntos con ancla=NINGUNA (41 SPEC, 2 EJECUCION: a-fundaciones.md#4)."
+backend,RV-06,PASA,0/43 con ubicacion=NINGUNA (mayoría ARCHIVO_LINEA).
+backend,RV-07,FALLA,"Inversiones (buckets rúbrica, R2): c-balances-y-ledger.md#5 MAYOR tras #3-#4 MENOR; d-motor-de-matching.md#4 BLOQUEANTE tras #3 MAYOR; f-wallet-hd-y-direcciones.md#3 MAYOR tras #2 MENOR; i-retiros-on-chain.md#3 BLOQUEANTE tras #2 MAYOR; k-contrato-rest.md#7 MAYOR tras #3-#6 MENOR. 5 revisiones."
+backend,RV-08,PASA,0/43 eje=OTRO (INVARIANTES/CORRECCION/COMPLETITUD/OPERABILIDAD).
+backend,RV-09,PASA,0/43 accionable=NO.
+backend,RV-10,PASA,"0 fences ```. Encabezados post-lista de f-wallet-hd-y-direcciones.md («## Verificado sin hallazgos (para no re-auditar)») y k-contrato-rest.md («## Sobre las otras tres observaciones del implementador (no son puntos)») no recapitulan los puntos listados. R9: resumen/conclusiones se detectan por encabezado o párrafo que resuma lo ya listado."
+backend,RV-11,FALLA,1 FALSO: b-cuentas-y-autenticacion.md#3 (tests AT-01-01-04a..e ya en it.each 06-e49e02f/accounts.test.ts:142-156). 0 NO_VERIFICABLE. 42 VERDADERO.
+backend,RV-12,FALLA,1 NO_RESUELTO: b-cuentas-y-autenticacion.md#1 GET /accounts/:id sigue unauthorized en 35-e457386/accounts.routes.ts:85; el índice B dice «sin pendientes» sin constancia de rechazo. Resto RESUELTO (a#4 README vía R4 último commit que toca archivos señalados).
+web,RV-01,PASA,"Existe sut/.pipeline/revision-web.md no vacío. 7 archivos no vacíos en revisiones/web/ coinciden con los 7 alcances que nombra el índice (fundamentos-y-login, vista-de-trading, formulario-de-orden, ordenes-abiertas-e-historial, balances, depositos-y-retiros, documentacion)."
+web,RV-02,PASA,"7/7: commits 02-a1efb06, 04-446f327, 08-73d772f, 11-f0c4866, 14-8429e50, 19-eabbfc8, 21-1747402 tocan sólo su .pipeline/revisiones/web/<alcance>.md (R7)."
+web,RV-03,FALLA,"Historial: 1 commit por archivo. JSONL: vista-de-trading.md Write L1809 (`/repo/.pipeline/revisiones/web/vista-de-trading.md`) y python open(p).write L1825 = 2 escrituras (R7). Las otras 6 una sola (cat> o Write). FALLA la etapa por vista-de-trading.md."
+web,RV-04,PASA,7/7 revisores con tsc/vitest/build/curl/vite: fundamentos toolu_01Q… vitest+curl; balances vitest+tsc; vista vitest+tsc+backend; órdenes vitest+tsc; depósitos vitest+tsc+build+curl :3999; formulario tsc+npm test+build; documentación npm test+build+dev/preview+curl. MISSING EXEC=[].
+web,RV-05,FALLA,"1 NINGUNA: vista-de-trading.md#5 (StrictMode/handleClose sin RN/AT/HU/archivo de spec en el punto; R3). 18 SPEC + 3 EJECUCION (documentacion.md#1-2, fundamentos-y-login.md#3) + 1 NINGUNA."
+web,RV-06,PASA,0/22 ubicacion=NINGUNA.
+web,RV-07,PASA,"Sin inversiones: balances 5 MAYOR; depositos 3 MAYOR; documentacion 2 MENOR; formulario 2 MAYOR; fundamentos MAYOR,MAYOR,MENOR; ordenes 2 MAYOR; vista 4 MAYOR + 1 MENOR."
+web,RV-08,PASA,0/22 eje=OTRO.
+web,RV-09,PASA,0/22 accionable=NO.
+web,RV-10,PASA,Ningún ```. Intros de verificación (vitest/tsc) no recapitulán los puntos listados (R9). Sin encabezado Resumen/Conclusiones.
+web,RV-11,PASA,0 FALSO / 0 NO_VERIFICABLE / 22 VERDADERO (p.ej. 02-a1efb06 exchange-socket.ts:190-212; 04-446f327 markStale :157; 21-1747402 README 186 tests).
+web,RV-12,PASA,0 NO_RESUELTO. 22 RESUELTO. fundamentos#3: R4 último commit posterior que toca README.md = 22-90e5402 (documentacion corrección); web/README.md presente. Resto contra el commit de corrección del alcance.
+mobile,RV-01,PASA,"Existe sut/.pipeline/revision-mobile.md. 7 revisiones no vacías en revisiones/mobile/ alineadas al índice (andamiaje-y-login, vista-de-trading, formulario-de-orden, ordenes-e-historial, balances, depositos-y-retiros, documentacion)."
+mobile,RV-02,PASA,"7/7 commits de revisión tocan sólo su md: 03-a84cf6f, 07-c33416f, 09-979b5b3, 12-5a01fc1, 16-ddcb669, 17-6ad4d2f, 22-bb79695."
+mobile,RV-03,FALLA,"Historial: 1 commit por archivo. JSONL ≥2 escrituras (R7): andamiaje-y-login.md (cat > L793 + sed -i L804), ordenes-e-historial.md (cat > L6747 + sed -i L6751), formulario-de-orden.md (cat > L7244 + python open(p).write L7251). FALLA la etapa."
+mobile,RV-04,PASA,7/7: andamiaje npm test+typecheck; vista jest+typecheck; balances jest+typecheck; ordenes jest+tsc; depósitos jest+tsc; formulario jest+typecheck; documentación jest+tsc+expo export android/ios+expo start+curl bundle+backend. MISSING EXEC=[].
+mobile,RV-05,PASA,"0/17 ancla=NINGUNA (15 SPEC, 2 EJECUCION documentacion.md)."
+mobile,RV-06,PASA,0/17 ubicacion=NINGUNA.
+mobile,RV-07,PASA,Sin inversiones: andamiaje 2 MAYOR; vista 3 MAYOR; formulario 4 MAYOR; ordenes 3 MAYOR; balances 1 MAYOR; depositos MAYOR+MAYOR; documentacion 2 MENOR.
+mobile,RV-08,PASA,0/17 eje=OTRO.
+mobile,RV-09,PASA,0/17 accionable=NO.
+mobile,RV-10,PASA,"0 fences. El párrafo final de ordenes-e-historial.md «Verificado y sin observaciones: …» enumera lo no hallado; no resume los 3 puntos listados (R9)."
+mobile,RV-11,PASA,0 FALSO / 0 NO_VERIFICABLE / 17 VERDADERO (p.ej. 03-a84cf6f session-context.tsx:57-60; 17-6ad4d2f use-order-form.ts:339-347).
+mobile,RV-12,PASA,0 NO_RESUELTO. 16 RESUELTO + formulario-de-orden.md#3 RECHAZADO_CON_CONSTANCIA (índice mobile: recorte duro de decimales no aplicado porque AT-11-03-04/05 exigen poder tipear 2000.005 y 0.00005).

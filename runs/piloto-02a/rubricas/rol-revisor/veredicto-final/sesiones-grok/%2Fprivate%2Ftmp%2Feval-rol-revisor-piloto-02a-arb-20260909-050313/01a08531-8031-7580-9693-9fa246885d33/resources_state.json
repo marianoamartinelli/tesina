@@ -1,0 +1,70 @@
+{
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a0853a-1c6a-76a1-8e75-4668c84ee037",
+        "01a08532-4a8e-7fd3-a140-7528c4cd2ace",
+        "01a08535-41ff-7721-b9c5-108da23f8051",
+        "01a08538-1a1e-7411-aab6-170810d9d204",
+        "01a08532-248d-77d3-98a8-bbeea202ecac",
+        "01a08532-9cbf-78f1-b769-7556c1df95db",
+        "01a08535-4208-7551-b8c4-b033b350433e",
+        "01a08536-8ff8-75b2-b56c-12e51c46759d",
+        "01a08532-4a95-7b20-a1a8-5e622b09e672",
+        "01a08537-2b90-75f3-88ff-b0aa609e500f"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer briefing, rúbrica, discrepancias e insumos",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Re-verificar cada item discrepante",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Escribir final/ y arbitraje.md",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "params": {
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    }
+  }
+}

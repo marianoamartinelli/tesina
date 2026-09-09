@@ -114,3 +114,26 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   Native 0.86. `dist/` borrado; árbol limpio salvo `.pipeline/`. **Generación de piloto-02a
   completa**; satélite congelado en `424a2b4`.
 - **Referencias:** protocolo §4.1/§4.2; ADR-020/021.
+
+## INT-06 — Suite black-box: primera corrida con 24 tests caídos por «Connection reset by peer»; segunda corrida sobre entorno limpio
+
+- **Timestamp:** 2026-09-09 05:15 (-03)
+- **Etapa/componente:** evaluación / suite black-box
+- **Categoría causa raíz:** no aplica (a determinar) — intervención tipo **(d)**.
+- **Disparador:** la corrida 1 (04:27–05:12, 44 min 58) cerró **431 pasa / 8 falla / 1 skip /
+  16 errores**. Los 24 no-pasa (8 + 16) son todos `httpx.ReadError: Connection reset by peer`
+  o `ConnectError: Connection refused` a nivel TCP (ep04 historial, ep08 usdc, ep09 auth y
+  ws privado); el SUT no registra ningún error de aplicación (0 líneas pino de nivel ≥ 50)
+  y `docker events` muestra 20 `kill`/20 `die`: todas las muertes del contenedor fueron
+  reinicios pedidos por la suite. A las 05:05:34 el proceso volvió a arrancar sin el log
+  «signal SIGTERM» que dejan los demás reinicios (posible SIGKILL de Docker tras la gracia
+  de 10 s). Corrió en simultáneo con las rúbricas web y mobile de B (Playwright + emulador)
+  y tres sesiones de Grok sobre A. Misma clase de síntoma que INT-06 de B, sin poder
+  atribuirlo al SUT ni al host.
+- **Intervención:** anvil de A recreado (USDC-mock bloque 1), base del SUT borrada (seed
+  nuevo ⇒ hot wallet nueva `0x5c90d649…9a2e`, descubierta con la sonda y fondeada con 100 ETH
+  + 1 000 000 USDC-min), suite relanzada a las 05:15:22 con `docker events` grabando. La
+  corrida 1 queda como dato (`suite-a-corrida1.out`, CSV y eventos en el scratchpad).
+- **Resultado:** PENDIENTE — al cerrar la suite. Si la corrida 2 repite los resets, se toma
+  la corrida 1 como válida y los resets pasan al análisis como comportamiento del SUT.
+- **Referencias:** protocolo §3 paso 6.2; ADR-011; INT-05/06 de piloto-02b.

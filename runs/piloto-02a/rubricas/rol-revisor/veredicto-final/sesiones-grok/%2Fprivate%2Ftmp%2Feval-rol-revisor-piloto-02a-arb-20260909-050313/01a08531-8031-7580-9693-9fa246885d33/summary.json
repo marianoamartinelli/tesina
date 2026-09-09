@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a08531-8031-7580-9693-9fa246885d33",
+    "cwd": "/private/tmp/eval-rol-revisor-piloto-02a-arb-20260909-050313"
+  },
+  "session_summary": "Arbitraje discrepancias rol-revisor celda",
+  "created_at": "2026-09-09T08:03:28.959496Z",
+  "updated_at": "2026-09-09T08:13:16.024287Z",
+  "num_messages": 291,
+  "num_chat_messages": 130,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "2f12f30a-cd33-4064-add7-f37d167eb073",
+  "grok_home": "/tmp/eval-rol-revisor-piloto-02a-arb-20260909-050313/.grok-home",
+  "last_active_at": "2026-09-09T08:13:16.024287Z",
+  "generated_title": "Arbitraje discrepancias rol-revisor celda",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}
