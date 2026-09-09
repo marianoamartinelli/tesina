@@ -124,8 +124,16 @@ ESTADO_CLI = {
 # encuentre `auth.json` sin que le pasemos un HOME distinto: ADR-009 Decisión 5
 # preserva las credenciales a propósito, y `--ignore-user-config` ya se encarga de
 # ignorar la config que viva ahí.
+#
+# `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`: en modo `-p`, el CLI de A espera a lo sumo 600 s
+# a los subagentes que sigan corriendo cuando el agente principal termina su turno, y
+# después los mata y sale con 0 («Background tasks still running after 600s; terminating»,
+# stderr de 2.1.241). Medido en piloto-02a (2026-09-08 22:32): tres subagentes cortados a
+# mitad de alcance, etapa cerrada sin índice de revisión ni README. Con 0 espera sin
+# tope, que es lo que ADR-027 D1 presupone (el orquestador verifica y commitea lo que
+# devuelve cada subagente). B no tiene equivalente: `codex exec` espera a sus threads.
 ENTORNO = {
-    "a": {},
+    "a": {"CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"},
     "b": {"CODEX_HOME": "/home/agente/.codex"},
 }
 
