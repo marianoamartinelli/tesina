@@ -145,3 +145,27 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
   con el driver del propio SUT. La copia corrupta quedó en el scratchpad de la sesión.
 - **Estado:** corregido para A en la corrida 3; el contrato de arranque de H8 debe fijar
   «persistencia del SUT en volumen Docker, no en bind mount».
+
+## H4-08 — Dos fuentes de «no medido» que la corrida oficial tiene que cerrar: skips por libro residual en B y filas NO_EVALUABLE por límites del entorno
+
+- **Celdas:** las dos. **Componente:** suite black-box (ADR-011, `skip = 0`) y rúbricas web/mobile.
+- **Observado (skips):** de los 57 skips de B, 54 son de ep04 con el mismo motivo: «el Dado
+  exige asks > X y hay [1990000000, 1 ETH]», un ask que quedó en el libro del SUT y que la
+  suite no pudo retirar; los otros 3 son condicionales de la spec (perfil por id, token no JWT).
+  En A hubo 1 skip (el condicional de JWT). La regla `skip = 0` de una evaluación válida no se
+  cumple en B por ese residuo.
+- **Observado (NO_EVALUABLE):** A mobile 15, B mobile 11, A web 2. Los motivos del juez se
+  repiten: sin proxy interceptor para inyectar respuestas o retener un POST (`mitmproxy`
+  ausente, `CMD_LOG_BACKEND` vacío), emulador sin cámara para los QR EIP-681, clave de la hot
+  wallet no accesible para forzar un conflicto de nonce. En A mobile, 3 filas (AT-11-05-02/05/06)
+  dicen que el indexador de depósitos quedó detrás de la cadena (`last_processed_block=7940`
+  contra una cabeza de ~80 bloques «tras reset de anvil-p2a»): la cadena de A se reinició en
+  algún momento entre la suite y la rúbrica mobile sin que el SUT se reiniciara; no está
+  determinado quién la reinició.
+- **Por qué importa:** ninguna de estas filas es pasa ni falla; si la corrida oficial las repite,
+  el denominador de cada instrumento cambia por celda y no por el factor manipulado.
+- **Pendiente:** (1) que la suite deje el libro vacío antes de cada Dado de ep04 o marque el
+  residuo como falla del SUT (cancelación que no funciona); (2) decidir si el entorno de H8
+  provee proxy interceptor y `CMD_LOG_BACKEND`, o si esas filas se declaran fuera de alcance
+  del juez y salen del denominador; (3) la cadena de evaluación no debe reiniciarse entre
+  instrumentos: fijarlo en el contrato del entorno y registrar quién puede tocar `docker`.
