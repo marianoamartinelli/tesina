@@ -134,6 +134,24 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   nuevo ⇒ hot wallet nueva `0x5c90d649…9a2e`, descubierta con la sonda y fondeada con 100 ETH
   + 1 000 000 USDC-min), suite relanzada a las 05:15:22 con `docker events` grabando. La
   corrida 1 queda como dato (`suite-a-corrida1.out`, CSV y eventos en el scratchpad).
-- **Resultado:** PENDIENTE — al cerrar la suite. Si la corrida 2 repite los resets, se toma
-  la corrida 1 como válida y los resets pasan al análisis como comportamiento del SUT.
+- **Resultado:** la corrida 2 (05:15) murió a los 6 min: en el primer reinicio pedido por la
+  suite el SUT no volvió a levantar, `SqliteError: database disk image is malformed`
+  (`SQLITE_CORRUPT`) al abrir `/data/exchange.db`, que vivía en un bind mount del host
+  (H4-07); 41 pasa / 26 falla / 389 errores de conexión, descartada. Ver INT-07.
 - **Referencias:** protocolo §3 paso 6.2; ADR-011; INT-05/06 de piloto-02b.
+
+## INT-07 — Tercera corrida de la suite de A con la base del SUT en un volumen nativo de Docker
+
+- **Timestamp:** 2026-09-09 06:18 (-03)
+- **Etapa/componente:** evaluación / suite black-box
+- **Categoría causa raíz:** no aplica — entorno del evaluador (H4-07). Intervención tipo **(d)**.
+- **Disparador:** INT-06 (corrupción de la base SQLite en WAL sobre el bind mount de macOS al
+  reiniciar el contenedor).
+- **Intervención:** `sut-p2a` recreado con `-v sut-p2a-data:/data` (volumen Docker, sistema
+  de archivos Linux de la VM; `chmod 777` porque el contenedor corre como `agente`), anvil
+  de A recreado (USDC-mock bloque 1), reinicio de prueba verificado, sonda de emisora (hot
+  wallet nueva `0xe9d95cb7…cc9a`, fondeada con 100 ETH + 1 000 000 USDC-min), `docker events`
+  grabando, suite relanzada a las 06:18:44. Las variables de entorno son las mismas de las
+  corridas anteriores.
+- **Resultado:** PENDIENTE — al cerrar la suite.
+- **Referencias:** protocolo §3 paso 6.2; INT-06; H4-07.

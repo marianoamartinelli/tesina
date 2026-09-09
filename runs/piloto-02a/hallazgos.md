@@ -66,3 +66,29 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
   `*.egg-info` en los dos runners (mismo criterio que `node_modules`: no es fuente del SUT).
   Relanzadas a las 01:11. `medir.sh` ya los excluía vía `EXCL_DIRS`.
 - **Estado:** corregido antes de que ninguna sesión del evaluador viera el SUT.
+
+## H4-06 — El SUT de B no tiene hot wallet: firma cada retiro desde la dirección de depósito del usuario
+
+- **Celda:** piloto-02b (B). **Componente:** contrato de arranque de la evaluación (H3-04).
+- **Observado:** la sonda de emisora (cuenta, depósito de 0,003 ETH, retiro de 0,001 ETH)
+  salió `BROADCAST` sin fondeo previo y la fila del retiro tiene `sender_address` igual a la
+  dirección de depósito del usuario. No hay una emisora única que fondear; el gas de un
+  retiro USDC sale del ETH que ese usuario tenga en su dirección de depósito.
+- **Por qué importa:** el paso «fondear la hot wallet» del contrato de evaluación no aplica
+  a este diseño, y la suite tampoco lo asume: `descubrir_emisora` lee `from` de la tx real.
+  Los 31 fallos de ep08 de B son entonces resultado, no un hueco de preparación.
+- **Estado:** medido; el contrato de arranque de H8 debe prever «sin hot wallet».
+
+## H4-07 — SQLite en WAL sobre un bind mount de Docker Desktop se corrompió al reiniciar el SUT de A
+
+- **Celda:** piloto-02a (A). **Componente:** entorno de evaluación (docker run del SUT).
+- **Observado:** en la corrida 2 de la suite, al primer `docker restart`, el SUT de A no
+  volvió a abrir su base: `SQLITE_CORRUPT: database disk image is malformed`. La base
+  (`better-sqlite3`, WAL, `synchronous=FULL`) estaba en `eval-data/` del host, montada por
+  bind mount. En la corrida 1 la misma base había sobrevivido 20 reinicios. piloto-01 usó
+  el mismo montaje sin incidente. B (Python `sqlite3`, journal por defecto) no lo sufrió.
+- **Corrección:** base en un volumen Docker (`-v sut-p2a-data:/data`), que es un sistema
+  de archivos Linux dentro de la VM. Para leer la base desde el host se usa `docker exec`
+  con el driver del propio SUT. La copia corrupta quedó en el scratchpad de la sesión.
+- **Estado:** corregido para A en la corrida 3; el contrato de arranque de H8 debe fijar
+  «persistencia del SUT en volumen Docker, no en bind mount».
