@@ -99,6 +99,10 @@ registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`
   abiertos necesitan todos la corrida misma**; el bloqueante de arranque es la
   autenticación del CLI de A dentro del contenedor. Ningún CLI de agente ejecutó una
   etapa todavía.)*
+  **piloto-02 (2026-09-08/09):** `piloto-02a` (A) y `piloto-02b` (B), con RAG y el pipeline
+  de ADR-027, generadas en paralelo (7 h 47 y 4 h 27; USD 452 A) y evaluadas enteras: black-box
+  460/4/1 y 350/58/57, white-box 56/56 y 54/1/1, rúbricas y rol revisor con dos pasadas (sin
+  arbitraje en tres rúbricas por consumo). Siete hallazgos H4 en `runs/piloto-02a/hallazgos.md`.
 - [ ] **H7 — Corridas oficiales.** Las 4 celdas del factorial, en ventana temporal
   corta (los modelos comerciales cambian), en el orden sorteado el 2026-08-23:
   **B-sin-RAG → A-sin-RAG → B-con-RAG → A-con-RAG**.

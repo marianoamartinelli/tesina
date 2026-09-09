@@ -120,7 +120,7 @@ resultado observado.
          en el camino: H3-01 (versión del CLI del host en el JSONL, pendiente en código) y
          H3-02 (tokens por `modelUsage`, corregido en `analisis/tablas.py`).
 
-2. - [ ] **Smoke end-to-end del harness B** con piloto-02: etapa acotada sobre un
+2. - [x] **Smoke end-to-end del harness B** con piloto-02: *(cerrado el 2026-09-09 con `piloto-02b`: las tres etapas con la spec completa, builds reales en contenedor (pip, vite, expo export), JSONL de `--json` y rollouts de subagentes en `sesiones-codex/`; la comparación de la estimación de costo con el dashboard de billing sigue pendiente porque el núcleo no tiene tarifa de caché, H4-04.)* etapa acotada sobre un
          repo descartable, con manifest e intervenciones marcados como
          descartables. Reformulado por ADR-009 — valida: el sandbox propio de
          `codex exec` con builds reales (`npm install`, `npx tsc`, `expo export`),
