@@ -33,14 +33,17 @@ antes de H7, la rúbrica se corrige y se vuelve a pre-registrar. Se ejerció una
 
 **Desde ADR-026 (2026-09-06) los tres instrumentos los ejecuta el agente evaluador tercero**
 con `evaluacion/agente-instrumentos/correr.py` (briefings `briefing-rubrica-web.md`,
-`briefing-rubrica-mobile.md`, `briefing-rol-revisor.md`), en dos pasadas independientes
-más un arbitraje (`briefing-arbitraje.md`). El runner arma la copia por corrida, archiva
-cada pasada en `runs/<id>/rubricas/<web|mobile|rol-revisor>/pasada-<n>/` (rúbrica
-completada + CSV con los esquemas de abajo + `evidencia/` + JSONL y sesiones del agente) y
-el arbitraje en `veredicto-final/` + `arbitraje.md`. Los pasos 1–3 de abajo describen lo
-que el agente produce; ya no los ejecuta un humano. Desde ADR-027 (2026-09-08) las rúbricas web y mobile
-corren en una sesión por sección de la rúbrica, una después de otra; el runner ensambla la
-pasada completa con el mismo contenido.
+`briefing-rubrica-mobile.md`, `briefing-rol-revisor.md`), y **desde ADR-028 (2026-09-09)
+en una sola pasada por celda**, cuya salida es el veredicto final. El runner arma la copia
+por corrida y archiva la salida en
+`runs/<id>/rubricas/<web|mobile|rol-revisor>/veredicto-final/` (rúbrica completada + CSV
+con los esquemas de abajo + `evidencia/`), con el JSONL y las sesiones del agente al lado.
+Los pasos 1–3 de abajo describen lo que el agente produce; ya no los ejecuta un humano.
+Desde ADR-027 (2026-09-08) las rúbricas web y mobile corren en una sesión por sección de
+la rúbrica, una después de otra; el runner ensambla la pasada completa con el mismo
+contenido. Hasta `piloto-02` hubo dos pasadas más un arbitraje (`pasada-<n>/`,
+`arbitraje.md`, `briefing-arbitraje.md`); `--pasada` y `--arbitraje` quedan en el runner
+sólo para reproducirlas.
 
 Por cada corrida evaluada:
 

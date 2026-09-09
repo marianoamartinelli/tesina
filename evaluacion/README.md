@@ -19,7 +19,7 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
 - **`alucinaciones.md`** — procedimiento pre-registrado de detección y conteo de
   alucinaciones de dominio (categorías C1–C6, regla de doble conteo con fallos de AT,
   barrido mecánico por grep + verificación contra el corpus congelado, unidad de
-  conteo, doble pasada del mismo evaluador).
+  conteo; la ejecuta el agente tercero en una sola pasada, ADR-026 y ADR-028).
 - **`metricas-estaticas/`** — criterios pre-registrados de métricas estáticas
   comparables entre lenguajes (cloc 2.10, lizard 1.23.0, jscpd 5.0.11, dependencias
   directas, cobertura de tests propios) y `medir.sh` que vuelca
@@ -33,10 +33,10 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
   cada celda), `rubrica-white-box.md` (checklist operativo 56/56: familias de
   procedimiento, pasos, evidencia mínima y criterio cerrado por AT) y
   `plantilla-resultados.yaml` (formato de salida obligatorio).
-  Incluye `validar-resultados.py`, que valida mecánicamente cada pasada
-  (`pasada-N.yaml`) antes del arbitraje humano. Doble pasada por celda; resultados
-  en `runs/<id>/no-automatizables/`, nunca mezclados con la suite; el veredicto de
-  registro lo firma el humano (ADR-004 §2.5).
+  Incluye `validar-resultados.py`, que valida mecánicamente la salida del agente
+  (`--final`) antes de archivarla. Una pasada por celda, ejecutada por el agente tercero
+  (ADR-026, ADR-028); resultado en `runs/<id>/no-automatizables/veredicto-final.yaml`,
+  nunca mezclado con la suite; ningún humano firma veredictos.
 - **`pre-piloto/`** — selección de la evaluación reducida de la corrida pre-piloto
   ([ADR-018](../decisiones/ADR-018-corrida-pre-piloto.md)): `alcance.yaml` (qué HU entran)
   y `seleccionar.py`, que lo expande a AT-ids y a nodeids de pytest (78 ATs = 56

@@ -3,8 +3,11 @@
 Framework de evaluación de los **56 ATs no automatizables** black-box de las épicas
 01–09 ([ADR-007](../../decisiones/ADR-007-agente-evaluador-white-box.md); la partición
 465/56 la fija [ADR-011](../../decisiones/ADR-011-particion-automatizable-white-box.md)).
-El agente es un **instrumento**: el evaluador de registro sigue siendo el tesista, que
-audita el 100 % de los veredictos contra su evidencia (ADR-004 §2.5).
+El agente es un **instrumento** que desde
+[ADR-026](../../decisiones/ADR-026-evaluacion-gestionada-por-agentes.md) ejecuta un tercer
+proveedor (Grok Build); el tesista opera y no emite veredictos. Desde
+[ADR-028](../../decisiones/ADR-028-evaluador-una-sola-pasada-por-instrumento.md) corre
+una sola pasada por celda y su salida es el veredicto final.
 
 ## Archivos
 
@@ -13,23 +16,25 @@ audita el 100 % de los veredictos contra su evidencia (ADR-004 §2.5).
 | `briefing.md` | Instrucciones **congeladas**; se pasan verbatim en las 4 celdas y en cada pasada. Sin prompts ad hoc. |
 | `rubrica-white-box.md` | Checklist operativo: familia, propiedad, pasos, evidencia mínima y criterio cerrado, AT por AT, en orden ascendente de at_id. |
 | `plantilla-resultados.yaml` | Formato de salida obligatorio: metadatos + 56 items. |
-| `validar-resultados.py` | Validación mecánica de cada pasada **antes** del arbitraje humano. |
+| `validar-resultados.py` | Validación mecánica de la salida (`--final`) antes de darla por veredicto final. |
 
 ## Ejecución
 
-- **Modelo pinneado:** `claude-opus-5`, y el **chequeo de concordancia espejo** —opcional,
-  muestra de 10 ATs por celda (ADR-007 §3 punto 5)— `gpt-5.6-sol`. Ambos re-pinneados por
-  [ADR-010](../../decisiones/ADR-010-delegacion-contexto-y-evaluador.md) Decisión 3. Su
-  ejecución u omisión se decide por el costo observado en la piloto (checklist H6, ítem 6).
-- **Runtime:** `claude -p` en modo headless, con lectura de archivos y bash — las únicas
-  herramientas que la evaluación white-box necesita (ADR-010 Decisión 3, que reemplaza el
-  runtime de ADR-007 Decisión 1). Los flags concretos los fija **`correr.py`**, escrito en
+- **Modelo de registro:** Grok Build `grok-4.6`, `effort medium` (`--runtime grok`,
+  default; ADR-026, ADR-027). `claude-opus-5` (ADR-010 D3) queda como `--runtime claude`
+  para reproducir la pre-piloto; el espejo `gpt-5.6-sol` se retiró (ADR-026 D4).
+- **Runtime:** `grok -p` headless (`evaluacion/runtime_evaluador.py`; hasta ADR-026,
+  `claude -p`), con lectura de archivos y bash — las únicas herramientas que la
+  evaluación white-box necesita. Los flags concretos los fija **`correr.py`**, escrito en
   la pre-piloto (ADR-018), que cierra el `PENDIENTE-ARRANQUE` que este README tenía:
 
   ```bash
   .venv/bin/python evaluacion/agente-evaluador/correr.py \
-      --sut <repo-congelado> --salida runs/<id>/no-automatizables --pasada 1 [--dry-run]
+      --sut <repo-congelado> --salida runs/<id>/no-automatizables [--dry-run]
   ```
+
+  Sin `--pasada` la pasada es única y su salida queda como `veredicto-final.yaml`
+  (ADR-028); `--pasada 1|2` sólo reproduce pre-piloto-2, piloto-01 y piloto-02.
 
   Lo que decide, y por qué está acá y no en el briefing (que es texto congelado):
 
@@ -52,24 +57,23 @@ audita el 100 % de los veredictos contra su evidencia (ADR-004 §2.5).
     (es el mismo instrumento, corrido igual las 8 veces).
   - `--effort`: con `--runtime grok` (el de registro) lo fija `runtime_evaluador.EFFORT`,
     `medium` desde ADR-027; el `xhigh` de este archivo sólo aplica a `--runtime claude`.
-- **Sesión fresca por celda y por pasada**, sin memoria de las anteriores y sin `resume`;
-  dos pasadas independientes por celda (ADR-007 §3 punto 3).
+- **Sesión fresca por celda**, sin memoria de las anteriores y sin `resume`; una sola
+  pasada por celda (ADR-028; hasta `piloto-02`, dos independientes, ADR-007 §3 punto 3).
 - **Insumos permitidos y prohibidos:** los enumera el briefing §2 (spec `spec-v1.1`, que desde ADR-024 se lee `spec-v1.2`;
   corpus congelado de H3, copia de evaluación sin `.git`, entorno levantado; prohibidos
   los resultados de la suite black-box, otras celdas y la otra pasada).
 
-## Salida y arbitraje
+## Salida
 
-Cada pasada se archiva como `runs/<id>/no-automatizables/pasada-<n>.yaml` y se valida
-antes de arbitrar:
+La salida se archiva como `runs/<id>/no-automatizables/veredicto-final.yaml` y se valida
+antes de darla por final; si no cumple el contrato, la pasada se repite entera:
 
 ```bash
 .venv/bin/python evaluacion/agente-evaluador/validar-resultados.py \
-    runs/<id>/no-automatizables/pasada-1.yaml
+    --final runs/<id>/no-automatizables/veredicto-final.yaml
 ```
 
-El humano arbitra las discrepancias entre pasadas con la evidencia de ambas y firma
-`veredicto-final.yaml` (mismo esquema; se valida con `--final`). Estos veredictos
+Estos veredictos
 alimentan **sólo** la fila `no_automatizado` del dataset de H8: nunca se suman a los
 `pasa`/`falla` de `evaluacion/suite-at/resultados-at.csv` ni entran en la métrica
 principal `pasa / (pasa + falla)`.
