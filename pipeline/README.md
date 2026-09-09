@@ -38,6 +38,7 @@ pipeline/
 ├── config/<celda>.yaml         # una config declarativa por celda
 ├── verificar_paridad.py        # chequeo mecánico (correr antes de cada corrida)
 ├── crear-repo-satelite.sh      # repo satélite limpio con la spec pinneada (protocolo §3)
+├── lanzar-etapa.sh             # lanza una etapa con nohup, desacoplada de la terminal (H4-02)
 ├── requirements.txt            # dependencias Python pinneadas (los CLI van aparte)
 ├── harness_a/correr.py         # pipeline SDK anterior — no se borra (ver abajo)
 └── harness_b/correr.py         # ídem
@@ -71,6 +72,7 @@ handoff son archivos bajo `.pipeline/` pasados por puntero en el prompt.
 | Contexto | ventana efectiva 1 000 000 | `-c model_context_window=1000000` (ADR-010 D2) |
 | Confinamiento | `--dangerously-skip-permissions` (sin sandbox del SO) | `--dangerously-bypass-approvals-and-sandbox` (ADR-019) |
 | cwd / workspace | `cwd` del proceso = repo satélite | ídem, más `-C <repo>` |
+| Variables de entorno del contenedor (`contenedor.ENTORNO`) | `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`: sin ella, `-p` mata a los subagentes que sigan corriendo 600 s después del último turno y sale con 0 (H4-01, piloto-02a) | `CODEX_HOME=/home/agente/.codex` (dónde están `auth.json` y `sessions/`); `codex exec` espera a sus threads sin variable |
 
 Detalles que no son obvios y están verificados en las versiones instaladas:
 
@@ -116,17 +118,28 @@ Detalles que no son obvios y están verificados en las versiones instaladas:
 # verificar paridad ANTES de cada corrida (protocolo §2)
 .venv/bin/python pipeline/verificar_paridad.py
 
-# correr una etapa de una celda (ejemplos)
-.venv/bin/python pipeline/harness_a/orquestar.py --config pipeline/config/a-con-rag.yaml \
-    --repo /ruta/al/repo-satelite --etapa backend
-
-.venv/bin/python pipeline/harness_b/orquestar.py --config pipeline/config/b-con-rag.yaml \
-    --repo /ruta/al/repo-satelite --etapa backend
+# lanzar una etapa de una celda, desacoplada de la terminal (protocolo §3 paso 3)
+pipeline/lanzar-etapa.sh a-con-rag backend
+pipeline/lanzar-etapa.sh b-con-rag backend
+pipeline/lanzar-etapa.sh a-con-rag backend --desde-paso 1     # continuación (§5.8)
 ```
 
-- El contrato de CLI es idéntico en ambos:
+- **`lanzar-etapa.sh <celda> <etapa> [--desde-paso N] [--repo <ruta>]`** es la única
+  forma de correr una etapa real. Lee `harness:` de `config/<celda>.yaml` y arranca el
+  orquestador de esa familia con `nohup`, stdin cerrado y sin control de la terminal;
+  stdout/stderr van a `<repo>/../logs/orquestador-<etapa>-<timestamp>.out` y el PID
+  al `.pid` vecino (`tail -f` para seguirlo, `kill $(cat …pid)` para detenerlo). El
+  repo por defecto es `$TESINA_RUNS/<celda>/tesina-run-<celda>` (`TESINA_RUNS`:
+  `~/Desktop/projects/tesina-runs`), el layout de `crear-repo-satelite.sh`. Motivo
+  (H4-02, piloto-02): la sesión de Claude Code que operaba la corrida mató a los dos
+  orquestadores como procesos en segundo plano suyos, por «memoria baja» del host, y
+  los contenedores `--rm` murieron con ellos. Desde una sesión de agente se invoca en
+  una llamada en primer plano (vuelve al instante), nunca con `run_in_background`.
+- El orquestador de Python no cambia y sigue siendo invocable a mano
+  (`.venv/bin/python pipeline/harness_a/orquestar.py --config … --repo … --etapa …`),
+  que es lo que hace el script. El contrato de CLI es idéntico en ambos:
   `--config <celda>.yaml --repo <repo-satelite> --etapa backend|web|mobile`, más
-  `--dry-run`. Cada orquestador rechaza configs del harness ajeno.
+  `--desde-paso N` y `--dry-run`. Cada orquestador rechaza configs del harness ajeno.
 - **Una invocación por etapa** (rol `orquestador`), definida en `comun/etapas.yaml`
   (ADR-027; hasta piloto-01 eran tres: implementador → revisor → implementador). Adentro,
   el agente reparte la etapa en alcances y por cada uno lanza implementador → revisor →
@@ -214,8 +227,8 @@ Con suscripciones, el tope vinculante son los **rate limits** de cada proveedor 
   `stream-json` y quedan verbatim en el JSONL.
 - **B** informa tokens (`turn.completed`) pero no USD. `nucleo.costo_estimado_usd`
   estima localmente con los precios de lista verificados el 2026-08-16
-  ([`runs/piloto-01/precio-gpt-5-6-sol.md`](../runs/piloto-01/precio-gpt-5-6-sol.md),
-  pendiente de ratificación), pero **hoy el orquestador no lo llama**: se computa sobre
+  ([`runs/piloto-01/precio-gpt-5-6-sol.md`](../runs/piloto-01/precio-gpt-5-6-sol.md)),
+  pero **hoy el orquestador no lo llama**: se computa sobre
   los `evento_cli` ya registrados en el JSONL, por fuera del bucle de ejecución. El
   cableado en vivo espera a que la piloto pinnee los nombres exactos de los campos de
   `turn.completed` (ítem 19); inventarlos ahora sería adivinar el esquema.
@@ -224,8 +237,11 @@ Con suscripciones, el tope vinculante son los **rate limits** de cada proveedor 
   entrada y 1,5x de salida, y con `model_context_window` en 1 000 000 (ADR-010 D2)
   cruzar ese umbral es esperable, no un borde. Un modelo sin precio verificado se
   registra con el motivo en vez de un número, y el estimador devuelve `(None, motivo)`.
-- La estimación usa precios de lista **sin descuento por caché**: si las tarifas de
-  entrada cacheada y de escritura de caché entran o no, es decisión del tesista.
+- La entrada **cacheada** se cobra a su tarifa (0,50 USD/M en el tramo corto, 1,00 en el
+  largo; `entrada_cacheada` en `PRECIOS_USD_POR_MTOK`, cargada el 2026-09-09 por H4-04).
+  En piloto-02b, 60,6 M de los 61,1 M tokens de entrada del thread principal fueron
+  cacheados: cobrarlos como frescos daba USD 307,61 de piso. La escritura de caché no
+  se estima aparte.
 - La verdad final, en ambos casos, son los dashboards de cada proveedor.
 
 ## Roles y handoff
@@ -383,8 +399,9 @@ de [`runs/piloto-01/checklist-h6.md`](../runs/piloto-01/checklist-h6.md):
   efectivamente al modelo en un `codex exec` real (hoy sólo verificado con el oráculo
   `codex debug prompt-input`), y qué hace cada CLI ante un rate limit a mitad de etapa.
 - **Ítem 20 — precio por token de `gpt-5.6-sol`: ratificado el 2026-08-23**, cargado en
-  `nucleo.PRECIOS_USD_POR_MTOK` con decisión de tramo por request. Lo que la piloto
-  valida es la estimación contra el dashboard de billing (ítem 2), no el precio de lista.
+  `nucleo.PRECIOS_USD_POR_MTOK` con decisión de tramo por request; la tarifa de entrada
+  cacheada (0,50 / 1,00) se cargó el 2026-09-09 (H4-04). Lo que la piloto valida es la
+  estimación contra el dashboard de billing (ítem 2), no el precio de lista.
 - **Ítem 22 — compactación de B con historia larga:** el efecto de
   `model_context_window=1000000` no está verificado; hay que correr una etapa cuya
   historia supere los ≈258 400 tokens y registrar si compacta.
