@@ -1,0 +1,4 @@
+{"level":30,"time":1788963625374,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-i7","req":{"method":"POST","url":"/api/v1/orders","host":"127.0.0.1:3303","remoteAddress":"172.64.155.209","remotePort":47268},"msg":"incoming request"}
+{"level":30,"time":1788963625381,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-i7","res":{"statusCode":201},"responseTime":6.954583000391722,"msg":"request completed"}
+{"level":30,"time":1788963625878,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-i8","req":{"method":"GET","url":"/api/v1/orders?status=OPEN&status=PARTIALLY_FILLED&limit=200","host":"10.0.2.2:3303","remoteAddress":"172.64.155.209","remotePort":41126},"msg":"incoming request"}
+{"level":30,"time":1788963625881,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-i8","res":{"statusCode":200},"responseTime":1.9269580002874136,"msg":"request completed"}

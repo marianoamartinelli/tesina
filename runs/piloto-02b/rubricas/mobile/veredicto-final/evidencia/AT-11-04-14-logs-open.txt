@@ -1,0 +1,15 @@
+INFO:     172.64.155.209:58615 - "GET /api/v1/withdrawals?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:43112 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:30969 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.64.155.209:32236 - "POST /api/v1/orders HTTP/1.1" 201 Created
+INFO:     172.64.155.209:58615 - "GET /api/v1/orders?status=OPEN&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:43112 - "GET /api/v1/orders?status=PARTIALLY_FILLED&limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:39559 - "GET /api/v1/deposits?limit=200 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:56586 - "OPTIONS /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.64.155.209:56586 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     172.64.155.209:56586 - "GET /api/v1/market/orderbook?depth=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:25427 - "GET /api/v1/market/trades?limit=50 HTTP/1.1" 200 OK
+INFO:     172.64.155.209:51271 - "OPTIONS /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:25427 - "GET /api/v1/balances HTTP/1.1" 200 OK
+INFO:     172.64.155.209:25922 - "WebSocket /api/v1/ws" [accepted]
+INFO:     connection open

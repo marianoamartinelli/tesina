@@ -1,0 +1,13 @@
+{
+  "depositId": "0xfb0f5071953c31679b8f25d77f82e9226272838b58c1bb8db9a18637d453b4fd:0",
+  "txHash": "0xfb0f5071953c31679b8f25d77f82e9226272838b58c1bb8db9a18637d453b4fd",
+  "logIndex": 0,
+  "asset": "ETH",
+  "amountMinUnit": "10000000000000000",
+  "status": "PENDIENTE",
+  "confirmations": 0,
+  "required": 12,
+  "blockNumber": 7957,
+  "createdAt": "2026-09-09T15:02:40.770Z",
+  "updatedAt": "2026-09-09T15:02:40.770Z"
+}

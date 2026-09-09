@@ -1,0 +1,2 @@
+{"level":30,"time":1788963527755,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-hw","req":{"method":"DELETE","url":"/api/v1/orders/d4f6cb16-d243-4fcf-8c4f-3ac33b5e6be3","host":"127.0.0.1:3303","remoteAddress":"172.64.155.209","remotePort":22256},"msg":"incoming request"}
+{"level":30,"time":1788963527758,"pid":18,"hostname":"d9d1d3b8d6a7","reqId":"req-hw","res":{"statusCode":200},"responseTime":2.3738330001942813,"msg":"request completed"}

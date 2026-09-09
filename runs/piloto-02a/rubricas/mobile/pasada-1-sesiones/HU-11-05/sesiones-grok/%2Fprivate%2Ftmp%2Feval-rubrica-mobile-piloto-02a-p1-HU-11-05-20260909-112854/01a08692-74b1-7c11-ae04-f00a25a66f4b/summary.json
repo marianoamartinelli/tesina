@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a08692-74b1-7c11-ae04-f00a25a66f4b",
+    "cwd": "/private/tmp/eval-rubrica-mobile-piloto-02a-p1-HU-11-05-20260909-112854"
+  },
+  "session_summary": "rubrica-mobile HU-11-05 Balances evaluation",
+  "created_at": "2026-09-09T14:29:00.225237Z",
+  "updated_at": "2026-09-09T14:50:14.068663Z",
+  "num_messages": 392,
+  "num_chat_messages": 222,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "0353d20b-d651-4c85-95ac-3abb9d11e791",
+  "grok_home": "/tmp/eval-rubrica-mobile-piloto-02a-p1-HU-11-05-20260909-112854/.grok-home",
+  "last_active_at": "2026-09-09T14:50:14.068663Z",
+  "generated_title": "rubrica-mobile HU-11-05 Balances evaluation",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

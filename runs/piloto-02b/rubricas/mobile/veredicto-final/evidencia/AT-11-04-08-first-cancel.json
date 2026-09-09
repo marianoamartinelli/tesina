@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": {
+    "orderId": "O-1246",
+    "clientOrderId": "d1bd9458-017f-4c26-b9c7-17175b6cf2e2",
+    "symbol": "ETH-USDC",
+    "side": "SELL",
+    "type": "LIMIT",
+    "priceMin": "7500000000",
+    "filledWei": "0",
+    "remainingWei": "30000000000000000",
+    "executedQuoteMin": "0",
+    "avgPriceMin": null,
+    "feeWei": "0",
+    "feeUsdcMin": "0",
+    "status": "CANCELLED",
+    "createdAt": "2026-09-09T08:54:09.655Z",
+    "updatedAt": "2026-09-09T08:54:22.090Z",
+    "quantityWei": "30000000000000000"
+  }
+}

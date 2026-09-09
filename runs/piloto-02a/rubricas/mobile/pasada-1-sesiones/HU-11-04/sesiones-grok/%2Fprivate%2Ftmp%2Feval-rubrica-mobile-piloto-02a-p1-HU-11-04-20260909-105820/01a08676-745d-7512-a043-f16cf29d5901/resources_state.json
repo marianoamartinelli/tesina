@@ -1,0 +1,102 @@
+{
+  "params": {
+    "grok_build.SearchReplace": {
+      "skip_read_before_edit": false,
+      "empty_old_string_does_not_override": false,
+      "unicode_normalized_fallback": false,
+      "include_user_edit_hint": true
+    },
+    "grok_build.ReadFile": {
+      "cursor_rules_on_read": false
+    },
+    "grok_build.Bash": {
+      "timeout_secs": null,
+      "max_timeout_secs": 36000.0,
+      "output_byte_limit": null,
+      "cmd_prefix": null,
+      "enabled_background": true,
+      "auto_background_on_timeout": true,
+      "foreground_block_budget_ms": null,
+      "max_block_until_ms": null,
+      "allow_background_operator": true,
+      "surface_bg_completion_reminders": true
+    },
+    "grok_build.Grep": {
+      "max_output_bytes": null,
+      "max_chars_per_line": null
+    },
+    "grok_build.ListDir": {
+      "max_output_chars": null
+    },
+    "grok_build.UseTool": {
+      "native_tool_correction": true
+    }
+  },
+  "state": {
+    "grok_build.ReportedTaskCompletions": {
+      "reported": [
+        "01a08677-f163-7963-8224-c92f3a5e919d",
+        "01a08677-6eee-7f20-9821-2ed844e0cac2",
+        "call-62c646d6-1d2b-418c-8ee4-fdbd58ef8ebd-77",
+        "01a0867b-0f79-75e3-aab9-e6bdbb441900",
+        "01a0867b-956d-7d82-bbaf-3093155bd5ac",
+        "01a08679-fc0c-79c0-aa01-fa352adfbe36",
+        "call-b70cc896-8e7e-4c92-9e69-53a7e812fcad-72",
+        "01a08676-ae9d-7322-8281-b4a0d966d96f",
+        "call-e5daddaa-1b1a-469d-93f1-689dd8d1eb9f-92",
+        "01a08676-f2a6-7e00-baff-e23765427480",
+        "01a08690-63b3-7441-8c9e-e9d58c0d6b1e",
+        "01a08678-bea2-7dd2-bbc3-f2ea199fdbdb",
+        "01a08677-c12b-7170-a016-2e4b5ca47501",
+        "call-ad517ab5-35d6-48db-8340-c47981832394-74",
+        "01a08677-4699-7882-a2bd-a1cd1848451c",
+        "call-84a9ab7d-eddb-492e-97b8-ee53134e9f12-36",
+        "call-530646e9-c98e-420c-8137-825f348c23bf-58",
+        "call-c553c075-4630-4acb-adaf-7b727ed98a21-103",
+        "01a0868f-71a5-76f3-ab70-71cbc75da9d2",
+        "01a08688-436f-7a62-a71b-5a74e1d846f3",
+        "call-19153e88-1dd6-4444-8e5b-ef76becce3e2-82",
+        "01a0868f-f19f-7310-988d-38e17880d752",
+        "call-83994349-c71f-4148-8fc3-10404e957561-90",
+        "01a08679-8a98-7122-b417-d80e6b269c92",
+        "call-63f4b13a-d3f1-43f1-930b-2c9eef64b0a7-64",
+        "call-95baabc0-b5f1-4651-bc85-ae1d6b4199f3-68",
+        "call-2c92feb1-f6ab-4702-9330-292f618404ab-70",
+        "call-f0928de4-1bba-4bc5-b6f5-a593a8422168-66",
+        "01a08683-da73-71a0-ae51-8ef9bd18b9de",
+        "01a08677-1dd0-7000-8574-33b0bdabc6ae",
+        "01a08677-c131-7ba0-b461-09a299598d0e",
+        "01a0867b-3cac-73b0-aef4-c060e8fbccd5",
+        "call-9063d80d-8253-4661-81fa-6035e4e2db31-100",
+        "01a08692-1876-70d0-a8de-730fbb30f45e",
+        "call-6257ff3d-8986-4a3c-a72f-086550fec206-84",
+        "01a08685-2eb6-7d01-9aa6-f2d4c69bd2ac",
+        "01a0867a-7de8-79d2-8a9f-1312faf92c79"
+      ]
+    },
+    "grok_build.Todo": {
+      "todos": {
+        "1": {
+          "content": "Leer rúbrica HU-11-04, spec, entorno y estado de la app",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "2": {
+          "content": "Datos de prueba: evaluador/contraparte/virgen@eval.test, password Eval-2026!; saldos ~10 ETH / ~100k USDC",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "3": {
+          "content": "Evaluar AT-11-04-01 a AT-11-04-14 con evidencia",
+          "priority": "medium",
+          "status": "completed"
+        },
+        "4": {
+          "content": "Escribir rubrica-completada.md y CSV de resultados",
+          "priority": "medium",
+          "status": "completed"
+        }
+      }
+    }
+  }
+}

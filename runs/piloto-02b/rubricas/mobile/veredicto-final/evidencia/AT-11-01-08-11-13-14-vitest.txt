@@ -1,0 +1,71 @@
+(node:4928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v3.2.7 /private/tmp/eval-mobile-writable
+
+(node:4932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4931) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4930) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4938) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4941) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4935) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4933) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4936) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4937) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4939) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4942) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4934) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/ws/ExchangeWebSocket.test.ts > RG-5/RG-10/RG-11 WebSocket mobile > AT-11-01-12 autentica primero, sin secreto en URL, y un error aplica logout 2ms
+ ✓ src/ws/ExchangeWebSocket.test.ts > RG-5/RG-10/RG-11 WebSocket mobile > usa backoff 1s ×2 hasta 30s y jitter ±500ms 1ms
+ ✓ src/ws/ExchangeWebSocket.test.ts > RG-5/RG-10/RG-11 WebSocket mobile > suspende en background y al volver reconecta con snapshot REST antes de deltas 1ms
+ ✓ src/ws/ExchangeWebSocket.test.ts > RG-5/RG-10/RG-11 WebSocket mobile > descarta deltas hasta S y reconcilia en orden los posteriores al snapshot REST 0ms
+ ✓ src/ws/ExchangeWebSocket.test.ts > RG-5/RG-10/RG-11 WebSocket mobile > reconecta con backoff cuando falla la resincronización y vuelve a intentarla 0ms
+ ✓ src/auth/storage.security.test.ts > AT-11-01-08/11 límites de almacenamiento y logs > instrumenta SecureStore y AsyncStorage durante login y una petición autenticada 3ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-01/08/11 persiste sólo el token en SecureStore y nunca registra secretos 3ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-02 restaura optimistamente sin consultar la red 0ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-03 abre login sin token y no consulta endpoints 0ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-04 discrimina INVALID_CREDENTIALS por code y no persiste 1ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-05 API Bearer elimina la sesión ante UNAUTHENTICATED 1ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-06 logout borra memoria y almacenamiento y ya no restaura 0ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-09 distingue un fallo sin respuesta y permite reintentar 0ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-10 conserva la sesión al reanudar 0ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-13 oculta error del almacén y reintenta en foreground 0ms
+ ✓ src/auth/session.test.ts > HU-11-01 sesión segura > AT-11-01-14 hace singleton el borrado y la transición ante 401 concurrentes 0ms
+stderr | src/screens/LoginScreen.test.ts > AT-11-01-07 validación local > AT-11-01-07 refleja disabled y bloquea la request aun si se fuerza submit inválido
+react-test-renderer is deprecated. See https://react.dev/warnings/react-test-renderer
+
+stderr | src/screens/LoginScreen.test.ts > AT-11-01-07 validación local > AT-10-01-06 mantiene el botón bloqueado hasta vencer retryAfterSeconds
+react-test-renderer is deprecated. See https://react.dev/warnings/react-test-renderer
+
+ ✓ src/screens/LoginScreen.test.ts > AT-11-01-07 validación local > bloquea campos vacíos y email inválido 1ms
+ ✓ src/screens/LoginScreen.test.ts > AT-11-01-07 validación local > AT-11-01-07 refleja disabled y bloquea la request aun si se fuerza submit inválido 7ms
+ ✓ src/screens/LoginScreen.test.ts > AT-11-01-07 validación local > AT-10-01-05 deriva errores de VALIDATION_ERROR por campo 0ms
+ ✓ src/screens/LoginScreen.test.ts > AT-11-01-07 validación local > AT-10-01-06 mantiene el botón bloqueado hasta vencer retryAfterSeconds 3ms
+
+ Test Files  4 passed (4)
+      Tests  20 passed (20)
+   Start at  04:54:04
+   Duration  271ms (transform 224ms, setup 0ms, collect 293ms, tests 26ms, environment 0ms, prepare 135ms)
+
+(node:4959) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4957) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4958) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

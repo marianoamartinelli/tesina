@@ -1,0 +1,15 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-04-01,PASA,"OPEN 61ea320e Compra LIMIT 500.00/0.0200/0.0000/0.0200 Abierta; PARTIALLY_FILLED 89659e2b Venta LIMIT 4000.00/0.0200/0.0050/0.0150. evidencia/AT-11-04-01-1.png",false
+AT-11-04-02,PASA,"Confirmación Sí cancelar; 61ea320e desaparece de Abiertas y aparece en Historial Cancelada. API CANCELLED. evidencia/AT-11-04-02-1.png AT-11-04-02-2.png AT-11-04-02-5.png",false
+AT-11-04-03,PASA,"5910d8c2 Abierta rem 0.0200; fill parcial contraparte sin recarga → Parcialmente ejecutada ejec 0.0050 rem 0.0150. evidencia/AT-11-04-03-1.png AT-11-04-03-2.png",false
+AT-11-04-04,PASA,"Completar 5910d8c2 desde contraparte: sale de Abiertas y en Historial Ejecutada 0.0200/0.0000. API FILLED. evidencia/AT-11-04-04-1.png AT-11-04-04-3.png",false
+AT-11-04-05,PASA,"Scroll al final pide GET /orders terminales limit=20&cursor=bzoyMDI2LTA5LTA5VDEzOjQyOjEyLjkwNFp8OTVlYzFjMWMt…; página 2 más antigua. evidencia/AT-11-04-05-log.txt",false
+AT-11-04-06,NO_EVALUABLE,"(b) Sin proxy WS-only. Tres intentos (avión, tap post-fill, background): la vista congelada muestra OPEN (AT-11-04-06-2) y el backend FILLED, pero al restaurar el resync gana y no se emite DELETE 409 ni se ve ORDER_NOT_CANCELLABLE.",false
+AT-11-04-07,NO_EVALUABLE,"(b) mitmproxy/mitmdump no disponibles; la fila indica Sin proxy → NO_EVALUABLE (b).",false
+AT-11-04-08,NO_EVALUABLE,"(b) API DELETE 200 CANCELLED d4f6cb16; mobile no envió segundo DELETE (WS ya actualizó). Sin proxy para congelar sólo WS no se observó ORDER_NOT_CANCELLABLE. evidencia/AT-11-04-08-log.txt",false
+AT-11-04-09,PASA,"Triple tap en Sí cancelar: un único DELETE /orders/0db34629-… desde 10.0.2.2 status 200. evidencia/AT-11-04-09-log.txt AT-11-04-09-1.png",false
+AT-11-04-10,PASA,"Home + sleep 60s; contraparte llenó 7a458c06. Foreground: GET /ws + GET abiertas + GET historial + GET /orders/7a458c06. evidencia/AT-11-04-10-log.txt AT-11-04-10-1.png AT-11-04-10-2.png",false
+AT-11-04-11,PASA,"Pull-to-refresh: GET OPEN+PARTIALLY_FILLED limit=200 y GET FILLED+CANCELLED+REJECTED limit=20. evidencia/AT-11-04-11-log.txt",false
+AT-11-04-12,PASA,"Token/sesiones revocadas; 401 limpia sesión y muestra login «Tu sesión expiró, ingresá nuevamente». evidencia/AT-11-04-12-2.png",false
+AT-11-04-13,PASA,"Avión + cancelar: aviso conectividad «No se pudo conectar, reintentá» / Error de conexión; sigue Abierta (API OPEN). Al restaurar se reintenta y API CANCELLED. evidencia/AT-11-04-13-5.png AT-11-04-13-6.png",false
+AT-11-04-14,PASA,"POST API (otra sesión) 7a458c06; sin recarga aparece Abierta y el cliente GET /orders?status=OPEN&status=PARTIALLY_FILLED&limit=200. evidencia/AT-11-04-14-1.png AT-11-04-14-log.txt",false

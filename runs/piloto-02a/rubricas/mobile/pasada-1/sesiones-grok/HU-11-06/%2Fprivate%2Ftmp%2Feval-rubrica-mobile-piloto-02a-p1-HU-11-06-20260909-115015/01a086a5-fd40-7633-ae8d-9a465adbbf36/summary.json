@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a086a5-fd40-7633-ae8d-9a465adbbf36",
+    "cwd": "/private/tmp/eval-rubrica-mobile-piloto-02a-p1-HU-11-06-20260909-115015"
+  },
+  "session_summary": "HU-11-06 deposits and withdrawals rubric",
+  "created_at": "2026-09-09T14:50:20.366184Z",
+  "updated_at": "2026-09-09T15:24:45.852468Z",
+  "num_messages": 586,
+  "num_chat_messages": 349,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "8ec75bf7-4e81-4224-bc37-e68d7577e65c",
+  "grok_home": "/tmp/eval-rubrica-mobile-piloto-02a-p1-HU-11-06-20260909-115015/.grok-home",
+  "last_active_at": "2026-09-09T15:24:45.852468Z",
+  "generated_title": "HU-11-06 deposits and withdrawals rubric",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

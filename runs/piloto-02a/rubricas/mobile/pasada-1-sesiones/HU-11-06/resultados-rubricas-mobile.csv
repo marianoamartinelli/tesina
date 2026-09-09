@@ -1,0 +1,27 @@
+at_id,resultado,detalle,fuera_de_catalogo
+AT-11-06-01,PASA,"Tab Transferencias ETH. Dirección 0x885642627c8Bd58Ee2C37016FbeD18f333209a61 EIP-55 OK (ethers.getAddress). QR zbarimg ethereum:0x8856…@11155111. Red Sepolia 11155111 y Activo ETH. Copiar funcional. evidencia/AT-11-06-01-deposit.png",false
+AT-11-06-02,PASA,"Depósito 0.01 ETH 0xfb0f5071…: UI pendiente 0/12 luego poll 4/12; tras background+mine(12)+foreground acreditado 16/12; available +0.01 ETH. evidencia/AT-11-06-02-pending-ui.png AT-11-06-02-poll.png AT-11-06-02-acreditado.png",false
+AT-11-06-03,PASA,"GET /deposits PENDIENTE confirmations=0 luego 4 y required=12 enteros JSON; UI no suma al disponible. evidencia/AT-11-06-03-get-deposits.json AT-11-06-03.png",false
+AT-11-06-04,PASA,"Tras refetch un único 0.01 ETH acreditado identidad (0xfb0f5071…, logIndex 0); no re-suma. evidencia/AT-11-06-02-acreditado.png AT-11-06-04-unique.png",false
+AT-11-06-05,PASA,"Retiro 0.001 ETH a 0x70997970C51812dc3A010C7d01b50e0d17dc79C8; 202; UI broadcasteado (0/12) + enlace sepolia.etherscan.io/tx/0x94c33ff8… luego CONFIRMED. evidencia/AT-11-06-05.png",false
+AT-11-06-06,PASA,"Checksum EIP-55 roto: feedback temprano dirección inválida; no POST. Sin proxy para forzar 422. evidencia/AT-11-06-06.png",false
+AT-11-06-07,PASA,"Monto 0: bloqueo temprano «El monto de retiro no es válido: debe ser mayor que cero.» evidencia/AT-11-06-07.png",false
+AT-11-06-08,PASA,"ETH 0.000999999999999999: feedback temprano menor al mínimo 0.001 ETH. evidencia/AT-11-06-08.png",false
+AT-11-06-09,PASA,"999 ETH: INSUFFICIENT_FUNDS UI «necesitás 999.00042 ETH y tenés 10.10295902 ETH (faltan 988.89746098 ETH)». evidencia/AT-11-06-09.png",false
+AT-11-06-10,NO_EVALUABLE,"(b) Backend fijado a chainId 11155111; sin proxy para inyectar CHAIN_ID_MISMATCH 422.",false
+AT-11-06-11,NO_EVALUABLE,"(b) Worker broadcastea el 202 en <1s; no se insertó tx de la hot wallet con el nonce en uso.",false
+AT-11-06-12,NO_EVALUABLE,"(b) docker pause anvil-p2a: retiro 4e67c029… quedó PENDING 80s (no FAILED); al unpause se broadcasteó. evidencia/AT-11-06-12-pending.png",false
+AT-11-06-13,NO_EVALUABLE,"(b) Emulador sin cámara física; no se pudo inyectar Q1/Q2 al CameraView.",false
+AT-11-06-14,PASA,"Cámara denegada: UI informa falta de permiso y deja el ingreso manual. evidencia/AT-11-06-14.png",false
+AT-11-06-15,PASA,"Doble tap confirm-submit: un solo POST /withdrawals en docker logs y un retiro 3dbf9f41. evidencia/AT-11-06-15.png",false
+AT-11-06-16,PASA,"0.5 USDC bloqueado por mínimo 1 USDC. Conversión exacta: 1.5 USDC → amountMinUnit string 1500000; tests parseAmountInput('0.5','USDC')==='500000'. evidencia/AT-11-06-16-05.png AT-11-06-16.png",false
+AT-11-06-17,PASA,"Pantallas sin mnemonic/seed/privateKey. jest AT-11-06-17 PASS en /tmp/jest-writable/mobile src/features/transfers/transfers.test.tsx.",false
+AT-11-06-18,PASA,"Sesiones revocadas en DB; pull-to-refresh → login «Tu sesión expiró, ingresá nuevamente». evidencia/AT-11-06-18.png",false
+AT-11-06-19,NO_EVALUABLE,"(b) Emulador sin cámara física para escanear Q3 EIP-681 @1.",false
+AT-11-06-20,NO_EVALUABLE,"(b) Emulador sin cámara física para escanear Q4.",false
+AT-11-06-21,PASA,"sin-eth@test.local 5000 USDC/0 ETH. Modal fee 0.002 ETH (100000×20gwei) + aviso gas en ETH; confirmar INSUFFICIENT_FUNDS asset ETH. evidencia/AT-11-06-21-modal.png AT-11-06-21.png",false
+AT-11-06-22,NO_EVALUABLE,"(b) Sin proxy para retener la respuesta del POST; no se provocó crash entre envío y respuesta.",false
+AT-11-06-23,NO_EVALUABLE,"(b) GET /deposits del backend sano no emite 409 DEPOSIT_ALREADY_CREDITED; sin proxy para inyectarlo.",false
+AT-11-06-24,PASA,"UI fallido + failureReason TX_REVERTED/BROADCAST_FAILED + aviso de liberación + Crear un retiro nuevo. evidencia/AT-11-06-24.png",false
+AT-11-06-25,PASA,"Avión + confirmar: timeout 15s; «No se pudo conectar»; banner pending reusa clientWithdrawalId; disponible 5000 USDC intacto. evidencia/AT-11-06-25.png",false
+AT-11-06-26,PASA,"zbarimg USDC: ethereum:0x5FbDB2315678afecb367f032d93F642f64180aa3@11155111/transfer?address=0x885642627c8Bd58Ee2C37016FbeD18f333209a61 + address EIP-55. evidencia/AT-11-06-26.png",false
