@@ -142,7 +142,8 @@ de claude.ai:
 | | Artifact | Descripción |
 |---|---|---|
 | 🚀 | [Corrida piloto-01](https://claude.ai/code/artifact/8903ffb3-77cd-479c-9d16-08ce42166b76) | Hallazgos, resultados y capturas de los clientes web y mobile de `piloto-01` (harness A, spec completa, 2026-09-07/08); rúbricas web/mobile con la pasada 2 pendiente. |
-| 🎓 | [Avance para directores](https://claude.ai/code/artifact/080ad423-0e1c-4238-abf0-f77769208a9b) | Estado del proyecto para la dirección (2026-09-07): diseño 2×2, método, lo que midieron las dos pre-pilotos y las decisiones abiertas. Reemplaza al artifact de julio, que ya no es accesible desde esta cuenta. |
+| 🧪 | [Brief piloto-02](https://claude.ai/code/artifact/0e953f87-9844-4d43-bcde-be6836495f88) | Brief llano de la corrida `piloto-02` (A y B en paralelo, 2026-09-08/09): qué se hizo, cómo se evaluó, dónde hubo errores (clasificados) y qué queda pendiente. |
+| 🎓 | [Avance para directores](https://claude.ai/code/artifact/080ad423-0e1c-4238-abf0-f77769208a9b) | Estado del proyecto para la dirección (versión breve, 2026-09-09): objetivos de la propuesta con su estado, hallazgos de las corridas de ensayo, próximos pasos y tres decisiones a tomar. |
 | 🧭 | [Roadmap y protocolo (hub)](https://claude.ai/code/artifact/064ea0c6-f229-4a71-b998-3d9bef9d719b) | Página central: enlaza el roadmap de hitos y el protocolo experimental. |
 | 🧊 | [H1 — Spec freeze](https://claude.ai/code/artifact/13d3543f-2fa3-4144-991e-fbf625daf04e) | Snapshot del freeze de la especificación (`spec-v1.1`): alcance, convenciones y auditoría. |
 | 📋 | [H2 — Protocolo](https://claude.ai/code/artifact/9950ffe5-3009-441c-8ce2-e6370e091e19) | Protocolo experimental pre-registrado: criterios de intervención, orden de construcción, presupuestos. |
