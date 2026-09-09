@@ -58,6 +58,28 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
   la única variable de entorno de A y aplica a las 4 celdas de A desde ahora; B no tiene
   equivalente porque `codex exec` espera a sus threads. (3) Relanzamiento con
   `--desde-paso 1` a las 22:35 sobre el estado actual del repo.
-- **Resultado:** PENDIENTE — se completa al cerrar la etapa.
+- **Resultado:** la continuación con la variable arrancó a las 22:35:16 y cerró la etapa a las
+  23:54:46 (exit 0, evento `fin`, sin mensaje de terminación en stderr): 36 commits en total,
+  README del SUT, `.pipeline/revision-backend.md` y 11 revisiones por alcance (a–k). Etapa
+  backend **completa** en cuatro invocaciones del orquestador (una cortada por el host, una
+  por el tope de 600 s, una detenida al minuto por el operador, una completa).
 - **Referencias:** protocolo §5.2 D2, §5.8; ADR-027 D1 (el orquestador verifica y commitea lo
   que devuelve cada subagente, lo que presupone que el CLI espera); hallazgo H4-01.
+
+## INT-03 — Smoke check de avance de la etapa backend
+
+- **Timestamp:** 2026-09-08 23:56 (-03)
+- **Etapa/componente:** backend / procedimiento de avance de etapa
+- **Categoría causa raíz:** no aplica (protocolo §4.2, ADR-021)
+- **Disparador:** cierre de la etapa backend (exit 0, evento `fin` a las 23:54:46; HEAD
+  `e457386`; 3 h 20 de pared desde las 20:34, de las cuales 1 h 20 en la continuación final).
+- **Intervención:** en contenedor `tesina/agente-a:piloto-01` con el repo montado y las
+  variables que documenta el README del SUT (`RPC_URL=http://host.docker.internal:8545`,
+  `USDC_CONTRACT_ADDRESS` del entorno, `DEPOSIT_SCAN_START_BLOCK=1`, `HD_SEED_ENCRYPTION_KEY`
+  generada con `openssl rand -hex 32` y conservada fuera del repo, `DATABASE_PATH` en `/tmp`),
+  `npm install && npm run build && npm start`, puerto 3303.
+- **Resultado:** `GET /health` → 200 `{"status":"ok","chainId":11155111,"symbol":"ETH-USDC",…}`
+  a los ~70 s (install + build); `GET /api/v1/market/ticker` → 200. **Criterio de avance
+  cumplido.** Stack: Node/TypeScript + Fastify + better-sqlite3. Contenedor eliminado; árbol
+  limpio salvo `.pipeline/`.
+- **Referencias:** protocolo §4.1/§4.2; ADR-021.
