@@ -13,19 +13,22 @@ De dónde sale cada número
 - Alucinaciones: `alucinaciones/veredicto-final/alucinaciones.csv`; hechos = `id` distintos
   entre las filas `veredicto == ALUCINACION`, ocurrencias = esas filas. Candidatos: bloques
   `K-NNN` de `candidatos.txt` si existe, si no el campo `candidatos` del evento `inicio` de
-  `pasada-1.jsonl`.
+  `pasada-1.jsonl` o de `veredicto-final.jsonl`.
 - Métricas estáticas: `metricas-estaticas[-<celda>].csv`, columna `loc_efectivas`.
 - Consultas al corpus: eventos `tipo == "consulta_rag"` de los `*-rag.jsonl` de `--logs`,
   agrupados por el campo `etapa` del evento.
-- Concordancia: `discrepantes: N de M` de `arbitraje.md` (fallback: campo `discrepancias`
-  del evento `inicio` de `arbitraje.jsonl`). Minutos de pared = `ts` del evento `fin` menos
-  `ts` del `inicio` del JSONL; `trivial` si hay evento `arbitraje_trivial`.
+- Concordancia (hasta `piloto-02`): `discrepantes: N de M` de `arbitraje.md` (fallback: campo
+  `discrepancias` del evento `inicio` de `arbitraje.jsonl`). Minutos de pared = `ts` del
+  evento `fin` menos `ts` del `inicio` del JSONL; `trivial` si hay evento `arbitraje_trivial`.
+- Pasada única (ADR-028): el instrumento tiene `veredicto-final*.jsonl` y ningún
+  `pasada-1*.jsonl`. La tabla dice «una pasada (ADR-028)» en vez de discrepancias, con los
+  minutos bajo «Pasada 1», y §6 lleva una sola entrada `pasada_unica`.
 - §5 (etapas): JSONL de etapa de `--logs`. Harness A: evento `evento_cli` con
   `tipo_cli == "result"`, **uno por `session_id`** (H-11: hay varios por sesión); tokens de
   `modelUsage`, sumados sobre los modelos y sobre las sesiones (pasos) de la etapa.
   Harness B: suma de los `turn.completed`.
-- §6 (evaluador): por pasada, las sesiones son `pasada-N-<sección>.jsonl` si existen (rúbricas
-  por sección, ADR-027) o `pasada-N.jsonl`; minutos = suma de pared de las sesiones, tokens =
+- §6 (evaluador): por pasada (`pasada-N` o `veredicto-final`), las sesiones son
+  `<pasada>-<sección>.jsonl` si existen (rúbricas por sección, ADR-027) o `<pasada>.jsonl`; minutos = suma de pared de las sesiones, tokens =
   suma del acumulado final de cada una (evento `end`), `costo_usd` = `total_cost_usd` del CLI
   (estimado con la tarifa nativa si falta o está incompleto) y `costo_lista_usd` = precio de
   lista de la API; todo eso lo calcula `evaluacion/runtime_evaluador.resumen_consumo`.
@@ -178,7 +181,8 @@ def ultima_sesion(eventos):
 
 
 def sesiones_de(dir_instrumento, etiqueta):
-    """JSONL de las sesiones de una pasada o del arbitraje, cronológicos.
+    """JSONL de las sesiones de una pasada (`pasada-N` o `veredicto-final`) o del arbitraje,
+    cronológicos.
 
     Con rúbricas por sección (ADR-027) hay un `pasada-N-<sección>.jsonl` por sesión y un
     `pasada-N.jsonl` de resumen sin eventos del CLI; si no, el único es `pasada-N.jsonl`."""
@@ -223,6 +227,11 @@ def consumo_sesiones(rutas):
     if any(r["costo_estimado"] for r in resumenes):
         salida["costo_estimado"] = True
     return salida
+
+
+def pasada_unica(dir_instrumento):
+    """Instrumento corrido en una sola pasada (ADR-028): JSONL `veredicto-final*` sin `pasada-1*`."""
+    return bool(sesiones_de(dir_instrumento, "veredicto-final")) and not sesiones_de(dir_instrumento, "pasada-1")
 
 
 def es_trivial(ruta):
@@ -301,10 +310,12 @@ def conteo_alucinaciones(dir_instrumento):
     if os.path.exists(txt):
         with open(txt, encoding="utf-8") as f:
             candidatos = len(re.findall(r"^K-\d+", f.read(), flags=re.M))
-    if candidatos is None:
-        p1 = os.path.join(dir_instrumento, "pasada-1.jsonl")
-        if os.path.exists(p1):
-            ini, _ = ultima_sesion(leer_jsonl(p1))
+    for nombre in ("pasada-1.jsonl", "veredicto-final.jsonl"):
+        if candidatos is not None:
+            break
+        ruta = os.path.join(dir_instrumento, nombre)
+        if os.path.exists(ruta):
+            ini, _ = ultima_sesion(leer_jsonl(ruta))
             if ini:
                 candidatos = ini.get("candidatos")
     return {"hechos": len(hechos), "ocurrencias": len(positivas), "candidatos": candidatos}
@@ -494,9 +505,16 @@ def recolectar(args):
         d = dirs[instrumento]
         if not d:
             continue
+        if pasada_unica(d):
+            concordancia[instrumento] = {
+                "modo": "una-pasada",
+                "pasada_unica": minutos_sesiones(sesiones_de(d, "veredicto-final")),
+            }
+            continue
         arb = os.path.join(d, "arbitraje.jsonl")
         disc, sobre = discrepancias(d)
         concordancia[instrumento] = {
+            "modo": "dos-pasadas",
             "discrepancias": disc,
             "sobre": sobre,
             "pasada_1": minutos_sesiones(sesiones_de(d, "pasada-1")),
@@ -514,18 +532,24 @@ def recolectar(args):
         c = concordancia[instrumento]
         fila = OrderedDict()
         costo = costo_lista = 0.0
-        for n, clave in ((1, "pasada_1"), (2, "pasada_2")):
-            consumo = consumo_sesiones(sesiones_de(d, f"pasada-{n}"))
-            fila[f"pasada_{n}"] = OrderedDict([("min", c[clave])] + list((consumo or {}).items()))
+        if c["modo"] == "una-pasada":
+            consumo = consumo_sesiones(sesiones_de(d, "veredicto-final"))
+            fila["pasada_unica"] = OrderedDict([("min", c["pasada_unica"])] + list((consumo or {}).items()))
             if consumo:
                 costo += consumo["costo_usd"]; costo_lista += consumo["costo_lista_usd"]
-        if c["arbitraje_trivial"]:
-            fila["arbitraje"] = {"trivial": True, "min": 0}
         else:
-            consumo = consumo_sesiones(sesiones_de(d, "arbitraje"))
-            fila["arbitraje"] = OrderedDict([("min", c["arbitraje"])] + list((consumo or {}).items()))
-            if consumo:
-                costo += consumo["costo_usd"]; costo_lista += consumo["costo_lista_usd"]
+            for n, clave in ((1, "pasada_1"), (2, "pasada_2")):
+                consumo = consumo_sesiones(sesiones_de(d, f"pasada-{n}"))
+                fila[f"pasada_{n}"] = OrderedDict([("min", c[clave])] + list((consumo or {}).items()))
+                if consumo:
+                    costo += consumo["costo_usd"]; costo_lista += consumo["costo_lista_usd"]
+            if c["arbitraje_trivial"]:
+                fila["arbitraje"] = {"trivial": True, "min": 0}
+            else:
+                consumo = consumo_sesiones(sesiones_de(d, "arbitraje"))
+                fila["arbitraje"] = OrderedDict([("min", c["arbitraje"])] + list((consumo or {}).items()))
+                if consumo:
+                    costo += consumo["costo_usd"]; costo_lista += consumo["costo_lista_usd"]
         fila["costo_usd"] = round(costo, 2)
         fila["costo_lista_usd"] = round(costo_lista, 2)
         instrumentos_yaml[instrumento] = fila
@@ -594,6 +618,10 @@ def tabla_concordancia(d):
         "|---|---|---|---|---|---|",
     ]
     for instrumento, c in d["concordancia"].items():
+        if c["modo"] == "una-pasada":
+            unica = f"{c['pasada_unica']:.1f} min" if c["pasada_unica"] is not None else "—"
+            out.append(f"| {d['celda'].upper()} | {ETIQUETA[instrumento]} | una pasada (ADR-028) | {unica} | — | — |")
+            continue
         if c["discrepancias"] is None:
             disc = "—"
         elif c["sobre"] is None:
