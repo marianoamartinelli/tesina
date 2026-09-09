@@ -24,6 +24,7 @@ import subprocess
 
 import pytest
 
+from helpers import reinicios
 from helpers.cuentas import login
 from helpers.espera import esperar_hasta
 
@@ -80,6 +81,7 @@ def sut_responde(api) -> bool:
 def reiniciar_sut(api) -> None:
     """Ejecuta el reinicio abrupto del SUT y espera a que vuelva a responder."""
     comando = comando_reinicio()
+    reinicios.registrar("antes", comando)
     resultado = subprocess.run(
         comando,
         shell=True,
@@ -97,6 +99,7 @@ def reiniciar_sut(api) -> None:
         intervalo=INTERVALO_READINESS_SEGUNDOS,
         mensaje="el SUT no volvió a responder tras el reinicio",
     )
+    reinicios.registrar("despues", comando)
 
 
 def relogin(usuario) -> None:

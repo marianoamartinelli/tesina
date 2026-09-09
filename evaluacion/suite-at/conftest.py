@@ -26,6 +26,42 @@ from helpers.onchain import ClienteRpc
 from helpers.ws import ConexionWs, url_ws_configurada
 
 # --------------------------------------------------------------------------------
+# Corrida H8: las variables son obligatorias, no opcionales
+# --------------------------------------------------------------------------------
+
+# Con `SUITE_MODO=h8` la suite se niega a arrancar si falta alguna. Sin el modo, los
+# tests que dependen de cada variable siguen saltando solos (test_smoke.py y usos
+# parciales). Medido en piloto-02b (INT-05): una corrida completa sin
+# `EXCHANGE_WS_URL` dejó los tests de WebSocket en `skip` sin ningún aviso.
+VAR_MODO = "SUITE_MODO"
+VARIABLES_H8 = (
+    "EXCHANGE_API_URL",
+    "EXCHANGE_WS_URL",
+    "SUITE_CMD_REINICIO_SUT",
+    "EVAL_RPC_URL",
+    "EVAL_USDC_ADDRESS",
+    "EVAL_USDC_DEPLOY_BLOCK",
+    "SUITE_RESULTADOS_AT",
+)
+
+
+def variables_h8_faltantes(entorno=os.environ) -> list[str]:
+    return [v for v in VARIABLES_H8 if not entorno.get(v, "").strip()]
+
+
+def pytest_configure(config):
+    if os.environ.get(VAR_MODO, "").strip().lower() != "h8":
+        return
+    faltantes = variables_h8_faltantes()
+    if faltantes:
+        raise pytest.UsageError(
+            f"{VAR_MODO}=h8 exige todas las variables de una corrida H8; faltan: "
+            + ", ".join(faltantes)
+            + " (README de la suite, §\"Cómo se corre una evaluación\")"
+        )
+
+
+# --------------------------------------------------------------------------------
 # Fixtures black-box
 # --------------------------------------------------------------------------------
 

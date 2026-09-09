@@ -42,6 +42,14 @@ que el agente produce; ya no los ejecuta un humano. Desde ADR-027 (2026-09-08) l
 corren en una sesión por sección de la rúbrica, una después de otra; el runner ensambla la
 pasada completa con el mismo contenido.
 
+**Entorno de la rúbrica mobile.** Lo prepara `preparar-mobile.sh <celda> <copia-servible>
+<puerto-sut>` (Expo Go del SDK que declara el `package.json` del SUT, variable
+`EXPO_PUBLIC_*` de URL tomada del README del SUT, Metro en el host con
+`REACT_NATIVE_PACKAGER_HOSTNAME=10.0.2.2`, deep link `exp://10.0.2.2:8081`); el
+procedimiento completo y su motivo (H2-11) están en el contrato de arranque,
+`../suite-at/entorno/README.md` §"Cliente mobile". Antes de lanzar la rúbrica se verifica
+un login desde el emulador.
+
 Por cada corrida evaluada:
 
 1. **Copiar** los tres instrumentos intactos a `runs/<id>/rubricas/epica-10-web.md`,

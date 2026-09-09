@@ -32,6 +32,7 @@ from datetime import datetime, timedelta
 import httpx
 import pytest
 
+from helpers import reinicios
 from helpers.espera import esperar_hasta
 
 # -- rutas de la épica (relativas a /api/v1, HU-09-01) -------------------------------
@@ -149,6 +150,7 @@ def reiniciar_sut(api) -> None:
             f"{VAR_CMD_REINICIO} no configurada: el reinicio del SUT (INV-8) "
             "lo orquesta el evaluador"
         )
+    reinicios.registrar("antes", cmd)
     resultado = subprocess.run(cmd, shell=True)
     assert resultado.returncode == 0, f"el comando de reinicio del SUT falló: {cmd!r}"
     esperar_hasta(
@@ -157,6 +159,7 @@ def reiniciar_sut(api) -> None:
         intervalo=2,
         mensaje="el SUT no volvió a responder tras el reinicio",
     )
+    reinicios.registrar("despues", cmd)
 
 
 # -- concurrencia ----------------------------------------------------------------------

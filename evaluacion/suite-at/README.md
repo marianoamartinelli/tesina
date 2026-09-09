@@ -27,7 +27,8 @@ Los de épicas 10–11 (web/mobile, 172 ATs) se evalúan con las rúbricas de
 |--------------------------|----------------------------------------------------------------|
 | `catalogo.py`            | genera `catalogo-at.csv` desde `spec/` (693 ATs, regenerable)  |
 | `catalogo-at.csv`        | catálogo: at_id, épica, HU, archivo, título, tipo              |
-| `conftest.py`            | fixtures black-box + plugin de reporte por AT-id               |
+| `conftest.py`            | fixtures black-box + plugin de reporte por AT-id; con `SUITE_MODO=h8` exige las variables de una corrida H8 |
+| `correr-suite.sh`        | corrida H8: variables obligatorias, `docker events` del SUT y registro de reinicios en `<dir-salida>/` |
 | `pytest.ini`             | registro del marker `at`, testpaths                            |
 | `helpers/`               | clientes HTTP/WS, cuentas, montos, errores, EIP-55, espera, on-chain (API documentada en `HELPERS.md`) |
 | `entorno/`               | anvil local (chainId 11155111) + USDC-mock + fondeo (ver su README: **contrato de arranque del SUT**) |
@@ -64,20 +65,43 @@ source entorno.env                           # EVAL_RPC_URL, EVAL_USDC_ADDRESS, 
 
 ### 2. Arrancar la implementación evaluada (SUT)
 
-Configurarla con los parámetros del **contrato de arranque** (`entorno/README.md`):
-nodo RPC `http://127.0.0.1:8545`, dirección del USDC-mock, bloque de inicio del
-indexador. Antes de los tests de retiros, fondear su hot wallet:
-`python entorno/fondear.py 0x<emisora> --eth 100 --usdc 1000000`.
+Con el **contrato de arranque** (`entorno/README.md`): `entorno/servir-sut.sh` la sirve
+en contenedor con la persistencia en un volumen Docker (H4-07) y las variables que
+documenta su README (RPC del anvil de la celda, USDC-mock, bloque de inicio). Después,
+`entorno/sonda-emisora.py` descubre la hot wallet y `entorno/fondear.py 0x<emisora>
+--eth 100 --usdc 1000000` la fondea; si la sonda dice `SIN_HOT_WALLET` (H4-06) no hay
+nada que fondear.
 
-### 3. Apuntar la suite y correr
+### 3. Apuntar la suite y correr (una sola vez)
 
 ```bash
 cd evaluacion/suite-at
-export EXCHANGE_API_URL="http://localhost:3000"          # URL raíz del SUT (sin /api/v1)
-export EXCHANGE_WS_URL="ws://localhost:3000/api/v1/ws"   # endpoint WS (RG-API-11)
-export SUITE_CMD_REINICIO_SUT="..."                      # reinicio abrupto del SUT (ver nota)
-../../.venv/bin/python -m pytest tests/ -q
+export EXCHANGE_API_URL="http://127.0.0.1:3303"            # URL raíz del SUT (sin /api/v1)
+export EXCHANGE_WS_URL="ws://127.0.0.1:3303/api/v1/ws"     # endpoint WS (RG-API-11)
+export SUITE_CMD_REINICIO_SUT="docker restart sut-<celda>" # reinicio abrupto del SUT (ver nota)
+export EVAL_RPC_URL="http://127.0.0.1:8547"                # anvil de la celda
+export EVAL_USDC_ADDRESS="0x…"                             # los tres, de entorno.env
+export EVAL_USDC_DEPLOY_BLOCK="1"
+./correr-suite.sh sut-<celda> runs/<id>/suite                # fija SUITE_MODO=h8, SUITE_RESULTADOS_AT y SUITE_LOG_REINICIOS
 ```
+
+`correr-suite.sh <contenedor-sut> <dir-salida> [args de pytest]` hace lo que en
+piloto-02 dependía del operador:
+
+- exige las **siete variables** de una corrida H8 (las seis de arriba más
+  `SUITE_RESULTADOS_AT`, que él mismo fija) exportando `SUITE_MODO=h8`: con ese modo
+  `conftest.py` se niega a arrancar si falta alguna, en vez de dejar tests en `skip`.
+  En piloto-02b una corrida completa salió sin `EXCHANGE_WS_URL` y los tests de
+  WebSocket saltaron en silencio (INT-05). Sin el modo, nada cambia: `test_smoke.py` y
+  los usos parciales siguen saltando solos;
+- graba `docker events --filter container=<sut>` durante toda la corrida en
+  `<dir-salida>/eventos-<sut>.log`, y el helper de reinicio anota la hora de cada
+  reinicio pedido en `<dir-salida>/reinicios-sut.log` (`helpers/reinicios.py`; una línea
+  `antes` y una `despues` por reinicio). Un `die` del contenedor sin su `antes` es una
+  muerte espontánea: en piloto-02 el SUT murió a mitad de la suite sin rastro (INT-06 de
+  las dos celdas) y no había con qué distinguirlo;
+- deja `suite.out` (salida completa de pytest, con las variables en el encabezado) y
+  `resultados-at.csv`.
 
 `SUITE_CMD_REINICIO_SUT` es un comando de shell provisto por el evaluador que
 **termina abruptamente** el proceso del SUT (equivalente a `kill -9`,
@@ -97,11 +121,11 @@ por eso obligatorio en toda corrida oficial, no opcional.
 
 ### 4. Guardar los resultados
 
-`resultados-at.csv` se escribe al final de la corrida (configurable con
-`SUITE_RESULTADOS_AT=/ruta/salida.csv`). Copiarlo a `runs/<id>/` y volcar el
-resumen a `runs/<id>/metricas.md`, según el protocolo. Entre implementaciones:
-`docker compose down && up` + redeploy del mock + reinicio del SUT (estado
-on-chain limpio por celda).
+Los cuatro archivos de `<dir-salida>` (`resultados-at.csv`, `suite.out`,
+`reinicios-sut.log`, `eventos-<sut>.log`) van a `runs/<id>/`, y el resumen a
+`runs/<id>/metricas.md`, según el protocolo. Entre implementaciones: anvil nuevo +
+redeploy del mock + SUT con volumen nuevo (estado on-chain y persistencia limpios por
+celda), y sonda de emisora otra vez.
 
 ## Cómo leer `resultados-at.csv`
 
