@@ -1,0 +1,1 @@
+{"error":{"code":"INSUFFICIENT_FUNDS","message":"Saldo disponible insuficiente para la operación.","details":{"asset":"ETH","required":"100000420000000000000","available":"12057580000000000000"}}}

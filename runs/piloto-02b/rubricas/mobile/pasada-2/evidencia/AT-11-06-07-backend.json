@@ -1,0 +1,1 @@
+{"error":{"code":"WITHDRAWAL_AMOUNT_INVALID","message":"El monto del retiro debe ser positivo.","details":{"asset":"ETH","amount":"0"}}}

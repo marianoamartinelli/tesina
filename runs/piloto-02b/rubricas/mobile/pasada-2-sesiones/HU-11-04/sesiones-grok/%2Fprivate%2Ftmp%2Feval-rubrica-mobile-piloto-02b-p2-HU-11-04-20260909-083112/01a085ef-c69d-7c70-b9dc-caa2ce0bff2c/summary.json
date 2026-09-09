@@ -1,0 +1,22 @@
+{
+  "info": {
+    "id": "01a085ef-c69d-7c70-b9dc-caa2ce0bff2c",
+    "cwd": "/private/tmp/eval-rubrica-mobile-piloto-02b-p2-HU-11-04-20260909-083112"
+  },
+  "session_summary": "HU-11-04 open orders and history rubric",
+  "created_at": "2026-09-09T11:31:18.823908Z",
+  "updated_at": "2026-09-09T12:04:08.394795Z",
+  "num_messages": 443,
+  "num_chat_messages": 256,
+  "current_model_id": "grok-4.6",
+  "next_trace_turn": 1,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "request_id": "7534c4e5-988f-4870-8b6a-1ff225111f2f",
+  "grok_home": "/tmp/eval-rubrica-mobile-piloto-02b-p2-HU-11-04-20260909-083112/.grok-home",
+  "last_active_at": "2026-09-09T12:04:08.394795Z",
+  "generated_title": "HU-11-04 open orders and history rubric",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "medium"
+}

@@ -1,0 +1,1 @@
+{"error":{"code":"WITHDRAWAL_BELOW_MIN","message":"El monto del retiro es menor al mínimo permitido.","details":{"asset":"ETH","amount":"999999999999999","minWithdrawal":"1000000000000000"}}}

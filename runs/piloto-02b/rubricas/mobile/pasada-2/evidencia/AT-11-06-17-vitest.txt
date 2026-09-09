@@ -1,0 +1,64 @@
+(node:72776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72790) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v3.2.7 /private/tmp/eval-mobile-hu1106-tests/mobile
+
+(node:72798) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72795) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72794) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72793) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72797) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72803) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72802) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72801) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/portfolio/withdrawalIntent.test.ts > AT-11-06-22 idempotencia persistente > persiste mismo intent antes del envío, lo recupera y limpia sólo al finalizar 1ms
+ ✓ src/portfolio/withdrawalIntent.test.ts > AT-11-06-22 idempotencia persistente > descarta almacenamiento corrupto sin exponerlo 0ms
+ ✓ src/portfolio/domain.test.ts > HU-11-04 órdenes propias > AT-11-04-01/03/04/05/14 clasifica, actualiza, deduplica y ordena sin convertir dinero a float 7ms
+ ✓ src/portfolio/domain.test.ts > HU-11-04 órdenes propias > AT-11-04-02/06/07/08/09/10/11/12/13 conserva los estados canónicos usados por cancelación/refetch 0ms
+ ✓ src/portfolio/domain.test.ts > HU-11-05 balances exactos > AT-11-05-01/02/03/04/05/06/10 aplica INV-2/INV-3 con BigInt y monto >2^53 0ms
+ ✓ src/portfolio/domain.test.ts > HU-11-05 balances exactos > AT-11-05-07/08/09/11/12 soporta refetch, resync, error preservando estado y desglose opcional 0ms
+ ✓ src/portfolio/domain.test.ts > HU-11-06 on-chain mobile > AT-11-06-01/06 verifica vectores EIP-55 (Keccak-256) 1ms
+ ✓ src/portfolio/domain.test.ts > HU-11-06 on-chain mobile > AT-11-06-13/19/20 extrae EIP-681 Sepolia y rechaza red/contenido sin producir address 1ms
+ ✓ src/portfolio/domain.test.ts > HU-11-06 on-chain mobile > AT-11-06-26 genera payload EIP-681 por activo usando tokenAddress del entorno 0ms
+ ✓ src/portfolio/domain.test.ts > HU-11-06 on-chain mobile > AT-11-06-02/03/04/23 mantiene confirmaciones enteras y dedupe txHash/logIndex 0ms
+ ✓ src/portfolio/domain.test.ts > HU-11-06 on-chain mobile > AT-11-06-07/08/09/16 convierte exacto y valida monto, mínimo y disponible 1ms
+ ✓ src/portfolio/domain.test.ts > HU-11-06 on-chain mobile > AT-11-06-05/10/11/12/15/18/21/24/25 usa UUID v4 por intento y constantes canónicas 1ms
+ ✓ src/portfolio/domain.test.ts > HU-11-06 on-chain mobile > AT-11-06-14/17 cámara permite entrada manual y el contrato no contiene secretos 0ms
+(node:72819) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/portfolio/PortfolioScreen.test.tsx > AT-11-06-17 secretos permanecen fuera del cliente > test de render/snapshot: depósito y retiro no renderizan mnemonic, seed ni claves privadas
+react-test-renderer is deprecated. See https://react.dev/warnings/react-test-renderer
+
+(node:72820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/portfolio/PortfolioScreen.test.tsx > AT-11-06-17 secretos permanecen fuera del cliente > test de contrato: todas las responses on-chain consumidas y el request de retiro carecen de secretos 3ms
+ ✓ src/portfolio/PortfolioScreen.test.tsx > AT-11-06-17 secretos permanecen fuera del cliente > test de render/snapshot: depósito y retiro no renderizan mnemonic, seed ni claves privadas 9ms
+ ✓ src/portfolio/PortfolioScreen.test.tsx > AT-11-06-17 secretos permanecen fuera del cliente > spy de red: los requests reales del cliente no envían campos secretos 0ms
+
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  09:37:53
+   Duration  291ms (transform 204ms, setup 0ms, collect 258ms, tests 28ms, environment 0ms, prepare 115ms)
+
+(node:72823) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
