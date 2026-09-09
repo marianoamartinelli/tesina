@@ -101,3 +101,28 @@ Categorías de causa raíz (del marco metodológico de la propuesta):
 - **Resultado:** PENDIENTE — al cerrar la suite.
 - **Referencias:** protocolo §3 paso 6.1–6.2 («una sola vez» vale para la corrida válida:
   la abortada no produjo CSV); ADR-011 (`skip = 0`).
+
+## INT-06 — Suite black-box relanzada por tercera vez: el SUT murió de golpe a mitad de la segunda corrida
+
+- **Timestamp:** 2026-09-09 02:17 (-03)
+- **Etapa/componente:** evaluación / suite black-box
+- **Categoría causa raíz:** no aplica (a determinar: entorno o SUT) — intervención tipo **(d)**.
+- **Disparador:** la corrida 2 (01:26–02:08) cerró 335 pasa / 81 falla / 49 skip, pero 23 de
+  las fallas son `ERROR` de fixture con `Connection refused` en 23 tests consecutivos de
+  ep02/ep03. El log del SUT muestra a las 01:34:13 un `Started server process` sin el
+  `Shutting down` previo que dejan los reinicios de la suite: el proceso murió sin apagado
+  entre 01:31:22 y 01:34:13 y lo relevantó el siguiente test de persistencia. La corrida 1
+  (abortada) muestra lo mismo a las 01:18:34. Sin `Traceback` en el log del SUT; `dmesg`
+  de la VM de Docker no muestra OOM. Además, en la corrida 2 no se había verificado la
+  hot wallet: la sonda de esta corrida mostró que el SUT de B **no tiene hot wallet** —
+  firma cada retiro desde la dirección de depósito del usuario (`sender_address` = dirección
+  de depósito), así que no hay nada que fondear (H4-06).
+- **Intervención:** anvil de B recreado (USDC-mock en bloque 1), base del SUT borrada,
+  `web-p2b` detenido para bajar presión de memoria, sonda de emisora (una cuenta
+  `sonda.emisora.*`, un depósito de 0,003 ETH y un retiro de 0,001 ETH llevado a
+  CONFIRMED) en el estado del SUT, registro de `docker events` del contenedor para
+  capturar el código de salida si vuelve a morir, y suite relanzada a las 02:17.
+- **Resultado:** PENDIENTE — al cerrar la suite. Las salidas de las corridas 1 y 2 quedan en
+  el scratchpad de la sesión (`suite-b-abortada-sin-ws.out`, `suite-b-corrida2-invalida.out`
+  y su CSV).
+- **Referencias:** protocolo §3 paso 6.2; ADR-011; H3-04 (vía de la sonda).
