@@ -57,10 +57,21 @@
 
 ## Pendientes
 
-- **Dos decisiones que ADR-031 dejó al tesista, sin tomar:** (1) AT-10-06-15 en B fue
-  `PASA` con el juez y es `falla` en `suite-web`; se mantiene el criterio literal de
-  HU-10-06 Escenario 15 (no se alineó con HU-09-01 RN-11). (2) El caso «nodo RPC
-  inalcanzable» no tiene test en ninguna suite; queda como interpretación abierta.
+- **Las dos decisiones que ADR-031 dejó al tesista, tomadas en la misma sesión:**
+  (1) el retiro reintentado tras un corte de red: la historia del cliente web decía
+  que un 409 significa «retiro ya registrado, mostralo»; la API dice que 409 es «misma
+  clave con parámetros distintos, ningún retiro asociado» y la historia mobile ya
+  seguía a la API. Se corrigió HU-10-06 RN-13 y Escenario 15 (mismo AT-id) para que
+  coincidan; el test de `suite-web` sigue el texto nuevo (reintento con misma clave ⇒
+  202 con el mismo retiro; 409 ⇒ error informado, sin retiro asociado, sin reenvío con
+  la misma clave) y pasa contra los dos clientes de piloto-02 (antes B fallaba por
+  seguir la lectura correcta). El tag `spec-v1.3` se movió al commit con esta
+  corrección (no se había publicado ni lo usó ninguna corrida). (2) «Nodo RPC
+  inalcanzable»: el tesista fijó que las pruebas automatizadas no dependen de la
+  cadena; ese caso queda para la evaluación manual o dirigida por agentes (las filas
+  «apagar el nodo» de las rúbricas web y mobile), sin test en `suite-at` y sin regla
+  nueva en la spec. Nota: la suite automatizada ya corre contra una cadena local
+  simulada (anvil en Docker por celda), no contra Sepolia.
 - `suite-mobile` no se construyó: las 18 filas mobile van al white-box en H7.
 - Los 31 tests de ep08 de B y los 3 de A necesitan re-corrida con fondeo verificado;
   los 6 latentes de B (`failureReason` no canónico) seguirían fallando.
