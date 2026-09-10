@@ -143,8 +143,11 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
 - **Corrección:** base en un volumen Docker (`-v sut-p2a-data:/data`), que es un sistema
   de archivos Linux dentro de la VM. Para leer la base desde el host se usa `docker exec`
   con el driver del propio SUT. La copia corrupta quedó en el scratchpad de la sesión.
-- **Estado:** corregido para A en la corrida 3; el contrato de arranque de H8 debe fijar
-  «persistencia del SUT en volumen Docker, no en bind mount».
+- **Estado:** corregido para A en la corrida 3. Verificado el 2026-09-09: `sut-p2a` corre
+  con `/data` en el volumen `sut-p2a-data` (`docker inspect`: el único bind mount es
+  `eval-copia -> /repo`); `servir-sut.sh` sólo crea así el contenedor y el contrato del
+  entorno lo fija como regla 3 («Reglas de aislamiento»: almacenamiento propio del
+  contenedor, nunca bind mount).
 
 ## H4-08 — Dos fuentes de «no medido» que la corrida oficial tiene que cerrar: skips por libro residual en B y filas NO_EVALUABLE por límites del entorno
 
@@ -160,8 +163,27 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
   wallet no accesible para forzar un conflicto de nonce. En A mobile, 3 filas (AT-11-05-02/05/06)
   dicen que el indexador de depósitos quedó detrás de la cadena (`last_processed_block=7940`
   contra una cabeza de ~80 bloques «tras reset de anvil-p2a»): la cadena de A se reinició en
-  algún momento entre la suite y la rúbrica mobile sin que el SUT se reiniciara; no está
-  determinado quién la reinició.
+  algún momento entre la suite y la rúbrica mobile sin que el SUT se reiniciara.
+- **Quién reinició la cadena:** el propio juez. En la sesión de la rúbrica web, pasada 2,
+  sección HU-10-06 (`rubricas/web/pasada-2/sesiones-grok/HU-10-06/…/updates.jsonl`,
+  sesión `01a0865c…`, iniciada 10:29:58 -03) ejecutó `docker stop anvil-p2a` a las
+  10:48:57 -03 y `docker start anvil-p2a` a las 10:51:35 -03 para simular el «nodo RPC
+  apagado» de AT-10-06-09; `docker inspect anvil-p2a` da `StartedAt`
+  2026-09-09T13:51:35Z, el mismo instante. anvil guarda el estado en memoria: el
+  `stop`/`start` lo devolvió al bloque 0. En la pasada 1 de la misma sección el juez había
+  usado `docker pause`/`unpause` (08:35 -03), que no pierde estado; en mobile usó
+  `docker stop`/`start` y `pause` sobre `sut-p2a` y `pause` sobre `anvil-p2a`
+  (AT-11-06-12); el briefing de mobile admitía «apagar el backend o el nodo con los
+  comandos del entorno» sin decir cuáles. Ningún registro del operador (`intervenciones.md`,
+  journal) toca `anvil-p2a`. `anvil-p2b` también tiene `StartedAt` (09:36:20 -03)
+  posterior a su creación (02:15:33 -03): fue parado y arrancado en algún momento; no se
+  investigó quién.
+- **Corrección (2026-09-09):** el juez ya no tiene `docker` en sus sesiones
+  (`runtime_evaluador.preparar_bin_juez`: `bin/docker` sale 1, `DOCKER_HOST` inexistente,
+  `SUITE_CMD_REINICIO_SUT` y `CMD_LOG_BACKEND` envueltos en ejecutables que sólo hacen
+  eso); los briefings declaran la cadena de sólo lectura y mandan las filas de «nodo RPC
+  apagado» a otro instrumento (ADR-031, propuesto); `correr-suite.sh` graba los eventos
+  del anvil; contrato del entorno, «Reglas de aislamiento».
 - **Por qué importa:** ninguna de estas filas es pasa ni falla; si la corrida oficial las repite,
   el denominador de cada instrumento cambia por celda y no por el factor manipulado.
 - **Pendiente:** (1) que la suite deje el libro vacío antes de cada Dado de ep04 o marque el

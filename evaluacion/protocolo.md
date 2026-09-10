@@ -130,11 +130,11 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
    Cualquier corrección posterior invalida la medición.
 6. **Evaluar** (H8, posterior e independiente), en este orden:
    1. Levantar el entorno on-chain y arrancar el SUT congelado con el contrato de
-      arranque (`suite-at/entorno/README.md`): anvil propio de la celda, SUT en
-      contenedor con `servir-sut.sh` (persistencia en **volumen Docker**, nunca en un
-      bind mount: H4-07), cliente web con `servir-web.sh`, emulador y Metro con
-      `rubricas/preparar-mobile.sh` (Expo Go del SDK del SUT y variable de URL del
-      propio SUT: H2-11), y la **sonda de emisora** (`sonda-emisora.py`) seguida del
+      arranque (`suite-at/entorno/README.md`): anvil propio de la celda
+      (`levantar-cadena.sh`), SUT en contenedor con `servir-sut.sh` (persistencia en
+      **volumen Docker**, nunca en un bind mount: H4-07), cliente web con
+      `servir-web.sh`, emulador y Metro con `rubricas/preparar-mobile.sh` (Expo Go del
+      SDK del SUT y variable de URL del propio SUT: H2-11), y la **sonda de emisora** (`sonda-emisora.py`) seguida del
       fondeo con `fondear.py`, o la constancia de que el SUT no tiene hot wallet
       (H3-04 / H4-06). Incluye la exportación de
       **`SUITE_CMD_REINICIO_SUT`** — comando provisto por el evaluador que mata el
@@ -147,6 +147,10 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
       piloto-02b), graba `docker events` del contenedor del SUT durante toda la corrida
       y deja `reinicios-sut.log` con la hora de cada reinicio pedido (INT-06 de
       piloto-02a/b); los cuatro archivos de salida se adjuntan a `runs/<id>/`.
+      Rigen las tres reglas de aislamiento del contrato (`suite-at/entorno/README.md`
+      §"Reglas de aislamiento"): una cadena por celda y por fase, la cadena de
+      evaluación no se reinicia entre instrumentos (H4-08), y la persistencia del SUT
+      en almacenamiento propio del contenedor.
    2. Correr **una sola vez** la suite black-box (465 ATs con test) →
       `runs/<id>/resultados-at.csv`, que lleva una fila por cada uno de los 521 ATs
       backend: los 465 con su resultado y los 56 como `no_automatizado`.

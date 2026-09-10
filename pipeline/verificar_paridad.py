@@ -446,12 +446,15 @@ def verificar_contenedor(comandos: dict[str, list[str]],
                  f"{celda}: la invocación va envuelta en `docker run` (ADR-015)")
         chequear("--rm" in cmd and "-i" in cmd,
                  f"{celda}: contenedor descartable (--rm) y con stdin (-i)")
-        # El nodo on-chain corre en el host y la red del contenedor es propia: sin esto
-        # el agente no puede ejercitar ningún camino JSON-RPC durante la generación
-        # (ADR-020). Tiene que estar en las dos familias o la asimetría es de capacidad.
+        # El nodo on-chain de la celda vive en la red `red-<celda>`, donde el anvil lleva
+        # el alias `host.docker.internal` que el prompt fija (ADR-020): sin la red el
+        # agente no tiene cadena, y con `--add-host … host-gateway` la tendría compartida
+        # con las otras celdas (piloto-02). Igual en las dos familias o la asimetría es
+        # de capacidad.
         pares = [(cmd[i], cmd[i + 1]) for i in range(len(cmd) - 1)]
-        chequear(("--add-host", f"{contenedor.HOST_ANFITRION}:host-gateway") in pares,
-                 f"{celda}: --add-host {contenedor.HOST_ANFITRION} (ADR-020)")
+        corrida = corridas[(celda, "backend")]
+        chequear(("--network", contenedor.red(corrida)) in pares and "--add-host" not in cmd,
+                 f"{celda}: --network red-<celda> y sin --add-host (cadena por celda, ADR-020)")
 
     # Los montajes sólo pueden diferir en el archivo de credenciales y en el estado de
     # sesión del CLI de B (ADR-023): cualquier otra diferencia es una asimetría de

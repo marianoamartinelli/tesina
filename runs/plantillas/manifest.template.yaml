@@ -36,9 +36,10 @@ entorno_host:              # toolchain del host del que dependen las 3 etapas
   python: ""               # python3 --version
   docker: ""               # docker --version
   foundry: ""              # docker exec <contenedor-anvil> anvil --version
-entorno_onchain:           # entorno del smoke check de backend (anvil + USDC-mock)
-  url_rpc: ""              # p. ej. http://127.0.0.1:8545
-  direccion_usdc_mock: ""  # dirección del contrato desplegado (desplegar-usdc.py)
+entorno_onchain:           # cadena PROPIA de esta celda (levantar-cadena.sh <celda> <puerto>), nunca compartida
+  contenedor: ""           # anvil-<celda>; el agente la ve como http://host.docker.internal:8545 en la red red-<celda>
+  url_rpc: ""              # desde el host: http://127.0.0.1:<puerto>
+  direccion_usdc_mock: ""  # dirección del contrato desplegado (desplegar-usdc.py --celda)
   version_anvil: ""        # docker inspect --format '{{index .RepoDigests 0}}' <imagen-anvil>
 # Sin topes de presupuesto (ADR-016 / protocolo v1.2 §6): la corrida termina cuando
 # termina el pipeline. Costo, tiempo, tokens y turnos son variables dependientes (§5),
