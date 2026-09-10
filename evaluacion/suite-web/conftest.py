@@ -44,18 +44,33 @@ def url_web_configurada() -> str | None:
 # --------------------------------------------------------------------------------
 
 
+VAR_MODO = "SUITE_MODO"
+
+
+def es_modo_h8() -> bool:
+    return os.environ.get(VAR_MODO, "").strip().lower() == "h8"
+
+
+def _insumo_ausente(motivo: str):
+    # ADR-030: en una corrida H8 nada se salta; un insumo del evaluador ausente es `falla`
+    # (misma regla que suite-at/helpers/modo.py). Fuera de h8 (uso parcial) se salta.
+    if es_modo_h8():
+        pytest.fail(f"corrida H8 sin insumo del evaluador: {motivo}")
+    pytest.skip(motivo)
+
+
 @pytest.fixture(scope="session")
 def web_url() -> str:
     url = url_web_configurada()
     if not url:
-        pytest.skip(f"{VAR_WEB_URL} no configurada: no hay cliente web contra el cual correr")
+        _insumo_ausente(f"{VAR_WEB_URL} no configurada: no hay cliente web contra el cual correr")
     return url
 
 
 @pytest.fixture(scope="session")
 def api() -> ClienteApi:
     if not url_api_configurada():
-        pytest.skip("EXCHANGE_API_URL no configurada: no se pueden registrar usuarios de prueba")
+        _insumo_ausente("EXCHANGE_API_URL no configurada: no se pueden registrar usuarios de prueba")
     cliente = ClienteApi()
     yield cliente
     cliente.cerrar()

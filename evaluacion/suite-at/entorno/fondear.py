@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """Fondea una dirección en el anvil local con ETH y/o USDC-mock.
 
-Uso operativo típico: fondear la dirección emisora (hot wallet) del SUT antes de
-los tests de retiros — la spec asume que la emisora siempre tiene ETH on-chain
-para el gas (spec/08-retiros-on-chain/README.md, "Supuesto operacional") y que
-su recarga es operación externa al SUT.
+Uso operativo típico: fondear la hot wallet del SUT (la dirección que publica
+`GET /api/v1/hot-wallet`, HU-06-05) antes de la suite. La hot wallet paga con su
+saldo on-chain el principal (ETH o USDC) y el gas de todo retiro; su recarga es una
+operación del operador externa a la API (spec/08-retiros-on-chain/README.md,
+"Modelo de custodia y fondeo"). `correr-suite.sh` exige ≥ 100 ETH y ≥ 10¹² USDC-min
+antes de pytest (entorno/verificar-hot-wallet.py, ADR-029 D6):
 
-Uso:
+    python fondear.py <hot-wallet> --eth 100 --usdc 1000000    # 100 ETH + 1 000 000 USDC (10¹² USDC-min)
+
+Uso general:
     python fondear.py 0xDireccion --eth 10 --usdc 100000
     python fondear.py 0xDireccion --wei 500000000000000000 --usdc-min 25000000
 
-(--eth/--usdc en unidades enteras humanas; --wei/--usdc-min en unidad mínima.)
+(--eth/--usdc en unidades enteras humanas: `--usdc N` mintea N × 10⁶ USDC-min;
+--wei/--usdc-min en unidad mínima.)
 Requiere el entorno levantado y, para USDC, `EVAL_USDC_ADDRESS` o el archivo
 `usdc-mock.address` generado por desplegar-usdc.py.
 """

@@ -25,7 +25,7 @@ NO cubre confirmaciones ni acreditación (HU-07-03) ni idempotencia/reorgs (HU-0
 8. **RN-8 (estado inicial):** un depósito recién detectado queda en estado **`PENDIENTE`** (estado inicial canónico de la máquina de estados del README) con: identidad `(txHash, logIndex)`, `accountId`, `asset = USDC`, `amountUsdcMin`, `blockNumber` (bloque de inclusión) y `confirmaciones` actuales. NO se acredita al balance en esta HU.
 9. **RN-9 (reversiones):** una transacción revertida (receipt `status == 0`) no produce logs persistentes acreditables; cualquier log de una tx revertida se ignora.
 10. **RN-10 (valor cero):** un evento `Transfer` con `value == 0` no es un depósito (no transfiere USDC); se ignora.
-11. **RN-11 (destino no asignado):** un `Transfer` cuyo `to` es una dirección controlada por el exchange pero no asignada a ninguna cuenta no genera depósito atribuible (puede registrarse para auditoría; no incrementa balances de usuario).
+11. **RN-11 (destino no asignado):** un `Transfer` cuyo `to` es una dirección controlada por el exchange pero no asignada a ninguna cuenta (en particular, la hot wallet de HU-06-05) no genera depósito atribuible (puede registrarse para auditoría; no incrementa balances de usuario).
 12. **INV-5 / INV-8:** la identidad y el estado del depósito son persistentes; reprocesar el mismo `(txHash, logIndex)` no crea un segundo registro.
 
 ## Criterios de aceptación (DoD)
@@ -77,7 +77,7 @@ NO cubre confirmaciones ni acreditación (HU-07-03) ni idempotencia/reorgs (HU-0
 - Entonces NO se crea un segundo registro para `(txHash, logIndex)`: la detección es idempotente respecto de la identidad
 
 ### Escenario 9 (borde): destino no asignado a ningún usuario [AT-07-02-09]
-- Dado un `Transfer` del USDC-mock con `to` = dirección controlada por el exchange pero NO asignada a ninguna cuenta
+- Dado un `Transfer` del USDC-mock con `to` = dirección controlada por el exchange pero NO asignada a ninguna cuenta (puede ser la hot wallet de HU-06-05)
 - Cuando el servicio procesa los logs
 - Entonces NO se genera un depósito atribuible a un usuario (RN-11) y ningún balance de usuario cambia
 

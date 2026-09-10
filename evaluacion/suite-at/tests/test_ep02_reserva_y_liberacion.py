@@ -497,10 +497,11 @@ def test_liberacion_total_de_la_reserva_al_abortar_un_retiro(usuario, rpc):
       "1000000000000000000" (WITHDRAWAL_RELEASE: nada salió del sistema,
       HU-08-04 RN-5)
 
-    La cancelación solo procede sobre un retiro PENDING sin broadcast; si el SUT
-    ya lo broadcasteó (CONFLICT 409), la rama de aborto no fue observable: la spec
-    no fija una ventana mínima antes del primer broadcast, y lo no verificable es
-    no conformidad (ADR-030).
+    La cancelación procede sobre un retiro PENDING sin txHash, y la spec fija
+    que un retiro aceptado permanece así al menos WITHDRAWAL_BROADCAST_DELAY =
+    5 s desde createdAt antes del primer broadcast (HU-08-04 RN-13, spec-v1.3
+    ADR-030 D5 R5): la cancelación inmediata tras el 202 es determinista. Un
+    CONFLICT acá es no conformidad del SUT, no una carrera.
     """
     # Dado
     fondear_eth(usuario, rpc, WEI_POR_ETH)
@@ -511,18 +512,16 @@ def test_liberacion_total_de_la_reserva_al_abortar_un_retiro(usuario, rpc):
     retiro = resp.json()
     assert balance(usuario, "ETH")["locked"] == a_str(reserva)
 
-    # Cuando: aborto inmediato (carrera contra el broadcast del SUT)
+    # Cuando: aborto inmediato tras el 202, dentro de WITHDRAWAL_BROADCAST_DELAY
     resp = cancelar_retiro(usuario, retiro["withdrawalId"])
-    if resp.status_code == 409:
-        assert_error(resp, "CONFLICT")
-        pytest.fail(
-            "el SUT broadcasteó el retiro antes de poder cancelarlo: la rama de aborto "
-            "de AT-02-02-11 no fue observable (HU-08-04 RN-13: sólo PENDING sin txHash es "
-            "cancelable; la spec no fija una ventana mínima antes del primer broadcast) y "
-            "lo no verificable es no conformidad (ADR-030)"
-        )
-    assert resp.status_code == 200, resp.text
-    assert resp.json()["status"] == "FAILED"  # HU-09-01 RN-21
+    assert resp.status_code == 200, (
+        "la cancelación inmediata de un retiro recién aceptado debe proceder "
+        f"(HU-08-04 RN-13, WITHDRAWAL_BROADCAST_DELAY = 5 s); llegó {resp.status_code}: "
+        f"{resp.text[:300]}"
+    )
+    cancelado = resp.json()
+    assert cancelado["status"] == "FAILED"  # HU-09-01 RN-21
+    assert cancelado["failureReason"] == "USER_CANCELLED"  # HU-08-04 RN-13
 
     # Entonces: toda la reserva vuelve a disponible; nada salió del sistema
     eth = balance(usuario, "ETH")

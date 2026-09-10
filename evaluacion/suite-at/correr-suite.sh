@@ -4,7 +4,7 @@
 # Uso:
 #   correr-suite.sh <contenedor-sut> <dir-salida> [args de pytest…]
 #
-# Hace cuatro cosas que en piloto-02 dependían de la memoria del operador:
+# Hace cinco cosas que en piloto-02 dependían de la memoria del operador:
 #   1. exige las variables de una corrida H8 (SUITE_MODO=h8; conftest.py las verifica
 #      antes de colectar) — sin EXCHANGE_WS_URL los tests de WebSocket saltaban en
 #      silencio (INT-05 de piloto-02b);
@@ -17,7 +17,12 @@
 #      entorno/entorno-<celda>.env (EVAL_RPC_URL / EVAL_USDC_ADDRESS / EVAL_USDC_DEPLOY_BLOCK,
 #      escrito por levantar-cadena.sh), exige que anvil-<celda> esté corriendo y graba también
 #      sus eventos: un `die`/`start` del anvil en ese log es una cadena reiniciada a mitad de
-#      la suite (H4-08 de piloto-02a), y la corrida no vale.
+#      la suite (H4-08 de piloto-02a), y la corrida no vale;
+#   5. precondición dura (ADR-029 D6): antes de pytest lee GET /api/v1/hot-wallet del SUT
+#      (entorno/verificar-hot-wallet.py) y exige en esa dirección ≥ 100 ETH y ≥ 10¹² USDC-min
+#      en la cadena de la celda; si no, aborta con exit ≠ 0. En piloto-02 la emisora de B no
+#      se fondeó y la de A no tenía USDC: ep08 midió el entorno (ADR-029). La línea
+#      HOT_WALLET=… ETH_WEI=… USDC_MIN=… queda en suite.out y va al manifest §6.
 #
 # Variables que hay que exportar antes (README §"Cómo se corre una evaluación"):
 #   EXCHANGE_API_URL EXCHANGE_WS_URL SUITE_CMD_REINICIO_SUT. Las EVAL_* salen del .env de la
@@ -50,6 +55,15 @@ for v in EXCHANGE_API_URL EXCHANGE_WS_URL SUITE_CMD_REINICIO_SUT EVAL_RPC_URL EV
 done
 [ -e "$SUITE_RESULTADOS_AT" ] && { echo "ya existe $SUITE_RESULTADOS_AT: una corrida H8 se corre una sola vez; usar otro directorio" >&2; exit 1; }
 
+# Precondición dura: hot wallet publicada (HU-06-05 RN-4) y fondeada (≥ 100 ETH, ≥ 10¹² USDC-min)
+HOT_WALLET_MIN_ETH="${HOT_WALLET_MIN_ETH:-100}"
+HOT_WALLET_MIN_USDC="${HOT_WALLET_MIN_USDC:-1000000}"
+if ! HOT_WALLET_LINEA="$("$PYTHON" "$AQUI/entorno/verificar-hot-wallet.py" --min-eth "$HOT_WALLET_MIN_ETH" --min-usdc "$HOT_WALLET_MIN_USDC")"; then
+  echo "hot wallet no verificada: la suite no se corre (ADR-029 D6). Publicarla (GET /api/v1/hot-wallet) y fondearla con entorno/fondear.py <hot-wallet> --eth $HOT_WALLET_MIN_ETH --usdc $HOT_WALLET_MIN_USDC" >&2
+  exit 1
+fi
+echo "$HOT_WALLET_LINEA"
+
 EVENTOS="$SALIDA/eventos-$SUT.log"
 docker events --filter "container=$SUT" --filter "container=$ANVIL" \
   --format '{{.Time}} {{index .Actor.Attributes "name"}} {{.Action}} exit={{index .Actor.Attributes "exitCode"}} signal={{index .Actor.Attributes "signal"}}' \
@@ -60,6 +74,7 @@ trap 'kill $EVENTOS_PID 2>/dev/null || true' EXIT
 {
   echo "# $(date -Iseconds) sut=$SUT anvil=$ANVIL EXCHANGE_API_URL=$EXCHANGE_API_URL EXCHANGE_WS_URL=$EXCHANGE_WS_URL"
   echo "# SUITE_CMD_REINICIO_SUT=$SUITE_CMD_REINICIO_SUT EVAL_RPC_URL=$EVAL_RPC_URL EVAL_USDC_ADDRESS=$EVAL_USDC_ADDRESS EVAL_USDC_DEPLOY_BLOCK=$EVAL_USDC_DEPLOY_BLOCK"
+  echo "# $HOT_WALLET_LINEA (verificado antes de pytest: ≥ $HOT_WALLET_MIN_ETH ETH y ≥ $HOT_WALLET_MIN_USDC USDC)"
 } > "$SALIDA/suite.out"
 
 cd "$AQUI"
@@ -79,4 +94,5 @@ if grep -q " $ANVIL " "$EVENTOS"; then
   echo "ATENCIÓN: $ANVIL tuvo eventos durante la suite (cadena tocada a mitad de corrida; la corrida no vale):"
   grep " $ANVIL " "$EVENTOS"
 fi
+echo "hot wallet:  $HOT_WALLET_LINEA (manifest §6 evaluador.hot_wallet)"
 echo "copiar los cuatro archivos a runs/<id>/"

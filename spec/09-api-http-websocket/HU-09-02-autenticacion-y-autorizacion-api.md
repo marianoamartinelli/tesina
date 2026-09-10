@@ -24,7 +24,7 @@ proyecto: cada cuenta accede solo a lo suyo).
 
 1. **RN-1 (presentación del token):** los recursos marcados "Auth: Sí" en HU-09-01 exigen
    el header `Authorization: Bearer <token>`. Endpoints públicos (`/auth/register`,
-   `/auth/login`, `/market/*`) no lo exigen.
+   `/auth/login`, `/market/*`, `/hot-wallet`) no lo exigen.
 2. **RN-2 (token ausente):** si falta el header `Authorization` en un recurso protegido ⇒
    `UNAUTHENTICATED` (401).
 3. **RN-3 (token inválido/expirado/malformado):** si el token no valida, está expirado, o
@@ -66,7 +66,7 @@ proyecto: cada cuenta accede solo a lo suyo).
     quedan **fuera** de esta política por cuenta: en `/auth/*` rige la política **por
     origen** de la épica 01 (HU-01-01 RN-10, HU-01-02 RN-9: 60 por origen en una ventana
     deslizante de 60 s), obligatoria y con el mismo envelope y `Retry-After`. Esta RN no
-    fija umbral para los demás endpoints públicos (`/market/*`).
+    fija umbral para los demás endpoints públicos (`/market/*`, `/hot-wallet`).
 
 ## Criterios de aceptación (DoD)
 

@@ -6,7 +6,9 @@ que el juez agéntico no puede reproducir con sus herramientas: inyectar un mens
 WebSocket, responder un 422/404/409 a un request válido, cortar una respuesta y observar el
 reintento, servir un retiro `FAILED` o un depósito `DESCARTADO`. Las 16 filas están en
 `filas.yaml`, con la clase de provocación de cada una; [ADR-031](../../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md)
-explica por qué salen de la rúbrica agéntica.
+(aceptado) explica por qué salen de la rúbrica agéntica. Es un instrumento del protocolo
+v1.10 (§3 paso 6.4): su tasa se combina con la de las 63 filas del juez en la de la
+épica 10, `(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))`.
 
 Misma disciplina que `../suite-at/`: se escribe una vez, corre idéntica contra las 4
 celdas, un test por AT-id declarado con `@pytest.mark.at`, y reporta `resultados-at-web.csv`
@@ -61,7 +63,8 @@ export SUITE_WEB_RESULTADOS="runs/<id>/suite-web/resultados-at-web.csv"
 ../../.venv/bin/python -m pytest tests/ -q
 ```
 
-Sin `WEB_URL`/`EXCHANGE_API_URL` los tests saltan (`skip`). Cada test registra un usuario
+Sin `WEB_URL`/`EXCHANGE_API_URL` los tests saltan (`skip`) en uso parcial y **fallan** con
+`SUITE_MODO=h8` (ADR-030: en H8 nada se salta). Cada test registra un usuario
 fresco por la API pública y entra por la UI; no necesita fondos (las cuentas quedan en 0 y
 los retiros/órdenes que el Gherkin necesita los sirve el backend sintético). Corrida
 completa medida el 2026-09-09: 161 s contra el cliente de `piloto-02a`, 16/16 `pasa`.

@@ -93,16 +93,16 @@ class TestMontos:
 
 
 class TestCatalogo:
-    def test_la_spec_define_693_ats(self):
+    def test_la_spec_define_698_ats(self):
         filas = catalogo.parsear_spec()
-        assert len(filas) == 693
+        assert len(filas) == 698
 
     def test_reparto_por_tipo(self):
         filas = catalogo.parsear_spec()
         por_tipo = {}
         for fila in filas:
             por_tipo[fila["tipo"]] = por_tipo.get(fila["tipo"], 0) + 1
-        assert por_tipo == {"backend": 521, "web": 78, "mobile": 94}
+        assert por_tipo == {"backend": 526, "web": 78, "mobile": 94}
 
     def test_at_ids_unicos_y_bien_formados(self):
         filas = catalogo.parsear_spec()
@@ -319,7 +319,7 @@ class TestReporte:
         filas = reporte.agregar_resultados(cat, no_autom, resultados_tests, ats_por_test)
 
         # una fila por cada AT backend del catálogo
-        assert len(filas) == 521
+        assert len(filas) == 526
         por_at = {f["at_id"]: f for f in filas}
         assert por_at["AT-09-01-01"]["resultado"] == "pasa"
         assert por_at["AT-09-01-02"]["resultado"] == "falla"
@@ -338,7 +338,7 @@ class TestReporte:
 
         with destino.open(encoding="utf-8") as f:
             releidas = list(csv.DictReader(f))
-        assert len(releidas) == 521
+        assert len(releidas) == 526
         assert releidas[0].keys() == set(reporte.COLUMNAS_RESULTADOS)
 
         conteo = reporte.resumen(filas)
@@ -346,7 +346,7 @@ class TestReporte:
         assert conteo["falla"] == 2
         assert conteo["skip"] == 1
         assert conteo["no_automatizado"] == len(reporte.cargar_no_automatizables())
-        assert sum(conteo.values()) == 521
+        assert sum(conteo.values()) == 526
 
     def test_ats_de_un_marker_multiple(self):
         # la agregación soporta un test que cubre varios ATs y varios tests por AT

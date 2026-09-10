@@ -130,7 +130,8 @@ definición.
 
 - **Cuenta de fees del exchange:** cuenta interna donde se acumulan las fees cobradas. Su
   identificador en el sistema es **`EX`**. No pertenece a ningún usuario y entra en la
-  conservación de fondos (INV-1).
+  conservación de fondos (INV-1). `EX` no tiene dirección on-chain; el retiro de las fees
+  acumuladas está fuera de alcance.
 
 - **Notional:** valor de una orden o fill expresado en la quote:
   `notional = quantity_base × price` (en USDC). Se usa para el mínimo notional.
@@ -156,6 +157,18 @@ definición.
 - **Dirección (address):** dirección Ethereum (20 bytes, representada como `0x` + 40
   caracteres hexadecimales, con checksum EIP-55). Identifica una cuenta on-chain.
 
+- **Custodia agrupada (pooled custody):** los balances internos son derechos sobre el
+  conjunto de fondos que el exchange controla on-chain (todas las direcciones de depósito
+  más la hot wallet), no sobre la dirección de depósito propia. Un retiro se paga desde
+  la hot wallet, cualquiera sea la dirección por la que entraron los fondos.
+
+- **Hot wallet (dirección emisora):** la **única** EOA desde la que el exchange firma y
+  emite retiros (ETH y USDC). Se deriva del mismo seed que las direcciones de depósito,
+  en un path disjunto del de éstas (HU-06-05). No es dirección de depósito de ninguna
+  cuenta. Su saldo on-chain (ETH para gas y principal, USDC para principal) es **reserva
+  operativa** del exchange: no forma parte del ledger ni de INV-1, y su recarga es una
+  operación externa a la API (ver épica 08).
+
 - **Depósito:** transferencia on-chain entrante (ETH o el ERC-20 USDC-mock) hacia una
   dirección controlada por el exchange y asignada a una cuenta de usuario. Una vez
   **confirmada**, se acredita al balance interno disponible.
@@ -177,8 +190,9 @@ definición.
   orden de inclusión.
 
 - **Gas:** unidad de costo de cómputo on-chain. Una transacción paga
-  `gas_usado × precio_de_gas` en ETH al validador. Afecta los retiros (el exchange paga
-  el gas).
+  `gas_usado × precio_de_gas` en ETH al validador. Afecta los retiros (el exchange lo
+  paga on-chain desde la hot wallet y lo descuenta del balance interno del usuario,
+  épica 08).
 
 - **chainId:** identificador numérico de la red Ethereum. **Sepolia = 11155111**. Forma
   parte de la firma EIP-155.

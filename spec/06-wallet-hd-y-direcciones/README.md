@@ -8,11 +8,13 @@ determinística (HD)** conforme a los estándares **BIP-39** (mnemonic), **BIP-3
 para Ethereum). A partir de un único seed maestro, el sistema deriva de forma
 **determinística y reproducible** una **dirección de depósito por cuenta de usuario**,
 válida tanto para **ETH** (nativo) como para **USDC-mock** (ERC-20) en la **misma red**
-(Sepolia, chainId `11155111`), y permite al usuario **consultar** dicha dirección.
+(Sepolia, chainId `11155111`), y permite al usuario **consultar** dicha dirección. Del mismo
+seed deriva también la **hot wallet** del exchange: la única dirección emisora de retiros,
+en un path disjunto del de los depósitos y expuesta públicamente (HU-06-05).
 
 Esta épica es la pieza de la que dependen las épicas on-chain posteriores:
 `07-depositos-on-chain` (detecta transferencias entrantes a estas direcciones) y
-`08-retiros-on-chain` (firma transacciones EIP-155 con las claves derivadas de este
+`08-retiros-on-chain` (firma transacciones EIP-155 desde la hot wallet derivada de este
 mismo seed).
 
 ---
@@ -32,6 +34,9 @@ mismo seed).
   derivación monótono, persistente e inmutable.
 - **Consulta** por parte del usuario autenticado de su dirección de depósito por
   activo/red.
+- **Hot wallet** única del exchange: derivación en el path fijo `m / 44' / 60' / 0' / 1 / 0`
+  (cadena interna), known-answer test, exclusión del mapeo de depósitos y consulta pública
+  `GET /api/v1/hot-wallet`.
 - **Reproducibilidad** verificable mediante known-answer tests (vectores de prueba
   canónicos).
 
@@ -42,7 +47,10 @@ mismo seed).
 - Hardening de seguridad de producción: HSM, rotación de secretos, multi-firma, esquemas
   de respaldo distribuido (Shamir), key ceremony. La custodia aquí es la **mínima** del
   caso de estudio (ver `00-fundaciones/README` / decisiones de alcance).
-- Múltiples redes, múltiples wallets o coin types distintos de `60`.
+- Múltiples redes, múltiples wallets o coin types distintos de `60`. La hot wallet es
+  **una sola** y sale del mismo seed (HU-06-05); no hay varias emisoras.
+- Fondeo, barrido o solvencia on-chain de la hot wallet (épica `08`, modelo de custodia y
+  fondeo).
 - Rotación de direcciones de depósito por usuario (cada cuenta tiene **una** dirección
   estable).
 
@@ -56,6 +64,7 @@ mismo seed).
 | HU-06-02   | Derivación jerárquica BIP-32/BIP-44               | Derivar claves y direcciones de forma determinística con el path Ethereum estándar (coin type 60, hardened). |
 | HU-06-03   | Asignación de dirección de depósito               | Asignar a cada cuenta una dirección de depósito única (por índice de derivación), válida para ETH y USDC. |
 | HU-06-04   | Consultar dirección de depósito                   | Permitir al usuario autenticado consultar su dirección de depósito por activo/red.                   |
+| HU-06-05   | Dirección emisora del exchange (hot wallet)       | Derivar del mismo seed la única hot wallet (`m/44'/60'/0'/1/0`), disjunta de los depósitos, y exponerla por `GET /api/v1/hot-wallet`. |
 
 ---
 
@@ -74,7 +83,8 @@ mismo seed).
 - **09 — API HTTP/WebSocket:** el contrato REST del endpoint de consulta
   (`GET /api/v1/deposit-address`) lo fija HU-09-01 RN-10 (respuesta `{ asset, address }`
   —más `tokenAddress` cuando `asset = USDC`, HU-06-04 RN-6—, **HTTP 200**, identidad por
-  token).
+  token). El endpoint público `GET /api/v1/hot-wallet` (HU-06-05 RN-4) figura en el mismo
+  mapa de endpoints (HU-09-01).
 
 **Dependientes de esta épica:**
 
@@ -86,8 +96,10 @@ mismo seed).
   direcciones a monitorear) y/o la consulta interna (para cargar todas al arrancar). Como la
   asignación es **eager** al alta de la cuenta, toda dirección es conocible por el monitor
   desde su creación: no hay ventana en la que un depósito a una dirección ya asignada quede
-  sin monitorear.
-- `08-retiros-on-chain`: firma con las claves derivadas del seed de aquí.
+  sin monitorear. Una transferencia a la hot wallet **no** es depósito de nadie (HU-06-05
+  RN-6; HU-07-01 RN-7, HU-07-02 RN-11).
+- `08-retiros-on-chain`: firma y emite todo retiro desde la hot wallet de HU-06-05 (única
+  emisora; `from` verificable contra `GET /api/v1/hot-wallet`, HU-08-03 RN-15).
 
 ---
 
@@ -99,7 +111,9 @@ mismo seed).
 - **Path estándar de Ethereum:** `m / 44' / 60' / 0' / 0 / address_index`, con
   `purpose' = 44'`, `coin_type' = 60'` y `account' = 0'` **hardened** (offset
   `0x80000000` = 2³¹ = `2147483648`), y `change = 0` (cadena externa) y `address_index`
-  **no hardened**. El índice por usuario es `address_index`.
+  **no hardened**. El índice por usuario es `address_index`. La hot wallet usa la cadena
+  interna (`change = 1`, `address_index = 0`; HU-06-05 RN-1) y nunca entra en el mapeo
+  cuenta → `address_index`.
 - **Una dirección por cuenta, válida para ambos activos:** dado que ETH (nativo) y
   USDC-mock (ERC-20) comparten la **misma cuenta on-chain (EOA)** de 20 bytes en la misma
   red, una sola dirección recibe ambos activos en Sepolia.

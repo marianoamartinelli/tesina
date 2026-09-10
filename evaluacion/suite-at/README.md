@@ -6,10 +6,11 @@ HTTP/WebSocket de la épica 09** (más el estado on-chain del entorno local). Se
 escribió **una sola vez, antes de que existiera implementación alguna**, y corre
 **idéntica** contra las 4 implementaciones del factorial 2×2 (ADR-004).
 
-Cubre los **521 ATs backend (épicas 01–09)**: 465 con test automatizado (456
-funciones de test; la relación test↔AT es muchos-a-muchos) + 56 declarados en
-`no-automatizables.yaml`, que se evalúan en H8 vía el agente white-box de
-ADR-007. La partición 465/56 la fija [ADR-011](../../decisiones/ADR-011-particion-automatizable-white-box.md).
+Cubre los **526 ATs backend (épicas 01–09)**: 469 con test automatizado (la relación
+test↔AT es muchos-a-muchos) + 57 declarados en `no-automatizables.yaml`, que se
+evalúan en H8 vía el agente white-box de ADR-007. La partición 465/56 la fija
+[ADR-011](../../decisiones/ADR-011-particion-automatizable-white-box.md); `spec-v1.3`
+(ADR-029) suma los cinco AT-06-05-* como 4/1 con el mismo criterio.
 Los de épicas 10–11 (web/mobile, 172 ATs) se evalúan con las rúbricas de
 `../rubricas/`.
 
@@ -25,7 +26,7 @@ Los de épicas 10–11 (web/mobile, 172 ATs) se evalúan con las rúbricas de
 
 | Ruta                     | Qué es                                                        |
 |--------------------------|----------------------------------------------------------------|
-| `catalogo.py`            | genera `catalogo-at.csv` desde `spec/` (693 ATs, regenerable)  |
+| `catalogo.py`            | genera `catalogo-at.csv` desde `spec/` (698 ATs, regenerable)  |
 | `catalogo-at.csv`        | catálogo: at_id, épica, HU, archivo, título, tipo              |
 | `conftest.py`            | fixtures black-box + plugin de reporte por AT-id; con `SUITE_MODO=h8` exige las variables de una corrida H8 y declara inválida la corrida si queda algún `skip` |
 | `correr-suite.sh`        | corrida H8: variables obligatorias, `docker events` del SUT y registro de reinicios en `<dir-salida>/` |
@@ -67,10 +68,11 @@ source entorno.env                           # EVAL_RPC_URL, EVAL_USDC_ADDRESS, 
 
 Con el **contrato de arranque** (`entorno/README.md`): `entorno/servir-sut.sh` la sirve
 en contenedor con la persistencia en un volumen Docker (H4-07) y las variables que
-documenta su README (RPC del anvil de la celda, USDC-mock, bloque de inicio). Después,
-`entorno/sonda-emisora.py` descubre la hot wallet y `entorno/fondear.py 0x<emisora>
---eth 100 --usdc 1000000` la fondea; si la sonda dice `SIN_HOT_WALLET` (H4-06) no hay
-nada que fondear.
+documenta su README (RPC del anvil de la celda, USDC-mock, bloque de inicio). Después
+se lee la hot wallet de `GET /api/v1/hot-wallet` (HU-06-05) y se la fondea con
+`entorno/fondear.py <hot-wallet> --eth 100 --usdc 1000000` (100 ETH y 1 000 000 USDC =
+10¹² USDC-min); `correr-suite.sh` verifica ese fondeo antes de pytest y aborta si falta
+(`entorno/README.md` §"Hot wallet").
 
 ### 3. Apuntar la suite y correr (una sola vez)
 
@@ -128,11 +130,11 @@ Los cuatro archivos de `<dir-salida>` (`resultados-at.csv`, `suite.out`,
 `reinicios-sut.log`, `eventos-<sut>.log`) van a `runs/<id>/`, y el resumen a
 `runs/<id>/metricas.md`, según el protocolo. Entre implementaciones: anvil nuevo +
 redeploy del mock + SUT con volumen nuevo (estado on-chain y persistencia limpios por
-celda), y sonda de emisora otra vez.
+celda), y fondeo de la hot wallet otra vez (con seed nuevo, cambia).
 
 ## Cómo leer `resultados-at.csv`
 
-Una fila por **cada** AT backend del catálogo (521), ordenadas por at_id:
+Una fila por **cada** AT backend del catálogo (526), ordenadas por at_id:
 
 | Columna              | Contenido                                                     |
 |----------------------|----------------------------------------------------------------|
@@ -162,9 +164,9 @@ vía de evaluación).
   residual de otro test) y, si el SUT no permite dejarlo así, el test falla — eso es
   una no conformidad de la cancelación o del libro. En piloto-02b, 54 de los 57 `skip`
   fueron un solo ask residual de 1 ETH @ 1990.00 (H4-08);
-- si la spec deja un caso condicional a lo que la implementación exponga (perfil por
-  id, HU-01-04 RN-3; JWT, HU-01-03 Escenario 10) y el SUT no lo expone, el test falla
-  con el motivo: la reapertura a `spec-v1.3` que propone ADR-030 fija esos casos;
+- la spec no deja casos condicionales a lo que la implementación exponga: `spec-v1.3`
+  (ADR-030 D5) fijó perfil por id, token tras reinicio, sondas de balances ajenos y
+  las ventanas de broadcast; lo que antes se saltaba ahora se verifica o falla;
 - si el veredicto no fue concluyente (61 requests que no entran en la ventana del rate
   limit, retiro broadcasteado antes de poder cancelarlo), el test falla;
 - si falta un insumo del evaluador, `conftest.py` no arranca (variables) o el test
@@ -178,7 +180,7 @@ igual, pero no vale como evaluación y hay que corregir la suite o el entorno y 
 
 - **Regenerar el catálogo** (sólo si la spec congelada cambiara, cosa que no
   debería pasar fuera de la ventana del piloto): `python catalogo.py` — falla si
-  el total difiere de 693.
+  el total difiere de 698.
 - **Escribir tests de una épica**: leer `HELPERS.md` (convenciones, fixtures,
   ejemplo completo) y usar `tests/test_ep09_contrato.py` como referencia de estilo.
 - **Tests del harness**: cualquier cambio en `helpers/` o en el plugin de reporte

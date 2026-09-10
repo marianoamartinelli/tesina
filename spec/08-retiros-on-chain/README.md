@@ -31,8 +31,9 @@ internos exactamente en el principal transferido más el gas consumido por el ex
   (principal + previsión de fee de red en ETH) de forma atómica (asientos `WITHDRAWAL_LOCK`
   de la épica 02).
 - **Construcción, firma y broadcast:** transacción saliente conforme **EIP-155** (incluye
-  `chainId = 11155111` para anti-replay), con `nonce` único/secuencial/contiguo por
-  dirección emisora y `gas` correctos. Retiro de **ETH nativo** (transferencia de `value`).
+  `chainId = 11155111` para anti-replay), desde la hot wallet única (HU-06-05), con `nonce`
+  único/secuencial/contiguo y `gas` correctos. Retiro de **ETH nativo** (transferencia de
+  `value`).
 - **Retiro de USDC (ERC-20):** llamada a la función `transfer(address,uint256)` del
   contrato USDC-mock; el **fee de red se paga en ETH** (la transacción ERC-20 consume gas
   pagado en ETH por el exchange).
@@ -47,7 +48,7 @@ internos exactamente en el principal transferido más el gas consumido por el ex
   USDC-mock configurado.
 - **Derivación de claves y firma criptográfica de bajo nivel:** la provee la épica 06
   (BIP-32/39/44, coin type 60). Esta épica **consume** la capacidad de firmar con la clave
-  de la dirección emisora; no redefine el esquema HD.
+  de la hot wallet (HU-06-05); no redefine el esquema HD.
 - **Modelo de balances/ledger** (buckets disponible/bloqueado, doble entrada): lo provee la
   épica 02. Esta épica **invoca** los movimientos `WITHDRAWAL_LOCK` / `WITHDRAWAL_SETTLE` /
   `WITHDRAWAL_RELEASE`.
@@ -73,10 +74,10 @@ internos exactamente en el principal transferido más el gas consumido por el ex
 
 ## Dependencias hacia otras épicas
 
-- **Épica 06 — wallet-hd-y-direcciones:** provee la **clave/firma** de la dirección emisora
-  (hot wallet) derivada por BIP-32/39/44 con coin type 60 y la ruta estándar de Ethereum
-  (`m / 44' / 60' / account' / change / address_index`, con índices hardened en
-  `purpose`/`coin_type`/`account`). Esta épica firma con esa clave conforme EIP-155.
+- **Épica 06 — wallet-hd-y-direcciones:** provee la **clave/firma** de la hot wallet
+  (HU-06-05), derivada por BIP-32/39/44 con coin type 60 en el path fijo
+  `m / 44' / 60' / 0' / 1 / 0` (cadena interna, disjunta de las direcciones de depósito), y
+  la expone por `GET /api/v1/hot-wallet`. Esta épica firma con esa clave conforme EIP-155.
 - **Épica 02 — balances-y-ledger:** provee los buckets disponible/bloqueado y el ledger de
   doble entrada; esta épica genera los asientos `WITHDRAWAL_LOCK` (al reservar),
   `WITHDRAWAL_SETTLE` (al confirmar) y `WITHDRAWAL_RELEASE` (al fallar/abortar).
@@ -105,7 +106,7 @@ internos exactamente en el principal transferido más el gas consumido por el ex
 | `GAS_LIMIT_ERC20`            | `100000`                                            | Gas límite (cap) de una llamada `transfer` del ERC-20 USDC-mock.  |
 | `CONFIRMACIONES_REQUERIDAS`  | `12`                                               | Confirmaciones para finalizar (`CONFIRMED`). Igual que depósitos. |
 | `chainId`                    | `11155111`                                         | Sepolia. Parte de la firma EIP-155 (INV-6).                       |
-| `coin_type` (BIP-44)         | `60`                                               | Ethereum (SLIP-44). Derivación de la dirección emisora (épica 06).|
+| `coin_type` (BIP-44)         | `60`                                               | Ethereum (SLIP-44). Derivación de la hot wallet (HU-06-05).       |
 | `GAS_PRICE_WEI`              | `20000000000` wei (= 20 gwei)                      | Precio de gas (wei por unidad de gas) usado para la previsión y para la transacción. Snapshot del retiro. |
 | `GAS_PRICE_SOURCE`          | `configured_fixed`                                 | Fuente de `gas_price_wei`. `configured_fixed` = valor fijo de `GAS_PRICE_WEI` (evaluable/determinista). Alternativa no usada en la tesina: `node_estimate_at_request` (llamar `eth_gasPrice` al recibir la solicitud). |
 | `TX_TYPE`                   | `legacy` (EIP-155 Type-0)                          | Tipo de transacción: legacy con `gas_price` único. EIP-1559 (Type-2) está fuera de alcance (ver nota de diseño). |
@@ -154,13 +155,17 @@ internos exactamente en el principal transferido más el gas consumido por el ex
 > Type-2; aquí se descarta para evitar ambigüedad en `precio_efectivo_wei` y mantener la
 > aritmética de reserva exacta. Este es el único punto donde Type-0 vs Type-2 importa.
 
-> **Supuesto operacional — ETH on-chain de la dirección emisora.** El gas on-chain lo paga la
-> **dirección emisora** (hot wallet) con su ETH **real** en Sepolia, que es independiente de
-> los balances internos de los usuarios. Se **asume** que la emisora siempre tiene ETH
-> on-chain suficiente para cubrir el gas (operación/recarga de la hot wallet **fuera de
-> alcance**). Si el nodo rechazara el broadcast por fondos insuficientes de la emisora, el
-> caso se trata como `BROADCAST_FAILED` (HU-08-03 RN-8/RN-13): el retiro queda `PENDING` y se
-> reintenta; agotados `MAX_BROADCAST_RETRIES`, transiciona `PENDING → FAILED`.
+> **Modelo de custodia y fondeo (custodia agrupada).** Todo retiro se firma y emite desde
+> la hot wallet de HU-06-05, cualquiera sea la cuenta que retira. La hot wallet paga con su
+> saldo on-chain el principal (ETH o USDC) y el gas (ETH); ese saldo es reserva operativa
+> fuera del ledger. **No hay barrido:** los depósitos permanecen en las direcciones de
+> depósito. La recarga de la hot wallet es una operación del operador externa a la API
+> (transferencia on-chain a la dirección de `GET /api/v1/hot-wallet`); la spec no fija monto
+> ni frecuencia. Si el nodo rechaza el broadcast por saldo insuficiente de la hot wallet, el
+> caso es `BROADCAST_FAILED` (HU-08-03 RN-8): el retiro queda `PENDING` y, agotados
+> `MAX_BROADCAST_RETRIES`, transiciona a `FAILED`. Un `transfer` ERC-20 que revierte por USDC
+> insuficiente en la hot wallet es `TX_REVERTED` (HU-08-04 RN-5): el gas se consume y el
+> principal se reacredita.
 
 ---
 
@@ -241,9 +246,9 @@ internos exactamente en el principal transferido más el gas consumido por el ex
   limita a fills: cubre también las operaciones de retiro de esta épica.
 - **INV-6 (anti-replay EIP-155 + unicidad de nonce).** Toda transacción saliente lleva
   `chainId = 11155111`; un `chainId` distinto se rechaza con `CHAIN_ID_MISMATCH`. El `nonce`
-  por dirección emisora es **único, secuencial y contiguo** (sin huecos ni repeticiones);
+  de la hot wallet es **único, secuencial y contiguo** (sin huecos ni repeticiones);
   reutilizar o saltear un nonce es `NONCE_CONFLICT`. **Reconciliación de nonce al arranque:**
-  al iniciar/reiniciar el servicio, para cada dirección emisora el nonce operativo se
+  al iniciar/reiniciar el servicio, el nonce operativo de la hot wallet se
   determina como `MAX(max_nonce_persistido_en_ledger + 1, eth_getTransactionCount(address,
   "pending"))`; si el nonce del nodo es mayor que el persistido, indica transacciones no
   registradas en el ledger y se reconcilia el estado de los retiros `PENDING`/`BROADCAST` con

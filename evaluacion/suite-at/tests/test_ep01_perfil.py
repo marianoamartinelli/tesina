@@ -1,15 +1,16 @@
 """Épica 01 / HU-01-04 — Consulta de perfil: tests de aceptación black-box.
 
 Spec: spec/01-cuentas-y-autenticacion/HU-01-04-consulta-de-perfil.md
-Contrato de transporte: GET /api/v1/me (HU-09-01, mapa de endpoints).
+Contrato de transporte: GET /api/v1/me y GET /api/v1/accounts/{accountId}
+(HU-09-01, mapa de endpoints).
 
 Notas de interpretación:
 - El perfil incluye exactamente `accountId`, `email`, `status`, `createdAt`
   (HU-01-04 RN-4); desde spec-v1.1 el ejemplo de HU-09-01 (AT-09-01-03) incluye
   `status` y ambas épicas coinciden (ADR-006 D12). Se asserta el set exacto.
-- HU-01-04 RN-3 es condicional ("si la API expone el perfil por identificador,
-  p. ej. /accounts/{accountId}"): la épica 09 no lista esa ruta, así que
-  AT-01-04-05/06 sondean su existencia y se saltan si no está expuesta.
+- Desde spec-v1.3 (ADR-030 D5 R1) el perfil por identificador es obligatorio:
+  propio ⇒ 200 con el cuerpo de /me; ajeno ⇒ UNAUTHORIZED con
+  details = {resource: "account", id}. AT-01-04-05/06 lo exigen sin sondear.
 """
 
 import secrets
@@ -27,30 +28,6 @@ from comunes_ep01 import (
 )
 
 
-NO_VERIFICABLE_PERFIL_POR_ID = (
-    "la API no expone el perfil por identificador (GET /accounts/{accountId}): la spec "
-    "deja HU-01-04 RN-3 condicional («Si la API expone el perfil por identificador…») y "
-    "el protocolo considera no conformidad lo no verificable (ADR-030)"
-)
-
-
-def _perfil_por_id_expuesto(usuario) -> bool:
-    """Sonda del contrato condicional de RN-3: GET /accounts/{accountId propio}.
-
-    - 200 ⇒ la ruta existe y el propio perfil se devuelve (RN-2/RN-4);
-    - 404 ⇒ la implementación no expone perfil por id (ruta inexistente,
-      HU-09-01 RN-14): los ATs 05/06 no son verificables y fallan (ADR-030).
-    """
-    resp = usuario.api.get(f"/accounts/{usuario.account_id}")
-    if resp.status_code == 404:
-        return False
-    assert resp.status_code == 200, (
-        f"GET /accounts/{{accountId propio}} debería ser 200 o 404, "
-        f"llegó {resp.status_code}: {resp.text[:300]}"
-    )
-    return True
-
-
 @pytest.mark.at("AT-01-04-01")
 def test_consulta_de_perfil_propio_exitosa(usuario):
     """HU-01-04 Escenario 1: Consulta de perfil propio exitosa.
@@ -59,6 +36,7 @@ def test_consulta_de_perfil_propio_exitosa(usuario):
     - Cuando consulta su perfil presentando el token
     - Entonces 200 con accountId, email, status = "ACTIVE" y createdAt ISO 8601 UTC
     - Y el cuerpo no incluye contraseña, hash, sal ni ningún token
+    - Y GET /accounts/{accountId propio} responde 200 con el mismo cuerpo (RN-3)
     """
     # Cuando
     resp = usuario.api.get("/me")
@@ -76,6 +54,13 @@ def test_consulta_de_perfil_propio_exitosa(usuario):
     assert "token" not in perfil
     assert usuario.password not in resp.text
     assert usuario.token not in resp.text
+
+    # Y: el perfil por identificador propio es el mismo cuerpo (RN-3)
+    resp_por_id = usuario.api.get(f"/accounts/{perfil['accountId']}")
+    assert resp_por_id.status_code == 200, resp_por_id.text
+    assert resp_por_id.json() == perfil, (
+        "GET /accounts/{accountId propio} debe devolver el mismo cuerpo que GET /me (RN-3)"
+    )
 
 
 @pytest.mark.at("AT-01-04-02")
@@ -164,47 +149,44 @@ def test_consultar_el_perfil_de_otra_cuenta_es_unauthorized(usuario, usuario_b):
     """HU-01-04 Escenario 5 (error): Intento de consultar el perfil de otra cuenta.
 
     - Dado un usuario autenticado como cuenta A y el accountId de la cuenta B
-    - Cuando solicita /accounts/{accountId_B}
-    - Entonces UNAUTHORIZED (403) con details.resource
+    - Cuando solicita GET /accounts/{accountId_B}
+    - Entonces UNAUTHORIZED (403) con details = {resource: "account", id: <B>}
     - Y no se devuelve ningún dato de la cuenta B
-    - (RN-3 es condicional a que la API exponga el perfil por id; si no lo expone,
-      el AT no es verificable y se cuenta como no conformidad, ADR-030)
     """
-    # Dado: la ruta condicional existe (RN-3)
-    if not _perfil_por_id_expuesto(usuario):
-        pytest.fail(NO_VERIFICABLE_PERFIL_POR_ID, pytrace=False)
-
     # Cuando
     resp = usuario.api.get(f"/accounts/{usuario_b.account_id}")
 
-    # Entonces: 403 con details.resource (RN-3: no NOT_FOUND, no filtra existencia)
+    # Entonces: 403 con details exactos (RN-3: no NOT_FOUND, no filtra existencia)
     err = assert_error(resp, "UNAUTHORIZED")
-    assert "resource" in (err.get("details") or {}), (
-        f"details.resource ausente (RN-3): {err!r}"
+    assert err.get("details") == {"resource": "account", "id": usuario_b.account_id}, (
+        f"details debe ser {{resource: 'account', id: <accountId_B>}} (RN-3): {err!r}"
     )
 
-    # Y: ningún dato de B en la respuesta (RN-2)
+    # Y: ningún dato de B en la respuesta (RN-2): sólo el envelope de error
+    assert set(resp.json()) == {"error"}
     assert usuario_b.email not in resp.text
 
 
 @pytest.mark.at("AT-01-04-06")
-def test_sin_token_y_recurso_ajeno_prevalece_unauthenticated(api, usuario, usuario_b):
+def test_sin_token_y_recurso_ajeno_prevalece_unauthenticated(api, usuario_b):
     """HU-01-04 Escenario 6 (precedencia): Sin token y recurso ajeno.
 
-    - Dado un cliente sin token válido que solicita el perfil de un accountId ajeno
-    - Cuando realiza la solicitud
+    - Dado un cliente sin token válido y el accountId de una cuenta B ajena
+    - Cuando solicita GET /accounts/{accountId_B}
     - Entonces UN solo error: UNAUTHENTICATED (401), no UNAUTHORIZED
       (RN-8: autenticación antes que autorización)
-    - (Condicional a que la API exponga el perfil por id, igual que AT-01-04-05)
     """
-    # Dado: la ruta condicional existe (sondada con la cuenta A)
-    if not _perfil_por_id_expuesto(usuario):
-        pytest.fail(NO_VERIFICABLE_PERFIL_POR_ID, pytrace=False)
-
     # Cuando: sin token (el fixture `api` no lleva Authorization)
     resp = api.get(f"/accounts/{usuario_b.account_id}")
 
     # Entonces (RN-8; RNE-7: un solo error por respuesta)
+    assert_error(resp, "UNAUTHENTICATED")
+    assert set(resp.json()) == {"error"}
+    assert usuario_b.email not in resp.text
+
+    # Y: con token malformado también prevalece la autenticación (RN-1, RN-8)
+    with api.con_token("token-malformado") as impostor:
+        resp = impostor.get(f"/accounts/{usuario_b.account_id}")
     assert_error(resp, "UNAUTHENTICATED")
     assert set(resp.json()) == {"error"}
 

@@ -45,7 +45,7 @@ AT-01-03-06,01,HU-01-03,spec/01-cuentas-y-autenticacion/HU-01-03-cierre-y-expira
 AT-01-03-07,01,HU-01-03,spec/01-cuentas-y-autenticacion/HU-01-03-cierre-y-expiracion-de-sesion.md,Escenario 7 (idempotencia): Doble logout con el mismo token,backend
 AT-01-03-08,01,HU-01-03,spec/01-cuentas-y-autenticacion/HU-01-03-cierre-y-expiracion-de-sesion.md,Escenario 8 (borde): Persistencia de la invalidación tras reinicio,backend
 AT-01-03-09,01,HU-01-03,spec/01-cuentas-y-autenticacion/HU-01-03-cierre-y-expiracion-de-sesion.md,Escenario 9 (error): Token expirado no puede reactivarse,backend
-AT-01-03-10,01,HU-01-03,spec/01-cuentas-y-autenticacion/HU-01-03-cierre-y-expiracion-de-sesion.md,Escenario 10 (persistencia JWT): JWT revocado por logout sigue revocado tras reinicio,backend
+AT-01-03-10,01,HU-01-03,spec/01-cuentas-y-autenticacion/HU-01-03-cierre-y-expiracion-de-sesion.md,Escenario 10 (persistencia): Token revocado por logout sigue revocado tras reinicio,backend
 AT-01-03-11,01,HU-01-03,spec/01-cuentas-y-autenticacion/HU-01-03-cierre-y-expiracion-de-sesion.md,Escenario 11 (concurrencia): Doble logout concurrente con el mismo token,backend
 AT-01-04-01,01,HU-01-04,spec/01-cuentas-y-autenticacion/HU-01-04-consulta-de-perfil.md,Escenario 1: Consulta de perfil propio exitosa,backend
 AT-01-04-02,01,HU-01-04,spec/01-cuentas-y-autenticacion/HU-01-04-consulta-de-perfil.md,Escenario 2 (borde): Los datos coinciden con el registro,backend
@@ -60,7 +60,7 @@ AT-02-01-02,02,HU-02-01,spec/02-balances-y-ledger/HU-02-01-consultar-balances.md
 AT-02-01-03,02,HU-02-01,spec/02-balances-y-ledger/HU-02-01-consultar-balances.md,Escenario 3 (borde): Partición total = disponible + bloqueado,backend
 AT-02-01-04,02,HU-02-01,spec/02-balances-y-ledger/HU-02-01-consultar-balances.md,Escenario 4 (borde): Saldos grandes que exceden 2^53,backend
 AT-02-01-05,02,HU-02-01,spec/02-balances-y-ledger/HU-02-01-consultar-balances.md,Escenario 5 (error): Sin autenticación,backend
-AT-02-01-06,02,HU-02-01,spec/02-balances-y-ledger/HU-02-01-consultar-balances.md,"Escenario 6 (error, condicional): Acceso a balances ajenos",backend
+AT-02-01-06,02,HU-02-01,spec/02-balances-y-ledger/HU-02-01-consultar-balances.md,Escenario 6 (error): Acceso a balances ajenos,backend
 AT-02-01-07,02,HU-02-01,spec/02-balances-y-ledger/HU-02-01-consultar-balances.md,Escenario 7 (consistencia): Coincide con la reconstrucción del ledger,backend
 AT-02-02-01,02,HU-02-02,spec/02-balances-y-ledger/HU-02-02-reserva-y-liberacion-de-fondos.md,Escenario 1: Bloqueo por orden de compra limit,backend
 AT-02-02-02,02,HU-02-02,spec/02-balances-y-ledger/HU-02-02-reserva-y-liberacion-de-fondos.md,Escenario 2: Bloqueo por orden de venta limit,backend
@@ -348,6 +348,11 @@ AT-06-04-06,06,HU-06-04,spec/06-wallet-hd-y-direcciones/HU-06-04-consultar-direc
 AT-06-04-07,06,HU-06-04,spec/06-wallet-hd-y-direcciones/HU-06-04-consultar-direccion-de-deposito.md,Escenario 7 (borde / fallback): Asignación on-demand en la primera consulta,backend
 AT-06-04-08,06,HU-06-04,spec/06-wallet-hd-y-direcciones/HU-06-04-consultar-direccion-de-deposito.md,Escenario 8 (idempotencia / consistencia): Consultas repetidas,backend
 AT-06-04-09,06,HU-06-04,spec/06-wallet-hd-y-direcciones/HU-06-04-consultar-direccion-de-deposito.md,Escenario 9 (concurrencia del fallback): Primera consulta concurrente,backend
+AT-06-05-01,06,HU-06-05,spec/06-wallet-hd-y-direcciones/HU-06-05-direccion-emisora-del-exchange-hot-wallet.md,Escenario 1 (known-answer test): hot wallet de `MNEMONIC_HARDHAT`,backend
+AT-06-05-02,06,HU-06-05,spec/06-wallet-hd-y-direcciones/HU-06-05-direccion-emisora-del-exchange-hot-wallet.md,Escenario 2 (consulta pública y disjunción): esquema de la respuesta,backend
+AT-06-05-03,06,HU-06-05,spec/06-wallet-hd-y-direcciones/HU-06-05-direccion-emisora-del-exchange-hot-wallet.md,Escenario 3 (estabilidad): misma dirección tras reinicio,backend
+AT-06-05-04,06,HU-06-05,spec/06-wallet-hd-y-direcciones/HU-06-05-direccion-emisora-del-exchange-hot-wallet.md,Escenario 4 (transferencia entrante): recargar la hot wallet no acredita a nadie,backend
+AT-06-05-05,06,HU-06-05,spec/06-wallet-hd-y-direcciones/HU-06-05-direccion-emisora-del-exchange-hot-wallet.md,Escenario 5 (custodia): la respuesta no contiene secretos,backend
 AT-07-01-01,07,HU-07-01,spec/07-depositos-on-chain/HU-07-01-deteccion-deposito-eth-nativo.md,Escenario 1: detección de un depósito de ETH nativo válido,backend
 AT-07-01-02,07,HU-07-01,spec/07-depositos-on-chain/HU-07-01-deteccion-deposito-eth-nativo.md,Escenario 2 (borde): múltiples depósitos a la misma dirección,backend
 AT-07-01-03,07,HU-07-01,spec/07-depositos-on-chain/HU-07-01-deteccion-deposito-eth-nativo.md,Escenario 3 (borde): monto exacto en wei sin pérdida de precisión,backend

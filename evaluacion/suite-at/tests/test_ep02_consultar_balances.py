@@ -25,7 +25,7 @@ from comunes_ep02 import (
     orden_creada,
     orden_resting,
 )
-from helpers.errores import assert_error, validar_envelope
+from helpers.errores import assert_error
 from helpers.montos import WEI_POR_ETH, a_str, es_monto_valido
 
 
@@ -184,57 +184,50 @@ def test_consulta_sin_autenticacion_rechaza_unauthenticated(api):
 
 
 @pytest.mark.at("AT-02-01-06")
-def test_acceso_a_balances_ajenos_es_condicional_y_no_filtra_datos(usuario, usuario_b, rpc):
-    """HU-02-01 Escenario 6 (error, condicional): Acceso a balances ajenos.
+def test_acceso_a_balances_ajenos_no_filtra_datos(usuario, usuario_b, rpc):
+    """HU-02-01 Escenario 6 (error): Acceso a balances ajenos.
 
-    - Dado un trader autenticado como cuenta A
-    - Si la implementación expone alguna vía que reciba un accountId explícito
-    - Cuando A la invoca con accountId = B (ajeno)
-    - Entonces se rechaza con UNAUTHORIZED (403) y no se filtra ningún dato de B
-    - Y si no expone ninguna vía con accountId (RN-2: la cuenta se infiere de la
-      credencial), el AT se considera satisfecho (patrón condicional HU-01-04 RN-3)
-
-    Black-box se sondean las vías plausibles: cada sonda debe (a) rechazar con
-    UNAUTHORIZED, o (b) no existir (404) / rechazar el parámetro (422), o
-    (c) ignorar el parámetro y devolver SOLO los balances de A. Nunca datos de B.
+    - Dado un trader autenticado como cuenta A y una cuenta B distinta
+    - Cuando A invoca GET /balances?accountId=<B> y GET /balances/<B>
+    - Entonces ninguna de las dos respuestas contiene datos de B: cada una
+      responde UNAUTHORIZED (403), o NOT_FOUND (404, ruta inexistente según
+      HU-09-01 RN-14), o 200 con EXACTAMENTE los balances de A (parámetro
+      ignorado, RN-2)
     """
-    # Dado: A y B con saldos USDC distinguibles
+    # Dado: A y B con saldos USDC distinguibles; el cuerpo de referencia es el
+    # de A por la ruta estándar (RN-2), tomado una vez y sin actividad posterior
     fondear_usdc(usuario, rpc, 1_234_000_000)    # A: 1234 USDC
     fondear_usdc(usuario_b, rpc, 7_654_000_000)  # B: 7654 USDC
     assert balance(usuario, "USDC")["available"] == "1234000000"
+    assert balance(usuario_b, "USDC")["available"] == "7654000000"
+    resp_a = usuario.api.get("/balances")
+    assert resp_a.status_code == 200, resp_a.text
+    balances_de_a = resp_a.json()
 
-    sondas = [
+    vias = [
         ("GET /balances?accountId=<B>",
          lambda: usuario.api.get("/balances", params={"accountId": usuario_b.account_id})),
-        ("GET /balances/<accountId de B>",
+        ("GET /balances/<B>",
          lambda: usuario.api.get(f"/balances/{usuario_b.account_id}")),
     ]
-    for nombre, sonda in sondas:
+    for nombre, via in vias:
         # Cuando: A intenta forzar el acceso a la cuenta B
-        resp = sonda()
+        resp = via()
 
-        # Entonces: ninguna vía revela datos de B
-        if resp.status_code == 200:
-            # la vía ignora el accountId: debe devolver los balances PROPIOS de A (RN-2)
-            cuerpo = resp.json()
-            assert isinstance(cuerpo, list), f"{nombre}: forma inesperada {cuerpo!r}"
-            usdc = next((i for i in cuerpo if i.get("asset") == "USDC"), None)
-            assert usdc is not None and usdc["available"] == "1234000000", (
-                f"{nombre}: con 200 debe responder los balances de A, no otros"
-            )
-        elif resp.status_code == 403:
-            # la vía existe y rechaza actuar a nombre de otra cuenta (el caso del AT)
+        # Entonces: exactamente uno de los tres resultados que fija el escenario
+        if resp.status_code == 403:
             assert_error(resp, "UNAUTHORIZED")
         elif resp.status_code == 404:
-            # la vía no está expuesta (o el recurso ajeno no se revela): envelope 404
-            err = validar_envelope(resp.json())
-            assert err["code"] in ("NOT_FOUND", "ACCOUNT_NOT_FOUND"), err
-        elif resp.status_code == 422:
-            # la vía rechaza el parámetro no soportado
-            assert_error(resp, "VALIDATION_ERROR")
+            assert_error(resp, "NOT_FOUND")
+        elif resp.status_code == 200:
+            assert resp.json() == balances_de_a, (
+                f"{nombre}: con 200 debe responder exactamente los balances de A (RN-2), "
+                f"llegó {resp.text[:300]}"
+            )
         else:
             raise AssertionError(
-                f"{nombre}: status inesperado {resp.status_code}: {resp.text[:200]}"
+                f"{nombre}: el escenario admite 403, 404 o 200; llegó "
+                f"{resp.status_code}: {resp.text[:200]}"
             )
 
         # Y: en ningún caso aparece el saldo de B en la respuesta

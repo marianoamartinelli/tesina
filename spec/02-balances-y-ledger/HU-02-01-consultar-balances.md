@@ -26,10 +26,10 @@ para presentación.
 2. **RN-2 (autorización / aislamiento):** un usuario solo puede leer **sus propios**
    balances. El endpoint **resuelve la cuenta a partir de la credencial** y **no** acepta
    una `accountId` ajena como parámetro de consulta (la cuenta nunca se toma del payload del
-   cliente). Si un cliente intenta forzar el acceso a otra cuenta `B` —p. ej. manipulando un
-   identificador en la ruta o usando un endpoint administrativo que reciba `accountId`—, la
-   capa de autorización (épica 01) responde `UNAUTHORIZED` (403) y no devuelve dato alguno de
-   `B`.
+   cliente). Si un cliente intenta forzar el acceso a otra cuenta `B` —p. ej. con
+   `?accountId=<B>` o un identificador en la ruta—, la respuesta es `UNAUTHORIZED` (403), o
+   `NOT_FOUND` (404) si la ruta no existe (HU-09-01 RN-14), o los balances **propios** con el
+   parámetro ignorado; en ningún caso devuelve dato alguno de `B` (Escenario 6).
 3. **RN-3 (activos cubiertos):** la respuesta enumera **siempre** los dos activos del par,
    `ETH` y `USDC`, aun con saldo `"0"`. No se omiten activos sin fondos.
 4. **RN-4 (campos por activo):** por cada activo se reportan exactamente
@@ -82,13 +82,10 @@ para presentación.
 - Entonces la operación se rechaza con `code = UNAUTHENTICATED` y HTTP 401
 - Y no se devuelve ningún balance
 
-### Escenario 6 (error, condicional): Acceso a balances ajenos [AT-02-01-06]
-- Dado un trader autenticado como cuenta `A`
-- **Si** la implementación expone alguna vía que reciba un `accountId` explícito (ruta con identificador, endpoint administrativo, etc.)
-- Cuando `A` la invoca con `accountId = B` (ajeno)
-- Entonces la operación se rechaza con `code = UNAUTHORIZED` y HTTP 403 (actuar a nombre de otra cuenta, capa de autorización, épica 01)
-- Y no se filtra ningún dato de la cuenta `B`
-- Y **si** la implementación no expone ninguna vía que reciba un `accountId` explícito (el endpoint estándar infiere la cuenta de la credencial, RN-2), este AT se considera **satisfecho** (patrón condicional de HU-01-04 RN-3)
+### Escenario 6 (error): Acceso a balances ajenos [AT-02-01-06]
+- Dado un trader autenticado como cuenta `A` y una cuenta `B` distinta
+- Cuando `A` invoca `GET /api/v1/balances?accountId=<B>` y `GET /api/v1/balances/<B>`
+- Entonces ninguna de las dos respuestas contiene datos de `B`: cada una responde `UNAUTHORIZED` (403), o `NOT_FOUND` (404, ruta inexistente según HU-09-01 RN-14), o 200 con **exactamente** los balances de `A` (parámetro ignorado, RN-2)
 
 ### Escenario 7 (consistencia): Coincide con la reconstrucción del ledger [AT-02-01-07]
 - Dado un trader autenticado `A` con esta secuencia concreta de asientos aplicados en orden:

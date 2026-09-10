@@ -133,15 +133,15 @@ presentado** y no afecta otras sesiones de la misma cuenta (RN-5).
 - Entonces toda llamada protegida con ese token devuelve `UNAUTHENTICATED` (401)
 - Y solo un nuevo login (HU-01-02) le permite obtener un token válido
 
-### Escenario 10 (persistencia JWT): JWT revocado por logout sigue revocado tras reinicio [AT-01-03-10]
-- Dado una implementación que usa JWT como esquema de token, y un JWT cuya firma es válida y
-  cuyo `expiresAt` aún no venció
-- Cuando se hace logout con ese JWT (queda en la denylist persistente, RN-10), luego se
-  **reinicia** el servicio, y después se usa el mismo JWT en un endpoint protegido
-- Entonces la solicitud se rechaza con `UNAUTHENTICATED` (401): la denylist sobrevivió al
-  reinicio aunque la firma siga siendo criptográficamente válida
-- (Si el esquema de token es opaco, este caso queda cubierto por AT-01-03-08; con JWT exige
-  denylist persistente, RN-10)
+### Escenario 10 (persistencia): Token revocado por logout sigue revocado tras reinicio [AT-01-03-10]
+- Dado un token de sesión recién emitido y no vencido (`expiresAt` en el futuro), cualquiera
+  sea su esquema (opaco o JWT, HU-01-02 RN-3)
+- Cuando se hace logout con ese token (RN-10), luego se **reinicia** el servicio, y después
+  se usa el mismo token en un endpoint protegido
+- Entonces la solicitud se rechaza con `UNAUTHENTICATED` (401): el estado de invalidación
+  sobrevivió al reinicio
+- Y si el token es un JWT, su `exp` sigue en el futuro en el momento del rechazo (el rechazo
+  se debe a la denylist, no a la expiración)
 
 ### Escenario 11 (concurrencia): Doble logout concurrente con el mismo token [AT-01-03-11]
 - Dado un token válido `T` y no expirado

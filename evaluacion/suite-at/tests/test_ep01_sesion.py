@@ -13,9 +13,11 @@ No automatizables (declarados en no-automatizables.yaml):
 
 Los ATs de persistencia tras reinicio (AT-01-03-08, AT-01-03-10) usan el
 reinicio orquestado por el evaluador (SUITE_CMD_REINICIO_SUT); sin esa env var
-se saltan.
+fallan en una corrida H8 y se saltan fuera de ella (helpers.modo.no_verificable).
 """
 
+import base64
+import json
 from datetime import datetime, timezone
 
 import pytest
@@ -190,34 +192,60 @@ def test_invalidacion_por_logout_sobrevive_un_reinicio(api, usuario):
     assert_error(usuario.api.get("/me"), "UNAUTHENTICATED")
 
 
+def _exp_del_jwt(token: str) -> datetime:
+    """Claim `exp` (segundos Unix, RFC 7519 §4.1.4) del payload de un JWT ya
+    reconocido por `es_jwt`; decodificación sin verificar la firma."""
+    payload_b64 = token.split(".")[1]
+    relleno = "=" * (-len(payload_b64) % 4)
+    payload = json.loads(base64.urlsafe_b64decode(payload_b64 + relleno))
+    assert isinstance(payload, dict) and "exp" in payload, (
+        f"el JWT no trae el claim exp: {payload!r}"
+    )
+    return datetime.fromtimestamp(int(payload["exp"]), tz=timezone.utc)
+
+
 @pytest.mark.at("AT-01-03-10")
-def test_jwt_revocado_por_logout_sigue_revocado_tras_reinicio(api, usuario):
-    """HU-01-03 Escenario 10 (persistencia JWT): denylist persistente tras reinicio.
+def test_token_revocado_por_logout_sigue_revocado_tras_reinicio(api, usuario):
+    """HU-01-03 Escenario 10 (persistencia): token revocado sigue revocado tras reinicio.
 
-    - Dado una implementación con JWT y un JWT con firma válida y no vencido
-    - Cuando se hace logout, se reinicia el servicio y se reutiliza el JWT
-    - Entonces UNAUTHENTICATED (401): la denylist sobrevivió al reinicio (RN-10)
-    - (El escenario dice que con token opaco el caso lo cubre AT-01-03-08; con
-      esa cláusula el AT no es verificable y se cuenta como no conformidad, ADR-030)
+    - Dado un token recién emitido y no vencido (expiresAt en el futuro),
+      cualquiera sea su esquema (opaco o JWT, HU-01-02 RN-3)
+    - Cuando se hace logout con ese token (RN-10), se reinicia el servicio y se
+      reutiliza el mismo token en un endpoint protegido
+    - Entonces UNAUTHENTICATED (401): el estado de invalidación sobrevivió
+    - Y si el token es un JWT, su `exp` sigue en el futuro en el momento del
+      rechazo (el rechazo se debe a la denylist, no a la expiración)
+
+    Con token opaco el escenario solapa deliberadamente con AT-01-03-08
+    (spec-v1.3, ADR-030 D5 R2); ya no depende del esquema.
     """
-    # Dado: el esquema debe ser JWT (detección observable por la forma del token)
-    if not es_jwt(usuario.token):
-        pytest.fail(
-            "el esquema de token no es JWT: la spec deja HU-01-03 Escenario 10 "
-            "condicional («Dado una implementación que usa JWT…»; «Si el esquema de "
-            "token es opaco, este caso queda cubierto por AT-01-03-08») y el protocolo "
-            "considera no conformidad lo no verificable (ADR-030)",
-            pytrace=False,
-        )
-    # el token está recién emitido ⇒ su expiresAt no venció (TTL 3600 s del entorno)
+    # Dado: un login que devuelve token y expiresAt en el futuro (HU-01-02 RN-3)
+    resp_login = api.post(
+        "/auth/login", json={"email": usuario.email, "password": usuario.password}
+    )
+    assert resp_login.status_code == 200, resp_login.text
+    cuerpo = resp_login.json()
+    token = cuerpo["token"]
+    expira = parsear_iso8601_utc(cuerpo["expiresAt"], "expiresAt")
+    assert expira > datetime.now(timezone.utc), "el token ya venció al emitirse"
 
-    # Cuando: logout (entra a la denylist, RN-10) + reinicio + reuso
-    assert logout(usuario.api).status_code == 204
-    reiniciar_sut(api)
-    resp = usuario.api.get("/me")
+    # Cuando: logout (RN-10) + reinicio + reuso del mismo token
+    with api.con_token(token) as sesion:
+        assert logout(sesion).status_code == 204
+        reiniciar_sut(api)
+        resp = sesion.get("/me")
+    instante_del_rechazo = datetime.now(timezone.utc)
 
-    # Entonces: la firma sigue siendo válida pero la denylist persistió (RN-10)
+    # Entonces: el estado de invalidación sobrevivió al reinicio (RN-8, RN-10, INV-8)
     assert_error(resp, "UNAUTHENTICATED")
+
+    # Y: si es JWT, el rechazo no se explica por expiración (denylist, RN-10)
+    if es_jwt(token):
+        exp = _exp_del_jwt(token)
+        assert exp > instante_del_rechazo, (
+            f"el JWT ya había expirado (exp={exp.isoformat()}) al momento del rechazo: "
+            "el 401 no prueba la denylist persistente (RN-10)"
+        )
 
 
 @pytest.mark.at("AT-01-03-11")

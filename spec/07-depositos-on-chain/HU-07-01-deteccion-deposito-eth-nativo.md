@@ -23,7 +23,7 @@ La identidad on-chain de un depósito de ETH nativo es la tupla `(txHash, 0)` (l
 4. **RN-4 (identidad y unicidad):** el depósito se identifica por `(txHash, logIndex)` con `logIndex = 0`. La detección de la misma tupla más de una vez refiere al **mismo** depósito (no se duplica el registro); la deduplicación/idempotencia de acreditación se gobierna en HU-07-04.
 5. **RN-5 (estado inicial):** un depósito recién detectado queda en estado **`PENDIENTE`** (estado inicial canónico de la máquina de estados del README) con: identidad `(txHash, 0)`, `accountId`, `asset = ETH`, `amountWei`, `blockNumber` (bloque de inclusión) y `confirmaciones` actuales. NO se acredita al balance en esta HU.
 6. **RN-6 (reversiones):** una transacción con receipt `status == 0` (revertida) NO se considera depósito, aunque `T.to` sea una dirección de depósito y `T.value > 0` (en una tx revertida no hay transferencia de valor neta al destino). No se registra como depósito acreditable.
-7. **RN-7 (destino no asignado):** una transferencia entrante a una dirección controlada por el exchange pero **no asignada** a ninguna cuenta de usuario no genera un depósito atribuible; se ignora a efectos de acreditación (puede registrarse para auditoría, pero no incrementa ningún balance de usuario).
+7. **RN-7 (destino no asignado):** una transferencia entrante a una dirección controlada por el exchange pero **no asignada** a ninguna cuenta de usuario (en particular, la hot wallet de HU-06-05) no genera un depósito atribuible; se ignora a efectos de acreditación (puede registrarse para auditoría, pero no incrementa ningún balance de usuario).
 8. **RN-8 (valor cero):** una transacción con `T.value == 0` hacia una dirección de depósito NO es un depósito (no transfiere ETH); se ignora.
 9. **RN-9 (múltiples depósitos):** varias transacciones distintas (distinto `txHash`) hacia la misma dirección de depósito generan **depósitos independientes**, cada uno con su propia identidad.
 10. **INV-5 / INV-8:** la identidad y el estado del depósito son persistentes y sobreviven a reinicios; reprocesar el mismo `(txHash, 0)` no crea un segundo registro.
@@ -62,7 +62,7 @@ La identidad on-chain de un depósito de ETH nativo es la tupla `(txHash, 0)` (l
 - Entonces NO se registra un depósito (RN-8), porque no hubo transferencia de ETH
 
 ### Escenario 6 (borde): destino es una dirección del exchange no asignada a ningún usuario [AT-07-01-06]
-- Dado que la dirección `0xDef...` es controlada por el exchange pero NO está asignada a ninguna cuenta de usuario por la épica 06
+- Dado que la dirección `0xDef...` es controlada por el exchange pero NO está asignada a ninguna cuenta de usuario por la épica 06 (puede ser la hot wallet de HU-06-05)
 - Y que llega una transacción con `to = 0xDef...` y `value > 0`
 - Cuando el servicio procesa el bloque
 - Entonces NO se genera un depósito atribuible a un usuario (RN-7) y ningún balance de usuario cambia

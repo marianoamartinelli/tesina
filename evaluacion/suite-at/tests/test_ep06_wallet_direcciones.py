@@ -1,11 +1,13 @@
 """Épica 06 — Wallet HD y direcciones de depósito: tests de aceptación black-box.
 
-Superficie observable de la épica (HELPERS.md, black-box estricto): el único
-recurso público es ``GET /api/v1/deposit-address?asset=ETH|USDC`` (HU-06-04;
-contrato fijado por la épica 09, HU-09-01 RN-10). El seed/mnemonic, las claves
+Superficie observable de la épica (HELPERS.md, black-box estricto): la consulta
+autenticada ``GET /api/v1/deposit-address?asset=ETH|USDC`` (HU-06-04; contrato
+fijado por la épica 09, HU-09-01 RN-10) y, desde spec-v1.3 (ADR-029), la consulta
+pública ``GET /api/v1/hot-wallet`` (HU-06-05). El seed/mnemonic, las claves
 privadas, el ``address_index`` del mapeo persistido, el proceso de provisioning
 y el evento interno ``DepositAddressAssigned`` NO tienen superficie REST/WS: los
-ATs que dependen de ellos están declarados en ``no-automatizables.yaml``.
+ATs que dependen de ellos están declarados en ``no-automatizables.yaml`` (incluido
+el KAT de la hot wallet, AT-06-05-01: exige un mnemonic elegido, como AT-06-02-01).
 
 La **persistencia** del provisioning (AT-06-01-07/08, AT-06-02-06, AT-06-03-06)
 sí es observable: el reinicio del SUT lo provee el evaluador vía
@@ -28,7 +30,10 @@ Lo que sí se verifica acá, con criptografía real (nunca "a ojo"):
 - **Contrato de respuesta y modelo de errores** de la consulta (HU-06-04
   RN-1..RN-9; chainId siempre string "11155111", RN-8).
 - **Custodia**: ninguna respuesta expone campos de material secreto
-  (HU-06-01 RN-5, HU-06-02 RN-6).
+  (HU-06-01 RN-5, HU-06-02 RN-6, HU-06-05 RN-4).
+- **Hot wallet** (HU-06-05): esquema del endpoint público, disjunción con las
+  direcciones de depósito, estabilidad tras reinicio y que una transferencia
+  entrante no es depósito de nadie (mismo centinela que AT-07-01-06).
 """
 
 import os
@@ -41,6 +46,14 @@ from helpers.cuentas import crear_usuario, email_unico, login, registrar
 from helpers.eip55 import a_checksum, assert_direccion
 from helpers.errores import assert_error
 
+from comunes_ep07 import (
+    acreditar_centinela,
+    balance_de,
+    id_deposito,
+    listar_depositos,
+    log_index_unico,
+)
+from comunes_ep08 import hot_wallet
 from comunes_reinicio import comando_reinicio, reiniciar_sut, relogin
 
 # chainId de Sepolia serializado como string (HU-06-04 RN-8: "de forma
@@ -55,6 +68,13 @@ RE_DIRECCION_EN_TEXTO = re.compile(r"0x[0-9a-fA-F]{40}")
 # mnemonic/seed/clave privada nunca en respuestas de API; HU-06-02 RN-6). Se
 # comparan contra el nombre de clave normalizado (minúsculas, sin '_' ni '-').
 TERMINOS_SECRETOS = ("mnemonic", "seed", "privatekey", "privkey", "secretkey", "xprv")
+
+# Valores que delatan un secreto en una respuesta: el mnemonic canónico de HU-06-02
+# (el único mnemonic conocido por la suite) y cualquier hex de 32 bytes (forma de una
+# clave privada o de un chunk de seed; ninguna respuesta de la épica 06 lleva un
+# hash de 32 bytes legítimo).
+MNEMONIC_HARDHAT = "test test test test test test test test test test test junk"
+RE_HEX_32_BYTES = re.compile(r"(?<![0-9a-fA-F])(0x)?[0-9a-fA-F]{64}(?![0-9a-fA-F])")
 
 
 def _direccion(usuario, asset: str = "ETH") -> dict:
@@ -100,7 +120,8 @@ def test_endpoints_autenticados_no_exponen_mnemonic_seed_ni_clave_privada(usuari
     - Cuando un cliente invoca, con respuesta exitosa, cada uno de los endpoints
       autenticados que pueden tocar datos derivados del seed que el escenario
       enumera: GET /deposit-address (ETH y USDC), GET /balances, GET /me,
-      GET /deposits y GET /withdrawals
+      GET /deposits y GET /withdrawals; y el público GET /hot-wallet (HU-06-05
+      RN-4: la única superficie que expone la emisora; ADR-029 D7)
     - Entonces en ninguna de esas respuestas aparece un campo `mnemonic`, `seed`
       ni `privateKey` (RN-5): solo claves públicas y direcciones
 
@@ -116,9 +137,10 @@ def test_endpoints_autenticados_no_exponen_mnemonic_seed_ni_clave_privada(usuari
         ("/me", None),
         ("/deposits", None),
         ("/withdrawals", None),
+        ("/hot-wallet", None),
     ]
     for ruta, params in consultas:
-        # Cuando: invocación exitosa del endpoint autenticado
+        # Cuando: invocación exitosa del endpoint (autenticado; /hot-wallet es público)
         resp = usuario.api.get(ruta, params=params)
         assert resp.status_code == 200, f"{ruta}: {resp.status_code} {resp.text[:300]}"
         # Entonces: ningún campo con nombre de material secreto, a cualquier profundidad
@@ -180,7 +202,8 @@ def test_respuestas_con_direcciones_no_exponen_clave_privada(usuario):
     """HU-06-02 Escenario 7 (seguridad): La clave privada nunca se expone.
 
     - Dado que el SUT deriva claves para responder los endpoints que exponen
-      direcciones (GET /deposit-address?asset=ETH|USDC, HU-06-04)
+      direcciones (GET /deposit-address?asset=ETH|USDC, HU-06-04; GET /hot-wallet,
+      HU-06-05, cuya clave firma los retiros)
     - Cuando se emiten esas respuestas, y se consulta la superficie de retiros
       (GET /withdrawals, donde el flujo de retiro usa las claves derivadas)
     - Entonces en ninguna respuesta aparece un campo con la clave privada
@@ -196,6 +219,7 @@ def test_respuestas_con_direcciones_no_exponen_clave_privada(usuario):
         "deposit-address ETH": usuario.api.get("/deposit-address", params={"asset": "ETH"}),
         "deposit-address USDC": usuario.api.get("/deposit-address", params={"asset": "USDC"}),
         "withdrawals": usuario.api.get("/withdrawals"),
+        "hot-wallet": usuario.api.get("/hot-wallet"),
     }
     for nombre, resp in respuestas.items():
         assert resp.status_code == 200, f"{nombre}: {resp.status_code} {resp.text[:300]}"
@@ -581,6 +605,154 @@ def test_primeras_consultas_concurrentes_devuelven_una_sola_direccion(api):
         direcciones.add(assert_direccion(resp.json()["address"]))
     assert len(direcciones) == 1, (
         f"las consultas concurrentes devolvieron direcciones distintas (dos índices asignados): {direcciones}"
+    )
+
+
+# ---------------------------------------------------------------------------------
+# HU-06-05 — Dirección emisora del exchange (hot wallet)
+# ---------------------------------------------------------------------------------
+# AT-06-05-01 (KAT con MNEMONIC_HARDHAT) está en no-automatizables.yaml: exige un
+# mnemonic elegido, que el entorno no fija y que HU-06-01 RN-2 no deja importar (12
+# palabras). Lo observable de la hot wallet se verifica acá; el esquema del endpoint
+# lo valida `comunes_ep08.hot_wallet` (la épica 08 lo usa para leer la emisora).
+
+
+@pytest.mark.at("AT-06-05-02")
+def test_hot_wallet_publica_con_esquema_y_disjunta_de_los_depositos(api):
+    """HU-06-05 Escenario 2 (consulta pública y disjunción): esquema de la respuesta.
+
+    - Dado cinco cuentas registradas, cada una con su dirección de depósito
+      asignada (HU-06-03 RN-12)
+    - Cuando un cliente SIN token hace GET /hot-wallet
+    - Entonces recibe 200 con address (0x + 40 hex, checksum EIP-55 recomputado),
+      derivationPath = "m/44'/60'/0'/1/0" y chainId = "11155111" string (RN-4)
+    - Y address no coincide con la dirección de depósito de NINGUNA de esas
+      cuentas (RN-2)
+    - Y la misma consulta con token devuelve la misma address (misma política
+      que /market/*: el token no cambia la respuesta)
+    """
+    # Dado: cinco cuentas con dirección de depósito
+    cuentas = [crear_usuario(api, prefijo="at06-hw") for _ in range(5)]
+    depositos = {assert_direccion(_direccion(u, "ETH")["address"]).lower() for u in cuentas}
+    assert len(depositos) == 5, "precondición: cinco cuentas deben tener cinco direcciones distintas"
+
+    # Cuando / Entonces: esquema completo, sin token (el fixture `api` no lleva token)
+    cuerpo = hot_wallet(api)
+    direccion = cuerpo["address"]
+
+    # Y: disjunta de los depósitos (RN-2)
+    assert direccion.lower() not in depositos, (
+        f"la hot wallet {direccion} es la dirección de depósito de una cuenta (HU-06-05 RN-2)"
+    )
+    # Y: con token, la misma respuesta
+    assert hot_wallet(cuentas[0].api)["address"] == direccion
+
+
+@pytest.mark.at("AT-06-05-03")
+def test_hot_wallet_es_la_misma_tras_un_reinicio(api):
+    """HU-06-05 Escenario 3 (estabilidad): misma dirección tras reinicio.
+
+    - Dado la address devuelta por GET /hot-wallet
+    - Cuando el sistema se reinicia (INV-8) y se vuelve a consultar el endpoint
+    - Entonces la address es idéntica a la anterior (RN-5): el seed se recuperó
+      del almacenamiento y la derivación del path fijo es reproducible
+    """
+    comando_reinicio()  # precondición explícita antes del reinicio
+
+    # Dado
+    previa = hot_wallet(api)["address"]
+
+    # Cuando
+    reiniciar_sut(api)
+
+    # Entonces
+    actual = hot_wallet(api)["address"]
+    assert actual == previa, (
+        f"la hot wallet cambió tras el reinicio: {previa} → {actual} (HU-06-05 RN-5, INV-8)"
+    )
+
+
+@pytest.mark.at("AT-06-05-04")
+def test_recargar_la_hot_wallet_no_acredita_a_nadie(usuario, rpc):
+    """HU-06-05 Escenario 4 (transferencia entrante): recargar la hot wallet no
+    acredita a nadie.
+
+    - Dado una cuenta acc-1 con dirección de depósito asignada y balances
+      conocidos (frescos: 0), y la address de GET /hot-wallet
+    - Cuando una tx con to = address y value > 0 (ETH) y una transferencia del
+      USDC-mock con to = address y value > 0 se minan y alcanzan 12
+      confirmaciones (las mina el centinela ETH de acc-1, posterior a ambas)
+    - Entonces no existe ningún depósito con esos txHash para acc-1
+      (GET /deposits/{id} → NOT_FOUND; GET /deposits sólo lista el centinela),
+      sus balances no cambian (ETH = sólo el centinela, USDC = 0) (RN-6,
+      HU-07-01 RN-7, HU-07-02 RN-11)
+    - Y el saldo on-chain de address aumentó exactamente en lo transferido
+      (reserva operativa, fuera del ledger)
+
+    "Para ninguna cuenta" se observa sobre las cuentas de la suite (misma
+    aproximación que AT-07-01-06); el centinela, acreditado después, prueba que
+    el indexador ya procesó los bloques de las dos transferencias.
+    """
+    # Dado
+    direccion = hot_wallet(usuario.api)["address"]
+    assert_direccion(_direccion(usuario, "ETH")["address"])
+    assert balance_de(usuario, "ETH")["total"] == "0" and balance_de(usuario, "USDC")["total"] == "0"
+    eth_previo = rpc.balance_eth(direccion)
+    usdc_previo = rpc.balance_usdc(direccion)
+    monto_wei = 400_000_000_000_000_000   # 0.4 ETH
+    monto_usdcmin = 8_000_000             # 8 USDC
+
+    # Cuando: recarga de ETH y de USDC a la hot wallet, luego 12+ confirmaciones
+    tx_eth = rpc.enviar_eth(direccion, monto_wei)
+    assert rpc.esperar_receipt(tx_eth)["status"] == "0x1"
+    tx_usdc = rpc.depositar_usdc(direccion, monto_usdcmin, confirmar=False)
+    log_index = log_index_unico(rpc, tx_usdc)
+    monto_centinela = acreditar_centinela(usuario, rpc, asset="ETH")  # mina 12 y espera
+
+    # Entonces: ningún depósito con esos txHash; balances de acc-1 sin cambios
+    assert_error(usuario.api.get(f"/deposits/{id_deposito(tx_eth, 0)}"), "NOT_FOUND")
+    assert_error(usuario.api.get(f"/deposits/{id_deposito(tx_usdc, log_index)}"), "NOT_FOUND")
+    ids = {d["depositId"] for d in listar_depositos(usuario)}
+    assert id_deposito(tx_eth, 0) not in ids and id_deposito(tx_usdc, log_index) not in ids, ids
+    assert len(ids) == 1, f"acc-1 debería tener sólo su centinela como depósito: {ids}"
+    assert balance_de(usuario, "ETH")["total"] == str(monto_centinela)
+    assert balance_de(usuario, "USDC")["total"] == "0"
+
+    # Y: la reserva operativa on-chain creció exactamente en lo transferido
+    assert rpc.balance_eth(direccion) == eth_previo + monto_wei
+    assert rpc.balance_usdc(direccion) == usdc_previo + monto_usdcmin
+
+
+@pytest.mark.at("AT-06-05-05")
+def test_hot_wallet_no_contiene_secretos(api):
+    """HU-06-05 Escenario 5 (custodia): la respuesta no contiene secretos.
+
+    - Dado el SUT provisionado (implícito: arrancó y opera)
+    - Cuando se consulta GET /hot-wallet
+    - Entonces la respuesta contiene address, derivationPath y chainId
+    - Y no contiene ninguna clave cuyo nombre incluya private, seed, mnemonic o
+      xprv, ni ningún valor igual al mnemonic, a la seed o a la clave privada
+      (RN-4, HU-06-01 RN-5)
+
+    El mnemonic/seed/clave reales son incognoscibles black-box; lo verificable
+    es que no aparezca ningún campo con esos nombres, ni el único mnemonic
+    conocido por la suite (MNEMONIC_HARDHAT de HU-06-02), ni ningún valor con la
+    forma de una clave privada o seed (hex de 32 bytes o más).
+    """
+    # Cuando
+    resp = api.get("/hot-wallet")
+    assert resp.status_code == 200, resp.text
+    cuerpo = resp.json()
+
+    # Entonces: los tres campos del contrato
+    assert {"address", "derivationPath", "chainId"} <= set(cuerpo), cuerpo
+
+    # Y: sin campos ni valores de material secreto
+    hallazgos = _claves_sospechosas(cuerpo)
+    assert not hallazgos, f"GET /hot-wallet expone campos de material secreto: {hallazgos}"
+    assert MNEMONIC_HARDHAT not in resp.text
+    assert not RE_HEX_32_BYTES.search(resp.text), (
+        f"GET /hot-wallet contiene un valor hex de 32 bytes (clave privada o seed): {resp.text[:300]}"
     )
 
 

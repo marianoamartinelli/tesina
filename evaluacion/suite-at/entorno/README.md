@@ -16,7 +16,7 @@ mismo `chainId` (**11155111**) que la spec fija como única red
 | `usdc-mock.bin/.abi.json` | Artefactos compilados (solc 0.8.28, vendoreados: el despliegue no requiere toolchain Solidity) |
 | `desplegar-usdc.py`  | Despliega el mock vía `eth_sendTransaction` (cuenta 0 de anvil) y escribe `usdc-mock.address` + `entorno.env` (con `--celda`, los archivos `-<celda>`) |
 | `fondear.py`         | Fondea cualquier dirección con ETH y/o USDC-mock (p. ej. la hot wallet del SUT) |
-| `sonda-emisora.py`   | Descubre black-box la dirección emisora del SUT (cuenta de sonda, depósito, retiro) o constata que no hay hot wallet |
+| `verificar-hot-wallet.py` | Precondición dura de la suite (ADR-029 D6): lee `GET /api/v1/hot-wallet` del SUT, valida su esquema y exige ≥ 100 ETH y ≥ 10¹² USDC-min en esa dirección; `correr-suite.sh` lo corre antes de pytest |
 | `servir-sut.sh`      | Levanta el SUT congelado en contenedor, en la red de su celda, con la persistencia en un volumen Docker |
 | `servir-web.sh`      | Levanta el cliente web congelado en contenedor                          |
 
@@ -105,8 +105,8 @@ rate limiting fallan (ya no se saltan).
    nunca se comparte una cadena entre celdas ni entre fases. El manifest §3
    `entorno_onchain` registra el nombre del contenedor. Dos celdas en paralelo no
    comparten nada (piloto-02 generó A y B sobre el mismo anvil).
-2. **La cadena de evaluación no se reinicia entre instrumentos.** Desde la sonda hasta la
-   última rúbrica, el mismo contenedor, sin `stop`, `restart` ni `pause`. Sólo
+2. **La cadena de evaluación no se reinicia entre instrumentos.** Desde el fondeo de la
+   hot wallet hasta la última rúbrica, el mismo contenedor, sin `stop`, `restart` ni `pause`. Sólo
    `levantar-cadena.sh <celda> --destruir` la borra, y eso invalida todos los
    instrumentos ya corridos sobre ella: se repiten. El juez no tiene `docker` en sus
    sesiones (`runtime_evaluador.preparar_bin_juez`); las filas que exigen un nodo RPC
@@ -165,34 +165,38 @@ piloto-02a el backend no publicaba CORS y el cliente se sirvió tras el proxy de
 piloto-02b el backend aceptaba el origen del cliente (`CORS_ALLOWED_ORIGINS` en su env)
 y el cliente apuntó directo (`VITE_API_URL=http://127.0.0.1:3302`).
 
-### Hot wallet: descubrir la emisora y fondearla (o constatar que no hay)
+### Hot wallet: leerla del SUT, fondearla y verificarla (precondición dura)
 
-La spec asume que la emisora del SUT siempre tiene ETH on-chain para el gas y declara
-su recarga fuera de alcance (`spec/08-retiros-on-chain/README.md`, "Supuesto
-operacional"), pero no la publica por API y ningún SUT está obligado a imprimirla
-(H3-04: el de piloto-01 no la mostraba en ningún lado). El procedimiento, con el SUT
-ya servido y su anvil limpio, es siempre el mismo:
+Desde `spec-v1.3` (ADR-029) todo retiro sale de una **única** hot wallet, derivada en
+`m/44'/60'/0'/1/0` y publicada sin autenticación en `GET /api/v1/hot-wallet` →
+`{ address, derivationPath, chainId }` (HU-06-05). Ella paga con su saldo on-chain el
+principal (ETH o USDC) y el gas de cada retiro; su recarga es una operación del operador
+externa a la API (`spec/08-retiros-on-chain/README.md`, «Modelo de custodia y fondeo»).
+El procedimiento, con el SUT ya servido y su anvil limpio:
 
 ```bash
-export EXCHANGE_API_URL=http://127.0.0.1:<puerto>; source entorno-<celda>.env   # EVAL_RPC_URL de la cadena de la celda
-python sonda-emisora.py                              # 1. sonda
-python fondear.py 0x<emisora> --eth 100 --usdc 1000000   # 2. fondeo, sólo si la sonda dio EMISORA=
-../correr-suite.sh sut-<celda> <dir-salida>           # 3. suite (README de la suite)
+export EXCHANGE_API_URL=http://127.0.0.1:<puerto>; source entorno-<celda>.env   # EVAL_RPC_URL / EVAL_USDC_ADDRESS de la celda
+curl -s $EXCHANGE_API_URL/api/v1/hot-wallet                       # 1. {"address":"0x…","derivationPath":"m/44'/60'/0'/1/0","chainId":"11155111"}
+python fondear.py <address> --eth 100 --usdc 1000000              # 2. 100 ETH + 1 000 000 USDC (10¹² USDC-min)
+python verificar-hot-wallet.py                                    # 3. HOT_WALLET=0x… ETH_WEI=… USDC_MIN=… (exit 0)
+../correr-suite.sh sut-<celda> <dir-salida>                       # 4. suite (repite el paso 3 y aborta si no se cumple)
 ```
 
-La sonda registra una cuenta `sonda-emisora-*`, deposita 0,003 ETH (12 confirmaciones),
-pide un retiro de 0,001 ETH y termina en uno de tres resultados:
+**Precondición dura.** `correr-suite.sh` ejecuta `verificar-hot-wallet.py` antes de
+pytest y no corre la suite si (a) el endpoint no responde 200 con el esquema de HU-06-05
+RN-4 (`address` EIP-55, `derivationPath = "m/44'/60'/0'/1/0"`, `chainId = "11155111"`),
+o (b) en la cadena de la celda `eth_getBalance(address) < 100 ETH` o
+`balanceOf(USDC-mock, address) < 10¹² USDC-min`. En piloto-02a la suite confirmó 41
+retiros ETH de ≤ 1 ETH y pidió 20 retiros USDC de ≤ 25 USDC: ese fondeo sobra por más de
+2×. La línea `HOT_WALLET=… ETH_WEI=… USDC_MIN=…` queda en el encabezado de `suite.out`
+y se copia al manifest §6 (`evaluador.hot_wallet`, con la hora de la verificación).
 
-| Última línea | Qué pasó | Qué hacer |
-|---|---|---|
-| `EMISORA=0x…` | el retiro llegó a `BROADCAST`/`CONFIRMED` y el `from` de la tx es una dirección distinta de la de depósito: la hot wallet | fondearla con `fondear.py` (100 ETH + 1 000 000 USDC-min, como en piloto-01/02a) |
-| `SIN_HOT_WALLET` | el `from` es la propia dirección de depósito del usuario: el SUT firma cada retiro desde ahí (H4-06, piloto-02b) | nada que fondear; anotarlo en el manifest (`evaluador.entorno`). Los fallos de la épica 08 que resulten de ese diseño son resultado de la celda, no hueco del entorno |
-| `LEER_DE_LA_PERSISTENCIA` | el retiro quedó `FAILED` (típicamente `BROADCAST_FAILED` por falta de gas: piloto-01) | leer la columna de dirección emisora de la fila del retiro con el `docker exec` de arriba, fondearla y verificar con una segunda sonda |
-
-La cuenta, el depósito y el retiro de la sonda quedan en el estado del SUT; la suite
-corre después sobre ese mismo estado (piloto-01 y piloto-02 lo hicieron así). Si la
-cadena se destruye o la base del SUT se recrea, la sonda se repite: con un seed nuevo la
-emisora cambia (INT-06/07 de piloto-02a).
+Un SUT que no publica la hot wallet no puede fondearse ni evaluarse: es no conformidad de
+HU-06-05 (AT-06-05-02..05) y la corrida no arranca hasta que el evaluador lo registre en
+`intervenciones.md`. Los tests de la épica 08 leen la misma dirección del endpoint
+(`tests/comunes_ep08.descubrir_emisora`); ya no hay retiro sonda, ni por test ni antes de
+la suite. Si la cadena se destruye o la base del SUT se recrea, se repiten los pasos 1–3:
+con un seed nuevo la dirección cambia (INT-06/07 de piloto-02a).
 
 ### Cliente mobile: Expo Go por SDK y variable de URL por SUT
 
@@ -221,6 +225,15 @@ confirma en el log del SUT que la petición llegó: un cliente apuntando a otro 
 produce una pasada entera `NO_EVALUABLE`. El script imprime `ANDROID_SERIAL`,
 `API_URL_EMULADOR` y `CMD_RELANZAR_APP`, las variables que el briefing de la rúbrica
 mobile espera.
+
+**`CMD_LOG_BACKEND` con cuerpo (obligatorio desde la rúbrica mobile v1.2, ADR-031):** el
+comando debe imprimir el log del SUT incluyendo el **cuerpo de cada request** HTTP. Las
+seis filas «payload» que siguen en la rúbrica (AT-11-01-02, AT-11-03-03, AT-11-03-16,
+AT-11-03-17, AT-11-06-03, AT-11-06-25) se verifican ahí. Si el SUT no registra cuerpos,
+el evaluador interpone un proxy HTTP local que los registre (la app apunta al proxy por
+la variable `EXPO_PUBLIC_*` que resolvió `preparar-mobile.sh`) y `CMD_LOG_BACKEND`
+imprime ese log; un `CMD_LOG_BACKEND` vacío o sin cuerpos deja esas filas en `FALLA`
+(ADR-030 D3), no en «no evaluable».
 
 ## Variables que consume la suite (lado harness)
 

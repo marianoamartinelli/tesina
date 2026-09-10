@@ -18,8 +18,11 @@ formal y cómo verificarla.
 
 **Propiedad.** Para cada activo `A`, la suma de todos los balances internos (usuarios +
 cuenta de fees del exchange) es igual a los depósitos confirmados menos los retiros
-confirmados (incluidas las fees on-chain que el exchange pagó por los retiros, si se
-modelan).
+confirmados (incluido el gas consumido por los retiros, que la épica 08 modela como parte
+de `retiros_confirmados(ETH)`).
+
+INV-1 es una propiedad del ledger; no afirma nada sobre el saldo on-chain de la hot wallet
+(reserva operativa, HU-06-05).
 
 **Formulación.**
 
@@ -148,7 +151,8 @@ Para toda identidad de depósito d:
 ## INV-6 — Anti-replay on-chain (EIP-155) y unicidad de nonce
 
 **Propiedad.** Cada transacción saliente (retiro) se firma con `chainId = 11155111`
-(EIP-155) y usa un **nonce único y secuencial** por dirección emisora, de modo que no
+(EIP-155) y usa un **nonce único y secuencial** por dirección emisora (la hot wallet
+única de HU-06-05), de modo que no
 puede ser replayada en otra red ni reutilizada en la misma.
 
 **Formulación.**

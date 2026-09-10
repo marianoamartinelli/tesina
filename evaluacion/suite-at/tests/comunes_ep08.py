@@ -12,6 +12,11 @@ evaluacion/suite-at/entorno/README.md):
 - GAS_LIMIT_ETH = 21000, GAS_LIMIT_ERC20 = 100000, TX_TYPE = legacy (Type-0)
 - MIN_WITHDRAWAL_ETH = 0.001 ETH, MIN_WITHDRAWAL_USDC = 1 USDC
 - MAX_BROADCAST_RETRIES = 5, MAX_BLOCKS_PENDING = 50, CONFIRMACIONES = 12
+- WITHDRAWAL_BROADCAST_DELAY = 5 s (HU-08-04 RN-13), BROADCAST_RETRY_INTERVAL = 5 s
+  (HU-08-03 RN-8): constantes de spec-v1.3 (ADR-030 R4/R5), no configurables
+
+La dirección emisora (hot wallet, HU-06-05) se lee de `GET /api/v1/hot-wallet`
+(`hot_wallet` / `descubrir_emisora`); spec-v1.3 la fija única y pública (ADR-029).
 """
 
 import secrets
@@ -19,7 +24,7 @@ import secrets
 from Crypto.Hash import keccak
 
 from helpers.modo import no_verificable
-from helpers.eip55 import a_checksum
+from helpers.eip55 import a_checksum, assert_direccion
 from helpers.espera import esperar_hasta
 from helpers.montos import CHAIN_ID, CONFIRMACIONES_REQUERIDAS, a_int
 from helpers.onchain import CUENTA_TESORERIA
@@ -37,6 +42,24 @@ MIN_WITHDRAWAL_ETH = 1_000_000_000_000_000         # 0.001 ETH (HU-08-01 RN-7)
 MIN_WITHDRAWAL_USDC = 1_000_000                    # 1 USDC (HU-08-01 RN-7)
 MAX_BROADCAST_RETRIES = 5
 MAX_BLOCKS_PENDING = 50
+
+# Cadencia del broadcast (spec-v1.3, ADR-030 D5 R4/R5; constantes de la spec, no
+# configurables). Son cotas INFERIORES: la spec dice «al menos».
+WITHDRAWAL_BROADCAST_DELAY_S = 5     # HU-08-04 RN-13: PENDING sin txHash ≥ 5 s desde createdAt
+BROADCAST_RETRY_INTERVAL_S = 5       # HU-08-03 RN-8: ≥ 5 s entre dos intentos de broadcast
+# Un retiro cuyo broadcast el nodo rechaza siempre no puede ser FAILED antes de
+# createdAt + delay + (MAX_BROADCAST_RETRIES − 1) intervalos = 25 s.
+PENDING_MINIMO_HASTA_FAILED_S = (
+    WITHDRAWAL_BROADCAST_DELAY_S + (MAX_BROADCAST_RETRIES - 1) * BROADCAST_RETRY_INTERVAL_S
+)
+# Espera máxima para observar ese FAILED: 6× la cota inferior de los 5 intentos
+# (delay + 5 intervalos = 30 s); la spec no fija cota superior.
+TIMEOUT_AGOTAR_REINTENTOS_S = 6 * (
+    WITHDRAWAL_BROADCAST_DELAY_S + MAX_BROADCAST_RETRIES * BROADCAST_RETRY_INTERVAL_S
+)
+
+# Hot wallet (HU-06-05 RN-1/RN-4): path fijo y endpoint público de consulta.
+HOT_WALLET_DERIVATION_PATH = "m/44'/60'/0'/1/0"
 
 # v de una firma legacy EIP-155 con chainId 11155111: v = 35|36 + 2·chainId (INV-6)
 V_EIP155 = {2 * CHAIN_ID + 35, 2 * CHAIN_ID + 36}
@@ -244,18 +267,37 @@ def confirmar_retiro(usuario, rpc, withdrawal_id: str, timeout=None):
     return retiro, tx, receipt
 
 
-def descubrir_emisora(usuario, rpc) -> str:
-    """Devuelve la dirección emisora (hot wallet) del SUT, observada black-box.
+def hot_wallet(api) -> dict:
+    """`GET /hot-wallet` (HU-06-05 RN-4): valida el esquema y devuelve el cuerpo.
 
-    La spec no publica la emisora por API: se descubre ejecutando un retiro
-    mínimo real y leyendo el campo `from` de su transacción. Deja el retiro
-    CONFIRMED (sin estado en vuelo). Requiere fondear 0.002 ETH.
+    `api` puede ser un cliente con o sin token: el endpoint es público (misma
+    política que `/market/*`). Asserta 200, `address` con checksum EIP-55,
+    `derivationPath = "m/44'/60'/0'/1/0"` y `chainId = "11155111"` (string).
     """
-    fondear_eth(usuario, rpc, 2 * MIN_WITHDRAWAL_ETH)  # cubre mínimo + fee_red
-    resp = crear_retiro(usuario, "ETH", str(MIN_WITHDRAWAL_ETH), destino_fresco())
-    assert resp.status_code == 202, resp.text
-    _, tx, _ = confirmar_retiro(usuario, rpc, resp.json()["withdrawalId"])
-    return tx["from"]
+    resp = api.get("/hot-wallet")
+    assert resp.status_code == 200, f"GET /hot-wallet: {resp.status_code} {resp.text[:300]}"
+    cuerpo = resp.json()
+    assert isinstance(cuerpo, dict), f"GET /hot-wallet no devolvió un objeto: {cuerpo!r}"
+    for campo in ("address", "derivationPath", "chainId"):
+        assert campo in cuerpo, f"GET /hot-wallet sin el campo {campo!r} (HU-06-05 RN-4): {cuerpo!r}"
+    assert_direccion(cuerpo["address"])
+    assert cuerpo["derivationPath"] == HOT_WALLET_DERIVATION_PATH, (
+        f"derivationPath {cuerpo['derivationPath']!r} ≠ {HOT_WALLET_DERIVATION_PATH!r} (HU-06-05 RN-1)"
+    )
+    assert cuerpo["chainId"] == str(CHAIN_ID) and isinstance(cuerpo["chainId"], str), (
+        f"chainId debe ser el string {str(CHAIN_ID)!r}: {cuerpo['chainId']!r} (HU-06-05 RN-4)"
+    )
+    return cuerpo
+
+
+def descubrir_emisora(usuario) -> str:
+    """Dirección emisora (hot wallet) del SUT, leída de `GET /hot-wallet`.
+
+    Hasta spec-v1.2 se descubría con un retiro sonda por test; desde spec-v1.3
+    (ADR-029 D6) la única emisora es pública y toda tx de retiro sale de ella
+    (HU-08-03 RN-15).
+    """
+    return hot_wallet(usuario.api)["address"]
 
 
 # --------------------------------------------------------------------------------

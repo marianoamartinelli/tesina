@@ -28,14 +28,16 @@ contraseña, hash, sal ni tokens (RNE-2).
 1. **RN-1 (autenticación requerida).** La consulta de perfil es una operación protegida.
    Sin token válido (ausente, malformado, invalidado o expirado) se rechaza con
    `UNAUTHENTICATED` (401). (RNE-4)
-2. **RN-2 (alcance propio).** La consulta resuelve la cuenta a partir del token presentado y
-   devuelve **solo** los datos de esa cuenta. Un usuario no puede obtener el perfil de otra
-   cuenta.
-3. **RN-3 (autorización al acceder a recurso ajeno).** Si la API expone el perfil por
-   identificador (p. ej. `/accounts/{accountId}`) y el `accountId` solicitado **no** coincide
-   con el de la cuenta autenticada, la solicitud se rechaza con `UNAUTHORIZED` (403) con
-   `details = { "resource": ... }`. (No se usa `NOT_FOUND` para no filtrar la existencia de
-   otras cuentas.) (RNE-5)
+2. **RN-2 (alcance propio).** La consulta devuelve **solo** los datos de la cuenta
+   autenticada por el token presentado, tanto por `GET /me` como por
+   `GET /accounts/{accountId}` (RN-3). Un usuario no puede obtener el perfil de otra cuenta.
+3. **RN-3 (perfil por identificador y autorización).** La API expone el perfil por
+   identificador en `GET /api/v1/accounts/{accountId}` (autenticado; figura en el mapa de
+   endpoints de HU-09-01 RN-1). Si el `accountId` coincide con el de la cuenta autenticada,
+   responde 200 con el mismo cuerpo que `GET /me` (RN-4). Si no coincide, la solicitud se
+   rechaza con `UNAUTHORIZED` (403) y
+   `details = { "resource": "account", "id": <accountId solicitado> }`, exista o no esa
+   cuenta: no se usa `NOT_FOUND` para no filtrar la existencia de otras cuentas. (RNE-5)
 4. **RN-4 (contenido del perfil).** Una respuesta exitosa incluye exactamente los campos de
    identidad: `accountId` (estable), `email` (normalizado), `status` (`"ACTIVE"` en este
    alcance) y `createdAt` (ISO 8601 UTC). Los campos coinciden exactamente con los datos del
@@ -62,6 +64,8 @@ contraseña, hash, sal ni tokens (RNE-2).
 - Y el cuerpo incluye `accountId`, `email = "trader@example.com"`, `status = "ACTIVE"` y
   `createdAt` en ISO 8601 UTC
 - Y el cuerpo **no** incluye la contraseña, su hash, su sal ni ningún token
+- Y `GET /accounts/{accountId}` con su propio `accountId` responde 200 con el mismo cuerpo
+  (RN-3)
 
 ### Escenario 2 (borde): Los datos coinciden con el registro [AT-01-04-02]
 - Dado una cuenta registrada vía HU-01-01 con email normalizado `trader@example.com`
@@ -84,14 +88,14 @@ contraseña, hash, sal ni tokens (RNE-2).
 ### Escenario 5 (error): Intento de consultar el perfil de otra cuenta [AT-01-04-05]
 - Dado un usuario autenticado como cuenta A con token válido
 - Y un `accountId` que pertenece a la cuenta B (distinta de A)
-- Cuando solicita el perfil del `accountId` de B (p. ej. `/accounts/{accountId_B}`)
+- Cuando solicita `GET /accounts/{accountId_B}`
 - Entonces la solicitud se rechaza con `UNAUTHORIZED` y status HTTP 403
-- Y `details` incluye el `resource` solicitado
+- Y `details = { "resource": "account", "id": <accountId_B> }` (RN-3)
 - Y no se devuelve ningún dato de la cuenta B
 
 ### Escenario 6 (precedencia): Sin token y recurso ajeno [AT-01-04-06]
-- Dado un cliente sin token válido que solicita el perfil de un `accountId` ajeno
-- Cuando realiza la solicitud
+- Dado un cliente sin token válido y el `accountId` de una cuenta B ajena
+- Cuando solicita `GET /accounts/{accountId_B}`
 - Entonces se reporta **un solo** error y es `UNAUTHENTICATED` (401), no `UNAUTHORIZED`
   (conforme a la precedencia RN-8: primero autenticación, luego autorización)
 

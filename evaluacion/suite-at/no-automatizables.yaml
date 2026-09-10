@@ -412,6 +412,19 @@
     evalúa white-box en H8.
   referencia: spec/06-wallet-hd-y-direcciones/HU-06-02-derivacion-jerarquica-bip32-bip44.md
 
+- at_id: AT-06-05-01
+  motivo: >-
+    Known-answer test de la hot wallet (HU-06-05 RN-3: con MNEMONIC_HARDHAT y
+    passphrase vacía, m/44'/60'/0'/1/0 ⇒ 0x4b39F7b0624b9dB86AD293686bc38B903142dbBc):
+    misma familia que AT-06-02-01. Exige un mnemonic elegido, y el SUT no puede
+    arrancar con ése: HU-06-01 RN-2 rechaza importar 12 palabras y el entorno de
+    evaluación no fija el seed (entorno/README.md, contrato de arranque). Lo
+    observable de la hot wallet —endpoint, disjunción con los depósitos,
+    estabilidad, no acreditación, sin secretos— lo cubren AT-06-05-02..05. Se
+    evalúa white-box (tests del SUT o derivación de referencia con el mnemonic
+    de la corrida) en H8.
+  referencia: spec/06-wallet-hd-y-direcciones/HU-06-05-direccion-emisora-del-exchange-hot-wallet.md
+
 - at_id: AT-06-02-04
   motivo: >-
     Componentes hardened del path (indices 2147483692/2147483708/2147483648):

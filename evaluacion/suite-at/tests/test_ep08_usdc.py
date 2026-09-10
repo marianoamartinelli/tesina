@@ -25,6 +25,7 @@ from comunes_ep08 import (
     confirmar_retiro,
     crear_retiro,
     data_transfer,
+    descubrir_emisora,
     destino_fresco,
     drop_tx,
     esperar_broadcast,
@@ -276,9 +277,12 @@ def test_confirmacion_con_evento_transfer_correcto(usuario, rpc):
       to = destino, value = 25000000) desde el USDC-mock, alcanzando 12 confs
     - Entonces pasa a CONFIRMED y la reconciliación consume 25 USDC + gas usado,
       liberando el sobrante (RN-5/RN-6)
+    - Y la emisora del Transfer (topics[1]) y el from de la tx son la hot wallet
+      de GET /hot-wallet (HU-06-05; HU-08-05 RN-2, HU-08-03 RN-15)
     """
     # Dado
     usdc = usdc_del_entorno(rpc)
+    hot_wallet = descubrir_emisora(usuario)
     _fondear_para_retiro_usdc(usuario, rpc)
     destino = destino_fresco()
     resp = crear_retiro(usuario, "USDC", str(USDC_25), destino)
@@ -297,7 +301,10 @@ def test_confirmacion_con_evento_transfer_correcto(usuario, rpc):
     ]
     assert len(transfers) == 1, f"se esperaba exactamente un Transfer del mock: {receipt['logs']!r}"
     log = transfers[0]
-    assert int(log["topics"][1], 16) == int(tx["from"], 16)   # from = emisora
+    assert int(log["topics"][1], 16) == int(tx["from"], 16)   # from = emisora de la tx
+    assert int(log["topics"][1], 16) == int(hot_wallet, 16), (  # … que es la hot wallet
+        f"Transfer.from = {log['topics'][1]} no es la hot wallet {hot_wallet} (HU-08-03 RN-15)"
+    )
     assert int(log["topics"][2], 16) == int(destino, 16)      # to = destino del usuario
     assert int(log["data"], 16) == USDC_25                    # value = amount_usdc
     assert retiro["status"] == "CONFIRMED"

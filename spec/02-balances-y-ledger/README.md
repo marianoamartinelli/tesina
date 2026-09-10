@@ -95,7 +95,8 @@ settlement y fees (05), los depósitos (07) y los retiros (08).
   - `locked(acc, A)` — bloqueado.
   - `total(acc, A) = available(acc, A) + locked(acc, A)`.
 - La **cuenta de fees del exchange** `EX` acumula las fees cobradas (bucket disponible por
-  activo). Forma parte de la conservación (INV-1).
+  activo). Forma parte de la conservación (INV-1). `EX` no tiene dirección on-chain; el
+  retiro de las fees acumuladas está fuera de alcance.
 - Cuenta contable **externa** `EXTERNAL(A)`: contrapartida de doble entrada que representa
   el mundo on-chain. Los depósitos **acreditan** al usuario y **debitan** `EXTERNAL`; los
   retiros liquidados hacen lo inverso. Así, la suma de **todos** los postings de un asiento

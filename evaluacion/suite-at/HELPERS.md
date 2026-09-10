@@ -27,8 +27,8 @@ directorio (qué es la suite, cómo se corre) y tener a mano la spec
 6. **Nada se salta en una corrida H8.** Lo que no se pudo verificar es `falla`
    (ADR-030): ni `pytest.skip` ni `skipif` en `tests/`. Un insumo del evaluador
    ausente se declara con `helpers.modo.no_verificable(motivo)` (salta fuera de H8,
-   falla dentro); un caso condicional de la spec o un veredicto no concluyente es
-   `pytest.fail(motivo)` con el motivo explícito.
+   falla dentro); un veredicto no concluyente es `pytest.fail(motivo)` con el motivo
+   explícito. Desde `spec-v1.3` (ADR-030 D5) la spec no deja casos condicionales.
 
 ## Convenciones de naming y estructura
 

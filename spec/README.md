@@ -69,7 +69,7 @@ convención.
 | 03    | `03-motor-de-matching`           | Orderbook persistente, matching limit/market y prioridad precio-tiempo.                  |
 | 04    | `04-gestion-de-ordenes`          | Ciclo de vida de órdenes: alta, consulta, cancelación, estados y validaciones.           |
 | 05    | `05-settlement-y-fees`           | Liquidación interna atómica del fill y cálculo/cobro de fees maker/taker.                |
-| 06    | `06-wallet-hd-y-direcciones`     | Wallet HD (BIP-32/39/44), derivación de direcciones de depósito por cuenta.               |
+| 06    | `06-wallet-hd-y-direcciones`     | Wallet HD (BIP-32/39/44): direcciones de depósito por cuenta y hot wallet única del exchange. |
 | 07    | `07-depositos-on-chain`          | Detección de depósitos, confirmaciones, reorgs y acreditación idempotente.                |
 | 08    | `08-retiros-on-chain`            | Solicitud, firma EIP-155, broadcast, gestión de nonce/gas y anti-replay de retiros.      |
 | 09    | `09-api-http-websocket`          | Contrato de la API HTTP/REST y WebSocket: endpoints, paginación, formato de errores.     |

@@ -188,7 +188,7 @@ def pytest_sessionfinish(session, exitstatus):
     Va acá y **no** en `pytest_terminal_summary` porque ese hook no corre con
     `--no-summary`: medido en la pre-piloto, una corrida con ese flag terminaba en verde
     y **no dejaba CSV**, sin ningún aviso. El flag es de presentación —el resumen imprime
-    los 56 ATs no automatizables con su motivo completo, que son párrafos— y es razonable
+    los 57 ATs no automatizables con su motivo completo, que son párrafos— y es razonable
     que el evaluador lo use; que de eso dependa el dato primario de la evaluación es un
     defecto, no una decisión.
     """

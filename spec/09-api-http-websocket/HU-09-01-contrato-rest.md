@@ -36,6 +36,7 @@ autenticación por token Bearer (HU-09-02).
 | Login              | POST   | `/api/v1/auth/login`                   | No   | 200   | 01    |
 | Logout             | POST   | `/api/v1/auth/logout`                  | Sí   | 204   | 01    |
 | Perfil propio      | GET    | `/api/v1/me`                           | Sí   | 200   | 01    |
+| Perfil por id      | GET    | `/api/v1/accounts/{accountId}`         | Sí   | 200   | 01    |
 | Balances           | GET    | `/api/v1/balances`                     | Sí   | 200   | 02    |
 | Movimientos        | GET    | `/api/v1/movements`                    | Sí   | 200   | 02    |
 | Crear orden        | POST   | `/api/v1/orders`                       | Sí   | 201   | 04    |
@@ -44,6 +45,7 @@ autenticación por token Bearer (HU-09-02).
 | Cancelar orden     | DELETE | `/api/v1/orders/{orderId}`             | Sí   | 200   | 04    |
 | Trades propios     | GET    | `/api/v1/trades`                       | Sí   | 200   | 05    |
 | Dirección depósito | GET    | `/api/v1/deposit-address?asset=ETH`    | Sí   | 200   | 06    |
+| Hot wallet         | GET    | `/api/v1/hot-wallet`                   | No   | 200   | 06    |
 | Listar depósitos   | GET    | `/api/v1/deposits`                     | Sí   | 200   | 07    |
 | Detalle de depósito| GET    | `/api/v1/deposits/{depositId}`         | Sí   | 200   | 07    |
 | Crear retiro       | POST   | `/api/v1/withdrawals`                  | Sí   | 202   | 08    |

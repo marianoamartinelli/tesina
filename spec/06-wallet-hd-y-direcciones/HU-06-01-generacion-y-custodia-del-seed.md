@@ -99,6 +99,8 @@ como identificador estable del tipo de error, no como respuesta de red.
     sistema deriva al menos los **primeros K ≥ 1** pares `(address_index, address)` del mapeo
     persistido (para el caso de estudio, `K = 1`: el índice más bajo asignado) y verifica que
     la derivación desde el seed cargado produce **exactamente** la misma dirección persistida.
+    La verificación incluye siempre la hot wallet (HU-06-05 RN-5): su dirección persistida
+    debe coincidir con la derivada de `m/44'/60'/0'/1/0`, haya o no cuentas en el mapeo.
     Si **cualquier** verificación falla (seed corrupto o restaurado desde un backup
     incorrecto), el sistema **se detiene con un error crítico** (RN-11) **antes** de procesar
     operaciones; **no** acepta depósitos ni deriva direcciones nuevas con un seed sospechoso.

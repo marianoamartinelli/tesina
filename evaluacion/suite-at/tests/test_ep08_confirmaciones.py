@@ -7,8 +7,10 @@ Control determinista del mundo on-chain (anvil del entorno):
 - minado a demanda (`anvil_mine`) para avanzar confirmaciones exactas;
 - `evm_setAutomine(false)` para observar la tx en mempool (sin receipt) o
   mantener un retiro en BROADCAST (no cancelable);
-- `anvil_setBalance` para hacer rechazar broadcasts (BROADCAST_FAILED
-  agotado; también mantiene un retiro en PENDING cancelable);
+- `anvil_setBalance` sobre la hot wallet (`GET /hot-wallet`, HU-06-05) para
+  hacer rechazar broadcasts (BROADCAST_FAILED agotado); la ventana PENDING
+  cancelable ya no necesita drenarla: spec-v1.3 fija
+  `WITHDRAWAL_BROADCAST_DELAY = 5 s` antes del primer intento (RN-13, ADR-030 R5);
 - destino con código que revierte para provocar receipt status = 0;
 - `anvil_dropTransaction` + tx competidora en el mismo nonce para provocar la
   tx descartada (TX_DROPPED, HU-08-04 RN-9);
@@ -31,6 +33,8 @@ from comunes_ep08 import (
     GAS_LIMIT_ETH,
     GAS_PRICE_WEI,
     MAX_BLOCKS_PENDING,
+    PENDING_MINIMO_HASTA_FAILED_S,
+    TIMEOUT_AGOTAR_REINTENTOS_S,
     automine,
     balance_de,
     cancelar_retiro,
@@ -203,16 +207,21 @@ def test_no_finaliza_antes_de_12_confirmaciones(usuario, rpc):
 def test_failed_por_broadcast_definitivamente_imposible(usuario, rpc):
     """HU-08-04 Escenario 4 (FAILED por broadcast definitivamente imposible).
 
-    - Dado un retiro PENDING cuyo broadcast el nodo rechaza siempre (emisora sin
-      ETH on-chain: BROADCAST_FAILED por RN-13 de HU-08-03) hasta agotar
+    - Dado un retiro PENDING cuyo broadcast el nodo rechaza siempre (hot wallet
+      sin ETH on-chain: BROADCAST_FAILED por RN-13 de HU-08-03) hasta agotar
       MAX_BROADCAST_RETRIES = 5
     - Cuando se agotan los reintentos
     - Entonces PENDING → FAILED (RN-1 disparador (f)) con gas_usado_wei = 0 y se
       libera TODA la reserva a disponible (WITHDRAWAL_RELEASE) (RN-5)
     - Y la suma total de ETH no cambia (nada salió del sistema; INV-1)
+
+    Cadencia (spec-v1.3, ADR-030 R4/R5): primer intento ≥ 5 s después de
+    createdAt y ≥ 5 s entre intentos ⇒ el retiro es PENDING sin txHash justo
+    después del 202 y no puede ser FAILED antes de 25 s; la espera de FAILED
+    es 6× la cota inferior de los 5 intentos (180 s).
     """
-    # Dado
-    emisora = descubrir_emisora(usuario, rpc)
+    # Dado: hot wallet publicada, drenada on-chain
+    emisora = descubrir_emisora(usuario)
     fondear_eth(usuario, rpc, 2 * ETH_1)
     disponible_previo = a_int(balance_de(usuario, "ETH")["available"])
     total_previo = a_int(balance_de(usuario, "ETH")["total"])
@@ -221,25 +230,32 @@ def test_failed_por_broadcast_definitivamente_imposible(usuario, rpc):
 
     set_balance(rpc, emisora, 0)
     try:
+        t_creacion = time.monotonic()
         resp = crear_retiro(usuario, "ETH", str(ETH_1), destino)
         assert resp.status_code == 202, resp.text
         wid = resp.json()["withdrawalId"]
-        # la reserva queda aplicada mientras el retiro está PENDING (si el SUT
-        # reintenta sin delay puede estar ya FAILED con la reserva liberada)
-        if retiro_de(usuario, wid)["status"] == "PENDING":
-            assert a_int(balance_de(usuario, "ETH")["locked"]) == RESERVA_1ETH
+        # PENDING sin txHash y con la reserva aplicada (R5: todavía no hubo intento)
+        retiro = retiro_de(usuario, wid)
+        assert retiro["status"] == "PENDING" and retiro.get("txHash") is None, retiro
+        assert a_int(balance_de(usuario, "ETH")["locked"]) == RESERVA_1ETH
 
-        # Cuando: se agotan los 5 reintentos (cadencia interna del SUT; espera generosa)
+        # Cuando: se agotan los 5 reintentos (≥ 5 s entre intentos, R4)
         retiro = esperar_retiro(
             usuario, wid, ("FAILED",), prohibidos=("BROADCAST", "CONFIRMED"),
-            timeout=180, intervalo=2.0,
+            timeout=TIMEOUT_AGOTAR_REINTENTOS_S, intervalo=2.0,
         )
+        transcurrido = time.monotonic() - t_creacion
     finally:
         set_balance(rpc, emisora, saldo_emisora)
 
     # Entonces: failureReason = BROADCAST_FAILED (épica 09 RN-18) y liberación total
     assert retiro.get("failureReason") == "BROADCAST_FAILED"
     assert retiro.get("txHash") is None  # nunca hubo broadcast aceptado
+    assert transcurrido >= PENDING_MINIMO_HASTA_FAILED_S, (
+        f"FAILED a los {transcurrido:.1f} s de la creación: con delay ≥ 5 s y ≥ 5 s entre "
+        f"5 intentos no puede ocurrir antes de {PENDING_MINIMO_HASTA_FAILED_S} s "
+        "(HU-08-03 RN-8, HU-08-04 RN-13)"
+    )
     eth = balance_de(usuario, "ETH")
     assert a_int(eth["available"]) == disponible_previo
     assert a_int(eth["locked"]) == 0
@@ -653,11 +669,11 @@ def test_usdc_status_1_sin_evento_transfer_esperado_es_failed(usuario, rpc):
 def test_cancelacion_de_retiro_pending_por_el_usuario(usuario, usuario_b, rpc):
     """HU-08-04 Escenario 12 (cancelación de un retiro PENDING por el usuario).
 
-    - Dado un retiro de ETH de acc-1 en PENDING sin txHash (se mantiene PENDING
-      dejando a la emisora sin ETH on-chain: el nodo rechaza el broadcast y el
-      retiro queda reintentable, HU-08-03 RN-8/RN-13)
-    - Cuando acc-1 lo cancela vía POST /withdrawals/{id}/cancel (RN-13; ruta y
-      superficie de HU-09-01 RN-21, ADR-006 D1)
+    - Dado un retiro de ETH de acc-1 en PENDING sin txHash: todo retiro aceptado
+      (202) permanece así al menos WITHDRAWAL_BROADCAST_DELAY = 5 s desde su
+      createdAt, antes del primer intento de broadcast (RN-13, spec-v1.3)
+    - Cuando acc-1 lo cancela de inmediato vía POST /withdrawals/{id}/cancel
+      (RN-13; ruta y superficie de HU-09-01 RN-21, ADR-006 D1)
     - Entonces 200 con el objeto retiro (RN-18) en FAILED con failureReason
       USER_CANCELLED: PENDING → FAILED con gas_usado_wei = 0 y liberación TOTAL
       de la reserva (WITHDRAWAL_RELEASE)
@@ -666,72 +682,61 @@ def test_cancelacion_de_retiro_pending_por_el_usuario(usuario, usuario_b, rpc):
       (el caso CONFIRMED se cubre en AT-08-04-10); cancelar el de otra cuenta o
       un id inexistente → NOT_FOUND (404) con details {resource, id},
       indistinguibles (RN-13)
+
+    Hasta spec-v1.2 la ventana PENDING dependía del scheduler del SUT y el test
+    drenaba la emisora para mantenerla; con R5 la cancelación inmediata tras el
+    202 es determinista y un 409 acá es no conformidad de RN-13.
     """
-    # Dado: emisora conocida y drenada — el broadcast se rechaza y el retiro
-    # permanece PENDING (reintentable) sin txHash
-    emisora = descubrir_emisora(usuario, rpc)
+    # Dado
     fondear_eth(usuario, rpc, 3 * ETH_1)
     disponible_previo = a_int(balance_de(usuario, "ETH")["available"])
     total_previo = a_int(balance_de(usuario, "ETH")["total"])
-    saldo_emisora = rpc.balance_eth(emisora)
 
-    set_balance(rpc, emisora, 0)
-    try:
-        resp = crear_retiro(usuario, "ETH", str(ETH_1), destino_fresco())
-        assert resp.status_code == 202, resp.text
-        wid = resp.json()["withdrawalId"]
+    resp = crear_retiro(usuario, "ETH", str(ETH_1), destino_fresco())
+    assert resp.status_code == 202, resp.text
+    wid = resp.json()["withdrawalId"]
+    retiro = retiro_de(usuario, wid)
+    assert retiro["status"] == "PENDING" and retiro.get("txHash") is None, (
+        f"recién aceptado, el retiro no está PENDING sin txHash: {retiro!r} (RN-13, R5)"
+    )
 
-        # Cuando: cancelación inmediata del retiro PENDING
-        resp_cancel = cancelar_retiro(usuario, wid)
+    # Cuando: cancelación inmediata del retiro PENDING (dentro de los 5 s de R5)
+    resp_cancel = cancelar_retiro(usuario, wid)
 
-        # (la spec no fija la cadencia de reintentos de broadcast: si el SUT
-        # agotó sus 5 reintentos sin delay antes de que llegara la cancelación,
-        # el retiro ya es FAILED/BROADCAST_FAILED y la ventana PENDING no fue
-        # observable — el mensaje lo distingue de una falla real de RN-13, pero
-        # ambos son no conformidad: lo no verificable no se salta)
-        if (
-            resp_cancel.status_code == 409
-            and retiro_de(usuario, wid).get("failureReason") == "BROADCAST_FAILED"
-        ):
-            pytest.fail(
-                "el SUT agotó MAX_BROADCAST_RETRIES antes de la cancelación: la ventana "
-                "PENDING no fue observable (HU-08-03 RN-8 no fija la cadencia de los "
-                "reintentos) y lo no verificable es no conformidad (ADR-030)"
-            )
+    # Entonces: 200 con el objeto retiro FAILED / USER_CANCELLED (RN-21)
+    assert resp_cancel.status_code == 200, (
+        f"la cancelación dentro de la ventana WITHDRAWAL_BROADCAST_DELAY no procedió: "
+        f"{resp_cancel.status_code} {resp_cancel.text[:300]} (HU-08-04 RN-13)"
+    )
+    retiro = resp_cancel.json()
+    assert retiro["withdrawalId"] == wid
+    assert retiro["status"] == "FAILED"
+    assert retiro["failureReason"] == "USER_CANCELLED"
+    assert retiro["txHash"] is None            # nunca hubo broadcast
+    assert es_monto_valido(retiro["amountMinUnit"])
+    assert retiro_de(usuario, wid)["status"] == "FAILED"  # persistido
 
-        # Entonces: 200 con el objeto retiro FAILED / USER_CANCELLED (RN-21)
-        assert resp_cancel.status_code == 200, resp_cancel.text
-        retiro = resp_cancel.json()
-        assert retiro["withdrawalId"] == wid
-        assert retiro["status"] == "FAILED"
-        assert retiro["failureReason"] == "USER_CANCELLED"
-        assert retiro["txHash"] is None            # nunca hubo broadcast
-        assert es_monto_valido(retiro["amountMinUnit"])
-        assert retiro_de(usuario, wid)["status"] == "FAILED"  # persistido
+    # Y: liberación total de la reserva; la suma total de ETH no cambia
+    eth = balance_de(usuario, "ETH")
+    assert a_int(eth["available"]) == disponible_previo
+    assert a_int(eth["locked"]) == 0
+    assert a_int(eth["total"]) == total_previo             # INV-1
 
-        # Y: liberación total de la reserva; la suma total de ETH no cambia
-        eth = balance_de(usuario, "ETH")
-        assert a_int(eth["available"]) == disponible_previo
-        assert a_int(eth["locked"]) == 0
-        assert a_int(eth["total"]) == total_previo             # INV-1
+    # Y: re-cancelar el retiro ya FAILED (terminal) ⇒ CONFLICT, sin doble
+    # liberación (idempotencia respecto del terminal, RN-13/RN-7)
+    resp_re = cancelar_retiro(usuario, wid)
+    assert_error(resp_re, "CONFLICT")
+    assert a_int(balance_de(usuario, "ETH")["available"]) == disponible_previo
 
-        # Y: re-cancelar el retiro ya FAILED (terminal) ⇒ CONFLICT, sin doble
-        # liberación (idempotencia respecto del terminal, RN-13/RN-7)
-        resp_re = cancelar_retiro(usuario, wid)
-        assert_error(resp_re, "CONFLICT")
-        assert a_int(balance_de(usuario, "ETH")["available"]) == disponible_previo
+    # Y: cancelar el retiro de otra cuenta ⇒ NOT_FOUND indistinguible
+    # (nunca UNAUTHORIZED ni CONFLICT: no se revela la existencia, RN-13)
+    err = assert_error(cancelar_retiro(usuario_b, wid), "NOT_FOUND")
+    assert (err.get("details") or {}).get("resource") == "withdrawal"
+    assert (err.get("details") or {}).get("id") == wid
 
-        # Y: cancelar el retiro de otra cuenta ⇒ NOT_FOUND indistinguible
-        # (nunca UNAUTHORIZED ni CONFLICT: no se revela la existencia, RN-13)
-        err = assert_error(cancelar_retiro(usuario_b, wid), "NOT_FOUND")
-        assert (err.get("details") or {}).get("resource") == "withdrawal"
-        assert (err.get("details") or {}).get("id") == wid
-
-        # Y: cancelar un id inexistente ⇒ NOT_FOUND con el mismo shape
-        err = assert_error(cancelar_retiro(usuario, "w-inexistente-ep08"), "NOT_FOUND")
-        assert (err.get("details") or {}).get("resource") == "withdrawal"
-    finally:
-        set_balance(rpc, emisora, saldo_emisora)
+    # Y: cancelar un id inexistente ⇒ NOT_FOUND con el mismo shape
+    err = assert_error(cancelar_retiro(usuario, "w-inexistente-ep08"), "NOT_FOUND")
+    assert (err.get("details") or {}).get("resource") == "withdrawal"
 
     # Y: un retiro en BROADCAST no es cancelable ⇒ CONFLICT y el estado no
     # cambia (automine off: la tx queda en mempool y el retiro en BROADCAST)

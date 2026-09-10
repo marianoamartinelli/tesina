@@ -4,7 +4,9 @@ chain local, verificada vía JSON-RPC (eth_getTransactionByHash).
 Verificaciones on-chain black-box (INV-6):
 - chainId = 11155111 en la firma (v = 2·chainId + 35/36, tx legacy Type-0),
 - to/value/gas exactos, gasPrice == snapshot GAS_PRICE_WEI (20 gwei),
-- nonce único, secuencial y contiguo por dirección emisora.
+- nonce único, secuencial y contiguo por dirección emisora,
+- `from` = la hot wallet única que publica `GET /hot-wallet` (HU-06-05, HU-08-03
+  RN-7/RN-15; spec-v1.3, ADR-029).
 
 Los escenarios de fallo se provocan manipulando el nodo anvil del entorno
 (anvil_setBalance para rechazar broadcasts, tx competidora impersonada para
@@ -14,6 +16,7 @@ ocupar un nonce). La persistencia del nonce y del txHash tras un reinicio
 salta.
 """
 
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -21,9 +24,11 @@ import pytest
 from helpers.montos import CHAIN_ID, a_int
 
 from comunes_ep08 import (
+    BROADCAST_RETRY_INTERVAL_S,
     FEE_RED_ETH,
     GAS_LIMIT_ETH,
     GAS_PRICE_WEI,
+    WITHDRAWAL_BROADCAST_DELAY_S,
     assert_tx_legacy_eip155,
     balance_de,
     crear_retiro,
@@ -50,11 +55,13 @@ def test_firma_eip155_y_broadcast_de_retiro_eth(usuario, rpc):
     - Dado un retiro PENDING con reserva aplicada
     - Cuando el servicio construye, firma y broadcastea la transacción
     - Entonces la tx firmada tiene to = destino, value = amount, data vacío,
-      gas_limit = 21000, chainId = 11155111 (RN-2/RN-3/RN-6)
+      gas_limit = 21000, chainId = 11155111 (RN-2/RN-3/RN-6), y está firmada con
+      la clave de la hot wallet: from = dirección de GET /hot-wallet (RN-7, RN-15)
     - Y el nodo la acepta, se registra txHash y el retiro pasa a BROADCAST (RN-8)
     - Y los balances internos NO cambian (siguen bloqueados, RN-10)
     """
     # Dado
+    hot_wallet = descubrir_emisora(usuario)
     fondear_eth(usuario, rpc, 5 * ETH_1)
     destino = destino_fresco()
     resp = crear_retiro(usuario, "ETH", str(ETH_1), destino)
@@ -71,6 +78,9 @@ def test_firma_eip155_y_broadcast_de_retiro_eth(usuario, rpc):
     assert hex_int(tx["gasPrice"]) == GAS_PRICE_WEI     # RN-5: gas_price = snapshot
     assert_tx_legacy_eip155(tx)                         # RN-2: EIP-155, chainId 11155111
     assert isinstance(hex_int(tx["nonce"]), int)        # RN-3: nonce asignado
+    assert tx["from"].lower() == hot_wallet.lower(), (   # RN-7/RN-15: emisora única
+        f"la tx de retiro salió de {tx['from']} y no de la hot wallet {hot_wallet} (HU-08-03 RN-15)"
+    )
 
     # Y: balances internos sin cambios (bloqueo intacto hasta CONFIRMED, RN-10)
     eth = balance_de(usuario, "ETH")
@@ -152,8 +162,8 @@ def test_conflicto_de_nonce_no_duplica_ni_pierde_el_retiro(usuario, rpc):
     solicitud ya respondió 202); lo observable black-box es la ausencia de
     duplicación/pérdida y la contigüidad del nonce final.
     """
-    # Dado: emisora conocida y su próximo nonce ocupado por una tx competidora
-    emisora = descubrir_emisora(usuario, rpc)
+    # Dado: emisora (GET /hot-wallet) y su próximo nonce ocupado por una tx competidora
+    emisora = descubrir_emisora(usuario)
     nonce_ocupado = rpc.nonce(emisora)
     tx_hash_competidora = tx_impersonada(rpc, emisora, nonce=nonce_ocupado)
     rpc.esperar_receipt(tx_hash_competidora)  # minada: el nonce quedó usado
@@ -223,17 +233,22 @@ def test_broadcast_rechazado_por_el_nodo_deja_el_retiro_pending(usuario, rpc):
     """HU-08-03 Escenario 6 (error): broadcast rechazado por el nodo.
 
     - Dado un retiro correctamente firmado cuyo broadcast el nodo rechaza (se
-      provoca dejando a la emisora sin ETH on-chain: rechazo por fondos de la
+      provoca dejando a la hot wallet sin ETH on-chain: rechazo por fondos de la
       emisora, tratado como BROADCAST_FAILED por RN-8/RN-13)
     - Cuando el nodo rechaza el broadcast
-    - Entonces el retiro permanece PENDING (reintentable) y el bloqueo de balance
-      no se libera ni se consume (RN-8/RN-10)
-    - Y al desaparecer la causa el retiro se re-procesa (o, si el SUT ya agotó
-      MAX_BROADCAST_RETRIES = 5 durante la ventana, termina FAILED con
-      failureReason BROADCAST_FAILED y liberación total — HU-08-03 RN-8)
+    - Entonces el retiro permanece PENDING (reintentable) sin txHash y el bloqueo
+      de balance no se libera ni se consume (RN-8/RN-10)
+    - Y al desaparecer la causa el retiro se re-procesa: BROADCAST y, minando 12
+      bloques, CONFIRMED con el principal en el destino
+
+    Cadencia (spec-v1.3, ADR-030 R4/R5): el primer intento ocurre ≥ 5 s después
+    de createdAt y entre intentos median ≥ 5 s. La emisora se mantiene drenada
+    hasta delay + 1 intervalo (≥ 10 s desde la creación): en esa ventana el nodo
+    rechazó al menos un intento y el retiro sigue PENDING sin txHash; después se
+    restaura el saldo y los intentos restantes (≥ 3 de 5) deben salir.
     """
-    # Dado
-    emisora = descubrir_emisora(usuario, rpc)
+    # Dado: hot wallet publicada, drenada on-chain
+    emisora = descubrir_emisora(usuario)
     fondear_eth(usuario, rpc, 2 * ETH_1)
     disponible_previo = a_int(balance_de(usuario, "ETH")["available"])
     saldo_emisora = rpc.balance_eth(emisora)
@@ -243,39 +258,37 @@ def test_broadcast_rechazado_por_el_nodo_deja_el_retiro_pending(usuario, rpc):
     set_balance(rpc, emisora, 0)
     try:
         # Cuando
+        t_creacion = time.monotonic()
         resp = crear_retiro(usuario, "ETH", str(ETH_1), destino)
         assert resp.status_code == 202, resp.text
         wid = resp.json()["withdrawalId"]
 
-        # Entonces: sin txHash ni tx on-chain; mientras esté PENDING, el bloqueo
-        # aplicado no se libera ni consume (RN-8/RN-10). (Si el SUT reintenta sin
-        # delay pudo haber agotado ya los 5 reintentos y estar FAILED: la ventana
-        # PENDING no es observable; el desenlace contable se verifica abajo.)
-        retiro = retiro_de(usuario, wid)
-        assert retiro["status"] in ("PENDING", "FAILED"), retiro
-        assert retiro.get("txHash") is None
-        assert rpc.nonce(emisora) == nonce_previo  # ninguna tx salió de la emisora
-        if retiro["status"] == "PENDING":
+        # Entonces: PENDING sin txHash, con el bloqueo aplicado, y así sigue
+        # pasada la ventana en la que el nodo rechazó el/los primeros intentos
+        ventana = WITHDRAWAL_BROADCAST_DELAY_S + BROADCAST_RETRY_INTERVAL_S + 1
+        while True:
+            retiro = retiro_de(usuario, wid)
+            assert retiro["status"] == "PENDING", (
+                f"el retiro salió de PENDING con la emisora sin ETH: {retiro!r} "
+                "(RN-8: BROADCAST_FAILED deja el retiro PENDING, reintentable)"
+            )
+            assert retiro.get("txHash") is None, retiro
+            assert rpc.nonce(emisora) == nonce_previo   # ninguna tx salió de la emisora
             eth = balance_de(usuario, "ETH")
-            assert a_int(eth["locked"]) == RESERVA_1ETH
+            assert a_int(eth["locked"]) == RESERVA_1ETH             # RN-10: no se libera
             assert a_int(eth["available"]) == disponible_previo - RESERVA_1ETH
+            if time.monotonic() - t_creacion >= ventana:
+                break
+            time.sleep(1.0)
     finally:
         set_balance(rpc, emisora, saldo_emisora)
 
-    # Y: con la causa resuelta, el retiro se re-procesa (reintentable) o quedó
-    # FAILED/BROADCAST_FAILED si los 5 reintentos se agotaron en la ventana
-    retiro = esperar_retiro(
-        usuario, wid, ("BROADCAST", "CONFIRMED", "FAILED"), timeout=150, intervalo=2.0
-    )
-    if retiro["status"] == "FAILED":
-        assert retiro.get("failureReason") == "BROADCAST_FAILED"
-        eth = balance_de(usuario, "ETH")
-        assert a_int(eth["available"]) == disponible_previo  # liberación total
-        assert a_int(eth["locked"]) == 0
-    else:
-        rpc.minar_bloques(12)
-        esperar_retiro(usuario, wid, ("CONFIRMED",), prohibidos=("FAILED",))
-        assert rpc.balance_eth(destino) == ETH_1
+    # Y: con la causa resuelta, el retiro se re-procesa (reintentable) y confirma
+    _, tx = esperar_broadcast(usuario, rpc, wid, timeout=150)
+    assert tx["from"].lower() == emisora.lower()
+    rpc.minar_bloques(12)
+    esperar_retiro(usuario, wid, ("CONFIRMED",), prohibidos=("FAILED",))
+    assert rpc.balance_eth(destino) == ETH_1
 
 
 @pytest.mark.at("AT-08-03-07")
@@ -326,7 +339,7 @@ def test_reinicio_no_reasigna_nonce_ni_refirma_un_retiro_broadcast(api, usuario,
     comando_reinicio()  # precondición antes del "Dado" caro (retiro real)
 
     # Dado: un retiro en BROADCAST (sin minar las 12 confirmaciones: no avanza)
-    emisora = descubrir_emisora(usuario, rpc)
+    emisora = descubrir_emisora(usuario)
     fondear_eth(usuario, rpc, 3 * ETH_1)
     resp = crear_retiro(usuario, "ETH", str(ETH_1), destino_fresco(), "w-reinicio-1")
     assert resp.status_code == 202, resp.text
