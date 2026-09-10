@@ -70,6 +70,16 @@ def test_con_rag_arranques_sin_consultas_avisa_sin_cortar(tmp_path):
     assert aviso and "arrancó 4 veces" in aviso
 
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _sin_cadena(monkeypatch):
+    """Los tests usan un CLI trivial sin docker: no hay red ni anvil de la celda."""
+    import comun.contenedor as contenedor  # el mismo módulo que importa comun.nucleo
+    monkeypatch.setattr(contenedor, "verificar_cadena", lambda corrida: None)
+
+
 def test_evento_fin_lleva_el_conteo_y_no_corta(tmp_path, capsys):
     """`correr_etapa` con un CLI trivial (`true`): cierra con `fin`, cuenta y avisa."""
     corrida = _corrida(tmp_path, "b-con-rag")
