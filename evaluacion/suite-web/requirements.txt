@@ -1,0 +1,5 @@
+# Dependencias de suite-web (pinneadas; instalar en el venv del repo, además de las de suite-at):
+#   .venv/bin/pip install -r evaluacion/suite-at/requirements.txt -r evaluacion/suite-web/requirements.txt
+#   .venv/bin/playwright install chromium
+playwright==1.62.0
+pytest-playwright==0.9.0

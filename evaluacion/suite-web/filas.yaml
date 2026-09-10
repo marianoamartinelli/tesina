@@ -1,0 +1,59 @@
+# Filas de la rúbrica web (evaluacion/rubricas/epica-10-web.md) que salen de la rúbrica
+# agéntica y se verifican con esta suite (ADR-031). Es el universo del reporte
+# `resultados-at-web.csv`: una fila por AT-id, con la clase de provocación que exige su
+# Gherkin y que el juez agéntico no reproduce de forma determinista.
+#
+# clase:
+#   inyeccion_rest  el backend sintético responde algo que el backend sano no produce
+#                   (422/404/409, estado FAILED, depósito DESCARTADO)
+#   inyeccion_ws    se inyecta un mensaje en el canal WebSocket del cliente
+#   payload         se adultera el request antes de que llegue al backend
+#   retencion       se corta la respuesta de un request y se observa el reintento
+- at_id: AT-10-01-05
+  clase: payload
+  provocacion: POST /auth/login con email no-string → 422 VALIDATION_ERROR con details.issues
+- at_id: AT-10-02-07
+  clase: inyeccion_ws
+  provocacion: update de orderbook que deja best_ask < best_bid sobre un snapshot sintético
+- at_id: AT-10-02-08
+  clase: inyeccion_ws
+  provocacion: update con sequence = s+2 y luego uno con sequence ≤ s
+- at_id: AT-10-03-08b
+  clase: payload
+  provocacion: LIMIT sin priceMin → 422 PRICE_REQUIRED
+- at_id: AT-10-03-08c
+  clase: payload
+  provocacion: MARKET con priceMin → 422 PRICE_NOT_ALLOWED
+- at_id: AT-10-03-12
+  clase: retencion
+  provocacion: primer POST /orders abortado; reintento → 409 DUPLICATE_CLIENT_ORDER_ID + GET /orders?clientOrderId
+- at_id: AT-10-04-06
+  clase: payload
+  provocacion: DELETE /orders/{id} reescrito a un id inexistente → 404 ORDER_NOT_FOUND
+- at_id: AT-10-05-07a
+  clase: inyeccion_ws
+  provocacion: evento balance con available = "-1"
+- at_id: AT-10-05-07b
+  clase: inyeccion_ws
+  provocacion: evento balance con total ≠ available + locked
+- at_id: AT-10-06-03
+  clase: inyeccion_rest
+  provocacion: el mismo depósito ACREDITADO en polls sucesivos; luego 409 DEPOSIT_ALREADY_CREDITED
+- at_id: AT-10-06-09
+  clase: inyeccion_rest
+  provocacion: retiro 202 PENDING que pasa a FAILED/BROADCAST_FAILED (REST y canal withdrawals)
+- at_id: AT-10-06-10
+  clase: inyeccion_rest
+  provocacion: POST /withdrawals → 422 CHAIN_ID_MISMATCH
+- at_id: AT-10-06-13
+  clase: inyeccion_rest
+  provocacion: retiro en BROADCAST que pasa a FAILED/TX_REVERTED
+- at_id: AT-10-06-14
+  clase: inyeccion_rest
+  provocacion: retiro 202 que se resuelve a BROADCAST; otro que pasa a FAILED sin reintento automático
+- at_id: AT-10-06-15
+  clase: retencion
+  provocacion: primer POST /withdrawals abortado; reintento → 409 CONFLICT + listado con el retiro registrado
+- at_id: AT-10-06-16
+  clase: inyeccion_rest
+  provocacion: depósito PENDIENTE 2/12 que el re-poll devuelve DESCARTADO/REORG

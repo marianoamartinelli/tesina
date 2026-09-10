@@ -41,6 +41,12 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
   ([ADR-018](../decisiones/ADR-018-corrida-pre-piloto.md)): `alcance.yaml` (qué HU entran)
   y `seleccionar.py`, que lo expande a AT-ids y a nodeids de pytest (78 ATs = 56
   black-box + 22 white-box). No modifica ningún instrumento: los invoca acotados.
+- **`suite-web/`** — tests scriptados del **cliente web** con Playwright y backend
+  sintético ([ADR-031](../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md),
+  propuesto): las 16 filas de la rúbrica web cuyo Gherkin exige inyectar o retener
+  respuestas del backend o mensajes del WebSocket (`filas.yaml`) se deciden
+  `pasa`/`falla` de forma determinista y salen de la rúbrica agéntica. Reporta
+  `resultados-at-web.csv` con el esquema de `suite-at`. Sólo se corre en H8.
 - **`suite-at/`** — suite de tests de aceptación **black-box** contra el contrato
   HTTP/WebSocket de la épica 09. Se escribe una sola vez y corre idéntica contra las
   4 implementaciones; reporta por **AT-id** (`resultados-at.csv`). Cubre backend
