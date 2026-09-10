@@ -27,10 +27,10 @@ Los de épicas 10–11 (web/mobile, 172 ATs) se evalúan con las rúbricas de
 |--------------------------|----------------------------------------------------------------|
 | `catalogo.py`            | genera `catalogo-at.csv` desde `spec/` (693 ATs, regenerable)  |
 | `catalogo-at.csv`        | catálogo: at_id, épica, HU, archivo, título, tipo              |
-| `conftest.py`            | fixtures black-box + plugin de reporte por AT-id; con `SUITE_MODO=h8` exige las variables de una corrida H8 |
+| `conftest.py`            | fixtures black-box + plugin de reporte por AT-id; con `SUITE_MODO=h8` exige las variables de una corrida H8 y declara inválida la corrida si queda algún `skip` |
 | `correr-suite.sh`        | corrida H8: variables obligatorias, `docker events` del SUT y registro de reinicios en `<dir-salida>/` |
 | `pytest.ini`             | registro del marker `at`, testpaths                            |
-| `helpers/`               | clientes HTTP/WS, cuentas, montos, errores, EIP-55, espera, on-chain (API documentada en `HELPERS.md`) |
+| `helpers/`               | clientes HTTP/WS, cuentas (con registro de sesiones), montos, errores, EIP-55, espera, on-chain, `libro` (deja el orderbook en el estado del Dado) y `modo` (uso parcial vs H8); API documentada en `HELPERS.md` |
 | `entorno/`               | anvil local (chainId 11155111) + USDC-mock + fondeo (ver su README: **contrato de arranque del SUT**) |
 | `tests/`                 | tests por épica (`test_epNN_*.py`) y helpers compartidos (`comunes_*.py`, incluido `comunes_reinicio.py`); `test_ep09_contrato.py` es la referencia de estilo |
 | `test_smoke.py`          | tests del propio harness (sin SUT): siempre deben pasar        |
@@ -90,10 +90,13 @@ piloto-02 dependía del operador:
 
 - exige las **siete variables** de una corrida H8 (las seis de arriba más
   `SUITE_RESULTADOS_AT`, que él mismo fija) exportando `SUITE_MODO=h8`: con ese modo
-  `conftest.py` se niega a arrancar si falta alguna, en vez de dejar tests en `skip`.
-  En piloto-02b una corrida completa salió sin `EXCHANGE_WS_URL` y los tests de
-  WebSocket saltaron en silencio (INT-05). Sin el modo, nada cambia: `test_smoke.py` y
-  los usos parciales siguen saltando solos;
+  `conftest.py` se niega a arrancar si falta alguna, en vez de dejar tests en `skip`;
+  un insumo configurado que no responde (nodo RPC caído, WebSocket que no conecta)
+  hace **fallar** los tests que lo necesitan, y si aun así el reporte termina con algún
+  `skip`, la corrida se declara **inválida** (mensaje final y exit ≠ 0). En piloto-02b
+  una corrida completa salió sin `EXCHANGE_WS_URL` y los tests de WebSocket saltaron en
+  silencio (INT-05). Sin el modo, nada cambia: `test_smoke.py` y los usos parciales
+  siguen saltando solos;
 - graba `docker events --filter container=<sut>` durante toda la corrida en
   `<dir-salida>/eventos-<sut>.log`, y el helper de reinicio anota la hora de cada
   reinicio pedido en `<dir-salida>/reinicios-sut.log` (`helpers/reinicios.py`; una línea
@@ -109,15 +112,15 @@ HU-03-07 RN-1), preserva su persistencia y lo vuelve a levantar; la suite espera
 la readiness por polling de `GET /market/ticker` (timeouts de 90–120 s ya
 codificados en los helpers).
 
-Sin `EXCHANGE_API_URL`/`EXCHANGE_WS_URL` los tests contra el SUT **se saltan
-solos** (y el reporte los marca `skip`): la suite nunca "inventa" un veredicto.
-Sin `SUITE_CMD_REINICIO_SUT` quedan `skip` los **21 ATs de persistencia**
+Fuera del modo `h8`, sin `EXCHANGE_API_URL`/`EXCHANGE_WS_URL` los tests contra el
+SUT **se saltan solos** (y el reporte los marca `skip`): la suite nunca "inventa" un
+veredicto. Sin `SUITE_CMD_REINICIO_SUT` quedan `skip` los **21 ATs de persistencia**
 (INV-8) que dependen del reinicio — AT-01-01-11, AT-01-03-08, AT-01-03-10,
 AT-02-04-06, AT-03-07-01/02/03/05/06/07/08, AT-04-01-11, AT-04-04-12,
 AT-04-05-13, AT-06-01-07, AT-06-01-08, AT-06-02-06, AT-06-03-06, AT-07-04-07,
-AT-07-04-11 y AT-08-03-08 —, con lo que la corrida **viola la regla `skip = 0`**
-de una corrida H8 válida (ver "Cómo leer `resultados-at.csv`"). El comando es
-por eso obligatorio en toda corrida oficial, no opcional.
+AT-07-04-11 y AT-08-03-08. En una corrida H8 esos mismos casos **fallan** y el
+reporte con un `skip` es inválido (ver "Cómo leer `resultados-at.csv`"): el comando es
+obligatorio, no opcional.
 
 ### 4. Guardar los resultados
 
@@ -142,14 +145,34 @@ Una fila por **cada** AT backend del catálogo (521), ordenadas por at_id:
 | `resultado`       | Significado                                                            |
 |-------------------|-------------------------------------------------------------------------|
 | `pasa`            | todos sus tests pasaron (≥ 1)                                          |
-| `falla`           | al menos un test falló (incluye errores de fixture)                    |
-| `skip`            | tiene tests pero se saltaron (típico: SUT/entorno no configurado)      |
+| `falla`           | al menos un test falló (incluye errores de fixture y **todo lo que no se pudo verificar**: Dado no construible sobre el SUT, condicional de la spec que el SUT no expone, veredicto no concluyente) |
+| `skip`            | tiene tests pero se saltaron; sólo ocurre fuera del modo `h8` (SUT/entorno no configurado) |
 | `no_automatizado` | declarado en `no-automatizables.yaml`; se evalúa por otra vía (H8)     |
 | `sin_test`        | hueco de **cobertura de la suite** (no dice nada del SUT; debe tender a 0 antes de la primera evaluación) |
 
 La métrica principal del experimento (tasa de ATs superados) se computa sobre
-`pasa / (pasa + falla)` por épica y total; `no_automatizado` se reporta aparte
-(con su vía de evaluación) y `skip`/`sin_test` deben ser 0 en una corrida H8 válida.
+`pasa / (pasa + falla)` por épica y total; `no_automatizado` se reporta aparte (con su
+vía de evaluación).
+
+**Regla: lo que no se pudo probar es no conformidad** (ADR-030, que endurece el
+`skip = 0` de ADR-011). En una corrida H8 (`SUITE_MODO=h8`) ningún test se salta:
+
+- si el "Dado" exige un libro vacío o sin niveles cruzables, la suite lo construye por
+  el contrato (`helpers/libro.py`: cancela con la sesión de su dueño toda orden
+  residual de otro test) y, si el SUT no permite dejarlo así, el test falla — eso es
+  una no conformidad de la cancelación o del libro. En piloto-02b, 54 de los 57 `skip`
+  fueron un solo ask residual de 1 ETH @ 1990.00 (H4-08);
+- si la spec deja un caso condicional a lo que la implementación exponga (perfil por
+  id, HU-01-04 RN-3; JWT, HU-01-03 Escenario 10) y el SUT no lo expone, el test falla
+  con el motivo: la reapertura a `spec-v1.3` que propone ADR-030 fija esos casos;
+- si el veredicto no fue concluyente (61 requests que no entran en la ventana del rate
+  limit, retiro broadcasteado antes de poder cancelarlo), el test falla;
+- si falta un insumo del evaluador, `conftest.py` no arranca (variables) o el test
+  falla (`helpers.modo.no_verificable`: insumo configurado que no responde).
+
+Si a pesar de eso el reporte termina con un `skip` o un `sin_test`, `conftest.py`
+imprime `CORRIDA H8 INVÁLIDA` con los AT-ids y termina con exit ≠ 0: el CSV se escribe
+igual, pero no vale como evaluación y hay que corregir la suite o el entorno y repetir.
 
 ## Mantenimiento
 

@@ -11,7 +11,9 @@ Plugin de reporte:
 - cada test declara sus ATs con ``@pytest.mark.at("AT-EE-SS-NN", ...)``;
 - al terminar la corrida se vuelca ``resultados-at.csv`` con una fila por AT
   backend del catálogo (pasa/falla/skip/no_automatizado/sin_test) y el resumen
-  en la terminal lista aparte los no automatizables.
+  en la terminal lista aparte los no automatizables;
+- con ``SUITE_MODO=h8`` (corrida oficial), un ``skip`` o un ``sin_test`` en el
+  reporte marca la corrida como **inválida**: mensaje al final y exit ≠ 0 (ADR-030).
 """
 
 import os
@@ -22,6 +24,7 @@ import pytest
 from helpers import reporte
 from helpers.api import ClienteApi, url_api_configurada
 from helpers.cuentas import crear_usuario
+from helpers.modo import VAR_MODO, es_modo_h8, no_verificable, variables_h8_faltantes
 from helpers.onchain import ClienteRpc
 from helpers.ws import ConexionWs, url_ws_configurada
 
@@ -29,28 +32,15 @@ from helpers.ws import ConexionWs, url_ws_configurada
 # Corrida H8: las variables son obligatorias, no opcionales
 # --------------------------------------------------------------------------------
 
-# Con `SUITE_MODO=h8` la suite se niega a arrancar si falta alguna. Sin el modo, los
-# tests que dependen de cada variable siguen saltando solos (test_smoke.py y usos
-# parciales). Medido en piloto-02b (INT-05): una corrida completa sin
-# `EXCHANGE_WS_URL` dejó los tests de WebSocket en `skip` sin ningún aviso.
-VAR_MODO = "SUITE_MODO"
-VARIABLES_H8 = (
-    "EXCHANGE_API_URL",
-    "EXCHANGE_WS_URL",
-    "SUITE_CMD_REINICIO_SUT",
-    "EVAL_RPC_URL",
-    "EVAL_USDC_ADDRESS",
-    "EVAL_USDC_DEPLOY_BLOCK",
-    "SUITE_RESULTADOS_AT",
-)
-
-
-def variables_h8_faltantes(entorno=os.environ) -> list[str]:
-    return [v for v in VARIABLES_H8 if not entorno.get(v, "").strip()]
+# Con `SUITE_MODO=h8` la suite se niega a arrancar si falta alguna variable de
+# `helpers.modo.VARIABLES_H8`. Sin el modo, los tests que dependen de cada variable
+# siguen saltando solos (test_smoke.py y usos parciales). Medido en piloto-02b
+# (INT-05): una corrida completa sin `EXCHANGE_WS_URL` dejó los tests de WebSocket en
+# `skip` sin ningún aviso.
 
 
 def pytest_configure(config):
-    if os.environ.get(VAR_MODO, "").strip().lower() != "h8":
+    if not es_modo_h8():
         return
     faltantes = variables_h8_faltantes()
     if faltantes:
@@ -68,9 +58,9 @@ def pytest_configure(config):
 
 @pytest.fixture(scope="session")
 def api() -> ClienteApi:
-    """Cliente REST sin token contra EXCHANGE_API_URL. Salta si no hay SUT."""
+    """Cliente REST sin token contra EXCHANGE_API_URL. Sin SUT: salta (falla en h8)."""
     if not url_api_configurada():
-        pytest.skip("EXCHANGE_API_URL no configurada: no hay SUT contra el cual correr")
+        no_verificable("EXCHANGE_API_URL no configurada: no hay SUT contra el cual correr")
     cliente = ClienteApi()
     yield cliente
     cliente.cerrar()
@@ -90,9 +80,9 @@ def usuario_b(api):
 
 @pytest.fixture
 def ws():
-    """Conexión WebSocket nueva contra EXCHANGE_WS_URL. Salta si no está configurada."""
+    """Conexión WebSocket nueva contra EXCHANGE_WS_URL. Sin ella: salta (falla en h8)."""
     if not url_ws_configurada():
-        pytest.skip("EXCHANGE_WS_URL no configurada: no hay SUT WebSocket")
+        no_verificable("EXCHANGE_WS_URL no configurada: no hay SUT WebSocket")
     conexion = ConexionWs()
     yield conexion
     conexion.cerrar()
@@ -102,11 +92,11 @@ def ws():
 def rpc() -> ClienteRpc:
     """Cliente JSON-RPC del entorno on-chain (anvil chainId 11155111).
 
-    Salta si el nodo no responde o no es la red esperada.
+    Si el nodo no responde o no es la red esperada: salta (falla en h8).
     """
     cliente = ClienteRpc()
     if not cliente.disponible():
-        pytest.skip(
+        no_verificable(
             f"nodo RPC no disponible o chainId ≠ 11155111 en {cliente.url} "
             "(levantar evaluacion/suite-at/entorno/)"
         )
@@ -211,6 +201,24 @@ def pytest_sessionfinish(session, exitstatus):
     )
     session.config._filas_reporte = filas
 
+    # Corrida H8 inválida (ADR-030): se anuncia acá —este hook corre aun con
+    # `--no-summary`— y se fuerza exit ≠ 0 aunque ningún test haya fallado.
+    motivos = reporte.motivos_de_invalidez(filas) if es_modo_h8() else []
+    session.config._motivos_invalidez = motivos
+    if motivos:
+        tr = session.config.pluginmanager.get_plugin("terminalreporter")
+        if tr is not None:
+            tr.write_sep("!", f"CORRIDA H8 INVÁLIDA ({VAR_MODO}=h8)", red=True, bold=True)
+            for motivo in motivos:
+                tr.write_line(f"  - {motivo}", red=True)
+            tr.write_line(
+                "  el reporte por AT se escribió igual, pero no vale como evaluación "
+                "(README de la suite, §\"Cómo leer resultados-at.csv\")",
+                red=True,
+            )
+        if session.exitstatus == pytest.ExitCode.OK:
+            session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config):
     """Resume por categoría en la terminal (el CSV ya lo escribió `sessionfinish`)."""
@@ -228,6 +236,9 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         f"Total ATs backend: {total} | "
         + " | ".join(f"{k}: {v}" for k, v in sorted(conteo.items()))
     )
+    motivos = getattr(config, "_motivos_invalidez", [])
+    if motivos:
+        tr.write_line("CORRIDA H8 INVÁLIDA: " + " | ".join(motivos), red=True, bold=True)
     no_automatizados = [f for f in filas if f["resultado"] == "no_automatizado"]
     if no_automatizados:
         tr.write_line("")

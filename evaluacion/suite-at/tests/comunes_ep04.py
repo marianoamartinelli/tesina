@@ -18,6 +18,7 @@ import secrets
 
 import pytest
 
+from helpers import libro as libro_helper
 from helpers.errores import assert_error
 from helpers.espera import esperar_hasta
 from helpers.montos import SIMBOLO, a_int, a_str, es_monto_valido
@@ -303,12 +304,14 @@ def assert_orden_por_defecto(items: list[dict]) -> None:
             )
 
 
-# --- Orderbook público: niveles y guardas del "Dado" ---------------------------------
+# --- Orderbook público: niveles y construcción del "Dado" ----------------------------
+#
+# Los `requerir_*` dejan el libro en el estado que el Dado exige cancelando, con la
+# sesión de su dueño, toda orden residual de otro test (helpers/libro.py). Si el SUT
+# no permite construirlo, el test falla: no conformidad, nunca skip (ADR-030).
 
 def libro(api) -> dict:
-    resp = api.get("/market/orderbook", params={"depth": 200})
-    assert resp.status_code == 200, resp.text
-    return resp.json()
+    return libro_helper.libro(api)
 
 
 def cantidad_en_nivel(api, lado: str, price_min: int) -> int:
@@ -321,26 +324,18 @@ def cantidad_en_nivel(api, lado: str, price_min: int) -> int:
 
 
 def requerir_lado_vacio(api, lado: str) -> None:
-    """pytest.skip si el lado del libro no está vacío (el Dado no es construible)."""
-    niveles = libro(api)[lado]
-    if niveles:
-        pytest.skip(
-            f"el Dado exige {lado} vacíos y hay liquidez residual de otros tests: {niveles[:3]}"
-        )
+    """Deja `lado` vacío (cancela el residuo de la suite) o falla el test."""
+    libro_helper.asegurar_lado_vacio(api, lado)
 
 
 def requerir_sin_asks_hasta(api, price_min: int) -> None:
-    """pytest.skip si existe algún ask con precio <= price_min (cruzaría un BUY)."""
-    cruzables = [n for n in libro(api)["asks"] if a_int(n[0]) <= price_min]
-    if cruzables:
-        pytest.skip(f"el Dado exige asks > {price_min} y hay: {cruzables[:3]}")
+    """Sin asks a precio <= price_min (un BUY a ese precio no cruza), o falla."""
+    libro_helper.asegurar_sin_asks_hasta(api, price_min)
 
 
 def requerir_sin_bids_desde(api, price_min: int) -> None:
-    """pytest.skip si existe algún bid con precio >= price_min (cruzaría un SELL)."""
-    cruzables = [n for n in libro(api)["bids"] if a_int(n[0]) >= price_min]
-    if cruzables:
-        pytest.skip(f"el Dado exige bids < {price_min} y hay: {cruzables[:3]}")
+    """Sin bids a precio >= price_min (un SELL a ese precio no cruza), o falla."""
+    libro_helper.asegurar_sin_bids_desde(api, price_min)
 
 
 def requerir_zona_limpia(api, price_min: int) -> None:

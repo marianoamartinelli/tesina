@@ -14,9 +14,9 @@ El motor se observa **exclusivamente black-box** por el contrato de la épica 09
 Aislamiento: el orderbook es global, por lo que cada test de la épica opera en
 **niveles de precio propios** (bandas que no colisionan entre tests) y limpia sus
 órdenes abiertas al final (``cancelar_abiertas``). Los tests que necesitan un
-"Dado" global (lado vacío, best-of-book) lo verifican con ``requerir_*`` y saltan
-si hay estado residual de otra corrida (mismo criterio que HELPERS.md /
-test_ep09_contrato.py: sin el Dado no hay veredicto).
+"Dado" global (lado vacío, best-of-book) lo construyen con ``requerir_*``
+(``helpers/libro.py``): el residuo de otro test se cancela con la sesión de su
+dueño y, si el SUT no permite dejar el libro así, el test falla (ADR-030).
 
 Mapeo banda↔HU (niveles de precio USDC usados por cada archivo de la épica; los
 montos de fondeo ``usdc_min`` no son precios):
@@ -39,18 +39,19 @@ Reinicio del SUT (HU-03-07): no hay superficie REST para reiniciar el SUT, así
 que los tests de persistencia usan la env var ``SUITE_CMD_REINICIO_SUT``: un
 comando de shell provisto por el evaluador que **termina abruptamente** el
 proceso del SUT (equivalente a ``kill -9``, HU-03-07 RN-1) y lo vuelve a
-levantar. Sin esa variable, los tests de reinicio saltan.
+levantar. Sin esa variable, los tests de reinicio saltan fuera de una corrida H8
+y fallan dentro de ella (``helpers.modo.no_verificable``).
 """
 
 import os
 import secrets
 import subprocess
 
-import pytest
-
+from helpers import libro as libro_helper
 from helpers import reinicios
 from helpers.cuentas import login
 from helpers.espera import esperar_hasta
+from helpers.modo import no_verificable
 from helpers.montos import SIMBOLO, a_str, assert_monto, es_monto_valido
 from helpers.ws import ConexionWs, url_ws_configurada
 
@@ -289,14 +290,7 @@ def cancelar_abiertas(*usuarios) -> None:
 
 def libro(api, depth: int = 200) -> dict:
     """GET /market/orderbook (200), con reintento ante RATE_LIMITED (429)."""
-    def _get():
-        resp = api.get("/market/orderbook", params={"depth": depth})
-        if resp.status_code == 429:
-            return None  # reintentar: el rate limit no es un veredicto del matching
-        assert resp.status_code == 200, resp.text
-        return resp.json()
-
-    return esperar_hasta(_get, mensaje="GET /market/orderbook no respondió 200")
+    return libro_helper.libro(api, depth)
 
 
 def nivel(libro_: dict, lado: str, price_min: int) -> int:
@@ -350,40 +344,27 @@ def trades_propios(usuario, order_id: str | None = None) -> list:
 
 
 # --------------------------------------------------------------------------------
-# Precondiciones globales (el "Dado" no se puede construir ⇒ skip, no veredicto)
+# Precondiciones globales: el "Dado" se construye por el contrato (helpers/libro.py);
+# si el SUT no permite dejar el libro así, el test falla (ADR-030), nunca salta
 # --------------------------------------------------------------------------------
 
 
 def requerir_libro_vacio(api) -> dict:
-    libro_ = libro(api)
-    if libro_["bids"] or libro_["asks"]:
-        pytest.skip(
-            "el orderbook global no está vacío (estado residual ajeno al test): "
-            "no se puede construir el Dado del escenario"
-        )
-    return libro_
+    return libro_helper.asegurar_libro_vacio(api)
 
 
 def requerir_lado_vacio(api, lado: str) -> None:
-    if libro(api)[lado]:
-        pytest.skip(
-            f"el lado {lado} del orderbook global no está vacío (estado residual): "
-            "no se puede construir el Dado del escenario"
-        )
+    libro_helper.asegurar_lado_vacio(api, lado)
 
 
 def requerir_sin_asks_cruzables(api, limite: int) -> None:
-    """Para un BUY @ limite: no debe existir un ask ajeno con price ≤ limite (HU-03-03 RN-1)."""
-    cruzables = [p for p, _ in libro(api)["asks"] if assert_monto(p) <= limite]
-    if cruzables:
-        pytest.skip(f"hay asks residuales cruzables a ≤ {limite}: el Dado no se cumple")
+    """Para un BUY @ limite: ningún ask ajeno con price ≤ limite (HU-03-03 RN-1)."""
+    libro_helper.asegurar_sin_asks_hasta(api, limite)
 
 
 def requerir_sin_bids_cruzables(api, limite: int) -> None:
-    """Para un SELL @ limite: no debe existir un bid ajeno con price ≥ limite."""
-    cruzables = [p for p, _ in libro(api)["bids"] if assert_monto(p) >= limite]
-    if cruzables:
-        pytest.skip(f"hay bids residuales cruzables a ≥ {limite}: el Dado no se cumple")
+    """Para un SELL @ limite: ningún bid ajeno con price ≥ limite."""
+    libro_helper.asegurar_sin_bids_desde(api, limite)
 
 
 # --------------------------------------------------------------------------------
@@ -393,7 +374,7 @@ def requerir_sin_bids_cruzables(api, limite: int) -> None:
 
 def abrir_ws() -> ConexionWs:
     if not url_ws_configurada():
-        pytest.skip("EXCHANGE_WS_URL no configurada: no hay SUT WebSocket")
+        no_verificable("EXCHANGE_WS_URL no configurada: no hay SUT WebSocket")
     return ConexionWs()
 
 
@@ -456,7 +437,7 @@ def reiniciar_sut(api) -> None:
     """
     comando = os.environ.get(VAR_REINICIO_SUT, "").strip()
     if not comando:
-        pytest.skip(
+        no_verificable(
             f"{VAR_REINICIO_SUT} no configurada: los tests de persistencia (HU-03-07) "
             "requieren que el evaluador provea el comando de reinicio abrupto del SUT"
         )

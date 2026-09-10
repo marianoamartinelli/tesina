@@ -384,8 +384,13 @@ def test_exceso_de_solicitudes_de_alta_es_rate_limited(usuario):
     codigos = [r.status_code for r in respuestas]
 
     if 429 not in codigos:
-        if time.monotonic() - inicio > 55:
-            pytest.skip("las 61 requests no entraron en la ventana de 60 s del rate limit")
+        transcurrido = time.monotonic() - inicio
+        if transcurrido > 55:
+            pytest.fail(
+                f"las 61 requests a POST /orders tomaron {transcurrido:.1f} s y no entraron "
+                "en la ventana de 60 s: el rate limit no es verificable contra este SUT y "
+                "lo no verificable es no conformidad (ADR-030)"
+            )
         pytest.fail(f"61 requests a POST /orders sin RATE_LIMITED: {sorted(set(codigos))}")
 
     # Cuando envía una orden por encima del límite

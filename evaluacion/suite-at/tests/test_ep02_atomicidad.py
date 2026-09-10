@@ -39,6 +39,7 @@ from comunes_ep02 import (
     pata_propia_del_fill,
     total_de,
 )
+from helpers.modo import no_verificable
 from helpers.errores import assert_error, assert_montos_en_details
 from helpers.espera import esperar_hasta
 from helpers.montos import WEI_POR_ETH, a_int, a_str, fee_maker, fee_taker
@@ -211,12 +212,12 @@ def test_reconstruccion_de_balances_tras_reinicio(usuario, usuario_b, rpc):
     El reinicio del SUT lo orquesta el evaluador (HELPERS.md): este test lo
     ejecuta vía la env var SUITE_CMD_REINICIO_SUT (comando de shell que reinicia
     el SUT preservando su persistencia y termina cuando el proceso fue
-    relanzado). Sin esa variable el test se salta (el AT queda `skip`, nunca
-    `pasa`), forzando a proveer el comando en una corrida H8 válida.
+    relanzado). Sin esa variable el test se salta fuera de una corrida H8 y falla
+    dentro de ella (el AT nunca queda `pasa` sin reinicio).
     """
     comando = os.environ.get("SUITE_CMD_REINICIO_SUT", "").strip()
     if not comando:
-        pytest.skip(
+        no_verificable(
             "SUITE_CMD_REINICIO_SUT no configurada: el reinicio del SUT lo orquesta "
             "el evaluador (INV-8)"
         )
