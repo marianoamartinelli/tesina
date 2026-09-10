@@ -19,7 +19,10 @@ white-box (ADR-007) para los ATs no automatizables (521 AT-ids backend + 78 web 
 
 Hito en curso: **H6 — corrida piloto** (dos pre-pilotos cerradas, `piloto-01` corrida con la
 spec completa y la pareja `piloto-02a`/`piloto-02b` generada y evaluada en paralelo el
-2026-09-08/09 con el pipeline de ADR-027; checklist en 23 de 24). Próximo: **H7**, las 4 corridas oficiales. Plan
+2026-09-08/09 con el pipeline de ADR-027; checklist en 23 de 24). Tras piloto-02: **ADR-028**
+aceptado (evaluador en una pasada, protocolo v1.9), fallos operativos resueltos en código y
+**ADR-029 a ADR-032 propuestos** (custodia en la spec, skip = no conformidad, filas no
+evaluables a `suite-web`, RAG en B). Próximo: **H7**, las 4 corridas oficiales. Plan
 completo de hitos en [ROADMAP.md](ROADMAP.md).
 
 **En curso (2026-08-23):** ADR-009 cambió la base de los harness —dejan de construirse
