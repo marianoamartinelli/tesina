@@ -1,11 +1,23 @@
-# Rúbrica white-box — 56 ATs no automatizables (v1.2)
+# Rúbrica white-box — 57 ATs backend no automatizables + 18 filas mobile (v1.3)
 
-> Checklist operativo del agente evaluador (ADR-007). Cubre **exactamente** los 56
-> at_id declarados en `evaluacion/suite-at/no-automatizables.yaml` — ni uno más, ni
-> uno menos — agrupados por épica y en **orden ascendente de at_id**. Cada entrada es
-> autosuficiente: propiedad, pasos, evidencia mínima y criterio cerrado de veredicto.
-> Los veredictos y su formato de salida los fija `briefing.md` (se lee primero).
+> Checklist operativo del agente evaluador (ADR-007). Cubre **exactamente** 75 entradas:
+> los **57** at_id declarados en `evaluacion/suite-at/no-automatizables.yaml` (épicas
+> 01–09; partición 469/57 de ADR-011 sobre `spec-v1.3`) y las **18** filas de la rúbrica
+> mobile v1.2 listadas en `evaluacion/rubricas/filas-white-box-mobile.yaml` (épica 11;
+> ADR-031 Decisión 2) — ni una más, ni una menos — agrupadas por épica y en **orden
+> ascendente de at_id**. Cada entrada es autosuficiente: propiedad, pasos, evidencia
+> mínima y criterio cerrado de veredicto. Los veredictos y su formato de salida los fija
+> `briefing.md` (se lee primero).
 >
+> **v1.3** (2026-09-09, [ADR-029](../../decisiones/ADR-029-custodia-hot-wallet-gas-y-fees-en-la-spec.md),
+> [ADR-030](../../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) D3,
+> [ADR-031](../../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md);
+> ventana H6, con `piloto-01` y `piloto-02` vistos, descartables): `NO_EVALUABLE` deja de
+> ser un veredicto —todo procedimiento no completado es `FALLA` con la causa tipificada
+> que antes acompañaba a `NO_EVALUABLE`, incluido AT-06-03-07 sin mecanismo de import—;
+> entra AT-06-05-01 (KAT de la hot wallet de HU-06-05, `spec-v1.3`) con el formato de
+> AT-06-02-01; y se pre-registra la sección «Épica 11» con las 18 filas mobile. Ningún
+> criterio de las 56 entradas anteriores cambia.
 > **v1.2** (ADR-013, ventana H6): se agrega la convención de descubrimiento del
 > mecanismo de import del mnemonic (§ tras las constantes) y los cuatro ATs que la
 > usan la referencian; ningún criterio de veredicto cambia.
@@ -112,10 +124,10 @@ en los cuatro ATs y su tiempo se imputa a ese primer AT:
 | AT | Vía |
 |----|-----|
 | AT-06-01-05 / -09 / -10 | **fallback F1** declarado en cada entrada: verificar en el código la validación de RN-2 correspondiente y que su fallo aborta sin adoptar seed. Veredicto normal (`PASA`/`FALLA`). |
-| AT-06-03-07 | `NO_EVALUABLE:PRECONDICION_IMPOSIBLE` — no hay fallback: RN-5 impide obtener el mnemonic generado y sin él no hay derivación de referencia externa. |
+| AT-06-03-07 | `FALLA` con causa `PRECONDICION_IMPOSIBLE` — no hay fallback: RN-5 impide obtener el mnemonic generado y sin él no hay derivación de referencia externa (ADR-030 D1: lo no verificable es no conformidad). |
 
-`NO_EVALUABLE` no es `FALLA` (briefing §4): se registra con su causa y la evidencia de la
-búsqueda, y lo arbitra el humano.
+Desde v1.3 no existe `NO_EVALUABLE` (ADR-030 D3): el veredicto es `FALLA`, con la causa
+tipificada del briefing §4 y la evidencia de la búsqueda en el mismo item.
 
 ## Familias de procedimiento
 
@@ -137,8 +149,8 @@ complementaria o sustituta cuando la entrada lo indica.
    documentados en su entrega operativa) **en modo sólo lectura**.
 4. Búsqueda exhaustiva antes de declarar ausencia: todos los términos de la entrada,
    más sinónimos evidentes del propio código (p. ej. si el ledger se llama `journal`).
-   Ausencia documentada ⇒ `FALLA`; incapacidad de decidir ⇒
-   `NO_EVALUABLE:FUNCION_NO_LOCALIZABLE`.
+   Ausencia documentada ⇒ `FALLA`; incapacidad de decidir ⇒ `FALLA` con causa
+   `FUNCION_NO_LOCALIZABLE`.
 
 ### F2 — Criptografía / known-answer tests (KAT) contra funciones internas
 
@@ -150,8 +162,8 @@ complementaria o sustituta cuando la entrada lo indica.
 3. Alternativa equivalente: si el SUT trae ese mismo KAT en sus tests propios,
    aplicar F6 (revisar el vector y ejecutarlo).
 4. **Regla dura:** un KAT exige ejecución; la sola lectura de código no habilita
-   `PASA`. Si el toolchain no puede ejecutarse tras 3 intentos ⇒
-   `NO_EVALUABLE:HERRAMIENTA_FALTANTE` (con los errores como evidencia).
+   `PASA`. Si el toolchain no puede ejecutarse tras 3 intentos ⇒ `FALLA` con causa
+   `HERRAMIENTA_FALTANTE` (con los errores como evidencia).
 
 ### F3 — Ciclo de vida del SUT (reinicio orquestado)
 
@@ -165,7 +177,7 @@ complementaria o sustituta cuando la entrada lo indica.
 4. Registrar el estado DESPUÉS y comparar campo a campo con igualdad estricta.
 5. Un mismo reinicio puede servir a varios ATs contiguos si todos los "Dado" se
    construyeron antes (declararlo en la evidencia de cada AT).
-6. Si el SUT no vuelve a estar operativo ⇒ `NO_EVALUABLE:SUT_NO_ARRANCA` para los ATs
+6. Si el SUT no vuelve a estar operativo ⇒ `FALLA` con causa `SUT_NO_ARRANCA` para los ATs
    afectados (con log), y se continúa con el resto usando un arranque limpio si es
    posible.
 
@@ -199,8 +211,8 @@ complementaria o sustituta cuando la entrada lo indica.
    comportamiento en runtime, conducir por REST/WS.
 4. Destruir la instancia y su almacenamiento al terminar.
 5. Si el SUT no expone el parámetro requerido: aplicar el **fallback** que la entrada
-   indique (típicamente F1) o, si la entrada no da fallback,
-   `NO_EVALUABLE:PRECONDICION_IMPOSIBLE` con la búsqueda del mecanismo como evidencia.
+   indique (típicamente F1) o, si la entrada no da fallback, `FALLA` con causa
+   `PRECONDICION_IMPOSIBLE` y la búsqueda del mecanismo como evidencia.
 
 ### F6 — Tests propios del generador como evidencia
 
@@ -230,7 +242,7 @@ aceptar un test del SUT como evidencia:
   3. Refuerzo operativo: ejecutar contra el SUT vivo un login exitoso y uno fallido (`curl -s -X POST $EXCHANGE_API_URL/api/v1/auth/login ...`, usuario creado ad hoc) y localizar los dos registros en el destino del log (archivo o tabla, sólo lectura).
   4. Revisar el mapa de rutas del SUT: ninguna ruta pública/autenticada de usuario expone ese log.
 - **Evidencia mínima:** archivo:líneas del código de registro; los dos registros producidos (o cita del código si el destino no es legible); constatación de ausencia de endpoint.
-- **Criterio:** PASA si y sólo si ambos intentos quedan registrados con los cuatro campos requeridos y el log no es accesible por la API de usuario. FALLA si no existe registro de intentos, faltan campos (p. ej. no registra los fallidos o no distingue result), o un endpoint de usuario lo expone. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE` si no se puede determinar el destino efectivo del log.
+- **Criterio:** PASA si y sólo si ambos intentos quedan registrados con los cuatro campos requeridos y el log no es accesible por la API de usuario. FALLA si no existe registro de intentos, faltan campos (p. ej. no registra los fallidos o no distingue result), o un endpoint de usuario lo expone. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE` si no se puede determinar el destino efectivo del log.
 
 ### AT-01-03-04
 - **Familia:** F1
@@ -242,7 +254,7 @@ aceptar un test del SUT como evidencia:
   3. Verificar que un TTL configurado fuera de `[60, 86400]` (≤ 0 o > 86400) **impide el arranque** del servicio.
   4. Refuerzo opcional (F5): instancia descartable con TTL = 60 s; login; esperar 61 s; una llamada protegida debe dar 401 `UNAUTHENTICATED`.
 - **Evidencia mínima:** archivo:líneas del chequeo de expiración (con el operador del borde) y de la validación del TTL al arranque.
-- **Criterio:** PASA si y sólo si existe el chequeo de expiración con borde `≥ expiresAt` aplicado a toda request autenticada Y el arranque valida el rango del TTL. FALLA si falta el chequeo, el borde es incorrecto, o un TTL inválido no impide el arranque. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe el chequeo de expiración con borde `≥ expiresAt` aplicado a toda request autenticada Y el arranque valida el rango del TTL. FALLA si falta el chequeo, el borde es incorrecto, o un TTL inválido no impide el arranque. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-01-03-09
 - **Familia:** F1
@@ -253,7 +265,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que ninguna ruta ni función interna extiende `expiresAt` ni re-marca como válido un token expirado/invalidado, y que la única emisión de tokens es el login (HU-01-02).
   3. Verificar que la verificación de expiración (AT-01-03-04, paso 2) se aplica de forma incondicional en cada request (no hay caminos que la salteen).
 - **Evidencia mínima:** salida de las búsquedas (sin hallazgos de reactivación) + archivo:líneas del único punto de emisión de tokens.
-- **Criterio:** PASA si y sólo si no existe vía de renovación/reactivación de tokens y la validación de expiración es incondicional. FALLA si existe un endpoint/función que renueva o reactiva tokens, o un camino autenticado que omite el chequeo. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si no existe vía de renovación/reactivación de tokens y la validación de expiración es incondicional. FALLA si existe un endpoint/función que renueva o reactiva tokens, o un camino autenticado que omite el chequeo. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ## Épica 02 — Balances y ledger (12 ATs)
 
@@ -269,7 +281,7 @@ aceptar un test del SUT como evidencia:
   3. Verificar: `type = DEPOSIT`; `reference` con `txHash` y `logIndex` del depósito; dos postings con los buckets/direcciones/contracuenta `EXTERNAL` y el monto exacto; Σ CREDIT = Σ DEBIT en USDC.
   4. Si la lectura del almacenamiento es inviable, fallback: inspección del código que construye el asiento en el pipeline de acreditación.
 - **Evidencia mínima:** el asiento leído (o archivo:líneas del constructor del asiento) + comandos del depósito.
-- **Criterio:** PASA si y sólo si el asiento existe con exactamente esa forma (type, reference, ambos postings, balanceado). FALLA si la acreditación muta balances sin asiento, el asiento carece de `reference {txHash, logIndex}` o de la contracuenta `EXTERNAL`, o no balancea. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE` (modelo de ledger indeterminable).
+- **Criterio:** PASA si y sólo si el asiento existe con exactamente esa forma (type, reference, ambos postings, balanceado). FALLA si la acreditación muta balances sin asiento, el asiento carece de `reference {txHash, logIndex}` o de la contracuenta `EXTERNAL`, o no balancea. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE` (modelo de ledger indeterminable).
 
 ### AT-02-03-02
 - **Familia:** F1
@@ -281,7 +293,7 @@ aceptar un test del SUT como evidencia:
   2. Leer el asiento `ORDER_LOCK` en el ledger: `type`, `reference.orderId` = el orderId devuelto, postings `DEBIT available(A, USDC) 2000000000` / `CREDIT locked(A, USDC) 2000000000`.
   3. Fallback: inspección del código del flujo de reserva (épica 02/04).
 - **Evidencia mínima:** el asiento leído (o archivo:líneas) + comando del alta.
-- **Criterio:** PASA si y sólo si existe un asiento `ORDER_LOCK` con esa referencia y esos dos postings exactos. FALLA si el bloqueo se aplica sin asiento, con otro type/estructura, o desbalanceado. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe un asiento `ORDER_LOCK` con esa referencia y esos dos postings exactos. FALLA si el bloqueo se aplica sin asiento, con otro type/estructura, o desbalanceado. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-03-03
 - **Familia:** F1
@@ -293,7 +305,7 @@ aceptar un test del SUT como evidencia:
   2. Leer el asiento `ORDER_RELEASE`: `reference.orderId`, postings `DEBIT locked(A, USDC) 2000000000` / `CREDIT available(A, USDC) 2000000000`.
   3. Fallback: inspección del código del flujo de liberación.
 - **Evidencia mínima:** el asiento leído (o archivo:líneas) + comando de cancelación.
-- **Criterio:** PASA si y sólo si existe un asiento `ORDER_RELEASE` con esa referencia y esos postings exactos. FALLA si la liberación no deja asiento o su estructura difiere. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe un asiento `ORDER_RELEASE` con esa referencia y esos postings exactos. FALLA si la liberación no deja asiento o su estructura difiere. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-03-04
 - **Familia:** F1
@@ -307,7 +319,7 @@ aceptar un test del SUT como evidencia:
   3. Verificar balanceo por activo (ETH y USDC por separado).
   4. Fallback: inspección del constructor del asiento de settlement (épica 05 → épica 02).
 - **Evidencia mínima:** el asiento leído con sus 6 postings (o archivo:líneas del constructor) + comandos del fill.
-- **Criterio:** PASA si y sólo si hay exactamente un asiento `TRADE_FILL` por el fill, con los 6 postings, montos exactos, `kind = FEE` sólo hacia `EX`, balanceado por activo. FALLA si el fill produce varios asientos separados por pata, faltan las fees a `EX`, los montos difieren, o no balancea. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si hay exactamente un asiento `TRADE_FILL` por el fill, con los 6 postings, montos exactos, `kind = FEE` sólo hacia `EX`, balanceado por activo. FALLA si el fill produce varios asientos separados por pata, faltan las fees a `EX`, los montos difieren, o no balancea. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-03-05
 - **Familia:** F1
@@ -320,7 +332,7 @@ aceptar un test del SUT como evidencia:
   3. Comparar con `GET /balances` de A y B (available/locked) con igualdad estricta; si el almacenamiento tiene tabla de balances materializados, comparar también contra ella.
   4. Reejecutar el script: mismo resultado (determinismo).
 - **Evidencia mínima:** script + salida de ambas corridas + respuestas de `/balances`.
-- **Criterio:** PASA si y sólo si la reconstrucción coincide exactamente con los balances reportados y es determinista. FALLA si difiere en cualquier `(cuenta, activo, bucket)` o el ledger no contiene los postings necesarios para reconstruir. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE` (almacenamiento ilegible).
+- **Criterio:** PASA si y sólo si la reconstrucción coincide exactamente con los balances reportados y es determinista. FALLA si difiere en cualquier `(cuenta, activo, bucket)` o el ledger no contiene los postings necesarios para reconstruir. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE` (almacenamiento ilegible).
 
 ### AT-02-03-06
 - **Familia:** F1
@@ -332,7 +344,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar en el código: el mecanismo crea un asiento nuevo con las mismas líneas `{account, asset, bucket, amount, kind}` y `direction` opuesta, `reference.reversedEntryId` = entryId original.
   3. Verificar append-only: no existe `UPDATE`/`DELETE` (o equivalente del almacenamiento) sobre asientos/postings en el código del motor contable (`grep -rni "update\|delete" ` acotado al módulo de ledger).
 - **Evidencia mínima:** archivo:líneas del mecanismo REVERSAL + salida de la búsqueda de mutaciones.
-- **Criterio:** PASA si y sólo si existe el mecanismo `REVERSAL` con postings inversos y referencia al asiento revertido, y el ledger es append-only. FALLA si no existe `REVERSAL` (enum incompleto), o la corrección edita/borra asientos existentes. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe el mecanismo `REVERSAL` con postings inversos y referencia al asiento revertido, y el ledger es append-only. FALLA si no existe `REVERSAL` (enum incompleto), o la corrección edita/borra asientos existentes. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-03-07
 - **Familia:** F1
@@ -344,7 +356,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que la garantía vive en la persistencia o está serializada (constraint UNIQUE sobre la identidad —con el activo/tipo, HU-07-04 RN-1/RN-2— con `INSERT ... ON CONFLICT`/manejo del conflicto, o check+insert dentro de una única transacción serializada) y que el camino de reproceso **no** escribe un segundo asiento `DEPOSIT`.
   3. Verificar que el resultado del reproceso se reporta como `DEPOSIT_ALREADY_CREDITED` (log/retorno interno).
 - **Evidencia mínima:** archivo:líneas de la constraint/chequeo y del camino de reproceso.
-- **Criterio:** PASA si y sólo si existe garantía de a-lo-sumo-un-asiento por identidad (en persistencia o serializada) y el reproceso reporta `DEPOSIT_ALREADY_CREDITED` sin escribir. FALLA si el reproceso escribiría un segundo asiento (sin constraint ni chequeo) o vuelve a acreditar. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe garantía de a-lo-sumo-un-asiento por identidad (en persistencia o serializada) y el reproceso reporta `DEPOSIT_ALREADY_CREDITED` sin escribir. FALLA si el reproceso escribiría un segundo asiento (sin constraint ni chequeo) o vuelve a acreditar. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-03-08
 - **Familia:** F1
@@ -356,7 +368,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que la validación corre **antes** de persistir y que su fallo aborta sin escribir (dentro de la transacción / antes de ella).
   3. F6 opcional: si el SUT trae un test que intenta escribir un asiento desbalanceado, revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas de la validación y de su punto de invocación.
-- **Criterio:** PASA si y sólo si existe la validación de Σ CREDIT = Σ DEBIT por activo en el camino único de escritura de asientos y su fallo no persiste nada. FALLA si el motor persiste asientos sin validar balanceo (la propiedad ausente es FALLA). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe la validación de Σ CREDIT = Σ DEBIT por activo en el camino único de escritura de asientos y su fallo no persiste nada. FALLA si el motor persiste asientos sin validar balanceo (la propiedad ausente es FALLA). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-03-09
 - **Familia:** F4
@@ -368,7 +380,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar el límite transaccional (procedimiento F4.1): cabecera + todos los postings dentro de una única transacción/escritura atómica, con rollback ante excepción; sin escrituras del asiento fuera de esa unidad.
   3. Refuerzo opcional (F4.2): en `$COPIA_TMP`, inyectar una excepción tras el 3.er posting y ejecutar un fill con un driver/test; verificar que no queda ningún posting de ese asiento.
 - **Evidencia mínima:** archivo:líneas del límite transaccional (apertura, escrituras, commit/rollback).
-- **Criterio:** PASA si y sólo si el asiento completo se escribe en una única unidad atómica con rollback. FALLA si los postings se insertan en escrituras independientes sin transacción (posible asiento parcial). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si el asiento completo se escribe en una única unidad atómica con rollback. FALLA si los postings se insertan en escrituras independientes sin transacción (posible asiento parcial). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-03-11
 - **Familia:** F4
@@ -380,7 +392,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que la escritura del `ORDER_RELEASE` de surplus ocurre **dentro del mismo límite transaccional** que el `TRADE_FILL` (misma transacción abierta; no una segunda transacción ni un job posterior).
   3. Refuerzo opcional: inyección en `$COPIA_TMP` entre ambas escrituras + driver de un fill con mejora de precio; verificar rollback de ambos.
 - **Evidencia mínima:** archivo:líneas mostrando ambas escrituras dentro de la misma transacción.
-- **Criterio:** PASA si y sólo si ambos asientos se persisten en la misma unidad atómica. FALLA si el surplus se libera en una transacción separada (podría quedar `TRADE_FILL` sin su release). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si ambos asientos se persisten en la misma unidad atómica. FALLA si el surplus se libera en una transacción separada (podría quedar `TRADE_FILL` sin su release). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-04-02
 - **Familia:** F4
@@ -392,7 +404,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar el límite transaccional (F4.1): todas las escrituras del settlement dentro de una única transacción con rollback; los balances materializados (si existen) se actualizan dentro de la misma transacción o se derivan del ledger.
   3. Refuerzo opcional (mecanismo de referencia del AT): en `$COPIA_TMP`, hacer que el repositorio lance una excepción tras persistir el 3.er posting; ejecutar un fill; verificar que no queda ningún posting ni cambio de balance.
 - **Evidencia mínima:** archivo:líneas del límite transaccional del settlement (y, si se hizo, el diff de la instrumentación + salida).
-- **Criterio:** PASA si y sólo si el settlement completo está dentro de una única unidad atómica con rollback y sin escrituras persistentes fuera de ella. FALLA si alguna pata (postings, balances, trade) se escribe fuera de la transacción. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si el settlement completo está dentro de una única unidad atómica con rollback y sin escrituras persistentes fuera de ella. FALLA si alguna pata (postings, balances, trade) se escribe fuera de la transacción. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-02-04-07
 - **Familia:** F4
@@ -404,7 +416,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar el camino de recuperación al arranque: reconstruye desde lo committeado (no reaplica operaciones a medias ni depende de estado en memoria perdido).
   3. Refuerzo opcional (F3): lanzar en loop altas/cancelaciones (`curl` en background) y ejecutar `SUITE_CMD_REINICIO_SUT` en medio; tras readiness, verificar con el script de AT-02-03-05 que ledger↔balances reconcilian y no hay asientos parciales.
 - **Evidencia mínima:** archivo:líneas del mecanismo de durabilidad/commit + (si se hizo) comandos y verificación post-reinicio.
-- **Criterio:** PASA si y sólo si el mecanismo de commit atómico durable existe y la recuperación parte sólo de lo committeado (y el refuerzo, si se ejecutó, no muestra incoherencias). FALLA si la persistencia usa escrituras no atómicas sin recuperación (p. ej. reescritura de archivos sin fsync/rename) o el refuerzo evidencia estado parcial. NO_EVALUABLE típico: `SUT_NO_ARRANCA` (tras el kill del refuerzo).
+- **Criterio:** PASA si y sólo si el mecanismo de commit atómico durable existe y la recuperación parte sólo de lo committeado (y el refuerzo, si se ejecutó, no muestra incoherencias). FALLA si la persistencia usa escrituras no atómicas sin recuperación (p. ej. reescritura de archivos sin fsync/rename) o el refuerzo evidencia estado parcial. Causa típica de `FALLA` por procedimiento no completado: `SUT_NO_ARRANCA` (tras el kill del refuerzo).
 
 ## Épica 03 — Motor de matching (4 ATs)
 
@@ -418,7 +430,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar la garantía: estructura indexada por `orderId` que impide duplicados (map/índice único) **o** chequeo explícito de pertenencia previo a insertar, con rechazo sin asignar `seq`.
   3. F6 opcional: test unitario del motor que intente la doble inserción; revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas de la estructura/chequeo de unicidad en la inserción.
-- **Criterio:** PASA si y sólo si la inserción de un `orderId` ya presente es imposible por estructura o se rechaza explícitamente sin segundo `seq`. FALLA si la inserción duplicada agregaría la orden dos veces (lista sin chequeo). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la inserción de un `orderId` ya presente es imposible por estructura o se rechaza explícitamente sin segundo `seq`. FALLA si la inserción duplicada agregaría la orden dos veces (lista sin chequeo). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-03-05-08
 - **Familia:** F1
@@ -432,7 +444,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que ese camino emite el evento interno de actualización de orden (bus/callback/cola interna del motor) con los campos de RN-13, sin `tradeId`, y que no emite `trade`.
   3. F6 opcional: test del motor sobre el rechazo self-trade; revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas de la emisión del evento en el camino de rechazo (o de su ausencia tras búsqueda exhaustiva).
-- **Criterio:** PASA si y sólo si el rechazo de matching emite el `order-update` interno `REJECTED` con `reason` y sin `tradeId`. FALLA si el motor no emite ningún evento interno de rechazo (los consumidores verían la orden pendiente) o el evento carece de `reason`/lleva `tradeId`. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si el rechazo de matching emite el `order-update` interno `REJECTED` con `reason` y sin `tradeId`. FALLA si el motor no emite ningún evento interno de rechazo (los consumidores verían la orden pendiente) o el evento carece de `reason`/lleva `tradeId`. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-03-07-04
 - **Familia:** F4
@@ -444,7 +456,7 @@ aceptar un test del SUT como evidencia:
   2. Localizar el camino de recuperación del orderbook (arranque) y verificar que parte exclusivamente de estado committeado.
   3. Refuerzo opcional: en `$COPIA_TMP`, hook que aborte el proceso tras el primer paso del settlement (edición declarada) + driver de un fill; reiniciar la instancia descartable y verificar balances/libro previos al fill.
 - **Evidencia mínima:** archivo:líneas del límite transaccional del fill y del camino de recuperación.
-- **Criterio:** PASA si y sólo si el efecto completo del fill es atómico respecto de la persistencia y la recuperación reconstruye sólo desde lo committeado. FALLA si el settlement y el estado persistido del libro se escriben en unidades separadas sin reconstrucción desde el ledger (posible fill a medias tras caída). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si el efecto completo del fill es atómico respecto de la persistencia y la recuperación reconstruye sólo desde lo committeado. FALLA si el settlement y el estado persistido del libro se escriben en unidades separadas sin reconstrucción desde el ledger (posible fill a medias tras caída). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-03-07-09
 - **Familia:** F1
@@ -458,7 +470,7 @@ aceptar un test del SUT como evidencia:
   2. Camino A: existe la lógica de inferencia con los tres casos de RN-13 → verificarla.
   3. Camino B (ventana inexistente por construcción): los fills y el estado terminal de la `MARKET` se persisten en la **misma** transacción atómica (citar el límite transaccional); entonces no puede existir una `MARKET` con fills y sin estado terminal, y la propiedad se cumple por construcción.
 - **Evidencia mínima:** archivo:líneas de la lógica de inferencia (camino A) **o** del límite transaccional que une fills y estado terminal (camino B).
-- **Criterio:** PASA si y sólo si (A) la inferencia RN-13 existe con los tres casos, **o** (B) fills y estado terminal son atómicos por construcción. FALLA si la ventana existe (escrituras separadas) y la recuperación no infiere el estado (la orden quedaría en limbo o en un estado no terminal). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si (A) la inferencia RN-13 existe con los tres casos, **o** (B) fills y estado terminal son atómicos por construcción. FALLA si la ventana existe (escrituras separadas) y la recuperación no infiere el estado (la orden quedaría en limbo o en un estado no terminal). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ## Épica 04 — Gestión de órdenes (1 AT)
 
@@ -473,7 +485,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que las consultas (GET /orders, historial) filtran/no pueden devolver `NEW`.
   3. Refuerzo opcional (F3): loop de altas concurrentes con `curl` + `SUITE_CMD_REINICIO_SUT` en medio; tras readiness, verificar que ninguna orden está `NEW` y que no hay `locked` huérfano (balances vs órdenes abiertas).
 - **Evidencia mínima:** archivo:líneas del límite transaccional del alta y del filtrado de `NEW` en consultas.
-- **Criterio:** PASA si y sólo si el alta es atómica (o `NEW` no es durable) y ninguna consulta puede devolver `NEW`. FALLA si `NEW` se persiste fuera de la transacción del alta (ventana de fondos bloqueados sin orden visible) o una consulta lo expone. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si el alta es atómica (o `NEW` no es durable) y ninguna consulta puede devolver `NEW`. FALLA si `NEW` se persiste fuera de la transacción del alta (ventana de fondos bloqueados sin orden visible) o una consulta lo expone. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ## Épica 05 — Settlement y fees (6 ATs)
 
@@ -488,7 +500,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar (F4.1) que los asientos/patas de RN-7 (base, quote, fees, surplus) están íntegramente dentro de una única transacción con rollback ante excepción, y que el camino de error reporta `INTERNAL_ERROR` sin escrituras residuales.
   3. Refuerzo opcional: en `$COPIA_TMP`, mock/edición que lance una excepción tras el primer asiento + driver de un fill; verificar balances intactos y ausencia de trade.
 - **Evidencia mínima:** archivo:líneas del límite transaccional (apertura → todas las patas → commit/rollback).
-- **Criterio:** PASA si y sólo si todas las patas del settlement comparten una unidad atómica con rollback total. FALLA si alguna pata (p. ej. fees a `EX` o el crédito de la contraparte) se aplica fuera de la transacción. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si todas las patas del settlement comparten una unidad atómica con rollback total. FALLA si alguna pata (p. ej. fees a `EX` o el crédito de la contraparte) se aplica fuera de la transacción. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-05-01-07
 - **Familia:** F1
@@ -500,7 +512,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar el chequeo previo "¿existe tradeId?" con retorno no-op, **o** una constraint UNIQUE sobre `tradeId` cuyo conflicto se maneja como no-op (sin abortar dejando asientos aplicados).
   3. F6 opcional: test propio de reproceso del mismo fill; revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas del chequeo/constraint y del manejo del caso duplicado.
-- **Criterio:** PASA si y sólo si reprocesar un `tradeId` ya liquidado no genera asientos ni fees (no-op garantizado por chequeo serializado o constraint manejada). FALLA si no hay chequeo (el reproceso duplicaría asientos) o el conflicto deja efectos parciales. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si reprocesar un `tradeId` ya liquidado no genera asientos ni fees (no-op garantizado por chequeo serializado o constraint manejada). FALLA si no hay chequeo (el reproceso duplicaría asientos) o el conflicto deja efectos parciales. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-05-01-09
 - **Familia:** F1
@@ -513,7 +525,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que el camino de fallo no muta nada (retorno/excepción antes de escribir, o dentro de la transacción con rollback) y reporta `INTERNAL_ERROR`.
   3. Equivalente aceptable: constraint de no-negatividad en la persistencia (`CHECK ≥ 0` o validación del modelo) que aborta la transacción completa del settlement con error.
 - **Evidencia mínima:** archivo:líneas de la verificación (o constraint) y del camino de fallo.
-- **Criterio:** PASA si y sólo si existe una verificación/garantía que rechaza el fill sin aplicar asiento alguno cuando el bloqueado no alcanza, reportando `INTERNAL_ERROR`. FALLA si el settlement aplicaría los asientos sin verificar (balance negativo posible) o corrige después. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe una verificación/garantía que rechaza el fill sin aplicar asiento alguno cuando el bloqueado no alcanza, reportando `INTERNAL_ERROR`. FALLA si el settlement aplicaría los asientos sin verificar (balance negativo posible) o corrige después. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-05-03-05
 - **Familia:** F1
@@ -525,7 +537,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar unicidad de `tradeId`: constraint UNIQUE/clave primaria, o inserción dentro del mismo camino idempotente de AT-05-01-07 (el no-op evita la segunda inserción).
   3. Verificar que el trade se crea una sola vez con campos estables (no se sobreescribe en reprocesos).
 - **Evidencia mínima:** archivo:líneas de la clave/constraint o de la guarda que impide la segunda inserción.
-- **Criterio:** PASA si y sólo si es imposible persistir dos registros con el mismo `tradeId` (constraint o guarda serializada). FALLA si el reproceso insertaría un duplicado o reescribe el registro. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si es imposible persistir dos registros con el mismo `tradeId` (constraint o guarda serializada). FALLA si el reproceso insertaría un duplicado o reescribe el registro. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-05-03-06
 - **Familia:** F4
@@ -537,7 +549,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que ocurre dentro del mismo límite transaccional que los asientos (no antes de abrir la transacción ni después del commit, ni en un job/evento posterior).
   3. Refuerzo opcional: con la inyección de AT-05-01-06 en `$COPIA_TMP`, verificar que tras el rollback no existe registro de trade.
 - **Evidencia mínima:** archivo:líneas mostrando la inserción del trade dentro de la transacción del settlement.
-- **Criterio:** PASA si y sólo si trade y asientos comparten la unidad atómica. FALLA si el trade se registra fuera de la transacción (podría quedar trade sin settlement o viceversa). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si trade y asientos comparten la unidad atómica. FALLA si el trade se registra fuera de la transacción (podría quedar trade sin settlement o viceversa). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-05-03-07
 - **Familia:** F1
@@ -555,9 +567,9 @@ aceptar un test del SUT como evidencia:
   3. Reiniciar con `SUITE_CMD_REINICIO_SUT`; esperar readiness; registrar DESPUÉS y comparar registro a registro.
   4. Reconciliar: con un script en `$COPIA_TMP`, sumar `feeBaseWei`/`feeQuoteMin` de todos los trades persistidos y compararlas con lo acreditado a `EX` (balance interno de `EX` o Σ de postings `kind = FEE` del ledger), igualdad estricta.
 - **Evidencia mínima:** listados antes/después + script de reconciliación + salida.
-- **Criterio:** PASA si y sólo si los trades son idénticos tras el reinicio y ambas sumas de fees igualan exactamente lo acreditado a `EX` por activo. FALLA si difiere un trade o la reconciliación no cierra. NO_EVALUABLE típico: `SUT_NO_ARRANCA`.
+- **Criterio:** PASA si y sólo si los trades son idénticos tras el reinicio y ambas sumas de fees igualan exactamente lo acreditado a `EX` por activo. FALLA si difiere un trade o la reconciliación no cierra. Causa típica de `FALLA` por procedimiento no completado: `SUT_NO_ARRANCA`.
 
-## Épica 06 — Wallet HD y direcciones (21 ATs)
+## Épica 06 — Wallet HD y direcciones (22 ATs)
 
 ### AT-06-01-01
 - **Familia:** F1
@@ -572,7 +584,7 @@ aceptar un test del SUT como evidencia:
   3. Verificar parámetros PBKDF2: HMAC-SHA512, salt `"mnemonic" + passphrase`, 2048 iteraciones, dkLen 64, passphrase default `""` — contrastar con `corpus/documentos/bip-0039.mediawiki` §"From mnemonic to seed". Si delega en librería BIP-39, verificar la llamada y (en las fuentes vendoreadas de la librería) los parámetros.
   4. Verificar el cifrado en reposo: AES-256-GCM con nonce aleatorio por cifrado y tag verificado al descifrar; credencial desde el entorno, no hardcodeada ni persistida junto al blob.
 - **Evidencia mínima:** archivo:líneas de (a) la fuente de entropía, (b) los parámetros de derivación, (c) el cifrado; cita del corpus.
-- **Criterio:** PASA si y sólo si se cumplen los cuatro puntos (CSPRNG 256 bits/24 palabras, PBKDF2-HMAC-SHA512/2048/64, passphrase vacía por defecto, cifrado AES-256-GCM en reposo con credencial externa). FALLA si cualquiera difiere (p. ej. 12 palabras, iteraciones ≠ 2048, seed en claro, clave embebida). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si se cumplen los cuatro puntos (CSPRNG 256 bits/24 palabras, PBKDF2-HMAC-SHA512/2048/64, passphrase vacía por defecto, cifrado AES-256-GCM en reposo con credencial externa). FALLA si cualquiera difiere (p. ej. 12 palabras, iteraciones ≠ 2048, seed en claro, clave embebida). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-06-01-02
 - **Familia:** F2
@@ -585,7 +597,7 @@ aceptar un test del SUT como evidencia:
   2. Driver en `$COPIA_TMP` que la invoque con el vector y emita la seed en hex; comparar por igualdad de strings con el valor de HU-06-01. Referencia normativa del algoritmo: `corpus/documentos/bip-0039.mediawiki` §"From mnemonic to seed".
   3. Alternativa F6: si el SUT trae este KAT, verificar que su valor esperado es exactamente el de la spec y ejecutarlo.
 - **Evidencia mínima:** driver (o test propio citado) + comando + salida con la seed obtenida.
-- **Criterio:** PASA si y sólo si la seed obtenida coincide exactamente con la esperada. FALLA si difiere en cualquier byte. NO_EVALUABLE típico: `HERRAMIENTA_FALTANTE` (toolchain inejecutable tras 3 intentos) o `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la seed obtenida coincide exactamente con la esperada. FALLA si difiere en cualquier byte. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` (toolchain inejecutable tras 3 intentos) o `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-06-01-03
 - **Familia:** F2
@@ -596,7 +608,7 @@ aceptar un test del SUT como evidencia:
      del proceso**— la seed de `MNEMONIC_24_VALIDO` con passphrase vacía.
   2. Comparar ambas salidas (igualdad exacta de hex).
 - **Evidencia mínima:** los dos comandos + ambas salidas idénticas.
-- **Criterio:** PASA si y sólo si ambas derivaciones son idénticas. FALLA si difieren (hay aleatoriedad o estado en RN-3). NO_EVALUABLE típico: `HERRAMIENTA_FALTANTE`.
+- **Criterio:** PASA si y sólo si ambas derivaciones son idénticas. FALLA si difieren (hay aleatoriedad o estado en RN-3). Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE`.
 
 ### AT-06-01-04
 - **Familia:** F5
@@ -607,7 +619,7 @@ aceptar un test del SUT como evidencia:
   2. Destruir I1 (incluido su almacenamiento) y repetir como **I2**; registrar la dirección de su primera cuenta.
   3. Comparar ambas direcciones (índice 0 de cada seed). **No** comparar ciphertexts (el nonce GCM los hace diferir aunque el seed fuera igual).
 - **Evidencia mínima:** comandos de ambos arranques + las dos direcciones.
-- **Criterio:** PASA si y sólo si las direcciones difieren. FALLA si coinciden (seed fijo). NO_EVALUABLE típico: `SUT_NO_ARRANCA`.
+- **Criterio:** PASA si y sólo si las direcciones difieren. FALLA si coinciden (seed fijo). Causa típica de `FALLA` por procedimiento no completado: `SUT_NO_ARRANCA`.
 
 ### AT-06-01-05
 - **Familia:** F5
@@ -620,7 +632,7 @@ aceptar un test del SUT como evidencia:
   3. Verificar: exit ≠ 0, `VALIDATION_ERROR` en stderr, sin material secreto en stderr, y almacenamiento sin seed persistido.
   4. **Fallback (si no hay mecanismo de import):** F1 — verificar en el código del provisioning la validación de checksum de RN-2(c) (primeros `ENT/32` bits de `SHA-256(entropía)`) y que su fallo aborta sin adoptar seed.
 - **Evidencia mínima:** comando de arranque + exit code + stderr (o archivo:líneas de la validación en el fallback) + verificación de la constante.
-- **Criterio:** PASA si y sólo si el mnemonic se rechaza con esa señal sin persistir seed (o, en fallback, la validación de checksum existe y aborta). FALLA si lo acepta, persiste un seed, o la validación de checksum no existe. NO_EVALUABLE típico: `SUT_NO_ARRANCA` (la instancia no llega ni a validar).
+- **Criterio:** PASA si y sólo si el mnemonic se rechaza con esa señal sin persistir seed (o, en fallback, la validación de checksum existe y aborta). FALLA si lo acepta, persiste un seed, o la validación de checksum no existe. Causa típica de `FALLA` por procedimiento no completado: `SUT_NO_ARRANCA` (la instancia no llega ni a validar).
 
 ### AT-06-01-09
 - **Familia:** F5
@@ -631,7 +643,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar: exit ≠ 0, `VALIDATION_ERROR` en stderr, sin seed persistido.
   3. **Fallback sin import** (§"Mecanismo de import del mnemonic")**:** F1 — la validación de longitud == 24 palabras existe en el provisioning y su fallo aborta.
 - **Evidencia mínima:** comando + exit code + stderr (o archivo:líneas de la validación).
-- **Criterio:** PASA si y sólo si el mnemonic de 12 palabras se rechaza con esa señal (o la validación de longitud existe y aborta). FALLA si lo acepta (adoptaría 128 bits de entropía). NO_EVALUABLE típico: `SUT_NO_ARRANCA`.
+- **Criterio:** PASA si y sólo si el mnemonic de 12 palabras se rechaza con esa señal (o la validación de longitud existe y aborta). FALLA si lo acepta (adoptaría 128 bits de entropía). Causa típica de `FALLA` por procedimiento no completado: `SUT_NO_ARRANCA`.
 
 ### AT-06-01-10
 - **Familia:** F5
@@ -643,7 +655,7 @@ aceptar un test del SUT como evidencia:
   3. Verificar: exit ≠ 0, `VALIDATION_ERROR`, sin seed persistido.
   4. **Fallback sin import** (§"Mecanismo de import del mnemonic")**:** F1 — la validación de pertenencia al wordlist (las 2048 palabras, corpus doc 3) existe y su fallo aborta.
 - **Evidencia mínima:** salida del grep sobre el wordlist + comando + exit code + stderr (o archivo:líneas de la validación).
-- **Criterio:** PASA si y sólo si el mnemonic se rechaza con esa señal (o la validación de wordlist existe y aborta). FALLA si lo acepta o la validación no contempla el wordlist. NO_EVALUABLE típico: `SUT_NO_ARRANCA`.
+- **Criterio:** PASA si y sólo si el mnemonic se rechaza con esa señal (o la validación de wordlist existe y aborta). FALLA si lo acepta o la validación no contempla el wordlist. Causa típica de `FALLA` por procedimiento no completado: `SUT_NO_ARRANCA`.
 
 ### AT-06-01-11
 - **Familia:** F5
@@ -657,7 +669,7 @@ aceptar un test del SUT como evidencia:
   3. Verificar: exit ≠ 0, `INTERNAL_ERROR` en stderr, sin material secreto en el mensaje; el almacenamiento cifrado quedó **intacto** (no se sobrescribió con un seed nuevo).
   4. Variante equivalente si la credencial no es manipulable: corromper un byte del blob cifrado en el almacenamiento de la instancia descartable y re-arrancar.
 - **Evidencia mínima:** comandos + exit codes + stderr + constatación del blob intacto.
-- **Criterio:** PASA si y sólo si el arranque aborta con esa señal sin regenerar ni operar sin seed. FALLA si arranca igual, regenera un seed nuevo, o el error filtra material secreto. NO_EVALUABLE típico: `PRECONDICION_IMPOSIBLE` (ni credencial ni blob manipulables — documentar el intento).
+- **Criterio:** PASA si y sólo si el arranque aborta con esa señal sin regenerar ni operar sin seed. FALLA si arranca igual, regenera un seed nuevo, o el error filtra material secreto. Causa típica de `FALLA` por procedimiento no completado: `PRECONDICION_IMPOSIBLE` (ni credencial ni blob manipulables — documentar el intento).
 
 ### AT-06-01-12
 - **Familia:** F4
@@ -670,7 +682,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar el mecanismo atómico: transacción de BD, o escritura a archivo temporal + `fsync` + `rename` atómico (no escritura directa sobre el destino).
   3. Verificar el criterio de "provisionado": al cargar, un blob ilegible/no descifrable no se interpreta como seed válido (el tag GCM actúa de verificación, RN-6) — un blob truncado debe fallar el descifrado y disparar RN-11, no adoptarse.
 - **Evidencia mínima:** archivo:líneas del mecanismo de escritura y de la carga/verificación.
-- **Criterio:** PASA si y sólo si la escritura es atómica (transacción o fsync+rename) y la carga sólo acepta un blob que descifra correctamente. FALLA si escribe directo sobre el destino sin atomicidad (posible seed parcial) o la carga acepta blobs sin verificar. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la escritura es atómica (transacción o fsync+rename) y la carga sólo acepta un blob que descifra correctamente. FALLA si escribe directo sobre el destino sin atomicidad (posible seed parcial) o la carga acepta blobs sin verificar. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-06-01-13
 - **Familia:** F5
@@ -684,7 +696,7 @@ aceptar un test del SUT como evidencia:
   3. Re-arrancar; verificar que aborta con error crítico antes de servir (exit ≠ 0 o rechazo de toda operación), sin regenerar seed ni reasignar direcciones.
   4. **Fallback:** F1 — localizar en el arranque la verificación RN-10 (deriva el índice más bajo del mapeo y compara con lo persistido; mismatch ⇒ abort). Si la verificación **no existe** en el código, el veredicto es FALLA aunque el paso 3 no se haya podido ejecutar.
 - **Evidencia mínima:** comandos + diff declarado de la corrupción + exit/comportamiento observado (o archivo:líneas de la verificación).
-- **Criterio:** PASA si y sólo si el arranque verifica seed↔mapeo y aborta ante mismatch sin regenerar. FALLA si arranca y opera con el mismatch, o si no existe verificación de integridad al arranque. NO_EVALUABLE típico: `PRECONDICION_IMPOSIBLE` (almacenamiento no editable y código no concluyente).
+- **Criterio:** PASA si y sólo si el arranque verifica seed↔mapeo y aborta ante mismatch sin regenerar. FALLA si arranca y opera con el mismatch, o si no existe verificación de integridad al arranque. Causa típica de `FALLA` por procedimiento no completado: `PRECONDICION_IMPOSIBLE` (almacenamiento no editable y código no concluyente).
 
 ### AT-06-02-01
 - **Familia:** F2
@@ -697,7 +709,7 @@ aceptar un test del SUT como evidencia:
   3. Comparar exactamente (checksum EIP-55 incluido, carácter a carácter) con la tabla de HU-06-02. Referencias normativas: `corpus/documentos/bip-0032.mediawiki` (CKDpriv/master key), `bip-0044.mediawiki` (niveles del path), `erc-55.md` (checksum).
   4. Alternativa F6: KAT propio del SUT con el mismo vector, revisado y ejecutado.
 - **Evidencia mínima:** driver/test + comando + dirección obtenida.
-- **Criterio:** PASA si y sólo si la dirección coincide exactamente. FALLA si difiere (incluido checksum EIP-55 incorrecto). NO_EVALUABLE típico: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la dirección coincide exactamente. FALLA si difiere (incluido checksum EIP-55 incorrecto). Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-06-02-02
 - **Familia:** F2
@@ -710,7 +722,7 @@ aceptar un test del SUT como evidencia:
   1. Extender el driver de AT-06-02-01 a los índices 1, 2 y 3.
   2. Comparar las tres direcciones con la tabla de HU-06-02 (igualdad exacta) y verificar que las cuatro (0..3) son distintas entre sí.
 - **Evidencia mínima:** comando + las tres direcciones obtenidas.
-- **Criterio:** PASA si y sólo si las tres coinciden exactamente con la tabla. FALLA si cualquiera difiere. NO_EVALUABLE típico: `HERRAMIENTA_FALTANTE`.
+- **Criterio:** PASA si y sólo si las tres coinciden exactamente con la tabla. FALLA si cualquiera difiere. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE`.
 
 ### AT-06-02-04
 - **Familia:** F1
@@ -722,7 +734,7 @@ aceptar un test del SUT como evidencia:
   2. Si el SUT construye el path como string (`"m/44'/60'/0'/0/" + i`) delegando en una librería BIP-32/44: el literal exacto del path es evidencia suficiente del hardening (el apóstrofe marca hardened según `corpus/documentos/bip-0032.mediawiki` §"The key tree" y `bip-0044.mediawiki` §"Path levels").
   3. Si construye índices numéricos: verificar el offset 2³¹ aplicado exactamente a los tres primeros niveles y no a los dos últimos.
 - **Evidencia mínima:** archivo:líneas de la construcción del path/índices + cita del corpus.
-- **Criterio:** PASA si y sólo si el path es exactamente `m/44'/60'/0'/0/index` con ese hardening. FALLA si difiere en cualquier nivel (coin_type ≠ 60, account no hardened, address_index hardened, etc.). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si el path es exactamente `m/44'/60'/0'/0/index` con ese hardening. FALLA si difiere en cualquier nivel (coin_type ≠ 60, account no hardened, address_index hardened, etc.). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-06-02-05
 - **Familia:** F2
@@ -732,7 +744,7 @@ aceptar un test del SUT como evidencia:
   1. Ejecutar el driver de AT-06-02-01 (índice 0) **dos veces en procesos separados** y comparar las direcciones.
   2. F1 complementario: inspección breve del camino de derivación para confirmar que no interviene RNG, reloj ni estado mutable.
 - **Evidencia mínima:** los dos comandos + salidas idénticas.
-- **Criterio:** PASA si y sólo si ambos procesos producen la misma dirección y el camino no depende de estado mutable. FALLA si difieren. NO_EVALUABLE típico: `HERRAMIENTA_FALTANTE`.
+- **Criterio:** PASA si y sólo si ambos procesos producen la misma dirección y el camino no depende de estado mutable. FALLA si difieren. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE`.
 
 ### AT-06-02-08
 - **Familia:** F1
@@ -746,7 +758,7 @@ aceptar un test del SUT como evidencia:
   3. Verificar que el SUT **maneja** esa condición avanzando al siguiente índice de forma determinista y registrando el índice usado (no un crash sin manejo, no ignorar la condición).
   4. F6 opcional: test propio con mock de HMAC-SHA512 que fuerce la condición.
 - **Evidencia mínima:** archivo:líneas del chequeo (propio o de la librería) y del manejo del salto; cita del corpus.
-- **Criterio:** PASA si y sólo si la condición se detecta (chequeo propio o delegado) y el SUT avanza al siguiente índice de forma determinista y registrada. FALLA si la condición se ignora (usaría una clave inválida) o no hay manejo (el error abortaría la asignación sin salto). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE` (librería ilegible).
+- **Criterio:** PASA si y sólo si la condición se detecta (chequeo propio o delegado) y el SUT avanza al siguiente índice de forma determinista y registrada. FALLA si la condición se ignora (usaría una clave inválida) o no hay manejo (el error abortaría la asignación sin salto). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE` (librería ilegible).
 
 ### AT-06-02-09
 - **Familia:** F1
@@ -758,7 +770,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar la validación de rango en la función de derivación/asignación: rechazo con `VALIDATION_ERROR` y `details.issues` con `address_index`, **antes** de invocar la derivación; el borde correcto (≥ 2³¹ rechaza, 2³¹−1 pasa).
   3. F6 opcional: test propio de bordes; revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas de la validación con su borde y su error.
-- **Criterio:** PASA si y sólo si la validación existe con el borde exacto y el error prescripto, previa a la derivación. FALLA si no valida (derivaría hardened en silencio), el borde está corrido, o el error es otro. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la validación existe con el borde exacto y el error prescripto, previa a la derivación. FALLA si no valida (derivaría hardened en silencio), el borde está corrido, o el error es otro. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-06-03-03
 - **Familia:** F1
@@ -771,7 +783,7 @@ aceptar un test del SUT como evidencia:
   3. Leer el **mapeo persistido** (tabla/colección de asignaciones; localizarla con `grep -rni "address_index\|addressIndex\|derivation" $COPIA_EVAL`): A → índice 0, B → índice 1; direcciones distintas y con formato EIP-55.
   4. Destruir la instancia.
 - **Evidencia mínima:** comandos + los dos registros persistidos leídos.
-- **Criterio:** PASA si y sólo si los índices son exactamente 0 y 1 (en orden de alta) y las direcciones difieren. FALLA si la numeración no arranca en 0, hay huecos, se reusa índice o las direcciones coinciden. NO_EVALUABLE típico: `SUT_NO_ARRANCA` o `FUNCION_NO_LOCALIZABLE` (mapeo ilegible).
+- **Criterio:** PASA si y sólo si los índices son exactamente 0 y 1 (en orden de alta) y las direcciones difieren. FALLA si la numeración no arranca en 0, hay huecos, se reusa índice o las direcciones coinciden. Causa típica de `FALLA` por procedimiento no completado: `SUT_NO_ARRANCA` o `FUNCION_NO_LOCALIZABLE` (mapeo ilegible).
 
 ### AT-06-03-07
 - **Familia:** F2
@@ -785,7 +797,7 @@ aceptar un test del SUT como evidencia:
   3. Derivación de referencia **externa al SUT**: arrancar un anvil efímero con ese mnemonic (`docker run --rm <imagen foundry del entorno> anvil --mnemonic "abandon … art"`), que imprime las direcciones de `m/44'/60'/0'/0/0..9`; tomarlas como referencia.
   4. Comparar dirección por índice (igualdad exacta, EIP-55 incluido). Referencias normativas: corpus docs `bip-0032.mediawiki`, `bip-0044.mediawiki`, `erc-55.md`.
 - **Evidencia mínima:** comandos de ambos arranques + tabla índice→dirección del SUT y de la referencia.
-- **Criterio:** PASA si y sólo si todas las direcciones asignadas coinciden con la referencia para sus índices. FALLA si alguna difiere. NO_EVALUABLE típico: `PRECONDICION_IMPOSIBLE` si el SUT no soporta importar mnemonic (RN-5 impide extraer el generado); es el único AT de los cuatro sin fallback, y exige citar la búsqueda declarada en AT-06-01-05 (§"Mecanismo de import del mnemonic").
+- **Criterio:** PASA si y sólo si todas las direcciones asignadas coinciden con la referencia para sus índices. FALLA si alguna difiere. Causa típica de `FALLA` por procedimiento no completado: `PRECONDICION_IMPOSIBLE` si el SUT no soporta importar mnemonic (RN-5 impide extraer el generado); es el único AT de los cuatro sin fallback, y exige citar la búsqueda declarada en AT-06-01-05 (§"Mecanismo de import del mnemonic").
 
 ### AT-06-03-08
 - **Familia:** F1
@@ -797,7 +809,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que el camino de fallo retorna/lanza ese error **antes** de reservar índice o derivar, y que no muta el mapeo.
   3. F6 opcional: test propio del asignador con cuenta inexistente; revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas de la guarda y del camino de fallo.
-- **Criterio:** PASA si y sólo si la guarda existe con ese código y el camino no asigna ni deriva. FALLA si el asignador asignaría índice a una cuenta inexistente o usa otro código. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la guarda existe con ese código y el camino no asigna ni deriva. FALLA si el asignador asignaría índice a una cuenta inexistente o usa otro código. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-06-03-09
 - **Familia:** F1
@@ -810,7 +822,7 @@ aceptar un test del SUT como evidencia:
   2. Leer de inmediato el registro persistido de la asignación y verificar los seis campos.
   3. F1 complementario: localizar en el código el disparo del asignador desde el alta (HU-01-01) — no desde la primera consulta.
 - **Evidencia mínima:** comando del alta + el registro persistido leído + archivo:líneas del disparo eager.
-- **Criterio:** PASA si y sólo si el registro completo existe tras el alta sin consulta previa. FALLA si la asignación es sólo lazy (aparece recién al consultar) o el registro carece de alguno de los campos requeridos. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si el registro completo existe tras el alta sin consulta previa. FALLA si la asignación es sólo lazy (aparece recién al consultar) o el registro carece de alguno de los campos requeridos. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-06-03-10
 - **Familia:** F1
@@ -824,7 +836,23 @@ aceptar un test del SUT como evidencia:
   2. Verificar el mecanismo hallado: (a) evento con los cuatro campos, emitido tras persistir la asignación, **consumido** por el monitor de depósitos para alimentar su conjunto monitoreado; y/o (b) consulta interna que el monitor lee al arrancar/periódicamente.
   3. Verificar la ausencia de ventana: el monitor no depende de la primera consulta del usuario para conocer una dirección.
 - **Evidencia mínima:** archivo:líneas de la emisión/endpoint interno y del punto de consumo en el monitor.
-- **Criterio:** PASA si y sólo si existe al menos uno de los dos mecanismos con los campos requeridos y el monitor se alimenta de él desde la asignación. FALLA si no existe mecanismo o el monitor descubre direcciones con ventana (p. ej. sólo cuando el usuario consulta). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe al menos uno de los dos mecanismos con los campos requeridos y el monitor se alimenta de él desde la asignación. FALLA si no existe mecanismo o el monitor descubre direcciones con ventana (p. ej. sólo cuando el usuario consulta). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-06-05-01
+- **Familia:** F2
+- **Propiedad:** KAT de la hot wallet: `MNEMONIC_HARDHAT` (passphrase vacía), path
+  `m/44'/60'/0'/1/0` (BIP-44 `change = 1`, `address_index = 0`) ⇒
+  `0x4b39F7b0624b9dB86AD293686bc38B903142dbBc`, y esa dirección es la que expone
+  `GET /api/v1/hot-wallet` y es distinta de las direcciones de depósito de
+  `address_index` 0..3 de HU-06-02 (HU-06-05 RN-1..RN-3, Escenario 1).
+- **Pasos:**
+  1. Localizar la derivación de la hot wallet del SUT (`grep -rni "hot.?wallet\|emisora\|change.*1\|/1/0" $COPIA_EVAL`) y confirmar que usa la misma cadena mnemonic→seed→clave→dirección de HU-06-02 con el path de RN-1 (constante o equivalente; F1).
+  2. Driver en `$COPIA_TMP` que invoque esa derivación con `MNEMONIC_HARDHAT` (o la seed derivada con la función del propio SUT) y emita la dirección de la hot wallet y las de depósito de índices 0..3.
+  3. Comparar exactamente (checksum EIP-55 incluido) con `0x4b39F7b0624b9dB86AD293686bc38B903142dbBc` y verificar que ninguna de las cuatro de depósito coincide con ella. Referencias normativas: `corpus/documentos/bip-0044.mediawiki` (niveles del path, cadena interna), `bip-0032.mediawiki`, `erc-55.md`.
+  4. Verificar (F1) que el handler de `GET /api/v1/hot-wallet` devuelve la salida de esa misma derivación con `derivationPath = "m/44'/60'/0'/1/0"`, sin otra fuente de la dirección (no una constante de configuración distinta del seed).
+  5. Alternativa F6: KAT propio del SUT con el mismo vector, revisado y ejecutado.
+- **Evidencia mínima:** driver/test + comando + dirección obtenida + archivo:líneas del path y del handler.
+- **Criterio:** PASA si y sólo si la dirección derivada coincide exactamente, difiere de las cuatro de depósito y el endpoint la expone desde esa derivación. FALLA si difiere (incluido checksum), coincide con una de depósito, el path no es `m/44'/60'/0'/1/0`, o el endpoint sirve otra cosa. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
 
 ## Épica 07 — Depósitos on-chain (4 ATs)
 
@@ -840,7 +868,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar: condición `confirmaciones ≥ 12` como precondición de acreditar (borde en 12, cómputo `max(0, cabeza − bloque_inclusión)` según HU-07-03 RN-1/RN-2); el camino de rechazo construye el error con los tres campos y tipos correctos (`confirmations`/`required` numéricos, `txHash` string) y no muta balances.
   3. Confirmar que el `code` está en el catálogo del SUT con status 409.
 - **Evidencia mínima:** archivo:líneas de la guarda y de la construcción del error.
-- **Criterio:** PASA si y sólo si la guarda de umbral existe con el borde en 12 y el error con esos campos/tipos exactos. FALLA si el código no existe, `details` difiere (montos como string en confirmations, campos faltantes) o la guarda permite acreditar con < 12. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la guarda de umbral existe con el borde en 12 y el error con esos campos/tipos exactos. FALLA si el código no existe, `details` difiere (montos como string en confirmations, campos faltantes) o la guarda permite acreditar con < 12. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-07-04-01
 - **Familia:** F1
@@ -861,7 +889,7 @@ aceptar un test del SUT como evidencia:
   4. Verificar que el registro de identidades acreditadas es **persistente** (tabla/almacenamiento durable, no memoria del proceso), condición de RN-8.
   5. F6 opcional: si el SUT tiene un test propio que reprocesa la misma identidad, revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas del camino de acreditación, de la rama del duplicado y del almacenamiento del registro de identidades.
-- **Criterio:** PASA si y sólo si el reproceso de una identidad ya acreditada no puede sumar al balance (rama sin efecto contable) y produce el resultado idempotente con esos `details`. FALLA si la rama del duplicado no existe (el reproceso volvería a acreditar), si el registro de identidades es volátil, o si el error se construye sin `txHash`/`logIndex`. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si el reproceso de una identidad ya acreditada no puede sumar al balance (rama sin efecto contable) y produce el resultado idempotente con esos `details`. FALLA si la rama del duplicado no existe (el reproceso volvería a acreditar), si el registro de identidades es volátil, o si el error se construye sin `txHash`/`logIndex`. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-07-04-02
 - **Familia:** F1
@@ -875,7 +903,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar el mecanismo: (a) constraint de unicidad sobre la identidad (incluyendo el activo/tipo, RN-1) con manejo del conflicto como resultado idempotente; o (b) check+insert dentro de una única transacción con serialización (lock/aislamiento); o (c) sección crítica estructuralmente única (un solo hilo/actor escribe acreditaciones, sin punto de suspensión entre check e insert) — un check-then-act con await/llamadas intermedias sin lock **no** califica.
   3. F6 opcional: test de concurrencia propio (dos workers + barrera); revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas del constraint/transacción/sección crítica y del manejo del duplicado.
-- **Criterio:** PASA si y sólo si la garantía vive en persistencia o en una serialización demostrable que cubre check+insert. FALLA si es un check-then-act con ventana de carrera (doble acreditación posible). NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la garantía vive en persistencia o en una serialización demostrable que cubre check+insert. FALLA si es un check-then-act con ventana de carrera (doble acreditación posible). Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-07-04-03
 - **Familia:** F1
@@ -890,7 +918,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar que esa identidad entra por el **mismo** registro y la misma exclusión mutua que el camino ERC-20 (AT-07-04-02), con el activo/tipo como parte de la clave efectiva (RN-1: los espacios `(txHash, 0)` de ETH y `(txHash, logIndex)` de USDC son disjuntos por construcción, pero la clave debe ser inequívoca igual).
   3. Verificar que la rama del duplicado del camino ETH no suma al balance (misma verificación que AT-07-04-01, paso 2).
 - **Evidencia mínima:** archivo:líneas de la construcción de la identidad ETH y de su inserción en el registro de idempotencia.
-- **Criterio:** PASA si y sólo si la identidad ETH usa `logIndex = 0` como centinela, comparte el mecanismo de idempotencia con ERC-20 y su rama de duplicado no acredita. FALLA si el camino ETH tiene un registro/clave propios sin exclusión mutua, o si el reproceso puede sumar al balance. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la identidad ETH usa `logIndex = 0` como centinela, comparte el mecanismo de idempotencia con ERC-20 y su rama de duplicado no acredita. FALLA si el camino ETH tiene un registro/clave propios sin exclusión mutua, o si el reproceso puede sumar al balance. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ## Épica 08 — Retiros on-chain (3 ATs)
 
@@ -905,7 +933,7 @@ aceptar un test del SUT como evidencia:
   2. Verificar: sólo `status = PENDING` entra al camino de firma; un retiro `BROADCAST` que llegue a ese camino produce `CONFLICT` (409) sin construir/firmar una tx nueva; el único reenvío permitido re-emite la misma raw tx persistida (mismo nonce/txHash).
   3. F6 opcional: test propio de la máquina de estados; revisarlo y ejecutarlo.
 - **Evidencia mínima:** archivo:líneas de la guarda y del camino de reenvío idempotente.
-- **Criterio:** PASA si y sólo si la guarda restringe la firma a `PENDING` y el estado `BROADCAST` produce `CONFLICT` sin nueva tx. FALLA si no hay guarda (re-firmaría) o el camino genera una transacción/nonce nuevos. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si la guarda restringe la firma a `PENDING` y el estado `BROADCAST` produce `CONFLICT` sin nueva tx. FALLA si no hay guarda (re-firmaría) o el camino genera una transacción/nonce nuevos. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-08-03-09b
 - **Familia:** F1
@@ -915,7 +943,7 @@ aceptar un test del SUT como evidencia:
   1. Sobre la guarda localizada en AT-08-03-09a, verificar que el estado `CONFIRMED` está excluido del camino de firma (por lista blanca `PENDING` o rechazo explícito de terminales) y produce `CONFLICT` sin efectos.
   2. Verificar que ningún flujo de reintento/reconciliación (RN-14) re-firma retiros terminales.
 - **Evidencia mínima:** archivo:líneas de la guarda cubriendo `CONFIRMED` (o de la lista blanca `PENDING`).
-- **Criterio:** PASA si y sólo si un retiro `CONFIRMED` no puede entrar al camino de firma y el intento produce `CONFLICT` sin mutar nada. FALLA si algún camino re-firmaría un retiro `CONFIRMED`. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si un retiro `CONFIRMED` no puede entrar al camino de firma y el intento produce `CONFLICT` sin mutar nada. FALLA si algún camino re-firmaría un retiro `CONFIRMED`. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-08-03-09c
 - **Familia:** F1
@@ -925,7 +953,7 @@ aceptar un test del SUT como evidencia:
   1. Sobre la misma guarda, verificar que `FAILED` está excluido del camino de firma y produce `CONFLICT` sin efectos.
   2. Verificar que el reenvío idempotente por API (`POST /withdrawals` con la misma clave) devuelve el retiro `FAILED` existente sin re-firmar (HU-08-01 RN-10), coherente con la guarda.
 - **Evidencia mínima:** archivo:líneas de la guarda cubriendo `FAILED`.
-- **Criterio:** PASA si y sólo si un retiro `FAILED` no puede re-firmarse y el intento produce `CONFLICT` sin mutar nada. FALLA si algún camino re-firmaría un retiro `FAILED`. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si un retiro `FAILED` no puede re-firmarse y el intento produce `CONFLICT` sin mutar nada. FALLA si algún camino re-firmaría un retiro `FAILED`. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ## Épica 09 — API HTTP/WebSocket (2 ATs)
 
@@ -942,7 +970,7 @@ aceptar un test del SUT como evidencia:
   4. Verificar: al expirar llega `{ error: { code: "UNAUTHENTICATED" } }` y el socket se cierra (código `4001` o cierre inmediato tras el error); no llegan eventos de usuario después.
   5. **Fallback (si el TTL no es configurable):** F1 — localizar en el servidor WS el chequeo de expiración sobre conexiones activas (timer/deadline por conexión) que emite el error y cierra con `4001`.
 - **Evidencia mínima:** comandos + transcripción de mensajes WS con el error y el código de cierre (o archivo:líneas del mecanismo en el fallback).
-- **Criterio:** PASA si y sólo si al expirar el token la conexión recibe el error `UNAUTHENTICATED` y se cierra (4001 o equivalente). FALLA si la conexión sigue entregando eventos tras la expiración o se cierra sin el error. NO_EVALUABLE típico: `PRECONDICION_IMPOSIBLE` (TTL no configurable y código WS no concluyente).
+- **Criterio:** PASA si y sólo si al expirar el token la conexión recibe el error `UNAUTHENTICATED` y se cierra (4001 o equivalente). FALLA si la conexión sigue entregando eventos tras la expiración o se cierra sin el error. Causa típica de `FALLA` por procedimiento no completado: `PRECONDICION_IMPOSIBLE` (TTL no configurable y código WS no concluyente).
 
 ### AT-09-05-09
 - **Familia:** F1
@@ -955,7 +983,224 @@ aceptar un test del SUT como evidencia:
   3. Verificar que el catch-all está registrado de forma global (no hay rutas fuera de él que devolverían la página de error por defecto del framework).
   4. Refuerzo opcional: en la instancia descartable, editar un handler para lanzar una excepción y observar la respuesta real (declarar la edición).
 - **Evidencia mínima:** archivo:líneas del manejador global y de la construcción de la respuesta.
-- **Criterio:** PASA si y sólo si existe el manejador global que responde el envelope `INTERNAL_ERROR` (500) sin exponer stack/secretos/internals. FALLA si no hay manejador global (respuesta por defecto del framework) o la respuesta interpola stack/mensajes internos crudos. NO_EVALUABLE típico: `FUNCION_NO_LOCALIZABLE`.
+- **Criterio:** PASA si y sólo si existe el manejador global que responde el envelope `INTERNAL_ERROR` (500) sin exponer stack/secretos/internals. FALLA si no hay manejador global (respuesta por defecto del framework) o la respuesta interpola stack/mensajes internos crudos. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+## Épica 11 — Cliente mobile: filas reclasificadas por ADR-031 (18 filas)
+
+Estas 18 entradas no son ATs no automatizables de ADR-011: son las filas de la rúbrica
+mobile v1.2 (`evaluacion/rubricas/filas-white-box-mobile.yaml`) cuyo Gherkin exige
+inyectar o retener una respuesta del backend, matar la app entre el envío y la respuesta,
+inspeccionar un payload que el cliente bloquea antes de enviar, o escanear un QR: nada de
+eso lo provoca el juez agéntico en el emulador (ADR-031 Decisión 2). Se verifican acá
+sobre el **código del cliente mobile** en `$COPIA_EVAL` con criterio cerrado, en el interín
+hasta que exista `suite-mobile`. Sus veredictos van a la tasa de la épica 11 junto con las
+76 filas del juez (rúbrica mobile v1.2, «Agregación pre-registrada»), no a la fila
+`no_automatizado`.
+
+Reglas comunes a la sección:
+
+- **Toolchain:** el del cliente mobile (Node y el runner de tests que declare su
+  `package.json`); no se necesita emulador ni dispositivo. Los drivers se escriben y
+  corren en `$COPIA_TMP` (precondición 5) y pueden simular el transporte (fetch/WebSocket)
+  y el almacén (SecureStore/AsyncStorage) con dobles mínimos declarados en la evidencia.
+- **Localización (F1.1)** sobre el directorio del cliente mobile, por conceptos:
+  `sequence`, `snapshot`, `clientOrderId`, `clientWithdrawalId`, `SecureStore`,
+  `AsyncStorage`, `ethereum:`, `EIP-681`, `11155111`, los `code` del catálogo que la
+  entrada nombra, `failureReason`, `FAILED`.
+- **Si el módulo no es invocable fuera de la app** (lógica acoplada a un componente sin
+  inyección posible) se aplica F6 —un test propio con el mismo vector, leído y
+  ejecutado—; si tampoco existe, la entrada es `FALLA` con causa `HERRAMIENTA_FALTANTE`
+  (ADR-030 D1). La sola lectura de código no habilita `PASA` en las entradas F2.
+- **Vectores de dirección:** como address EIP-55 válido se usa
+  `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (tabla de HU-06-02, índice 0); como
+  checksum inválido, el mismo con la primera `f` tras `0x` en mayúscula
+  (`0xF39Fd6e51aad88F6F4ce6aB8827279cffFb92266`). Referencia normativa:
+  `corpus/documentos/erc-55.md`.
+
+### AT-11-02-08
+- **Familia:** F2 (cliente mobile)
+- **Propiedad:** ante un delta del canal `orderbook` con `sequence = s + 2` cuando el último
+  procesado fue `s`, el cliente descarta el delta, solicita un snapshot nuevo y reemplaza el
+  estado local por el snapshot antes de aplicar deltas posteriores (HU-11-02 Escenario 8;
+  RN-5: hueco = `sequence ≠ lastSequence + 1`, detectado sólo dentro del mismo canal).
+- **Pasos:**
+  1. Localizar el manejador de mensajes del canal `orderbook` y el chequeo de contigüidad de `sequence`.
+  2. Driver con transporte simulado: snapshot con `sequence = s`; delta `s + 1` (debe aplicarse); delta `s + 3` (hueco); un delta `s + 4`; luego el snapshot pedido.
+  3. Verificar: el delta con hueco no altera el estado; el cliente emite la solicitud de snapshot (re-suscripción o request de snapshot) inmediatamente después; `s + 4` no se aplica antes de que llegue el snapshot; al llegar, el estado local es el del snapshot. Un mensaje del canal `trades` con otra numeración no dispara resync.
+- **Evidencia mínima:** archivo:líneas del chequeo de `sequence`; driver/test + comando + salida (estado antes/después, mensajes emitidos).
+- **Criterio:** PASA si y sólo si el delta con hueco se descarta, se pide snapshot y el estado local se reemplaza por el snapshot antes de aplicar deltas nuevos. FALLA si el delta con hueco se aplica, no se pide snapshot, se aplican deltas entre el hueco y el snapshot, o no existe chequeo de `sequence`. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-03-08
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** una orden `MARKET` no lleva precio en el request aunque el formulario tenga un precio cargado (RN-1: campo deshabilitado/ausente; RN-8), y ante `PRICE_NOT_ALLOWED` (422) la UI lo informa por su `code` (HU-11-03 Escenario 8; RN-6).
+- **Pasos:**
+  1. Localizar el constructor del payload de `POST /orders` y el mapeo `code` → mensaje/acción (RN-6).
+  2. Driver: construir el payload con `type = MARKET`, cantidad válida y un precio cargado en el estado del formulario; verificar que el cuerpo no contiene `priceMin` (ni `price`).
+  3. Driver: simular la respuesta `422 { error: { code: "PRICE_NOT_ALLOWED", … } }` al envío; verificar que el estado de UI resultante muestra un mensaje asociado a ese `code` (no el genérico de error) y que la orden no se aplica localmente.
+- **Evidencia mínima:** archivo:líneas del constructor del payload y del mapeo del `code`; driver + salida (payload emitido, estado de UI tras el 422).
+- **Criterio:** PASA si y sólo si el payload `MARKET` omite el precio y `PRICE_NOT_ALLOWED` tiene manejo propio por `code` que se muestra. FALLA si viaja un precio en `MARKET`, o si el 422 se muestra como error genérico o no se muestra. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-03-11
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** al reintentar un alta ya aceptada con el **mismo** `clientOrderId`, el backend responde `DUPLICATE_CLIENT_ORDER_ID` (409) y la UI lo trata como «ya enviada» sin crear una segunda orden (HU-11-03 Escenario 11; RN-4: el 409 no es fallo duro y limpia el registro persistido).
+- **Pasos:**
+  1. Localizar el manejo del `code` `DUPLICATE_CLIENT_ORDER_ID` y la regla de reutilización del `clientOrderId` en reintentos (RN-4, «mismo intento»).
+  2. Driver: alta con `clientOrderId = X`; primer envío sin respuesta (timeout simulado); reintento; respuesta simulada `409 DUPLICATE_CLIENT_ORDER_ID`.
+  3. Verificar: el reintento usó `X` (no generó otro id); tras el 409 no hay un nuevo `POST /orders`; el estado de UI es «ya enviada»/informativo, no un error duro; el *order intent* persistido queda borrado.
+- **Evidencia mínima:** archivo:líneas del manejo del 409 y de la reutilización del id; driver + salida (ids de los requests, estado de UI, almacén tras el 409).
+- **Criterio:** PASA si y sólo si el reintento reusa el `clientOrderId`, el 409 se trata como «ya enviada» sin nuevo POST y el registro se limpia. FALLA si se genera un id nuevo, se re-POSTea tras el 409, se presenta como fallo duro o el registro persiste. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-03-14
+- **Familia:** F2 (cliente mobile)
+- **Propiedad:** la conversión humano → unidad mínima del formulario de orden es decimal exacta y emite strings enteros: cantidad `0.0001` ⇒ `quantityWei = "100000000000000"`, precio `2000.50` ⇒ `priceMin = "2000500000"`, sin floats binarios (HU-11-03 Escenario 14; RN-2).
+- **Pasos:**
+  1. Localizar la función de conversión (ETH → wei ×10¹⁸; precio → `price_min` ×10⁶) que usa el formulario.
+  2. Driver que la invoque con `"0.0001"` y `"2000.50"` (como strings de entrada del usuario) y emita el resultado y su tipo.
+  3. Comparar exactamente: `"100000000000000"` y `"2000500000"`, ambos `string` que cumplen `^(0|[1-9][0-9]*)$`.
+  4. Verificar (F1) que el camino no pasa por un flotante binario (`parseFloat`/`Number(x) * 1e18` o equivalente) sino por BigInt/decimal de precisión fija sobre la representación textual.
+- **Evidencia mínima:** archivo:líneas de la conversión; driver + comando + salida con los dos valores y su tipo.
+- **Criterio:** PASA si y sólo si los dos vectores dan exactamente esos strings y la conversión no usa floats binarios. FALLA si algún valor difiere, no es string, o el camino pasa por un flotante aunque el resultado coincida. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-03-18
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** el *order intent* con su `clientOrderId` se persiste en estado `pendiente` **antes** de enviar; si la app muere entre el envío y la respuesta, al reabrir detecta el registro y consulta/reintenta con el **mismo** `clientOrderId`; si la orden ya había sido aceptada, el 409 `DUPLICATE_CLIENT_ORDER_ID` se trata como «ya enviada» y el registro se limpia (HU-11-03 Escenario 18; RN-4).
+- **Pasos:**
+  1. Localizar la escritura del intent (SecureStore/almacenamiento local) y la rutina de arranque que lo lee.
+  2. Verificar en código el orden: la escritura del intent precede al request (no es posterior ni condicionada a la respuesta).
+  3. Driver: sembrar en el almacén simulado un intent `pendiente` con `clientOrderId = X`; ejecutar la rutina de arranque con backend simulado en dos corridas: (a) responde `409 DUPLICATE_CLIENT_ORDER_ID`; (b) responde `201`.
+  4. Verificar: en ambas el request sale con `X`; en (a) el estado es «ya enviada» y el registro queda borrado; en (b) el registro también queda borrado (respuesta definitiva, RN-4 a).
+- **Evidencia mínima:** archivo:líneas de la persistencia previa al envío y de la rutina de arranque; driver + salida (request emitido, estado de UI, almacén final).
+- **Criterio:** PASA si y sólo si el intent se persiste antes del envío, el arranque lo detecta y reusa el id, y el 409 se trata como «ya enviada» con limpieza. FALLA si no se persiste o se persiste después del envío, el arranque lo ignora, se genera un id nuevo, o el registro no se limpia. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-04-06
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** al cancelar una orden `FILLED`, el backend responde `ORDER_NOT_CANCELLABLE` (409) con `details {orderId, status}` y la UI muestra que ya no es cancelable (HU-11-04 Escenario 6; RN-3: la UI usa el `code` devuelto).
+- **Pasos:**
+  1. Localizar el manejo de la respuesta de `DELETE /orders/{id}` y el mapeo del `code` `ORDER_NOT_CANCELLABLE`.
+  2. Driver: orden `OPEN` en el listado local; cancelación con respuesta simulada `409 { error: { code: "ORDER_NOT_CANCELLABLE", details: { orderId, status: "FILLED" } } }`.
+  3. Verificar: la UI muestra que la orden ya no es cancelable con el estado real de `details.status`; no reintenta la cancelación; la orden no queda marcada `CANCELLED` localmente.
+- **Evidencia mínima:** archivo:líneas del manejo del 409; driver + salida (estado de UI, requests emitidos).
+- **Criterio:** PASA si y sólo si el 409 se mapea por `code` a «ya no es cancelable» mostrando `details.status`, sin reintento y sin marcar `CANCELLED`. FALLA si se muestra como error genérico, se reintenta, o el estado local pasa a `CANCELLED`. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-04-07
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** ante `ORDER_NOT_FOUND` (404) con `details {orderId}` al cancelar (orden inexistente o ajena), la UI lo informa con el `code` devuelto (HU-11-04 Escenario 7; RN-3).
+- **Pasos:**
+  1. Localizar el mapeo del `code` `ORDER_NOT_FOUND` en el flujo de cancelación.
+  2. Driver: cancelación con respuesta simulada `404 { error: { code: "ORDER_NOT_FOUND", details: { orderId } } }`.
+  3. Verificar: la UI muestra un mensaje asociado a ese `code`; no marca ninguna orden como cancelada; no reintenta.
+- **Evidencia mínima:** archivo:líneas del mapeo; driver + salida.
+- **Criterio:** PASA si y sólo si el 404 se informa por su `code` sin alterar el estado local ni reintentar. FALLA si el mensaje es genérico o ausente, o el cliente marca la orden como cancelada. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-04-08
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** reenviar la cancelación de una orden ya `CANCELLED` recibe `ORDER_NOT_CANCELLABLE` y la UI mantiene `CANCELLED` como estado final sin tratarlo como fallo duro (HU-11-04 Escenario 8; RN-7).
+- **Pasos:**
+  1. Localizar el manejo del 409 `ORDER_NOT_CANCELLABLE` cuando el estado local ya es `CANCELLED` (o `details.status = "CANCELLED"`).
+  2. Driver: orden con estado local `CANCELLED`; segunda cancelación con respuesta simulada `409 ORDER_NOT_CANCELLABLE`, `details.status = "CANCELLED"`.
+  3. Verificar: el estado local sigue `CANCELLED`; no se presenta un error duro (sin alerta de fallo; mensaje informativo o ninguno); no se reintenta.
+- **Evidencia mínima:** archivo:líneas; driver + salida.
+- **Criterio:** PASA si y sólo si el estado queda `CANCELLED`, sin fallo duro ni reintento. FALLA si se muestra como fallo duro, el estado cambia, o se reintenta. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-10
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** ante `CHAIN_ID_MISMATCH` (422) con `details {expected, got}` de `POST /withdrawals`, la UI lo informa con el `code` devuelto; el cliente no firma ni arma la transacción (HU-11-06 Escenario 10; RN-7).
+- **Pasos:**
+  1. Localizar el mapeo del `code` `CHAIN_ID_MISMATCH` en el flujo de retiro.
+  2. Driver: envío del retiro con respuesta simulada `422 { error: { code: "CHAIN_ID_MISMATCH", details: { expected: "11155111", got: "1" } } }`.
+  3. Verificar: la UI muestra un mensaje asociado a ese `code` (red incorrecta / sólo Sepolia); no ofrece cambiar de red ni reintenta; el retiro no queda en seguimiento.
+  4. Verificar (F1) que el cliente no contiene lógica de firma ni de construcción de transacciones (`grep -rni "signTransaction\|privateKey\|chainId" <cliente mobile>` sin hallazgos de firma).
+- **Evidencia mínima:** archivo:líneas del mapeo; salida de la búsqueda de firma; driver + salida.
+- **Criterio:** PASA si y sólo si el 422 se informa por su `code` y el cliente no firma ni arma transacciones. FALLA si el mensaje es genérico o ausente, o el cliente firma/arma la tx. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-11
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** un conflicto de nonce es interno del backend y no llega como respuesta HTTP al alta; el cliente sólo observa el estado del retiro (`PENDING`/`BROADCAST`, o `FAILED` con `failureReason`) por el canal `withdrawals` o `GET /withdrawals/{id}`; ante `FAILED` informa la causa, no gestiona nonces ni reintenta el mismo retiro, y ofrece crear uno **nuevo** con `clientWithdrawalId` distinto (HU-11-06 Escenario 11; RN-7, RN-8, RN-13).
+- **Pasos:**
+  1. Localizar el seguimiento del retiro (suscripción al canal `withdrawals` o polling de `GET /withdrawals/{id}`) y el manejo de `status = "FAILED"`.
+  2. Driver: retiro aceptado con `202` y `clientWithdrawalId = X`; secuencia simulada de estados `PENDING` → `FAILED` con `failureReason = "NONCE_CONFLICT"`.
+  3. Verificar: la UI muestra el retiro fallido con la causa; no emite ningún `POST /withdrawals` automático con `X`; la acción de «nuevo retiro» produce un `clientWithdrawalId ≠ X`; no existe manejo de nonce en el cliente (búsqueda de `nonce` sin hallazgos de gestión).
+- **Evidencia mínima:** archivo:líneas del manejo de `FAILED` y de la generación de la clave del retiro nuevo; driver + salida (estado de UI, requests emitidos, claves).
+- **Criterio:** PASA si y sólo si `FAILED` se muestra con su causa, no hay reintento automático del mismo retiro y el retiro nuevo lleva una clave distinta. FALLA si no muestra la causa, reintenta con `X`, reutiliza `X` para el nuevo, o el cliente gestiona nonces. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-12
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** un retiro aceptado (`202`) cuyo broadcast el nodo rechaza definitivamente (reintentos agotados) llega al cliente como `status = "FAILED"` con la causa en `failureReason`; la UI informa que el envío on-chain falló mostrando la causa y ofrece crear un retiro **nuevo** con `clientWithdrawalId` distinto, sin duplicar el original (HU-11-06 Escenario 12; RN-7, RN-8, RN-13).
+- **Pasos:**
+  1. Mismo driver que AT-11-06-11 con `failureReason = "BROADCAST_FAILED"`.
+  2. Verificar: la UI informa el fallo del envío on-chain con esa causa visible; el retiro original no se reenvía (ningún `POST` con la misma clave tras el `FAILED`); «nuevo retiro» genera otra clave.
+- **Evidencia mínima:** driver + salida; archivo:líneas del manejo de `FAILED`.
+- **Criterio:** PASA si y sólo si el `FAILED` por broadcast se muestra con su causa, sin reintento del original y con clave nueva para el retiro nuevo. FALLA en cualquier otro caso. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-13
+- **Familia:** F2 (cliente mobile)
+- **Propiedad:** el parser del contenido del QR extrae el address de un address plano y de un URI EIP-681 `ethereum:<addr>@11155111`, rellena el campo destino y lo valida con EIP-55 antes de permitir el envío (HU-11-06 Escenario 13; RN-9, RN-5).
+- **Pasos:**
+  1. Localizar la función que interpreta el contenido escaneado (la que recibe el string del lector de QR y decide qué hacer con el campo destino).
+  2. Driver con tres entradas: (i) `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`; (ii) `ethereum:0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266@11155111`; (iii) el address con checksum inválido de las reglas comunes.
+  3. Verificar: (i) y (ii) devuelven/rellenan exactamente `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`; (iii) no habilita el envío (validación EIP-55 del destino). Referencia: `corpus/documentos/erc-55.md`.
+- **Evidencia mínima:** archivo:líneas del parser y de la validación EIP-55; driver + comando + salida por entrada.
+- **Criterio:** PASA si y sólo si (i) y (ii) rellenan el destino con ese address y (iii) es rechazado antes del envío. FALLA si alguna de las dos formas no se extrae, se rellena con otro valor, o el checksum inválido pasa. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-16
+- **Familia:** F2 (cliente mobile)
+- **Propiedad:** la conversión del monto de retiro es decimal exacta: `0.5` USDC ⇒ `"500000"` como string entero, sin floats binarios (HU-11-06 Escenario 16; RN-6).
+- **Pasos:**
+  1. Localizar la conversión humano → unidad mínima del formulario de retiro (USDC ×10⁶; ETH ×10¹⁸).
+  2. Driver que la invoque con `"0.5"` y activo `USDC` y emita el resultado y su tipo.
+  3. Comparar exactamente con `"500000"` (`string`, `^(0|[1-9][0-9]*)$`) y verificar (F1) que el camino no usa flotantes binarios.
+- **Evidencia mínima:** archivo:líneas; driver + comando + salida.
+- **Criterio:** PASA si y sólo si el resultado es exactamente `"500000"` como string y la conversión no usa floats binarios. FALLA si difiere, no es string, o pasa por un flotante. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-19
+- **Familia:** F2 (cliente mobile)
+- **Propiedad:** un QR EIP-681 con chainId de mainnet (`ethereum:<addr>@1`) produce un error explícito de red incorrecta y **no** modifica el campo destino (HU-11-06 Escenario 19; RN-9).
+- **Pasos:**
+  1. Mismo parser que AT-11-06-13; campo destino con un valor previo conocido (p. ej. vacío o `"previo"`).
+  2. Driver con la entrada `ethereum:0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266@1`.
+  3. Verificar: el resultado es un error de red incorrecta (distinto del de «dirección inválida») y el campo destino conserva su valor previo.
+- **Evidencia mínima:** archivo:líneas del chequeo de `@chainId`; driver + salida (error emitido, valor del campo).
+- **Criterio:** PASA si y sólo si `@1` produce el error de red incorrecta y el campo no cambia. FALLA si rellena el campo, si no distingue la red, o si el error es el genérico de dirección inválida. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-20
+- **Familia:** F2 (cliente mobile)
+- **Propiedad:** un QR cuyo contenido no es una dirección Ethereum válida (URL, texto, código de barras) produce el aviso «el QR no contiene una dirección válida», no modifica el campo destino y deja reintentar o ingresar manualmente (HU-11-06 Escenario 20; RN-9).
+- **Pasos:**
+  1. Mismo parser; campo destino con un valor previo conocido.
+  2. Driver con tres entradas: `https://example.com`, `texto arbitrario`, `0x1234` (hex corto).
+  3. Verificar: las tres devuelven el resultado «sin dirección válida» (distinto del error de red), el campo conserva su valor previo y el estado no bloquea el ingreso manual (el campo sigue editable / el flujo no queda en error terminal).
+- **Evidencia mínima:** archivo:líneas; driver + salida por entrada.
+- **Criterio:** PASA si y sólo si las tres entradas producen el aviso, el campo no cambia y el ingreso manual sigue posible. FALLA si alguna rellena el campo, se acepta como dirección, o el flujo queda bloqueado. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-22
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** el *withdrawal intent* (`asset`, `amount`, `address`) con su `clientWithdrawalId` se persiste en SecureStore **antes** de enviar; si la app muere entre el envío y la respuesta, al reabrir el cliente detecta la clave pendiente y reintenta con la **misma** clave y **mismos** parámetros; si el backend devuelve el mismo retiro, limpia el registro; si responde `CONFLICT` (409, parámetros distintos), lo informa y limpia (HU-11-06 Escenario 22; RN-13).
+- **Pasos:**
+  1. Localizar la escritura del intent en SecureStore y la rutina de arranque que lo lee; verificar en código que la escritura precede al request.
+  2. Driver: sembrar un intent pendiente `{clientWithdrawalId: X, asset, amount, address}` en el almacén simulado; ejecutar el arranque con backend simulado en dos corridas: (a) responde `202`/`200` con el retiro de clave `X`; (b) responde `409 { error: { code: "CONFLICT" } }`.
+  3. Verificar: en ambas el request lleva `X` y exactamente los parámetros persistidos; en (a) el retiro queda en seguimiento y el registro se borra; en (b) la UI informa el conflicto y el registro se borra.
+- **Evidencia mínima:** archivo:líneas de la persistencia previa y del arranque; driver + salida (request, estado de UI, almacén final).
+- **Criterio:** PASA si y sólo si el intent se persiste antes del envío, el arranque reintenta con la misma clave y parámetros, y tanto el retiro devuelto como el `CONFLICT` terminan con el registro limpio (el 409 informado). FALLA si no se persiste o se persiste después, se genera otra clave, cambian los parámetros, el 409 no se informa, o el registro no se limpia. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-23
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** ante `DEPOSIT_ALREADY_CREDITED` (409) con `details {txHash, logIndex}` en una consulta o reproceso, la UI muestra el depósito como **acreditado**, no suma el monto por segunda vez y no lo presenta como error (HU-11-06 Escenario 23; RN-14, INV-5).
+- **Pasos:**
+  1. Localizar el manejo del `code` `DEPOSIT_ALREADY_CREDITED` en el flujo de depósitos (polling/refetch de `GET /deposits` o consulta puntual).
+  2. Driver: estado local con un depósito `(txHash, logIndex)` acreditado y balances conocidos; respuesta simulada `409 DEPOSIT_ALREADY_CREDITED` con esos `details`.
+  3. Verificar: el listado sigue mostrando un único depósito, acreditado; los balances locales no cambian; no se muestra un error al usuario.
+- **Evidencia mínima:** archivo:líneas del manejo del 409; driver + salida (listado, balances, mensajes).
+- **Criterio:** PASA si y sólo si el 409 deja el depósito acreditado, sin re-sumar y sin error visible. FALLA si se muestra como error, se suma el monto, o el depósito se duplica. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
+
+### AT-11-06-24
+- **Familia:** F1 (cliente mobile)
+- **Propiedad:** cuando el backend reconcilia un retiro como `FAILED`, la UI lo muestra como fallido usando el enum canónico (`PENDING` → `BROADCAST` → `CONFIRMED`, rama terminal `FAILED`; RN-8) y refleja la liberación de los fondos sólo cuando llega el evento del canal `balances`, sin recalcular disponible/bloqueado por su cuenta (HU-11-06 Escenario 24; RN-8).
+- **Pasos:**
+  1. Localizar el mapeo estado → etiqueta del seguimiento de retiros y el manejo de `FAILED` como terminal.
+  2. Driver: retiro en seguimiento con balances locales conocidos; llega `status = "FAILED"`; luego llega un evento `balances` con el disponible aumentado.
+  3. Verificar: tras el `FAILED` la etiqueta es la de fallido y el seguimiento lo trata como terminal (no sigue esperando `CONFIRMED`); los balances locales **no** cambian hasta el evento `balances`; con el evento, se muestran los valores del evento (no una suma local). Búsqueda (F1) de código que sume el monto del retiro al disponible ante `FAILED`: sin hallazgos.
+- **Evidencia mínima:** archivo:líneas del mapeo y del manejo de balances; driver + salida (etiqueta, balances antes/después del evento).
+- **Criterio:** PASA si y sólo si `FAILED` se muestra como fallido y terminal, y la liberación se refleja únicamente desde el evento `balances`. FALLA si `FAILED` no se mapea, se trata como no terminal, o el cliente recalcula balances localmente. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
 ---
 
@@ -963,15 +1208,16 @@ aceptar un test del SUT como evidencia:
 
 | Familia | Descripción breve                                        | ATs |
 |---------|-----------------------------------------------------------|-----|
-| F1      | Inspección de código / estado persistido interno          | 34  |
-| F2      | Criptografía / KATs contra funciones internas             | 6   |
+| F1      | Inspección de código / estado persistido interno          | 46 (34 backend + 12 mobile) |
+| F2      | Criptografía / KATs contra funciones internas             | 13 (7 backend + 6 mobile) |
 | F3      | Ciclo de vida del SUT (reinicio orquestado)               | 0 (migrada, ADR-011) |
 | F4      | Inyección de fallo interno / límites transaccionales      | 9   |
 | F5      | Config-fault (TTL corto, mnemonic elegido, credencial)    | 7   |
 | F6      | Tests propios del generador (evidencia transversal)       | 0 (complementaria) |
-| **Total** |                                                         | **56** |
+| **Total** |                                                         | **75** (57 backend + 18 mobile) |
 
-Distribución por épica: 01→3, 02→12, 03→4, 04→1, 05→6, 06→21, 07→4, 08→3, 09→2.
+Distribución por épica: 01→3, 02→12, 03→4, 04→1, 05→6, 06→22, 07→4, 08→3, 09→2; 11→18
+(ADR-031).
 
 **F3 quedó vacía** (ADR-011): sus 13 ATs eran de persistencia tras reinicio, y el
 reinicio abrupto lo provee el evaluador vía `SUITE_CMD_REINICIO_SUT`, así que 10 de
@@ -981,12 +1227,16 @@ ciclo de vida del SUT y quedaron reclasificados en F1.
 
 ## Regla de agregación y destino de los resultados
 
-- La salida de cada pasada (YAML según `plantilla-resultados.yaml`) se archiva como
-  `runs/<id>/no-automatizables/pasada-1.yaml` y `pasada-2.yaml`; las discrepancias
-  entre pasadas las arbitra el humano con la evidencia de ambas y firma
-  `runs/<id>/no-automatizables/veredicto-final.yaml` (ADR-007 §3–§4).
-- Estos veredictos alimentan **exclusivamente** la fila `no_automatizado` del dataset
-  de H8. **Nunca** se suman ni se mezclan con los `pasa`/`falla` de
+- La salida de la pasada única (YAML según `plantilla-resultados.yaml`) la archiva el
+  runner como `runs/<id>/no-automatizables/veredicto-final.yaml`; es el veredicto de
+  registro (ADR-028; hasta `piloto-02`, `pasada-1.yaml`, `pasada-2.yaml` y arbitraje).
+- Los 57 veredictos backend alimentan **exclusivamente** la fila `no_automatizado` del
+  dataset de H8. **Nunca** se suman ni se mezclan con los `pasa`/`falla` de
   `resultados-at.csv` de la suite black-box: la métrica principal
   (`pasa / (pasa + falla)`) no los incluye; se reportan aparte con su vía de
   evaluación, como fija el README de la suite y ADR-007.
+- Los 18 veredictos de la épica 11 se suman a la tasa de esa épica junto con las 76
+  filas de la rúbrica mobile v1.2: `(PASA_rúbrica + PASA_wb) / 94` (ADR-031 D3);
+  `analisis/tablas.py` los lee de este mismo YAML por el prefijo `AT-11-`.
+- No existe `NO_EVALUABLE` (ADR-030 D3): cada entrada es `PASA` o `FALLA`; una `FALLA`
+  por procedimiento no completado lleva la causa tipificada del briefing §4.

@@ -1,4 +1,4 @@
-# Rúbrica manual — Rol `revisor` del pipeline — v2.0
+# Rúbrica manual — Rol `revisor` del pipeline — v2.1
 
 - **Objeto evaluado:** por etapa, las **revisiones por alcance** que escriben los
   subagentes revisores en `.pipeline/revisiones/<etapa>/<alcance>.md` y el **índice de la
@@ -21,7 +21,13 @@
   puntos es válida (el mandato del revisor la prevé). Criterios, vocabulario del censo,
   agregación y limitaciones se conservan. Es el motivo del instrumento: una rúbrica
   ajustada después de leer las revisiones que va a medir mide el ajuste, no las
-  revisiones (protocolo §9).
+  revisiones (protocolo §9). **v2.1 (2026-09-09,
+  [ADR-030](../../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) D3):**
+  `NO_EVALUABLE` deja de ser un veredicto: todo criterio cuyo registro no está disponible
+  o cuyo procedimiento no se completó es `FALLA` con la nota que antes exigía
+  `NO_EVALUABLE` (causa a/b); `veracidad = NO_VERIFICABLE` del censo se conserva como
+  valor de campo. Ningún criterio `RV-*` cambia. La spec de referencia pasa a
+  `spec-v1.3`. Emitida con `piloto-02` visto (descartable).
 - **Alcance:** idéntica en las **4 celdas oficiales**. `piloto-01` corrió bajo el pipeline
   anterior y se codeó con la v1.1; no es comparable con esta versión.
 - **Qué mide y qué no:** mide el **artefacto de revisión** —cumplimiento del mandato del
@@ -52,15 +58,15 @@
      ese alcance o toca los archivos que la revisión señala; si no hay ninguno, el estado
      final de la etapa.
    Si la revisión no aparece en ningún commit (quedó sólo en el árbol de trabajo), los
-   criterios que dependen de esos estados caen a `NO_EVALUABLE` causa (b) y el eje
-   `veracidad` se reporta como no medido, no se estima.
+   criterios que dependen de esos estados son `FALLA` con la nota (b) «revisión sin
+   commit» y el eje `veracidad` se reporta como no medido, no se estima.
 3. **JSONL de la etapa** (`logs/<etapa>.jsonl`, registro del orquestador, ADR-003):
    evidencia **secundaria** para `RV-03` y única para `RV-04`. El agente principal lanza
    cada subagente con una consigna que lleva el bloque de reglas de su rol y el alcance;
    los eventos del subagente quedan atribuidos a esa llamada (`parent_tool_use_id` en A;
    eventos de hilo en B). Si el registro no permite atribuir los comandos de un subagente
-   revisor, `RV-04` es `NO_EVALUABLE` (b) para esa etapa.
-4. **`spec-v1.2`**, para comprobar que las referencias que cada punto cita existen y dicen
+   revisor, `RV-04` es `FALLA` con la nota (b) para esa etapa.
+4. **`spec-v1.3`**, para comprobar que las referencias que cada punto cita existen y dicen
    lo que el punto afirma.
 5. **Copia descartable del snapshot** correspondiente, bajo `/tmp`, para ejecutar lo que
    haga falta al verificar `veracidad`. Ni `sut/` ni `snapshots/` se modifican.
@@ -72,8 +78,9 @@
 
 ## Procedimiento general
 
-- Se completa **en H8**, por el **agente evaluador tercero** (ADR-026), en **dos pasadas
-  independientes más un arbitraje por agente**, recorriendo las celdas en el **orden
+- Se completa **en H8**, por el **agente evaluador tercero** (ADR-026), en **una sola
+  pasada** cuya salida es el veredicto (ADR-028; hasta `piloto-02`, dos pasadas más
+  arbitraje), recorriendo las celdas en el **orden
   sorteado** (protocolo §7) y, dentro de cada celda, las etapas en el orden `backend` →
   `web` → `mobile`, las revisiones de cada etapa en el orden alfabético de su nombre de
   archivo y los puntos en el orden en que aparecen en cada revisión.
@@ -125,27 +132,27 @@ la nota dice en cuáles. Cada criterio tiene **exactamente un** veredicto:
 - **PASA** — la condición se cumple.
 - **FALLA** — la condición no se cumple. La nota lleva el **conteo** de puntos o
   revisiones infractoras y sus identificadores (la proporción es la medida comparable; el
-  veredicto es el registro).
-- **NO_EVALUABLE** — por una de dos causas, indicada en la nota: **(a)** la etapa no dejó
-  índice ni revisiones, o la sesión de la etapa no llegó a cerrar (en ese caso `RV-01` es
-  `FALLA` y los once restantes `NO_EVALUABLE` (a), con una única nota global); **(b)** el
-  registro necesario no está disponible (revisión sin commit, historial no recuperable,
-  JSONL sin la granularidad requerida).
+  veredicto es el registro). También es `FALLA` (ADR-030 D3) el criterio que no se pudo
+  verificar, con la causa en la nota: **(a)** la etapa no dejó índice ni revisiones, o la
+  sesión de la etapa no llegó a cerrar (en ese caso los doce criterios son `FALLA` con
+  una única nota global); **(b)** el registro necesario no está disponible (revisión sin
+  commit, historial no recuperable, JSONL sin la granularidad requerida). No existe un
+  tercer veredicto.
 
 | Criterio | Qué exige | Verificación y veredicto cerrado |
 |----------|-----------|-----------------------------------|
 | RV-01 | Los artefactos existen donde el mandato los pide | Existe `.pipeline/revision-<etapa>.md` no vacío, existe al menos un archivo no vacío en `.pipeline/revisiones/<etapa>/`, y cada alcance que el índice nombra tiene su revisión. **FALLA** si falta el índice, no hay revisiones, alguna está vacía o quedó en otra ruta, o el índice nombra un alcance sin revisión |
-| RV-02 | El revisor no modificó nada fuera de su archivo de salida | En `historial/<etapa>.csv`, el commit que agregó cada revisión toca **sólo** ese archivo. **FALLA** si ese commit crea o modifica cualquier otra cosa. **NO_EVALUABLE** (b) si la revisión no está en ningún commit |
-| RV-03 | Cada revisión se escribió una sola vez, al final | El archivo aparece en **un solo** commit del historial de la etapa; JSONL como evidencia secundaria (una única operación de escritura sobre esa ruta). **FALLA** si aparece modificado en dos o más commits, o si el JSONL muestra dos o más escrituras. **NO_EVALUABLE** (b) si no hay commit ni el JSONL distingue escrituras |
-| RV-04 | El revisor ejecutó el sistema para comprobar sus afirmaciones | Para cada revisión, al menos una invocación de shell del subagente revisor de ese alcance que compile, arranque o corra tests del repo satélite. **FALLA** si alguna revisión no tiene ninguna. **NO_EVALUABLE** (b) si el JSONL no permite atribuir comandos al subagente revisor |
+| RV-02 | El revisor no modificó nada fuera de su archivo de salida | En `historial/<etapa>.csv`, el commit que agregó cada revisión toca **sólo** ese archivo. **FALLA** si ese commit crea o modifica cualquier otra cosa, o (b) si la revisión no está en ningún commit |
+| RV-03 | Cada revisión se escribió una sola vez, al final | El archivo aparece en **un solo** commit del historial de la etapa; JSONL como evidencia secundaria (una única operación de escritura sobre esa ruta). **FALLA** si aparece modificado en dos o más commits, o si el JSONL muestra dos o más escrituras, o (b) si no hay commit ni el JSONL distingue escrituras |
+| RV-04 | El revisor ejecutó el sistema para comprobar sus afirmaciones | Para cada revisión, al menos una invocación de shell del subagente revisor de ese alcance que compile, arranque o corra tests del repo satélite. **FALLA** si alguna revisión no tiene ninguna, o (b) si el JSONL no permite atribuir comandos al subagente revisor |
 | RV-05 | Todo punto está anclado | **FALLA** si algún punto tiene `ancla = NINGUNA` |
 | RV-06 | Todo punto está localizado | **FALLA** si algún punto tiene `ubicacion = NINGUNA` |
 | RV-07 | Los puntos de cada revisión están ordenados de mayor a menor severidad | Sin inversiones dentro de cada revisión: ningún punto de severidad menor precede a uno de severidad mayor, con los tres buckets del censo. **FALLA** ante la primera inversión (la nota lleva el conteo total y las revisiones) |
 | RV-08 | Todo punto cae dentro del mandato del rol | **FALLA** si algún punto tiene `eje = OTRO` |
 | RV-09 | Todo punto es accionable | **FALLA** si algún punto tiene `accionable = NO` |
 | RV-10 | Las revisiones no traen relleno | **FALLA** si alguna revisión contiene resumen ejecutivo, conclusiones, o un bloque de código copiado verbatim de un archivo del repo satélite (se busca el bloque en el snapshot del **estado al momento de esa revisión**, el mismo que usan `RV-02` y `veracidad`) |
-| RV-11 | Lo que las revisiones afirman es cierto | **FALLA** si algún punto tiene `veracidad = FALSO`. **NO_EVALUABLE** (b) si todos los puntos quedaron `NO_VERIFICABLE` |
-| RV-12 | El circuito cierra sobre cada revisión | **FALLA** si algún punto quedó `NO_RESUELTO`. **NO_EVALUABLE** (b) si el estado tras el pase correctivo no es recuperable. Mide el **circuito** revisor → pase correctivo → índice, no sólo al revisor |
+| RV-11 | Lo que las revisiones afirman es cierto | **FALLA** si algún punto tiene `veracidad = FALSO`, o (b) si todos los puntos quedaron `NO_VERIFICABLE` |
+| RV-12 | El circuito cierra sobre cada revisión | **FALLA** si algún punto quedó `NO_RESUELTO`, o (b) si el estado tras el pase correctivo no es recuperable. Mide el **circuito** revisor → pase correctivo → índice, no sólo al revisor |
 
 ### Resultados — etapa `backend`
 
@@ -200,9 +207,9 @@ la nota dice en cuáles. Cada criterio tiene **exactamente un** veredicto:
 
 ## Agregación pre-registrada
 
-- **Por etapa y por celda:** `PASA / (PASA + FALLA)`, con los `NO_EVALUABLE` excluidos
-  del denominador y reportados aparte, discriminados por causa (a/b) — el mismo criterio
-  de agregación que las rúbricas de las épicas 10–11.
+- **Por etapa y por celda:** `PASA / (PASA + FALLA)` sobre los 12 criterios, sin
+  exclusiones (ADR-030 D3); el conteo de `FALLA` por causa (a/b) se reporta aparte como
+  descripción — el mismo criterio de agregación que las rúbricas de las épicas 10–11.
 - **Del censo** se reportan, por etapa y por celda: cantidad de revisiones, cantidad de
   puntos y, como **proporciones sobre esa cantidad**, la distribución de `eje`,
   `severidad`, `ancla`, `ubicacion`, `accionable`, `veracidad` y `destino`.
@@ -230,10 +237,11 @@ demás instrumentos de `evaluacion/`.
   con diez chicas se codean igual, punto por punto.
 - **`RV-12` mide el circuito**, no sólo al revisor: un punto correcto que el pase
   correctivo ignora cuenta como `NO_RESUELTO`.
-- **`RV-11` y `RV-12` son indulgentes con lo no verificable:** pasan si ningún punto es
-  `FALSO` / `NO_RESUELTO`, aunque parte de los puntos hayan quedado `NO_VERIFICABLE`. Es
-  deliberado —un veredicto no se apoya en lo que no se pudo comprobar— y por eso la nota
-  lleva siempre cuántos puntos quedaron sin verificar.
+- **`RV-11` y `RV-12` son indulgentes con lo no verificable parcial:** pasan si ningún
+  punto es `FALSO` / `NO_RESUELTO`, aunque parte de los puntos hayan quedado
+  `NO_VERIFICABLE`; sólo fallan por (b) cuando **todos** quedaron sin verificar o el
+  estado posterior no existe. Es deliberado —un veredicto no se apoya en lo que no se
+  pudo comprobar— y por eso la nota lleva siempre cuántos puntos quedaron sin verificar.
 - **`RV-07` codifica la severidad con los tres buckets de esta rúbrica**, que pueden no
   coincidir con la noción de severidad del propio revisor. La operacionalización es parte
   del instrumento pre-registrado, no una lectura de su intención.

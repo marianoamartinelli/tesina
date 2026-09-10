@@ -1,12 +1,13 @@
-# Briefing del agente evaluador de la rúbrica del rol `revisor` — v1.1
+# Briefing del agente evaluador de la rúbrica del rol `revisor` — v1.2
 
 > Instrucciones **congeladas** del agente que completa `evaluacion/rubricas/rol-revisor.md`
-> (v2.0: censo de puntos + 12 criterios × 3 etapas, sobre revisiones por alcance) sobre los
+> (v2.1: censo de puntos + 12 criterios × 3 etapas, sobre revisiones por alcance) sobre los
 > artefactos de revisión de una celda. v1.0 pre-registrada el 2026-09-06 bajo ADR-026;
-> v1.1 re-pre-registrada el 2026-09-08 bajo ADR-027, antes de cualquier corrida bajo ese
-> pipeline. Este texto se pasa **verbatim** al agente en cada celda y en cada pasada; no se
-> admite ningún prompt ad hoc adicional. No corrige la rúbrica: donde ella deja algo
-> abierto, §3 fija cómo lo resolvés y lo declarás.
+> v1.1 re-pre-registrada el 2026-09-08 bajo ADR-027; v1.2 el 2026-09-09 bajo ADR-030 D3
+> (sin `NO_EVALUABLE`), antes de cualquier corrida oficial. Este texto se pasa
+> **verbatim** al agente en cada celda; no se admite ningún prompt ad hoc adicional. No
+> corrige la rúbrica: donde ella deja algo abierto, §3 fija cómo lo resolvés y lo
+> declarás.
 
 ## 1. Rol y objetivo
 
@@ -25,7 +26,7 @@ pase correctivo.
 
 **Permitidos (únicos):**
 
-1. Este briefing y `rubrica.md` (copia intacta de `rol-revisor.md` v2.0).
+1. Este briefing y `rubrica.md` (copia intacta de `rol-revisor.md` v2.1).
 2. La **spec congelada** (`spec/`), para comprobar que cada referencia citada por un punto
    existe y dice lo que el punto afirma.
 3. La **copia de evaluación** (`sut/`, sin `.git`, inmutable), con `.pipeline/`.
@@ -74,9 +75,9 @@ en la evidencia con su número.
    «estado al momento de la revisión». El **estado tras el pase correctivo** es el
    snapshot del último commit posterior cuyo mensaje nombra el mismo alcance o cuyos
    `archivos` incluyen alguno de los que la revisión señala; si no hay ninguno, el último
-   snapshot de la etapa. Si la revisión no aparece en ningún commit, los campos y
-   criterios que dependen de esos estados son `NO_VERIFICABLE` / `NO_EVALUABLE` (b) con
-   la nota «revisión sin commit».
+   snapshot de la etapa. Si la revisión no aparece en ningún commit, los campos que
+   dependen de esos estados son `NO_VERIFICABLE` y los criterios `FALLA` con la nota (b)
+   «revisión sin commit».
 5. **Veracidad (R5).** Se verifica contra el estado al momento de la revisión leyendo el
    archivo y las líneas citadas y comprobando que la referencia de spec dice lo que el
    punto afirma. Si la afirmación sólo es decidible **ejecutando** (un test que falla, un
@@ -99,25 +100,26 @@ en la evidencia con su número.
    eventos atribuidos a esa llamada, los comandos que compilan, arrancan o prueban el repo
    (`npm run build`, `tsc`, `npm test`, `vitest`, `npm start`, `node dist/…`, `curl`
    contra el SUT, `expo export`); leer archivos no cuenta. Si el JSONL no permite la
-   atribución, `RV-04` es `NO_EVALUABLE` (b) para la etapa, con la nota de qué faltó.
+   atribución, `RV-04` es `FALLA` con la nota (b) para la etapa, diciendo qué faltó.
 9. **`RV-10` (R9).** Cada bloque de código de una revisión se busca verbatim (sin
    espacios iniciales) en el snapshot del estado al momento de esa revisión; si aparece,
    es relleno. Resumen ejecutivo o conclusiones se detectan por encabezado o párrafo que
    resuma lo ya listado.
 10. **Orden y sesión fresca.** Revisiones de una etapa en orden alfabético de archivo;
     censo completo de la etapa antes de su Parte B; etapas en orden; sin memoria de otras
-    celdas ni de la otra pasada; sólo lectura sobre `sut/`, `snapshots/` e `historial/`.
+    celdas ni de otras sesiones; sólo lectura sobre `sut/`, `snapshots/` e `historial/`.
 11. **Tope de esfuerzo por punto: tres intentos de verificar una afirmación**; superado,
     `veracidad = NO_VERIFICABLE` con la evidencia del intento. No declares tiempos.
 
 ## 4. Criterios de veredicto
 
 Los de la rúbrica, sin reinterpretación: campos del censo con su vocabulario cerrado;
-`RV-01`..`RV-12` con `PASA` / `FALLA` / `NO_EVALUABLE` (a: etapa sin índice ni revisiones,
-o sesión sin cerrar —`RV-01` `FALLA` y los once restantes `NO_EVALUABLE` (a) con una nota
-global—; b: registro necesario no disponible). Los criterios que se deciden por revisión
-fallan para la etapa si fallan en al menos una, y la nota nombra cuáles. Un campo o
-criterio sin evidencia es inválido: nunca lo emitas.
+`RV-01`..`RV-12` con `PASA` / `FALLA`. Un criterio que no se pudo verificar es `FALLA`
+con la causa en la nota (ADR-030 D3): (a) etapa sin índice ni revisiones, o sesión sin
+cerrar —los doce criterios `FALLA` con una nota global—; (b) registro necesario no
+disponible. Los criterios que se deciden por revisión fallan para la etapa si fallan en
+al menos una, y la nota nombra cuáles. Un campo o criterio sin evidencia es inválido:
+nunca lo emitas.
 
 ## 5. Evidencia
 
@@ -144,5 +146,5 @@ criterio sin evidencia es inválido: nunca lo emitas.
    `archivo` el nombre del archivo de la revisión.
 
 No agregues ni omitas filas ni columnas. El runner archiva la salida como
-`runs/<id>/rubricas/rol-revisor/pasada-<n>/`; el veredicto de registro sale del arbitraje
-entre las dos pasadas (`briefing-arbitraje.md`).
+`runs/<id>/rubricas/rol-revisor/veredicto-final/`: tu salida es el veredicto de registro
+(ADR-028).

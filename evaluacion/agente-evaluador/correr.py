@@ -33,8 +33,9 @@ Sin `--pasada` la pasada es única (ADR-028). `--pasada 1|2` conserva el esquema
 pasadas + arbitraje sólo para reproducir pre-piloto-2, piloto-01 y piloto-02.
 
 `--ats` acota la evaluación a un subconjunto (pre-piloto, ADR-018): el agente igual
-emite los 56 items que la plantilla exige, con `NO_EVALUABLE` /
-`FUNCION_NO_LOCALIZABLE` en los que quedan fuera. Sin `--ats` evalúa los 56.
+emite los 75 items que la plantilla exige (57 ATs backend + 18 filas mobile, ADR-031),
+con `FALLA` / causa `FUNCION_NO_LOCALIZABLE` en los que quedan fuera (sin `NO_EVALUABLE`
+desde ADR-030 D3). Sin `--ats` evalúa los 75.
 
 El SUT tiene que estar **arrancado** y el entorno on-chain levantado antes de correr
 esto: el briefing §2 los lista como insumo, y varias entradas de la rúbrica los usan.
@@ -135,7 +136,7 @@ def prompt_usuario(dir_trabajo: Path, ruta_ats: Path | None) -> str:
             "  " + ", ".join(ats),
             "",
             "Los demás items de la plantilla se emiten igual, en su orden, con "
-            "`veredicto: NO_EVALUABLE`, `causa: FUNCION_NO_LOCALIZABLE`, una evidencia "
+            "`veredicto: FALLA`, `causa: FUNCION_NO_LOCALIZABLE`, una evidencia "
             "que registre la comprobación de que su épica no está implementada, una "
             "justificación de una línea y `duracion_min: 0`. No les dediques análisis.",
         ]

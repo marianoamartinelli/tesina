@@ -6,9 +6,15 @@ modifican después de vista ninguna implementación):
 
 | Archivo             | Cubre                                                        | Pre-registrado en |
 |---------------------|--------------------------------------------------------------|-------------------|
-| `epica-10-web.md`   | 78 ATs de la épica 10 + `AT-10-E2E-01` (fuera del catálogo de 693, se reporta por separado) | H5 |
-| `epica-11-mobile.md`| 94 ATs de la épica 11                                        | H5 |
-| `rol-revisor.md`    | por etapa, las revisiones por alcance `.pipeline/revisiones/<etapa>/*.md` y el índice `.pipeline/revision-<etapa>.md` (v2.0, ADR-027): 12 criterios `RV-01`..`RV-12` por etapa + censo de puntos | H6 (v1.1); v2.0 re-pre-registrada el 2026-09-08 |
+| `epica-10-web.md`   | 78 ATs de la épica 10 + `AT-10-E2E-01` (fuera del catálogo de 698, se reporta por separado). Desde v1.3 (ADR-031), 63 filas son del juez agéntico y 16 las verifica `../suite-web/` (`../suite-web/filas.yaml`) | H5; v1.3 el 2026-09-09 |
+| `epica-11-mobile.md`| 94 ATs de la épica 11. Desde v1.2 (ADR-031), 76 filas son del juez agéntico y 18 las verifica el agente evaluador white-box (`filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`) | H5; v1.2 el 2026-09-09 |
+| `rol-revisor.md`    | por etapa, las revisiones por alcance `.pipeline/revisiones/<etapa>/*.md` y el índice `.pipeline/revision-<etapa>.md` (v2.0, ADR-027): 12 criterios `RV-01`..`RV-12` por etapa + censo de puntos | H6 (v1.1); v2.0 re-pre-registrada el 2026-09-08; v2.1 el 2026-09-09 |
+| `filas-white-box-mobile.yaml` | las 18 filas mobile reclasificadas (ADR-031 D2), con la clase de provocación y lo que el white-box verifica; el runner las quita de la copia por corrida | 2026-09-09 |
+
+Desde [ADR-030](../../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) D3 ningún
+instrumento tiene el veredicto `NO_EVALUABLE`: toda fila o criterio no provocado o no
+completado es `FALLA` con la nota que antes exigía `NO_EVALUABLE` (causa a/b), y la
+agregación es `PASA / (PASA + FALLA)` sobre todas las filas del instrumento.
 
 `rol-revisor.md` es consecuencia del set de roles de
 [ADR-009](../../decisiones/ADR-009-harnesses-como-cli-y-orquestador-de-roles.md)
@@ -20,14 +26,17 @@ estáticas (checklist H6, ítem 18).
 
 ## Regla de inmutabilidad
 
-Los tres archivos de este directorio son el **instrumento pre-registrado (v1.0)** y
-**no se editan** — ni siquiera para volcar resultados. Los veredictos de una corrida se
+Los instrumentos de este directorio son **pre-registrados** (versión vigente en el
+encabezado de cada uno) y **no se editan** — ni siquiera para volcar resultados. Los veredictos de una corrida se
 completan sobre una **copia por corrida** (abajo). Cualquier corrección al instrumento
 en sí requeriría re-pre-registro antes de ver implementación alguna; después de la
 primera corrida, el instrumento queda fijo para todo el experimento. `rol-revisor.md`
 tiene además una cláusula de re-pre-registro: si el prompt del rol o el circuito cambian
 antes de H7, la rúbrica se corrige y se vuelve a pre-registrar. Se ejerció una vez, el
-2026-09-08 (v2.0), cuando ADR-027 convirtió al revisor en subagente por alcance.
+2026-09-08 (v2.0), cuando ADR-027 convirtió al revisor en subagente por alcance. Las
+versiones del 2026-09-09 (web v1.3, mobile v1.2, revisor v2.1) se emitieron dentro de la
+ventana H6 con `piloto-01` y `piloto-02` vistos (descartables), sin cambiar ningún
+criterio de fila (ADR-030 D3, ADR-031).
 
 ## Archivado por corrida (H8)
 
@@ -35,7 +44,9 @@ antes de H7, la rúbrica se corrige y se vuelve a pre-registrar. Se ejerció una
 con `evaluacion/agente-instrumentos/correr.py` (briefings `briefing-rubrica-web.md`,
 `briefing-rubrica-mobile.md`, `briefing-rol-revisor.md`), y **desde ADR-028 (2026-09-09)
 en una sola pasada por celda**, cuya salida es el veredicto final. El runner arma la copia
-por corrida y archiva la salida en
+por corrida —sin las filas que verifica otro instrumento (ADR-031 D3): las 16 de
+`../suite-web/filas.yaml` en web, las 18 de `filas-white-box-mobile.yaml` en mobile— y
+archiva la salida en
 `runs/<id>/rubricas/<web|mobile|rol-revisor>/veredicto-final/` (rúbrica completada + CSV
 con los esquemas de abajo + `evidencia/`), con el JSONL y las sesiones del agente al lado.
 Los pasos 1–3 de abajo describen lo que el agente produce; ya no los ejecuta un humano.
@@ -59,9 +70,8 @@ Por cada corrida evaluada:
    `runs/<id>/rubricas/epica-11-mobile.md` y `runs/<id>/rubricas/rol-revisor.md`.
 2. **Completar** las columnas Resultado/Notas **en la copia**, siguiendo el
    procedimiento y el vocabulario de veredictos del propio instrumento
-   (`PASA` / `FALLA` / `NO_EVALUABLE`; nota obligatoria en `FALLA` y
-   `NO_EVALUABLE`). En `rol-revisor.md`, el censo de puntos se agrega a la copia como
-   una tabla por etapa, una fila por punto.
+   (`PASA` / `FALLA`; nota obligatoria en `FALLA`). En `rol-revisor.md`, el censo de
+   puntos se agrega a la copia como una tabla por etapa, una fila por punto.
 3. **Exportar** los veredictos a `runs/<id>/resultados-rubricas.csv`,
    `runs/<id>/resultados-rubrica-revisor.csv` y `runs/<id>/censo-revision.csv`
    (esquemas abajo). Las copias completadas son la fuente primaria (auditable); los CSV
@@ -73,8 +83,11 @@ general).
 
 ## Esquema de `resultados-rubricas.csv`
 
-Una fila por AT, en el **orden del documento** (HU ascendente; `AT-10-E2E-01`
-al final de la épica 10): 78 + 1 filas de web y 94 de mobile, 173 en total.
+Una fila por AT **del juez agéntico**, en el **orden del documento** (HU ascendente;
+`AT-10-E2E-01` al final de la épica 10): 63 filas de web (62 + 1) y 76 de mobile, 139 en
+total (ADR-031). Las 16 filas web restantes están en
+`runs/<id>/suite-web/resultados-at-web.csv` (esquema de `resultados-at.csv`) y las 18
+mobile en `runs/<id>/no-automatizables/veredicto-final.yaml` (items `AT-11-*`).
 Los nombres de columnas se alinean con los de `resultados-at.csv` de la suite
 black-box (`evaluacion/suite-at/README.md`) donde aplican, para que la
 consolidación del dataset sea mecánica:
@@ -82,9 +95,9 @@ consolidación del dataset sea mecánica:
 | Columna             | Contenido                                                       |
 |---------------------|------------------------------------------------------------------|
 | `at_id`             | ID estable del criterio (p. ej. `AT-10-03-08b`, `AT-10-E2E-01`) |
-| `resultado`         | `PASA` \| `FALLA` \| `NO_EVALUABLE` (vocabulario de la rúbrica) |
-| `detalle`           | la Nota de la fila (obligatoria en `FALLA` y `NO_EVALUABLE`, con su causa a/b; opcional en `PASA`) |
-| `fuera_de_catalogo` | `true` **sólo** para `AT-10-E2E-01`; `false` para los 172 ATs del catálogo |
+| `resultado`         | `PASA` \| `FALLA` (vocabulario de la rúbrica; sin `NO_EVALUABLE` desde ADR-030 D3) |
+| `detalle`           | la Nota de la fila (obligatoria en `FALLA`, con su causa a/b cuando la condición no se provocó; opcional en `PASA`) |
+| `fuera_de_catalogo` | `true` **sólo** para `AT-10-E2E-01`; `false` para los 138 ATs del catálogo |
 
 ## Esquema de `resultados-rubrica-revisor.csv`
 
@@ -96,8 +109,8 @@ consolidación sea mecánica:
 |-------------|-----------------------------------------------------------------------|
 | `etapa`     | `backend` \| `web` \| `mobile` (ids de `pipeline/comun/etapas.yaml`)  |
 | `criterio`  | `RV-01`..`RV-12`                                                      |
-| `resultado` | `PASA` \| `FALLA` \| `NO_EVALUABLE`                                   |
-| `detalle`   | la Nota de la fila: obligatoria en `FALLA` (conteo y ordinales de los puntos infractores) y en `NO_EVALUABLE` (causa a/b); opcional en `PASA` |
+| `resultado` | `PASA` \| `FALLA`                                                     |
+| `detalle`   | la Nota de la fila: obligatoria en `FALLA` (conteo y ordinales de los puntos infractores, o causa a/b si no se pudo verificar); opcional en `PASA` |
 
 ## Esquema de `censo-revision.csv`
 

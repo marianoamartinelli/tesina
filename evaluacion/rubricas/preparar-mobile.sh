@@ -27,7 +27,7 @@
 #   6. abre la app en Expo Go con el deep link exp://10.0.2.2:8081.
 # Después, y antes de lanzar la rúbrica, verificar un login desde el emulador (a mano o
 # con `adb shell uiautomator dump`): si el cliente no llega al backend, la rúbrica
-# entera sale NO_EVALUABLE.
+# entera sale FALLA con nota global (ADR-030 D3).
 set -euo pipefail
 
 ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/homebrew/share/android-commandlinetools}}"

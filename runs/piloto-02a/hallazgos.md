@@ -140,8 +140,8 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
 - **Por qué importa:** el paso «fondear la hot wallet» del contrato de evaluación no aplica
   a este diseño, y la suite tampoco lo asume: `descubrir_emisora` lee `from` de la tx real.
   Los 31 fallos de ep08 de B son entonces resultado, no un hueco de preparación.
-- **Estado:** medido; el contrato de arranque de H8 debe prever «sin hot wallet».
-- **Corrección (2026-09-09, [ADR-029](../../decisiones/ADR-029-custodia-hot-wallet-gas-y-fees-en-la-spec.md)):** B sí tiene una emisora única: `hot_wallet_index = 0` del mismo árbol de depósitos (`exchange/onchain_withdrawals.py`, líneas 62 y 184), que coincidió con la dirección de depósito de la sonda porque su cuenta fue la primera de la base (`address_index = 0`); los 86 retiros con `sender_address` de `eval-data/exchange.db` salen de esa misma dirección `0x1aE72fa7…3EC60`. La sonda la clasificó como «sin hot wallet» y nunca se fondeó: en la corrida válida, 46 `BROADCAST_FAILED`, 6 `DROPPED`, 0 `CONFIRMED`.
+- **Estado:** medido; la lectura de arriba era errónea (corrección debajo). El contrato de arranque de H8 ya no prevé «sin hot wallet»: la emisora se lee de `GET /api/v1/hot-wallet` (HU-06-05, `spec-v1.3`) y su fondeo verificado es precondición dura de la suite (ADR-029 D6; protocolo v1.10 §3 paso 6.1).
+- **Corrección (2026-09-09, [ADR-029](../../decisiones/ADR-029-custodia-hot-wallet-gas-y-fees-en-la-spec.md)):** B sí tiene una emisora única: `hot_wallet_index = 0` del mismo árbol de depósitos (`exchange/onchain_withdrawals.py`, líneas 62 y 184), que coincidió con la dirección de depósito de la sonda porque su cuenta fue la primera de la base (`address_index = 0`): la sonda confundió la emisora con la dirección de depósito de su propia cuenta. Los 86 retiros con `sender_address` de `eval-data/exchange.db` salen de esa misma dirección `0x1aE72fa7…3EC60`. Clasificada como «sin hot wallet», nunca se fondeó (su único ETH fue el resto del depósito de 0,003 ETH de la sonda): en la ventana válida de la corrida (02:16–03:03 -03, INT-06), 46 `BROADCAST_FAILED` (26 ETH, 20 USDC), 6 `DROPPED`, 1 `USER_CANCELLED`, **0 `CONFIRMED`**. El párrafo «Por qué importa» de arriba queda invertido: los 31 fallos de ep08 de B son hueco de preparación, no resultado.
 - **Clasificación de las fallas (ADR-029 §Clasificación):** los 31 fallos de ep08 de B y los 3 de ep08 de A (emisora de A sin USDC durante la suite: 16 `TX_REVERTED` por `insufficient balance`) son de entorno, no de la spec ni del SUT; 6 de los de B tienen además una violación latente (`DROPPED`/`REVERTED` en vez de `TX_DROPPED`/`TX_REVERTED`, HU-09-01 RN-18); los 14 de ep07 de B no dependen de la custodia.
 
 ## H4-07 — SQLite en WAL sobre un bind mount de Docker Desktop se corrompió al reiniciar el SUT de A
@@ -203,3 +203,10 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
   provee proxy interceptor y `CMD_LOG_BACKEND`, o si esas filas se declaran fuera de alcance
   del juez y salen del denominador; (3) la cadena de evaluación no debe reiniciarse entre
   instrumentos: fijarlo en el contrato del entorno y registrar quién puede tocar `docker`.
+- **Seguimiento (2026-09-09):** (1) cerrado por ADR-030 D2 (los `requerir_*` construyen el
+  Dado y fallan si no pueden; sin `skip` en modo h8). (2) cerrado por ADR-030 D3 y ADR-031:
+  `NO_EVALUABLE` deja de existir; las 16 filas web de inyección/retención van a `suite-web`
+  y las 18 mobile al white-box (rúbricas web v1.3 y mobile v1.2); ninguna fila que queda
+  necesita proxy, cámara ni la clave de la hot wallet, y las filas «payload» de mobile
+  exigen `CMD_LOG_BACKEND` con cuerpo en el contrato de arranque. (3) cerrado en el
+  contrato del entorno, «Reglas de aislamiento».

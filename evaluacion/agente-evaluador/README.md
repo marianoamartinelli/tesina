@@ -1,8 +1,13 @@
 # Agente evaluador white-box
 
-Framework de evaluación de los **56 ATs no automatizables** black-box de las épicas
+Framework de evaluación de los **57 ATs no automatizables** black-box de las épicas
 01–09 ([ADR-007](../../decisiones/ADR-007-agente-evaluador-white-box.md); la partición
-465/56 la fija [ADR-011](../../decisiones/ADR-011-particion-automatizable-white-box.md)).
+469/57 sobre `spec-v1.3` la fija [ADR-011](../../decisiones/ADR-011-particion-automatizable-white-box.md))
+y, desde [ADR-031](../../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md),
+de las **18 filas de la rúbrica mobile** que el juez agéntico no puede provocar
+(`rubricas/filas-white-box-mobile.yaml`): 75 entradas. Sin `NO_EVALUABLE`
+([ADR-030](../../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) D3): cada
+entrada es `PASA` o `FALLA`, con causa tipificada cuando el procedimiento no se completó.
 El agente es un **instrumento** que desde
 [ADR-026](../../decisiones/ADR-026-evaluacion-gestionada-por-agentes.md) ejecuta un tercer
 proveedor (Grok Build); el tesista opera y no emite veredictos. Desde
@@ -15,7 +20,7 @@ una sola pasada por celda y su salida es el veredicto final.
 |---------|--------|
 | `briefing.md` | Instrucciones **congeladas**; se pasan verbatim en las 4 celdas y en cada pasada. Sin prompts ad hoc. |
 | `rubrica-white-box.md` | Checklist operativo: familia, propiedad, pasos, evidencia mínima y criterio cerrado, AT por AT, en orden ascendente de at_id. |
-| `plantilla-resultados.yaml` | Formato de salida obligatorio: metadatos + 56 items. |
+| `plantilla-resultados.yaml` | Formato de salida obligatorio: metadatos + 75 items (57 backend + 18 mobile). |
 | `validar-resultados.py` | Validación mecánica de la salida (`--final`) antes de darla por veredicto final. |
 
 ## Ejecución
@@ -59,9 +64,9 @@ una sola pasada por celda y su salida es el veredicto final.
     `medium` desde ADR-027; el `xhigh` de este archivo sólo aplica a `--runtime claude`.
 - **Sesión fresca por celda**, sin memoria de las anteriores y sin `resume`; una sola
   pasada por celda (ADR-028; hasta `piloto-02`, dos independientes, ADR-007 §3 punto 3).
-- **Insumos permitidos y prohibidos:** los enumera el briefing §2 (spec `spec-v1.1`, que desde ADR-024 se lee `spec-v1.2`;
+- **Insumos permitidos y prohibidos:** los enumera el briefing §2 (spec `spec-v1.3`;
   corpus congelado de H3, copia de evaluación sin `.git`, entorno levantado; prohibidos
-  los resultados de la suite black-box, otras celdas y la otra pasada).
+  los resultados de la suite black-box y otras celdas).
 
 ## Salida
 
@@ -73,7 +78,7 @@ antes de darla por final; si no cumple el contrato, la pasada se repite entera:
     --final runs/<id>/no-automatizables/veredicto-final.yaml
 ```
 
-Estos veredictos
-alimentan **sólo** la fila `no_automatizado` del dataset de H8: nunca se suman a los
-`pasa`/`falla` de `evaluacion/suite-at/resultados-at.csv` ni entran en la métrica
-principal `pasa / (pasa + falla)`.
+Los 57 veredictos backend alimentan **sólo** la fila `no_automatizado` del dataset de
+H8: nunca se suman a los `pasa`/`falla` de `resultados-at.csv` ni entran en la métrica
+principal `pasa / (pasa + falla)`. Los 18 veredictos `AT-11-*` se suman a la tasa de la
+épica 11 con las 76 filas de la rúbrica mobile (`analisis/tablas.py`, ADR-031 D3).

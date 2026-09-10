@@ -14,6 +14,11 @@
 | Métricas estáticas (loc efectivas)           | backend 29 514 + web 10 058 + mobile 12 114 = 51 686 |
 | Consultas al corpus (backend + web + mobile) | 7 + 4 + 6 = 17 |
 
+Nota (ADR-029 §«Lo que pasó en piloto-02»): de las 4 fallas black-box, 3 son de la épica
+08 (AT-08-04-02, AT-08-05-01, AT-08-05-07) y miden el entorno, no la implementación: la
+hot wallet de A no tenía USDC durante la suite (16 `TX_REVERTED` por `insufficient
+balance`; 0 retiros USDC `CONFIRMED` en la ventana válida). Las cifras no se recomputan.
+
 ## Concordancia entre pasadas
 
 | Celda | Instrumento | Discrepancias | Pasada 1 | Pasada 2 | Arbitraje |

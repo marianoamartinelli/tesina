@@ -8,8 +8,17 @@ De dónde sale cada número
 - White-box: `no-automatizables/veredicto-final.yaml`, campo `veredicto` de `resultados`.
 - Rol revisor: `rol-revisor/veredicto-final/resultados-rubrica-revisor.csv` (36 criterios)
   y `censo-revision.csv` (tamaño del censo).
-- Rúbricas web/mobile: `rubrica-<k>/veredicto-final/resultados-rubricas-<k>.csv`, filtradas
-  por `--alcance-web` / `--alcance-mobile` si se pasan.
+- Rúbricas web/mobile: `rubrica-<k>/veredicto-final/resultados-rubricas-<k>.csv`, contadas
+  sobre el **alcance agéntico** (ADR-031 D3): las filas de la rúbrica
+  (`evaluacion/rubricas/epica-1<k>-*.md`) menos las que verifica otro instrumento
+  (`suite-web/filas.yaml` en web, `rubricas/filas-white-box-mobile.yaml` en mobile), y
+  además por `--alcance-web` / `--alcance-mobile` si se pasan. Las corridas anteriores a
+  ADR-031 tienen esas filas en el CSV y quedan fuera del conteo; sus `metricas.md` no se
+  regeneran.
+- `suite-web`: `suite-web/resultados-at-web[-<celda>].csv` (16 filas, `pasa`/`falla`);
+  fuente ausente = «sin corrida», no 0. White-box mobile: los items `AT-11-*` de
+  `no-automatizables/veredicto-final.yaml` (18); ausentes = «sin corrida».
+  La tasa combinada de la épica es `(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))`.
 - Alucinaciones: `alucinaciones/veredicto-final/alucinaciones.csv`; hechos = `id` distintos
   entre las filas `veredicto == ALUCINACION`, ocurrencias = esas filas. Candidatos: bloques
   `K-NNN` de `candidatos.txt` si existe, si no el campo `candidatos` del evento `inicio` de
@@ -110,6 +119,17 @@ from comun.nucleo import PRECIOS_USD_POR_MTOK, costo_estimado_usd  # noqa: E402
 
 INSTRUMENTOS = ["no-automatizables", "rol-revisor", "alucinaciones", "rubrica-web", "rubrica-mobile"]
 
+# Universo de cada rúbrica y filas que verifica otro instrumento (ADR-031).
+RUBRICAS_MD = {
+    "web": os.path.join(_RAIZ, "evaluacion", "rubricas", "epica-10-web.md"),
+    "mobile": os.path.join(_RAIZ, "evaluacion", "rubricas", "epica-11-mobile.md"),
+}
+FILAS_EXCLUIDAS = {
+    "web": os.path.join(_RAIZ, "evaluacion", "suite-web", "filas.yaml"),
+    "mobile": os.path.join(_RAIZ, "evaluacion", "rubricas", "filas-white-box-mobile.yaml"),
+}
+_PATRON_FILA = re.compile(r"^\| (AT-[0-9A-Za-z-]+) \|", re.M)
+
 ALIAS_DIR = {
     "no-automatizables": ["no-automatizables"],
     "rol-revisor": ["rol-revisor", "rubricas/rol-revisor", "rubricas/revisor"],
@@ -189,6 +209,21 @@ def cargar_alcance(ruta):
         return None
     with open(ruta, encoding="utf-8") as f:
         return {l.strip() for l in f if l.strip()}
+
+
+def filas_rubrica(plataforma):
+    with open(RUBRICAS_MD[plataforma], encoding="utf-8") as f:
+        return _PATRON_FILA.findall(f.read())
+
+
+def filas_excluidas(plataforma):
+    with open(FILAS_EXCLUIDAS[plataforma], encoding="utf-8") as f:
+        return [x["at_id"] for x in yaml.safe_load(f)]
+
+
+def alcance_agentico(plataforma):
+    excluidas = set(filas_excluidas(plataforma))
+    return [a for a in filas_rubrica(plataforma) if a not in excluidas]
 
 
 # --- sesiones de Grok (evaluador) ------------------------------------------------
@@ -293,14 +328,25 @@ def conteo_blackbox(ruta):
     }
 
 
+def _conteo_veredictos(items):
+    c = Counter(x["veredicto"] for x in items)
+    return {"PASA": c.get("PASA", 0), "FALLA": c.get("FALLA", 0),
+            "NO_EVALUABLE": c.get("NO_EVALUABLE", 0), "filas": len(items)}
+
+
 def conteo_whitebox(dir_instrumento):
+    """Backend (fila `no_automatizado`) y, aparte, los items `AT-11-*` de la épica 11
+    (ADR-031); `mobile` es None si el YAML no los trae (corridas anteriores a ADR-031)."""
     ruta = os.path.join(dir_instrumento, "veredicto-final.yaml")
     if not os.path.exists(ruta):
         ruta = os.path.join(dir_instrumento, "veredicto-final", "resultados.yaml")
     with open(ruta, encoding="utf-8") as f:
         datos = yaml.safe_load(f)
-    c = Counter(x["veredicto"] for x in datos["resultados"])
-    return {"PASA": c.get("PASA", 0), "FALLA": c.get("FALLA", 0), "NO_EVALUABLE": c.get("NO_EVALUABLE", 0)}
+    items = datos["resultados"]
+    mobile = [x for x in items if str(x["at_id"]).startswith("AT-11-")]
+    salida = _conteo_veredictos([x for x in items if not str(x["at_id"]).startswith("AT-11-")])
+    salida["mobile"] = _conteo_veredictos(mobile) if mobile else None
+    return salida
 
 
 def conteo_revisor(dir_instrumento):
@@ -311,8 +357,11 @@ def conteo_revisor(dir_instrumento):
 
 
 def conteo_rubrica(dir_instrumento, plataforma, alcance):
+    """Conteo sobre el alcance agéntico de la rúbrica (ADR-031 D3), intersecado con
+    `alcance` si se pasa."""
     ruta = os.path.join(dir_instrumento, "veredicto-final", f"resultados-rubricas-{plataforma}.csv")
-    filas = filas_csv(ruta)
+    agentico = alcance_agentico(plataforma)
+    filas = [f for f in filas_csv(ruta) if f["at_id"] in set(agentico)]
     if alcance:
         filas = [f for f in filas if f["at_id"] in alcance]
     c = Counter(f["resultado"] for f in filas)
@@ -321,7 +370,30 @@ def conteo_rubrica(dir_instrumento, plataforma, alcance):
         "FALLA": c.get("FALLA", 0),
         "NO_EVALUABLE": c.get("NO_EVALUABLE", 0),
         "filas": len(filas),
+        "universo": len(agentico),
+        "universo_epica": len(filas_rubrica(plataforma)),
     }
+
+
+def conteo_suite_web(dir_run, celda):
+    """`runs/<id>/suite-web/resultados-at-web[-<celda>].csv` (ADR-031); None si no se corrió."""
+    ruta = resolver_archivo(os.path.join(dir_run, "suite-web"), "resultados-at-web", celda)
+    if not ruta:
+        return None
+    filas = filas_csv(ruta)
+    c = Counter(f["resultado"] for f in filas)
+    return {"pasa": c.get("pasa", 0), "falla": c.get("falla", 0), "skip": c.get("skip", 0),
+            "sin_test": c.get("sin_test", 0), "filas": len(filas),
+            "universo": len(filas_excluidas("web"))}
+
+
+def tasa_combinada(rubrica, otra, pasa="pasa", falla="falla"):
+    """`(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))` de una épica con dos fuentes."""
+    if not rubrica or not otra:
+        return None
+    num = rubrica["PASA"] + otra[pasa]
+    den = rubrica["PASA"] + rubrica["FALLA"] + otra[pasa] + otra[falla]
+    return {"numerador": num, "denominador": den, "tasa": round(num / den, 4) if den else None}
 
 
 def conteo_alucinaciones(dir_instrumento):
@@ -644,6 +716,11 @@ def recolectar(args):
         datos[f"rubrica_{k}"] = _seguro(conteo_rubrica, d, k, alcance[k]) if d else None
     datos["alucinaciones"] = _seguro(conteo_alucinaciones, dirs["alucinaciones"]) if dirs["alucinaciones"] else None
 
+    datos["suite_web"] = conteo_suite_web(dir_run, args.celda)
+    datos["epica_10"] = tasa_combinada(datos["rubrica_web"], datos["suite_web"])
+    wb_mobile = (datos["white_box"] or {}).get("mobile")
+    datos["epica_11"] = tasa_combinada(datos["rubrica_mobile"], wb_mobile, "PASA", "FALLA")
+
     ruta_me = resolver_archivo(dir_run, "metricas-estaticas", args.celda)
     datos["loc"] = loc_por_componente(ruta_me) if ruta_me else None
 
@@ -721,21 +798,35 @@ def tabla_resultados(d):
         filas.append(
             ("Black-box (fuera de la suite)", f"{bb['no_automatizado']} no_automatizado / {mil(bb['sin_test'])} sin_test")
         )
+    def pf(r):
+        # NO_EVALUABLE sólo existe en corridas anteriores a ADR-030 D3.
+        s = f"{r['PASA']} PASA / {r['FALLA']} FALLA"
+        return s + (f" / {r['NO_EVALUABLE']} NO_EVALUABLE" if r.get("NO_EVALUABLE") else "")
+
+    def combinada(c):
+        return f"{c['numerador']} / {c['denominador']} = {c['tasa']}" if c else "— (fuente sin corrida)"
+
     wb = d["white_box"]
     if wb:
-        filas.append(("White-box", f"{wb['PASA']} PASA / {wb['FALLA']} FALLA / {wb['NO_EVALUABLE']} NO_EVALUABLE"))
+        filas.append((f"White-box (backend, {wb['filas']} ATs)", pf(wb)))
     rr = d["rol_revisor"]
     if rr:
         filas.append(("Rol revisor", f"{rr['PASA']} PASA / {rr['FALLA']} FALLA; censo {rr['censo']} puntos"))
-    for k, etiqueta in (("web", "Rúbrica web"), ("mobile", "Rúbrica mobile")):
-        r = d[f"rubrica_{k}"]
-        if r:
-            filas.append(
-                (
-                    f"{etiqueta} ({r['filas']} filas)",
-                    f"{r['PASA']} PASA / {r['FALLA']} FALLA / {r['NO_EVALUABLE']} NO_EVALUABLE",
-                )
-            )
+    r = d["rubrica_web"]
+    if r:
+        filas.append((f"Rúbrica web ({r['filas']} de {r['universo']} filas agénticas)", pf(r)))
+        sw = d["suite_web"]
+        filas.append((f"suite-web ({(sw or {}).get('universo', len(filas_excluidas('web')))} filas)",
+                      f"{sw['pasa']} pasa / {sw['falla']} falla" + (f" / {sw['skip']} skip" if sw["skip"] else "")
+                      if sw else "sin corrida"))
+        filas.append((f"Épica 10 ({r['universo_epica']} filas, dos fuentes)", combinada(d["epica_10"])))
+    r = d["rubrica_mobile"]
+    if r:
+        filas.append((f"Rúbrica mobile ({r['filas']} de {r['universo']} filas agénticas)", pf(r)))
+        wm = (wb or {}).get("mobile")
+        filas.append((f"White-box mobile ({wm['filas'] if wm else len(filas_excluidas('mobile'))} filas)",
+                      pf(wm) if wm else "sin corrida"))
+        filas.append((f"Épica 11 ({r['universo_epica']} filas, dos fuentes)", combinada(d["epica_11"])))
     al = d["alucinaciones"]
     if al:
         hechos = "hecho" if al["hechos"] == 1 else "hechos"

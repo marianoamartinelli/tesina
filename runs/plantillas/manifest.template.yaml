@@ -100,6 +100,12 @@ evaluador:
   effort: "medium"         # ADR-027 (hasta piloto-01, xhigh)
   auth: "suscripción (auth.json copiado en sólo lectura a un GROK_HOME aislado por invocación)"
   mcp_playwright: "@playwright/mcp@0.0.80"
+  hot_wallet:              # ADR-029 D6: leída de GET /api/v1/hot-wallet del SUT y fondeada ANTES de la suite;
+                           # los tres valores los imprime entorno/verificar-hot-wallet.py (correr-suite.sh los exige)
+    direccion: ""          # address (EIP-55) que publica el SUT; derivationPath m/44'/60'/0'/1/0
+    saldo_eth_wei: ""      # eth_getBalance verificado antes de pytest (≥ 100 ETH = 10²⁰ wei)
+    saldo_usdc_min: ""     # balanceOf del USDC-mock verificado antes de pytest (≥ 10¹² USDC-min = 1 000 000 USDC)
+    verificado: ""         # timestamp ISO-8601 de la verificación (encabezado de suite.out)
   briefings_sha256: {}     # los escribe el runner en el evento `inicio` de cada JSONL
   instrumentos: {}         # por instrumento: pasada_unica (sesiones, min, tokens, costo_usd, costo_lista_usd); lo genera analisis/tablas.py --formato yaml (ADR-028: sin pasada 2 ni arbitraje)
   costo_total_usd: null          # total_cost_usd nativo del CLI de Grok Build, sumado (ADR-027)

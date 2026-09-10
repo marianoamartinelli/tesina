@@ -5,15 +5,17 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
 
 ## Contenido
 
-- **`protocolo.md`** — protocolo experimental pre-registrado (v1.0): criterios de
+- **`protocolo.md`** — protocolo experimental pre-registrado (v1.10): criterios de
   intervención humana y su clasificación (8 causas raíz), orden de construcción,
-  presupuestos, procedimiento de corrida paso a paso. Congelado por
+  procedimiento de corrida y de evaluación paso a paso. Congelado por
   [ADR-004](../decisiones/ADR-004-protocolo-experimental-preregistrado.md); única
-  ventana de ajuste: la corrida piloto (H6).
-- **`rubricas/`** — rúbricas manuales pre-registradas para los clientes (una fila por
-  AT-id, veredicto PASA/FALLA/NO_EVALUABLE): `epica-10-web.md` (78 AT + `AT-10-E2E-01`)
-  y `epica-11-mobile.md` (94 AT). Se completan una sola vez por corrida en H8, por el
-  mismo evaluador, en el mismo orden. El procedimiento de archivado y export por
+  ventana de ajuste: la ventana piloto (H6), cerrada con ADR-029/030/031.
+- **`rubricas/`** — rúbricas pre-registradas para los clientes (una fila por AT-id,
+  veredicto `PASA`/`FALLA`; sin `NO_EVALUABLE` desde ADR-030 D3): `epica-10-web.md` v1.3
+  (78 AT + `AT-10-E2E-01`, de los que 63 son del juez agéntico y 16 los verifica
+  `suite-web`) y `epica-11-mobile.md` v1.2 (94 AT: 76 del juez y 18 del white-box,
+  `filas-white-box-mobile.yaml`; ADR-031). Las completa el agente tercero una sola vez
+  por corrida en H8, en el mismo orden. El procedimiento de archivado y export por
   corrida (copia completada + CSV en `runs/<id>/rubricas/`) está en
   [`rubricas/README.md`](rubricas/README.md).
 - **`alucinaciones.md`** — procedimiento pre-registrado de detección y conteo de
@@ -26,13 +28,14 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
   `runs/<id>/metricas-estaticas.csv`. El linting específico de framework y las métricas
   estéticas quedan explícitamente fuera (ver su README §3).
 - **`agente-evaluador/`** — framework del **agente evaluador white-box**
-  ([ADR-007](../decisiones/ADR-007-agente-evaluador-white-box.md)) para los 56 ATs
+  ([ADR-007](../decisiones/ADR-007-agente-evaluador-white-box.md)) para los 57 ATs
   de las épicas 01–09 declarados no automatizables
   ([ADR-011](../decisiones/ADR-011-particion-automatizable-white-box.md) fija la
-  partición 465/56): `briefing.md` (instrucciones congeladas, pasadas verbatim en
-  cada celda), `rubrica-white-box.md` (checklist operativo 56/56: familias de
-  procedimiento, pasos, evidencia mínima y criterio cerrado por AT) y
-  `plantilla-resultados.yaml` (formato de salida obligatorio).
+  partición, 469/57 sobre `spec-v1.3`) y las 18 filas de la rúbrica mobile
+  reclasificadas por ADR-031: `briefing.md` v1.2 (instrucciones congeladas, pasadas
+  verbatim en cada celda), `rubrica-white-box.md` v1.3 (checklist operativo de las 75
+  entradas: familias de procedimiento, pasos, evidencia mínima y criterio cerrado) y
+  `plantilla-resultados.yaml` (formato de salida obligatorio, 75 items).
   Incluye `validar-resultados.py`, que valida mecánicamente la salida del agente
   (`--final`) antes de archivarla. Una pasada por celda, ejecutada por el agente tercero
   (ADR-026, ADR-028); resultado en `runs/<id>/no-automatizables/veredicto-final.yaml`,
@@ -42,15 +45,17 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
   y `seleccionar.py`, que lo expande a AT-ids y a nodeids de pytest (78 ATs = 56
   black-box + 22 white-box). No modifica ningún instrumento: los invoca acotados.
 - **`suite-web/`** — tests scriptados del **cliente web** con Playwright y backend
-  sintético ([ADR-031](../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md),
-  propuesto): las 16 filas de la rúbrica web cuyo Gherkin exige inyectar o retener
-  respuestas del backend o mensajes del WebSocket (`filas.yaml`) se deciden
-  `pasa`/`falla` de forma determinista y salen de la rúbrica agéntica. Reporta
-  `resultados-at-web.csv` con el esquema de `suite-at`. Sólo se corre en H8.
+  sintético ([ADR-031](../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md);
+  instrumento del protocolo v1.10, §3 paso 6.4): las 16 filas de la rúbrica web cuyo
+  Gherkin exige inyectar o retener respuestas del backend o mensajes del WebSocket
+  (`filas.yaml`) se deciden `pasa`/`falla` de forma determinista y salen de la rúbrica
+  agéntica. Reporta `runs/<id>/suite-web/resultados-at-web.csv` con el esquema de
+  `suite-at`; `analisis/tablas.py` la combina con la rúbrica en la tasa de la épica 10.
+  Sólo se corre en H8.
 - **`suite-at/`** — suite de tests de aceptación **black-box** contra el contrato
   HTTP/WebSocket de la épica 09. Se escribe una sola vez y corre idéntica contra las
   4 implementaciones; reporta por **AT-id** (`resultados-at.csv`). Cubre backend
-  (épicas 01–09, 521 ATs). Incluye el catálogo completo de 693 ATs
+  (épicas 01–09, 526 ATs). Incluye el catálogo completo de 698 ATs
   (`catalogo-at.csv`), los helpers documentados (`HELPERS.md`), el entorno on-chain
   local (anvil chainId 11155111 + USDC-mock) con el contrato de arranque del SUT, y
   la declaración de ATs no automatizables. **Sólo se corre en H8** (regla de

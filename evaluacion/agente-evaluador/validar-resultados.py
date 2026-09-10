@@ -6,13 +6,15 @@ Valida un YAML de pasada (``runs/<id>/no-automatizables/pasada-<n>.yaml``) —o
 fijado por ``plantilla-resultados.yaml`` (la plantilla es la fuente del
 contrato; este script sólo lo mecaniza):
 
-1. Exactamente los items de ``plantilla-resultados.yaml`` (56 tras ADR-011),
-   cuyos ``at_id`` coinciden uno a uno **y en orden** con los de la plantilla
-   (orden canónico ascendente de la rúbrica). ``suite-at/no-automatizables.yaml`` se usa sólo como verificación
-   cruzada del **conjunto** de IDs (está agrupado por motivo, no ordenado).
-2. ``veredicto`` ∈ {PASA, FALLA, NO_EVALUABLE}.
-3. ``causa`` presente (no nula) **si y sólo si** veredicto = NO_EVALUABLE, y
-   ∈ {SUT_NO_ARRANCA, FUNCION_NO_LOCALIZABLE, PRECONDICION_IMPOSIBLE,
+1. Exactamente los items de ``plantilla-resultados.yaml`` (75 desde ADR-031: 57 ATs
+   backend + 18 filas mobile), cuyos ``at_id`` coinciden uno a uno **y en orden** con
+   los de la plantilla (orden canónico ascendente de la rúbrica).
+   ``suite-at/no-automatizables.yaml`` (backend) y
+   ``rubricas/filas-white-box-mobile.yaml`` (``AT-11-*``) se usan sólo como
+   verificación cruzada del **conjunto** de IDs.
+2. ``veredicto`` ∈ {PASA, FALLA} (sin NO_EVALUABLE desde ADR-030 D3).
+3. ``causa``, si está (no nula), sólo bajo veredicto = FALLA (procedimiento no
+   completado) y ∈ {SUT_NO_ARRANCA, FUNCION_NO_LOCALIZABLE, PRECONDICION_IMPOSIBLE,
    HERRAMIENTA_FALTANTE, OTRO}.
 4. ``evidencia``: lista NO vacía de objetos con ``tipo`` ∈ {archivo, comando,
    corpus}, ``ref`` string no vacío y ``detalle`` presente (un veredicto sin
@@ -24,7 +26,7 @@ contrato; este script sólo lo mecaniza):
    (anonimizada), ``fecha`` AAAA-MM-DD, ``pasada`` ∈ {1, 2},
    ``modelo_evaluador``, ``briefing_version`` y ``rubrica_version`` no vacíos.
 
-Uso (lo ejecuta el humano sobre cada pasada ANTES del arbitraje):
+Uso (lo ejecuta el operador sobre la salida del runner antes de archivarla):
 
     .venv/bin/python evaluacion/agente-evaluador/validar-resultados.py \
         runs/<id>/no-automatizables/pasada-1.yaml
@@ -48,8 +50,9 @@ import yaml
 DIR_SCRIPT = Path(__file__).resolve().parent
 PLANTILLA = DIR_SCRIPT / "plantilla-resultados.yaml"
 NO_AUTOMATIZABLES = DIR_SCRIPT.parent / "suite-at" / "no-automatizables.yaml"
+FILAS_MOBILE = DIR_SCRIPT.parent / "rubricas" / "filas-white-box-mobile.yaml"
 
-VEREDICTOS = {"PASA", "FALLA", "NO_EVALUABLE"}
+VEREDICTOS = {"PASA", "FALLA"}
 CAUSAS = {
     "SUT_NO_ARRANCA",
     "FUNCION_NO_LOCALIZABLE",
@@ -83,22 +86,18 @@ def cargar_orden_canonico() -> list[str]:
 
 
 def verificar_cruzado_con_no_automatizables(orden_canonico: list[str]) -> list[str]:
-    """Verificación cruzada del CONJUNTO (nunca del orden) contra no-automatizables.yaml."""
-    declarados = yaml.safe_load(NO_AUTOMATIZABLES.read_text(encoding="utf-8"))
-    ids_declarados = {item["at_id"] for item in declarados}
+    """Verificación cruzada del CONJUNTO (nunca del orden): los at_id backend contra
+    no-automatizables.yaml y los AT-11-* contra filas-white-box-mobile.yaml (ADR-031)."""
     errores = []
-    faltan = ids_declarados - set(orden_canonico)
-    sobran = set(orden_canonico) - ids_declarados
-    if faltan:
-        errores.append(
-            "plantilla-resultados.yaml no cubre ATs declarados en "
-            f"no-automatizables.yaml: {sorted(faltan)}"
-        )
-    if sobran:
-        errores.append(
-            "plantilla-resultados.yaml incluye ATs no declarados en "
-            f"no-automatizables.yaml: {sorted(sobran)}"
-        )
+    for ruta, propios in ((NO_AUTOMATIZABLES, [a for a in orden_canonico if not a.startswith("AT-11-")]),
+                          (FILAS_MOBILE, [a for a in orden_canonico if a.startswith("AT-11-")])):
+        declarados = {item["at_id"] for item in yaml.safe_load(ruta.read_text(encoding="utf-8"))}
+        faltan = declarados - set(propios)
+        sobran = set(propios) - declarados
+        if faltan:
+            errores.append(f"plantilla-resultados.yaml no cubre ATs declarados en {ruta.name}: {sorted(faltan)}")
+        if sobran:
+            errores.append(f"plantilla-resultados.yaml incluye ATs no declarados en {ruta.name}: {sorted(sobran)}")
     return errores
 
 
@@ -146,20 +145,19 @@ def validar_item(item: dict) -> list[str]:
     veredicto = item.get("veredicto")
     if veredicto not in VEREDICTOS:
         errores.append(
-            f"{at_id}: veredicto inválido {veredicto!r} (debe ser PASA | FALLA | NO_EVALUABLE)"
+            f"{at_id}: veredicto inválido {veredicto!r} (debe ser PASA | FALLA; "
+            "sin NO_EVALUABLE desde ADR-030 D3)"
         )
 
     causa = item.get("causa")
-    if veredicto == "NO_EVALUABLE":
-        if causa is None:
-            errores.append(f"{at_id}: NO_EVALUABLE exige `causa` (tabla del briefing)")
+    if causa is not None:
+        if veredicto != "FALLA":
+            errores.append(
+                f"{at_id}: `causa` presente ({causa!r}) con veredicto {veredicto!r} "
+                "(sólo se admite en una FALLA por procedimiento no completado)"
+            )
         elif causa not in CAUSAS:
             errores.append(f"{at_id}: causa inválida {causa!r} (∈ {sorted(CAUSAS)})")
-    elif causa is not None:
-        errores.append(
-            f"{at_id}: `causa` presente ({causa!r}) con veredicto {veredicto!r} "
-            "(sólo se admite bajo NO_EVALUABLE)"
-        )
 
     evidencia = item.get("evidencia")
     if not isinstance(evidencia, list) or not evidencia:

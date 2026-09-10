@@ -20,7 +20,11 @@ piloto-02. Lo que hace, en orden:
 Las rúbricas web y mobile corren en **una sesión por sección de la rúbrica** (cada
 `## HU-…` y, en web, el escenario de integración), en orden y una después de otra, con
 `rubrica.md` recortado a esa sección; el runner ensambla `pasada-N/` al final (ADR-027).
-`--sesion-unica` reproduce la sesión única anterior.
+`--sesion-unica` reproduce la sesión única anterior. La copia por corrida de cada rúbrica
+**no lleva las filas que otro instrumento verifica** (ADR-031 D3): las 16 de
+`suite-web/filas.yaml` en web y las 18 de `rubricas/filas-white-box-mobile.yaml` en
+mobile; el runner las quita del texto antes de partirlo en secciones y registra el
+archivo de exclusiones (ruta, sha256, cantidad) en el evento `inicio`.
 
 Uso:
     correr.py --instrumento rubrica-web --sut <repo> --salida runs/<id>/rubricas/web \\
@@ -75,11 +79,13 @@ ETAPAS = ("backend", "web", "mobile")
 # Qué copia el runner para cada instrumento, según el §2 de su briefing.
 INSTRUMENTOS = {
     "rubrica-web": dict(briefing="briefing-rubrica-web.md", instrumento=RUBRICAS / "epica-10-web.md",
+                        excluidas=RAIZ / "evaluacion" / "suite-web" / "filas.yaml",
                         nombre_instr="rubrica.md", corpus=False, entorno=True, snapshots=False,
                         candidatos=False, mcp={"playwright": rt.MCP_PLAYWRIGHT},
                         salidas=("rubrica-completada.md", "resultados-rubricas-web.csv", "evidencia"),
                         clave="at_id", csv="resultados-rubricas-web.csv"),
     "rubrica-mobile": dict(briefing="briefing-rubrica-mobile.md", instrumento=RUBRICAS / "epica-11-mobile.md",
+                           excluidas=RUBRICAS / "filas-white-box-mobile.yaml",
                            nombre_instr="rubrica.md", corpus=True, entorno=True, snapshots=False,
                            candidatos=False, mcp={},
                            salidas=("rubrica-completada.md", "resultados-rubricas-mobile.csv", "evidencia"),
@@ -297,12 +303,41 @@ PATRON_FILA_AT = re.compile(r"^\| (AT-[0-9A-Za-z-]+) \|", re.M)
 PASSWORD_PRUEBA = "Eval-2026!"
 
 
-def secciones_rubrica(ruta: Path) -> tuple[str, list[dict]]:
-    """Preámbulo y secciones de una rúbrica, con el AT-id de cada fila."""
-    texto = ruta.read_text(encoding="utf-8")
+def filas_excluidas(cfg: dict) -> list[str]:
+    """AT-ids que otro instrumento verifica y no van en la copia del juez (ADR-031 D3)."""
+    ruta = cfg.get("excluidas")
+    if not ruta:
+        return []
+    import yaml  # noqa: PLC0415
+    return [f["at_id"] for f in yaml.safe_load(ruta.read_text(encoding="utf-8"))]
+
+
+def texto_instrumento(cfg: dict) -> str:
+    """El instrumento tal cual, menos las filas excluidas. Falla si alguna no está en la
+    rúbrica: la lista y la rúbrica se pre-registran juntas y tienen que coincidir."""
+    texto = cfg["instrumento"].read_text(encoding="utf-8")
+    excluidas = set(filas_excluidas(cfg))
+    if not excluidas:
+        return texto
+    quedan, quitadas = [], set()
+    for linea in texto.split("\n"):
+        m = PATRON_FILA_AT.match(linea)
+        if m and m.group(1) in excluidas:
+            quitadas.add(m.group(1))
+            continue
+        quedan.append(linea)
+    if quitadas != excluidas:
+        raise ValueError(f"{cfg['instrumento'].name}: filas excluidas ausentes en la rúbrica: "
+                         f"{sorted(excluidas - quitadas)}")
+    return "\n".join(quedan)
+
+
+def secciones_rubrica(texto: str, nombre: str = "rúbrica") -> tuple[str, list[dict]]:
+    """Preámbulo y secciones de una rúbrica (texto ya sin las filas excluidas), con el
+    AT-id de cada fila."""
     cortes = [(m.start(), m.group(1)) for m in PATRON_SECCION.finditer(texto)]
     if not cortes:
-        raise ValueError(f"{ruta}: sin secciones `## HU-…`")
+        raise ValueError(f"{nombre}: sin secciones `## HU-…`")
     secciones = []
     for i, (pos, titulo) in enumerate(cortes):
         fin = cortes[i + 1][0] if i + 1 < len(cortes) else len(texto)
@@ -341,6 +376,8 @@ def preparar_directorio(instr: str, args, seccion: dict | None = None,
         (dir_trabajo / cfg["nombre_instr"]).write_text(preambulo + seccion["texto"], encoding="utf-8")
         detalle["seccion"] = seccion["id"]
         detalle["ats"] = seccion["ats"]
+    elif cfg.get("excluidas"):
+        (dir_trabajo / cfg["nombre_instr"]).write_text(texto_instrumento(cfg), encoding="utf-8")
     else:
         shutil.copy2(cfg["instrumento"], dir_trabajo / cfg["nombre_instr"])
     if instr == "white-box":
@@ -493,8 +530,8 @@ def prompt_usuario(instr: str, args, detalle: dict, seccion: dict | None = None,
             "",
             "  " + ", ".join(ats),
             "",
-            "Las demás filas se emiten igual, en su orden, con `NO_EVALUABLE` causa (b) y la nota "
-            "«fuera del alcance de la corrida». No les dediques análisis.",
+            "Las demás filas se emiten igual, en su orden, con `FALLA` y la nota (b) "
+            "«fuera del alcance de la corrida» (ADR-030 D3). No les dediques análisis.",
         ]
     return "\n".join(lineas) + "\n"
 
@@ -548,6 +585,8 @@ def correr_sesion(instr: str, args, ruta_log: Path, seccion: dict | None = None,
         "sut": str(args.sut.resolve()), "dir_trabajo": str(dir_trabajo),
         "briefing": {"ruta": str(ruta_briefing), "sha256": sha256_archivo(ruta_briefing)},
         "instrumento_archivo": {"ruta": str(cfg["instrumento"]), "sha256": sha256_archivo(cfg["instrumento"])},
+        "filas_excluidas": ({"ruta": str(cfg["excluidas"]), "sha256": sha256_archivo(cfg["excluidas"]),
+                             "n": len(filas_excluidas(cfg))} if cfg.get("excluidas") else None),
         "alcance": str(args.alcance) if args.alcance else None,
         "comando": rt.comando_legible(comando),
         "entorno": {k: env.get(k) for k in ("WEB_URL", "EXCHANGE_API_URL", "ANDROID_SERIAL",
@@ -629,7 +668,8 @@ def cerrar_sesion(registro, ruta_log: Path, codigo: int, producidos: list[str],
 
 
 def fila_fuera_de_alcance(at_id: str) -> dict:
-    return {"at_id": at_id, "resultado": "NO_EVALUABLE",
+    # Sin NO_EVALUABLE (ADR-030 D3): lo no evaluado es FALLA con la nota.
+    return {"at_id": at_id, "resultado": "FALLA",
             "detalle": "(b) fuera del alcance de la corrida: sección no evaluada",
             "fuera_de_catalogo": "true" if "E2E" in at_id else "false"}
 
@@ -736,7 +776,7 @@ def sumar_consumos(consumos: list[dict | None]) -> dict:
 def correr_por_secciones(instr: str, args) -> int:
     """Rúbricas web/mobile: una sesión por sección, en orden, y ensamblado final."""
     cfg = INSTRUMENTOS[instr]
-    preambulo, secciones = secciones_rubrica(cfg["instrumento"])
+    preambulo, secciones = secciones_rubrica(texto_instrumento(cfg), cfg["instrumento"].name)
     alcance = None
     if args.alcance is not None:
         alcance = {a.strip() for a in args.alcance.read_text(encoding="utf-8").split() if a.strip()}

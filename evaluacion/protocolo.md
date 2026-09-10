@@ -1,5 +1,18 @@
-# Protocolo experimental pre-registrado — v1.9
+# Protocolo experimental pre-registrado — v1.10
 
+- **v1.10 (2026-09-09, [ADR-029](../decisiones/ADR-029-custodia-hot-wallet-gas-y-fees-en-la-spec.md),
+  [ADR-030](../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) y
+  [ADR-031](../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md)):**
+  lo que no se pudo probar es no conformidad, y las filas que el juez agéntico no puede
+  provocar salen de sus rúbricas. Cambios: §2.1, §3 paso 1 y §8 pinnean `spec-v1.3` (hot
+  wallet única y observable, HU-06-05; cinco reglas condicionales fijadas; 698 AT-ids,
+  partición backend 469/57); §3 paso 6.1 la emisora se lee de `GET /api/v1/hot-wallet`
+  —sin sonda— y el fondeo verificado es precondición dura de la suite; paso 6.2 sin
+  `skip` ni `sin_test` (corrida inválida si quedan); pasos 6.3 y 6.4 sin `NO_EVALUABLE`
+  en ningún instrumento del juez, `suite-web` como instrumento de la épica 10 (16 filas)
+  y el white-box con las 18 filas mobile reclasificadas; §9 y §10 registran las versiones
+  nuevas de rúbricas y briefings, `suite-web` y los denominadores. Todo lo demás se
+  conserva verbatim de la v1.9.
 - **v1.9 (2026-09-09, [ADR-028](../decisiones/ADR-028-evaluador-una-sola-pasada-por-instrumento.md)):**
   el evaluador corre **una sola pasada** por instrumento y por celda; su salida es el
   veredicto final. Sin pasada 2 ni arbitraje: la concordancia intra-evaluador deja de
@@ -79,10 +92,12 @@ adherencia a estándares on-chain.
 Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
 **antes** de iniciarla:
 
-1. **La spec:** el commit del tag `spec-v1.2`
-   ([ADR-024](../decisiones/ADR-024-reapertura-controlada-spec-v1.2-rate-limiting.md), que
-   re-congela la `spec-v1.1` de ADR-006 con el rate limiting de `/auth/*` fijado). Es el
-   único contenido del repo satélite al arrancar.
+1. **La spec:** el commit del tag `spec-v1.3`
+   ([ADR-029](../decisiones/ADR-029-custodia-hot-wallet-gas-y-fees-en-la-spec.md) y
+   [ADR-030](../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) D5, que re-congelan
+   la `spec-v1.2` de ADR-024 con la hot wallet única y observable —HU-06-05, AT-06-05-01..05—
+   y las cinco reglas que admitían más de una lectura fijadas; 698 AT-ids). Es el único
+   contenido del repo satélite al arrancar.
 2. **El corpus RAG** (sólo celdas con RAG): mismo commit de `corpus/` para ambas, servido
    por un único servidor MCP stdio compartido por las dos familias (ADR-009 Decisión 2).
 3. **El pipeline:** mismas etapas y mismo orden; mismos prompts de sistema, de etapa y de
@@ -114,7 +129,7 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
 ## 3. Secuencia de una corrida (idéntica ×5)
 
 1. **Crear el repo satélite limpio** (`tesina-run-<id>`) que contiene únicamente la
-   spec pinneada a `spec-v1.2`. Registrar el hash del commit inicial.
+   spec pinneada a `spec-v1.3`. Registrar el hash del commit inicial.
 2. **Completar y commitear el manifest** (secciones 1–4 de
    `runs/plantillas/manifest.template.yaml`) antes de que el agente ejecute nada.
 3. **Ejecutar el pipeline** con la configuración de la celda, en el orden de
@@ -134,43 +149,74 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
       (`levantar-cadena.sh`), SUT en contenedor con `servir-sut.sh` (persistencia en
       **volumen Docker**, nunca en un bind mount: H4-07), cliente web con
       `servir-web.sh`, emulador y Metro con `rubricas/preparar-mobile.sh` (Expo Go del
-      SDK del SUT y variable de URL del propio SUT: H2-11), y la **sonda de emisora** (`sonda-emisora.py`) seguida del
-      fondeo con `fondear.py`, o la constancia de que el SUT no tiene hot wallet
-      (H3-04 / H4-06). Incluye la exportación de
+      SDK del SUT y variable de URL del propio SUT: H2-11), y el **fondeo de la hot
+      wallet**: la emisora se lee de `GET /api/v1/hot-wallet` (HU-06-05 de `spec-v1.3`;
+      la sonda de emisora y su salida `SIN_HOT_WALLET` se retiran, ADR-029 D6) y se
+      fondea con `fondear.py <hot-wallet> --eth 100 --usdc 1000000` (100 ETH y
+      1 000 000 USDC = 10¹² USDC-min). Incluye la exportación de
       **`SUITE_CMD_REINICIO_SUT`** — comando provisto por el evaluador que mata el
       proceso del SUT, preserva su persistencia y lo relevanta. Es **precondición dura**:
-      21 ATs de persistencia (INV-8) dependen de él y sin él la corrida viola la regla
-      `skip = 0` de una evaluación H8 válida
-      ([ADR-011](../decisiones/ADR-011-particion-automatizable-white-box.md)).
+      21 ATs de persistencia (INV-8) dependen de él y sin él la suite no arranca; la
+      regla es `skip = 0` **y** `sin_test = 0`, verificada por el propio plugin de
+      reporte, que declara la corrida inválida (exit ≠ 0) si no se cumple
+      ([ADR-030](../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md), que enmienda
+      el corolario de [ADR-011](../decisiones/ADR-011-particion-automatizable-white-box.md)).
       La suite se lanza con `suite-at/correr-suite.sh <contenedor-sut> <dir-salida>`, que
       exige las siete variables de una corrida H8 (`SUITE_MODO=h8`: INT-05 de
-      piloto-02b), graba `docker events` del contenedor del SUT durante toda la corrida
-      y deja `reinicios-sut.log` con la hora de cada reinicio pedido (INT-06 de
-      piloto-02a/b); los cuatro archivos de salida se adjuntan a `runs/<id>/`.
+      piloto-02b), verifica antes de pytest la **segunda precondición dura** —la hot
+      wallet tiene `eth_getBalance ≥ 100 ETH` y `balanceOf ≥ 10¹² USDC-min`, o aborta
+      (ADR-029 D6: en `piloto-02` las dos celdas corrieron la épica 08 con la emisora sin
+      fondos y sus cifras midieron el entorno)—, graba `docker events` del contenedor del
+      SUT durante toda la corrida y deja `reinicios-sut.log` con la hora de cada reinicio
+      pedido (INT-06 de piloto-02a/b); los cuatro archivos de salida se adjuntan a
+      `runs/<id>/`, y el manifest §6 registra la dirección de la hot wallet y sus dos
+      saldos verificados.
       Rigen las tres reglas de aislamiento del contrato (`suite-at/entorno/README.md`
       §"Reglas de aislamiento"): una cadena por celda y por fase, la cadena de
       evaluación no se reinicia entre instrumentos (H4-08), y la persistencia del SUT
       en almacenamiento propio del contenedor.
-   2. Correr **una sola vez** la suite black-box (465 ATs con test) →
-      `runs/<id>/resultados-at.csv`, que lleva una fila por cada uno de los 521 ATs
-      backend: los 465 con su resultado y los 56 como `no_automatizado`.
-   3. Correr el **agente evaluador white-box** sobre los 56 ATs no automatizables
-      ([ADR-007](../decisiones/ADR-007-agente-evaluador-white-box.md); runtime de
-      ADR-026): **una sola pasada** (ADR-028), cuya salida el runner archiva como
-      `veredicto-final.yaml` y se valida mecánicamente con
+   2. Correr **una sola vez** la suite black-box (469 ATs con test) →
+      `runs/<id>/resultados-at.csv`, que lleva una fila por cada uno de los 526 ATs
+      backend: los 469 con su resultado y los 57 como `no_automatizado`. Una corrida
+      declarada inválida por el plugin no es la corrida única: se corrige la suite o el
+      entorno —nunca el criterio de un AT— y se repite entera, registrándolo en
+      `intervenciones.md`. Todo AT con test termina `pasa` o `falla`: lo que no se pudo
+      verificar es `falla` (ADR-030).
+   3. Correr el **agente evaluador white-box** sobre las 75 entradas de
+      `agente-evaluador/rubrica-white-box.md` v1.3: los 57 ATs backend no automatizables
+      ([ADR-007](../decisiones/ADR-007-agente-evaluador-white-box.md); partición de
+      ADR-011, 469/57 desde `spec-v1.3`) y las 18 filas de la rúbrica mobile que ADR-031
+      reclasificó (lógica de cliente verificada con criterio cerrado, hasta que exista
+      `suite-mobile`). Runtime de ADR-026, **una sola pasada** (ADR-028), cuya salida el
+      runner archiva como `veredicto-final.yaml` y se valida mecánicamente con
       `agente-evaluador/validar-resultados.py --final`. Una salida inválida o incompleta
       es una pasada fallida: se repite entera. Ningún humano firma veredictos (ADR-026).
+      No existe `NO_EVALUABLE`: lo no provocado o no completado es `FALLA` con la causa
+      tipificada del briefing (ADR-030 D3). Los 57 veredictos backend alimentan la fila
+      `no_automatizado`; los 18 mobile se suman a la épica 11 (paso 6.4).
       (Hasta v1.8: dos pasadas independientes más arbitraje por una tercera sesión del
       agente.)
-   4. Correr las **rúbricas** web, mobile y del rol revisor con el agente tercero
-      (`agente-instrumentos/correr.py`, una sola pasada cada una, ADR-028) sobre copias por
-      corrida, y las **alucinaciones de dominio** del mismo modo (§10, incluida la regla de
-      orden dentro de una celda). Las rúbricas web y mobile corren en **una sesión por
-      sección de la rúbrica, una después de otra** (ADR-027): cada sesión recibe el
-      briefing verbatim y sólo su sección, y el runner ensambla la pasada completa en
-      `veredicto-final/`. Precondiciones del entorno: SUT y cliente web en
+   4. Correr las **rúbricas** web (63 filas agénticas: 62 + `AT-10-E2E-01`), mobile (76
+      filas agénticas) y del rol revisor con el agente tercero
+      (`agente-instrumentos/correr.py`, una sola pasada cada una, ADR-028) sobre copias
+      por corrida de las que el runner quita las filas reclasificadas por ADR-031
+      (`suite-web/filas.yaml`, `rubricas/filas-white-box-mobile.yaml`), y las
+      **alucinaciones de dominio** del mismo modo (§10, incluida la regla de orden dentro
+      de una celda). No existe `NO_EVALUABLE`: lo no provocado o no completado dentro del
+      tope es `FALLA` con nota (ADR-030 D3); las únicas filas fuera del alcance del juez
+      son las que salieron de las rúbricas. Las rúbricas web y mobile corren en **una
+      sesión por sección de la rúbrica, una después de otra** (ADR-027): cada sesión
+      recibe el briefing verbatim y sólo su sección, y el runner ensambla la pasada
+      completa en `veredicto-final/`. Precondiciones del entorno: SUT y cliente web en
       contenedores con puerto publicado, emulador `tesina-eval` levantado con la app en
-      Expo Go, `SUITE_CMD_REINICIO_SUT` exportado.
+      Expo Go, `SUITE_CMD_REINICIO_SUT` exportado y `CMD_LOG_BACKEND` apuntando a un log
+      del backend que incluya el cuerpo de cada request (lo necesitan las filas «payload»
+      que siguen en la rúbrica mobile, ADR-031 D2). Correr además **`suite-web`**
+      (`suite-web/`, las 16 filas de `filas.yaml`, Playwright con backend sintético)
+      sobre el mismo cliente web servido → `runs/<id>/suite-web/resultados-at-web.csv`.
+      La tasa de la épica 10 se computa sobre las 79 filas con dos fuentes,
+      `(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))`; la de la épica 11, sobre las
+      94, con las 76 de la rúbrica y las 18 del white-box (ADR-031 D3).
    5. Medir las **métricas estáticas** (`metricas-estaticas/medir.sh`) sobre el repo
       satélite congelado.
    6. Volcar el resumen a `runs/<id>/metricas.md` y escribir la entrada de journal de la
@@ -449,11 +495,12 @@ imposible de implementar como está escrita, una contradicción real):
    4 celdas** (a las ya corridas sólo si el defecto invalida su medición — peor caso que
    se evita con la piloto).
 3. La spec taggeada **no se edita** durante la ventana de corridas; las correcciones se
-   acumulan para un eventual `spec-v1.3` posterior al experimento. Las reaperturas
-   controladas que produjeron `spec-v1.1` (ADR-006) y `spec-v1.2` (ADR-024) ocurrieron
-   **antes** de la primera corrida oficial; la segunda, con la spec ya vista por los dos
-   agentes de la pre-piloto, descartables por diseño (ADR-018) — queda declarada en
-   `analisis/amenazas-validez.md`. Esa condición ya no se repite.
+   acumulan para un eventual `spec-v1.4` posterior al experimento. Las reaperturas
+   controladas que produjeron `spec-v1.1` (ADR-006), `spec-v1.2` (ADR-024) y `spec-v1.3`
+   (ADR-029, ADR-030 D5) ocurrieron **antes** de la primera corrida oficial; las dos
+   últimas, con la spec ya vista por agentes descartables por diseño (ADR-018: la
+   pre-piloto, `piloto-01` y `piloto-02`) — quedan declaradas en
+   `analisis/amenazas-validez.md`. No hay más reaperturas antes de H7.
 
 ## 9. Aislamiento y no-contaminación
 
@@ -472,8 +519,10 @@ imposible de implementar como está escrita, una contradicción real):
   intervenciones). El log de intervenciones de cada celda documenta el texto exacto.
 - La suite de ATs (H5) se construye **antes** de la primera corrida y no se modifica
   después de vista ninguna implementación. La frontera automatizable/white-box
-  (**465 automatizados / 56 white-box** sobre los 521 ATs backend) quedó cerrada por
-  ADR-011 dentro de la ventana H6, por ese mismo criterio.
+  (**469 automatizados / 57 white-box** sobre los 526 ATs backend de `spec-v1.3`; hasta
+  `spec-v1.2`, 465/56 sobre 521) quedó cerrada por ADR-011 dentro de la ventana H6, por
+  ese mismo criterio; AT-06-05-01, nuevo, entró al white-box por la misma razón que
+  AT-06-02-01 (known-answer test con un mnemonic elegido).
 - Los **instrumentos manuales** están pre-registrados y no se editan (los veredictos se
   vuelcan siempre en una copia por corrida): `rubricas/epica-10-web.md` y
   `rubricas/epica-11-mobile.md` en **H5**; `rubricas/rol-revisor.md` en **H6**, por ser
@@ -504,6 +553,17 @@ imposible de implementar como está escrita, una contradicción real):
   **v1.9 (ADR-028):** cada instrumento corre **una sola pasada** por celda y su salida es
   el veredicto de registro. Los briefings y rúbricas no se editan; su mención al
   arbitraje entre dos pasadas describe el archivado y queda reemplazada por ADR-028.
+  **v1.10 (ADR-029, ADR-030, ADR-031):** `NO_EVALUABLE` deja de existir en todos los
+  instrumentos del juez (ADR-030 D3): `epica-10-web.md` **v1.3**, `epica-11-mobile.md`
+  **v1.2**, `rol-revisor.md` **v2.1**, briefing white-box **v1.2** y rúbrica white-box
+  **v1.3** (que suma AT-06-05-01 y, como sección pre-registrada, las 18 filas mobile de
+  ADR-031); los briefings de ejecución `briefing-rubrica-web.md` v1.1,
+  `briefing-rubrica-mobile.md` v1.1 y `briefing-rol-revisor.md` v1.2 sólo reflejan el
+  veredicto, los conteos y la pasada única. Las 16 filas web de `suite-web/filas.yaml`
+  salen del universo agéntico y las verifica `suite-web`, harness ajustado sobre los dos
+  clientes de `piloto-02` (misma condición declarada que ADR-024, ADR-026 y ADR-027).
+  Ningún criterio de fila cambia. Todo antes de H7, con las tres corridas vistas
+  descartables.
 - **Precondición de la rúbrica mobile:** el entorno de evaluación provee un **emulador
   Android** (AVD `tesina-eval`, Android 15 / API 35, `arm64-v8a`, en la máquina del
   evaluador), idéntico para las 4 celdas; el backend de la celda corre en su contenedor
@@ -519,9 +579,10 @@ imposible de implementar como está escrita, una contradicción real):
 | Eventos de cada invocación del CLI: turnos, tokens, costo, consultas al RAG, actividad de subagentes | JSONL del orquestador (`<repo-satélite>/../logs/<celda>-<etapa>-<timestamp>.jsonl` y su `-rag.jsonl`), copiado a `runs/<id>/` al cerrar — las trazas del agente son insumo del conteo de alucinaciones (`alucinaciones.md` §1) | Durante la corrida        |
 | Intervenciones (INT-NN)                | `runs/<id>/intervenciones.md`       | En el momento             |
 | Cierre (timestamps, costo, tokens)     | `runs/<id>/manifest.yaml` §5        | Al cerrar la corrida      |
-| Suite black-box (465 ATs)              | `runs/<id>/resultados-at.csv`       | En H8                     |
-| Agente evaluador white-box (56 ATs)    | `runs/<id>/no-automatizables/veredicto-final.yaml` y su `veredicto-final.jsonl` (una pasada, ADR-028; hasta `piloto-02`, `pasada-1.yaml` y `pasada-2.yaml`). El campo `duracion_min` que el agente declara **no es métrica** (lo escribe sin reloj; en la pre-piloto sobreestimó el tiempo de pared 8,5×–10,8×, H-19): el esfuerzo por pasada se mide con el tiempo de pared del runner, los turnos y los tokens de su JSONL, y el tope de 15 min por AT del briefing se lee como instrucción de comportamiento (ADR-025 Decisión 2) | En H8 |
-| Rúbricas de épicas 10–11 completadas   | `runs/<id>/rubricas/<web\|mobile>/veredicto-final/` (rúbrica completada + `resultados-rubricas-<web\|mobile>.csv` + `evidencia/`); un JSONL por sesión de sección y las sesiones del agente al lado (ADR-026, ADR-027, ADR-028; hasta `piloto-02`, `pasada-1/`, `pasada-2/` y `arbitraje.md`) | En H8    |
+| Suite black-box (469 ATs)              | `runs/<id>/resultados-at.csv`       | En H8                     |
+| `suite-web` (16 filas de la épica 10, ADR-031) | `runs/<id>/suite-web/resultados-at-web.csv` (esquema de `resultados-at.csv`) y la salida de pytest al lado | En H8 |
+| Agente evaluador white-box (57 ATs backend + 18 filas mobile, ADR-031) | `runs/<id>/no-automatizables/veredicto-final.yaml` y su `veredicto-final.jsonl` (una pasada, ADR-028; hasta `piloto-02`, `pasada-1.yaml` y `pasada-2.yaml`). El campo `duracion_min` que el agente declara **no es métrica** (lo escribe sin reloj; en la pre-piloto sobreestimó el tiempo de pared 8,5×–10,8×, H-19): el esfuerzo por pasada se mide con el tiempo de pared del runner, los turnos y los tokens de su JSONL, y el tope de 15 min por AT del briefing se lee como instrucción de comportamiento (ADR-025 Decisión 2) | En H8 |
+| Rúbricas de épicas 10–11 completadas (63 filas web, 76 mobile) | `runs/<id>/rubricas/<web\|mobile>/veredicto-final/` (rúbrica completada + `resultados-rubricas-<web\|mobile>.csv` + `evidencia/`); un JSONL por sesión de sección y las sesiones del agente al lado (ADR-026, ADR-027, ADR-028; hasta `piloto-02`, `pasada-1/`, `pasada-2/` y `arbitraje.md`) | En H8    |
 | Rúbrica del rol `revisor` completada   | `runs/<id>/rubricas/rol-revisor/veredicto-final/` (rúbrica completada + `resultados-rubrica-revisor.csv` + `censo-revision.csv`) y `veredicto-final.jsonl` (una pasada, ADR-028); el runner exporta por etapa la historia de commits del satélite (`historial/`, `snapshots/`) como evidencia (v2.0) | En H8 |
 | Métricas estáticas                     | `runs/<id>/metricas-estaticas.csv`  | En H8                     |
 | Alucinaciones de dominio               | `runs/<id>/alucinaciones/veredicto-final/` (`alucinaciones.md` + `.csv`) y `veredicto-final.jsonl`, cuyo evento `inicio` cuenta los candidatos (ADR-026; una pasada por ADR-028: la segunda pasada de `alucinaciones.md` §5 no se ejecuta) | En H8                     |
@@ -538,12 +599,12 @@ normativo vive en `rubricas/README.md`.
 
 | CSV | Filas | Columnas |
 |-----|-------|----------|
-| `resultados-rubricas.csv` | una por AT en el orden del documento: 78 + `AT-10-E2E-01` de web y 94 de mobile (173) | `at_id`, `resultado`, `detalle`, `fuera_de_catalogo` |
+| `resultados-rubricas.csv` | una por fila agéntica en el orden del documento: 63 de web (62 + `AT-10-E2E-01`) y 76 de mobile (139; ADR-031) | `at_id`, `resultado`, `detalle`, `fuera_de_catalogo` |
 | `resultados-rubrica-revisor.csv` | una por (etapa, criterio): 3 etapas × 12 criterios = 36 | `etapa`, `criterio`, `resultado`, `detalle` |
 | `censo-revision.csv` | una por punto de cada revisión por alcance (cantidad dependiente de la corrida) | `etapa`, `punto`, `eje`, `severidad`, `ancla`, `referencias`, `ubicacion`, `accionable`, `veracidad`, `destino`, `evidencia`, `archivo` (v2.0: `punto` es el ordinal dentro de su revisión) |
 
-`resultado` usa el vocabulario `PASA` / `FALLA` / `NO_EVALUABLE` en los tres
-instrumentos, y `detalle` es obligatorio en `FALLA` y `NO_EVALUABLE`. Los nombres de
+`resultado` usa el vocabulario `PASA` / `FALLA` en los tres instrumentos (sin
+`NO_EVALUABLE` desde v1.10, ADR-030 D3), y `detalle` es obligatorio en `FALLA`. Los nombres de
 columna se alinean con los de `resultados-at.csv` de la suite black-box para que la
 consolidación sea mecánica.
 
