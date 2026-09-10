@@ -22,8 +22,8 @@ se deja como está para no tocar tests ya congelados.
 import os
 import subprocess
 
-import pytest
 
+from helpers.modo import no_verificable
 from helpers import reinicios
 from helpers.cuentas import login
 from helpers.espera import esperar_hasta
@@ -37,7 +37,7 @@ INTERVALO_READINESS_SEGUNDOS = 2
 
 
 def comando_reinicio() -> str:
-    """Devuelve el comando de reinicio, o salta el test con motivo explícito.
+    """Devuelve el comando de reinicio; sin él, salta (uso parcial) o falla (H8).
 
     Se expone aparte de :func:`reiniciar_sut` para los tests que necesitan
     verificar la precondición **antes** de construir un "Dado" caro (depósitos
@@ -45,7 +45,7 @@ def comando_reinicio() -> str:
     """
     comando = os.environ.get(VAR_CMD_REINICIO, "").strip()
     if not comando:
-        pytest.skip(
+        no_verificable(
             f"{VAR_CMD_REINICIO} no configurada: el reinicio del SUT lo provee el "
             "evaluador (el contrato de la épica 09 no expone ninguna operación de "
             "reinicio). Sin ese comando, el AT de persistencia (INV-8) no es "

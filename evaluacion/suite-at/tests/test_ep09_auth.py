@@ -335,9 +335,10 @@ def test_rate_limit_61_requests_mismo_endpoint_misma_cuenta(api):
     resp = dedicado.api.get("/me")
     transcurrido = time.monotonic() - inicio
     if resp.status_code != 429 and transcurrido > 55:
-        pytest.skip(
-            f"las 61 requests tomaron {transcurrido:.1f}s: la ventana deslizante de "
-            "60 s pudo expirar y el veredicto no es concluyente"
+        pytest.fail(
+            f"las 61 requests a GET /me tomaron {transcurrido:.1f} s: la ventana "
+            "deslizante de 60 s pudo expirar, el rate limit no es verificable contra este "
+            "SUT y lo no verificable es no conformidad (ADR-030)"
         )
 
     # Entonces: 429 RATE_LIMITED con retryAfterSeconds entero y header Retry-After

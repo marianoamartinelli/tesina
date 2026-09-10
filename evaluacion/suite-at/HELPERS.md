@@ -19,7 +19,16 @@ directorio (qué es la suite, cómo se corre) y tener a mano la spec
    `usuario_b`, `crear_usuario`): aísla estado y evita el rate limit por cuenta
    (60 req/min por cuenta y endpoint, HU-09-02 RN-12).
 5. **El "Dado" lo construye el test.** No asumir estado previo del SUT (la suite
-   debe poder correr sobre una instancia limpia, en cualquier orden de tests).
+   debe poder correr sobre una instancia limpia, en cualquier orden de tests). Si el
+   Dado exige un orderbook vacío o sin niveles cruzables, se pide con los
+   `requerir_*` de `comunes_ep03`/`comunes_ep04` (`helpers.libro`): cancelan el
+   residuo de otros tests por el contrato y, si el SUT no permite dejar el libro así,
+   el test **falla**.
+6. **Nada se salta en una corrida H8.** Lo que no se pudo verificar es `falla`
+   (ADR-030): ni `pytest.skip` ni `skipif` en `tests/`. Un insumo del evaluador
+   ausente se declara con `helpers.modo.no_verificable(motivo)` (salta fuera de H8,
+   falla dentro); un caso condicional de la spec o un veredicto no concluyente es
+   `pytest.fail(motivo)` con el motivo explícito.
 
 ## Convenciones de naming y estructura
 
@@ -48,7 +57,8 @@ directorio (qué es la suite, cómo se corre) y tener a mano la spec
 
 | Env var                        | Default | Uso                                          |
 |--------------------------------|---------|----------------------------------------------|
-| `EXCHANGE_API_URL`             | —       | URL raíz del SUT sin `/api/v1` (obligatoria para correr contra un SUT; sin ella los tests saltan) |
+| `SUITE_MODO`                   | —       | `h8` en una corrida oficial (`correr-suite.sh` lo fija): las variables de abajo son obligatorias, un insumo que no responde hace fallar el test y un `skip` en el reporte invalida la corrida (`helpers/modo.py`) |
+| `EXCHANGE_API_URL`             | —       | URL raíz del SUT sin `/api/v1` (obligatoria para correr contra un SUT; sin ella los tests saltan fuera de H8) |
 | `EXCHANGE_WS_URL`              | —       | URL del WebSocket (`ws://host/api/v1/ws`, RG-API-11) |
 | `EVAL_RPC_URL`                 | `http://127.0.0.1:8545` | nodo anvil del entorno       |
 | `EVAL_USDC_ADDRESS`            | —       | dirección del USDC-mock (la imprime `entorno/desplegar-usdc.py`) |
@@ -57,17 +67,17 @@ directorio (qué es la suite, cómo se corre) y tener a mano la spec
 | `SUITE_POLL_TIMEOUT_SEGUNDOS`  | `30`    | timeout default de `esperar_hasta`           |
 | `SUITE_POLL_INTERVALO_SEGUNDOS`| `0.5`   | intervalo default de `esperar_hasta`         |
 | `SUITE_RESULTADOS_AT`          | `./resultados-at.csv` | destino del reporte por AT     |
-| `SUITE_CMD_REINICIO_SUT`       | —       | comando de shell que **termina abruptamente** el proceso del SUT (equivalente `kill -9`, HU-03-07 RN-1), preserva su persistencia y lo vuelve a levantar; la suite espera la readiness por polling de `/market/ticker` (timeouts 90–120 s ya codificados en los helpers). Sin ella, los 21 ATs de persistencia saltan (`skip`) y la corrida H8 no es válida (ver §"Reinicio del SUT") |
+| `SUITE_CMD_REINICIO_SUT`       | —       | comando de shell que **termina abruptamente** el proceso del SUT (equivalente `kill -9`, HU-03-07 RN-1), preserva su persistencia y lo vuelve a levantar; la suite espera la readiness por polling de `/market/ticker` (timeouts 90–120 s ya codificados en los helpers). Sin ella, los 21 ATs de persistencia saltan fuera de H8 y fallan dentro (ver §"Reinicio del SUT") |
 
 ## Fixtures (conftest.py)
 
 | Fixture     | Scope    | Qué da                                                            |
 |-------------|----------|-------------------------------------------------------------------|
-| `api`       | session  | `ClienteApi` **sin token** (endpoints públicos, registro/login). Salta si no hay `EXCHANGE_API_URL`. |
+| `api`       | session  | `ClienteApi` **sin token** (endpoints públicos, registro/login). Sin `EXCHANGE_API_URL`: salta (falla en H8). |
 | `usuario`   | function | `Usuario` fresco: registrado + logueado. `usuario.api` es un `ClienteApi` autenticado; además `usuario.email`, `usuario.password`, `usuario.account_id`, `usuario.token`. |
 | `usuario_b` | function | segundo `Usuario` fresco (aislamiento entre cuentas, contrapartes de fills). |
-| `ws`        | function | `ConexionWs` nueva (se cierra sola al terminar el test). Salta si no hay `EXCHANGE_WS_URL`. |
-| `rpc`       | session  | `ClienteRpc` contra el anvil (chainId 11155111). Salta si el nodo no responde. |
+| `ws`        | function | `ConexionWs` nueva (se cierra sola al terminar el test). Sin `EXCHANGE_WS_URL`: salta (falla en H8). |
+| `rpc`       | session  | `ClienteRpc` contra el anvil (chainId 11155111). Si el nodo no responde: salta (falla en H8). |
 
 ## `helpers.api` — cliente REST
 
@@ -106,6 +116,45 @@ def crear_usuario(api, prefijo="at", password=PASSWORD_DEFECTO) -> Usuario
 `registrar`/`login` **asumen el camino feliz** (assertan 201/200): son para
 construir el "Dado". Los tests de error de registro/login llaman a la API
 directamente (`api.post("/auth/register", json=...)`).
+
+Todo `login` exitoso queda en un registro de sesiones (`sesiones_iniciadas()`:
+email, password, token, en orden de creación; `Sesion.relogin()` renueva el token).
+Lo consume `helpers.libro` para cancelar, con la sesión de su dueño, una orden que
+otro test dejó en el orderbook.
+
+## `helpers.libro` — el orderbook en el estado del "Dado"
+
+```python
+def libro(api, depth=200) -> dict                 # GET /market/orderbook, reintenta 429
+def asegurar_lado_vacio(api, lado) -> None        # lado ∈ {"bids", "asks"}
+def asegurar_libro_vacio(api) -> dict
+def asegurar_sin_asks_hasta(api, price_min) -> None   # ningún ask ≤ price_min
+def asegurar_sin_bids_desde(api, price_min) -> None   # ningún bid ≥ price_min
+def asegurar(api, lado, conflicto, descripcion) -> None  # condición arbitraria
+```
+
+Los `requerir_*` de `comunes_ep03` y `comunes_ep04` son alias de estas funciones.
+Ante un residuo, recorren las sesiones de la suite de la más reciente a la más
+antigua, listan sus órdenes abiertas (`GET /orders?status=OPEN|PARTIALLY_FILLED`) y
+cancelan las del lado y precio en conflicto (`DELETE /orders/{id}`), re-logueando si
+el token venció; cortan apenas el libro queda como se pidió. Si el residuo persiste,
+`pytest.fail` con el diagnóstico (cuántas sesiones se barrieron, qué respondió cada
+`DELETE` que no dio 200): es una no conformidad del SUT. El mismo residuo no se vuelve
+a barrer en la corrida: los tests siguientes fallan de inmediato con el mismo motivo.
+
+## `helpers.modo` — uso parcial vs corrida H8
+
+```python
+VAR_MODO = "SUITE_MODO"; VARIABLES_H8: tuple[str, ...]
+def es_modo_h8() -> bool
+def variables_h8_faltantes(entorno=os.environ) -> list[str]
+def no_verificable(motivo) -> NoReturn   # skip fuera de H8; pytest.fail dentro
+```
+
+`no_verificable` es la única vía admitida para «no hay con qué verificar» (SUT,
+WebSocket, nodo RPC, comando de reinicio, USDC-mock). En H8 `conftest.py` ya exige las
+variables antes de colectar, así que llegar ahí significa un insumo configurado que no
+responde: falla, y la corrida se declara inválida si queda algún `skip`.
 
 ## `helpers.montos` — dinero en unidad mínima
 
@@ -257,7 +306,8 @@ def _balance(usuario, asset: str) -> dict:
   `no-automatizables.yaml`. Un marker inválido aborta la corrida con el detalle.
 - Al final de la corrida se escribe `resultados-at.csv` (una fila por AT backend)
   y el resumen sale por terminal. Agregación por AT: algún test falló ⇒ `falla`;
-  si no, alguno pasó ⇒ `pasa`; si no ⇒ `skip`.
+  si no, alguno pasó ⇒ `pasa`; si no ⇒ `skip`. Con `SUITE_MODO=h8`, un `skip` o un
+  `sin_test` en el reporte declara la corrida inválida (mensaje final, exit ≠ 0).
 
 ## Declarar un AT no automatizable
 
@@ -289,7 +339,7 @@ los ATs de persistencia (INV-8) son automatizables de forma **condicional**.
 ## Reinicio del SUT (`tests/comunes_reinicio.py`)
 
 ```python
-def comando_reinicio() -> str    # el comando, o pytest.skip con motivo explícito
+def comando_reinicio() -> str    # el comando, o no_verificable (skip fuera de H8, falla dentro)
 def reiniciar_sut(api) -> None   # lo ejecuta y espera readiness (GET /market/ticker)
 def relogin(usuario) -> None     # renueva el token tras el reinicio
 def sut_responde(api) -> bool
@@ -308,7 +358,7 @@ def test_algo_sobrevive_al_reinicio(api, usuario, rpc):
 ```
 
 - Llamar `comando_reinicio()` como **primera** línea evita gastar depósitos
-  on-chain y minutos de polling para terminar en `skip`.
+  on-chain y minutos de polling para terminar en `skip` (uso parcial) o `falla` (H8).
 - La spec no exige que los tokens sobrevivan al reinicio: todo usuario que siga
   operando autenticado necesita `relogin`. Los balances, las órdenes y sus
   prioridades **sí** deben sobrevivir (INV-8, INV-7).

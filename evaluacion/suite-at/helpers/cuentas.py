@@ -9,10 +9,16 @@ Contrato (HU-09-01 escenarios 1–3; épica 01):
 Cada test debe usar usuarios **frescos** (emails únicos) para no depender del
 estado de otros tests y para no compartir el límite de tasa por cuenta
 (HU-09-02 RN-12: 60 req/min por cuenta y endpoint).
+
+Registro de sesiones: todo ``login`` exitoso queda anotado (email, password, token)
+en orden de creación. Lo usa ``helpers.libro`` para retirar, con la sesión de su
+dueño, una orden residual que otro test dejó en el orderbook (ADR-030): la única
+vía del contrato para cancelar una orden es ``DELETE /orders/{id}`` con el token
+de la cuenta que la creó.
 """
 
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .api import ClienteApi
 
@@ -53,8 +59,42 @@ def registrar(api: ClienteApi, email: str | None = None, password: str = PASSWOR
     return cuerpo
 
 
+@dataclass
+class Sesion:
+    """Credenciales de una cuenta creada por la suite, para reautenticarla si hace falta."""
+
+    email: str
+    password: str
+    token: str
+    api_base: ClienteApi = field(repr=False)  # cliente sin token del mismo SUT
+
+    def api(self) -> ClienteApi:
+        return self.api_base.con_token(self.token)
+
+    def relogin(self) -> ClienteApi:
+        """Token nuevo (el anterior venció, fue revocado o no sobrevivió un reinicio)."""
+        self.token = login(self.api_base, self.email, self.password)
+        return self.api()
+
+
+_SESIONES: dict[str, Sesion] = {}  # email -> última sesión, en orden de creación
+
+
+def sesiones_iniciadas() -> list[Sesion]:
+    """Sesiones de la suite, de la más antigua a la más reciente."""
+    return list(_SESIONES.values())
+
+
+def olvidar_sesiones() -> None:
+    """Vacía el registro (tests del propio harness)."""
+    _SESIONES.clear()
+
+
 def login(api: ClienteApi, email: str, password: str = PASSWORD_DEFECTO) -> str:
-    """Hace login y devuelve el token de sesión (string no vacío)."""
+    """Hace login y devuelve el token de sesión (string no vacío).
+
+    Registra la sesión (ver `sesiones_iniciadas`).
+    """
     resp = api.post("/auth/login", json={"email": email, "password": password})
     assert resp.status_code == 200, (
         f"login falló: status {resp.status_code}, cuerpo {resp.text[:300]}"
@@ -62,6 +102,12 @@ def login(api: ClienteApi, email: str, password: str = PASSWORD_DEFECTO) -> str:
     cuerpo = resp.json()
     token = cuerpo.get("token")
     assert isinstance(token, str) and token, f"login sin token utilizable: {cuerpo!r}"
+    sesion = _SESIONES.get(email)
+    if sesion is None:
+        base = api if api.token is None else api.sin_token()
+        _SESIONES[email] = Sesion(email, password, token, base)
+    else:
+        sesion.token, sesion.password = token, password
     return token
 
 

@@ -687,15 +687,16 @@ def test_cancelacion_de_retiro_pending_por_el_usuario(usuario, usuario_b, rpc):
         # (la spec no fija la cadencia de reintentos de broadcast: si el SUT
         # agotó sus 5 reintentos sin delay antes de que llegara la cancelación,
         # el retiro ya es FAILED/BROADCAST_FAILED y la ventana PENDING no fue
-        # observable — se distingue ese caso de una falla real de RN-13)
+        # observable — el mensaje lo distingue de una falla real de RN-13, pero
+        # ambos son no conformidad: lo no verificable no se salta)
         if (
             resp_cancel.status_code == 409
             and retiro_de(usuario, wid).get("failureReason") == "BROADCAST_FAILED"
         ):
-            pytest.skip(
-                "el SUT agotó MAX_BROADCAST_RETRIES antes de la cancelación: "
-                "la ventana PENDING no fue observable (cadencia de reintentos "
-                "no fijada por la spec)"
+            pytest.fail(
+                "el SUT agotó MAX_BROADCAST_RETRIES antes de la cancelación: la ventana "
+                "PENDING no fue observable (HU-08-03 RN-8 no fija la cadencia de los "
+                "reintentos) y lo no verificable es no conformidad (ADR-030)"
             )
 
         # Entonces: 200 con el objeto retiro FAILED / USER_CANCELLED (RN-21)

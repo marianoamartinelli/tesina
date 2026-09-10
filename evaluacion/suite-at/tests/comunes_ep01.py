@@ -30,8 +30,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 import httpx
-import pytest
 
+from helpers.modo import no_verificable
 from helpers import reinicios
 from helpers.espera import esperar_hasta
 
@@ -142,11 +142,12 @@ def reiniciar_sut(api) -> None:
 
     El reinicio no es provocable por el contrato HTTP/WS: lo orquesta el
     evaluador (HELPERS.md §no-automatizables) a través de ``SUITE_CMD_REINICIO_SUT``.
-    Sin esa env var, el test que lo necesita se salta.
+    Sin esa env var, el test que lo necesita se salta fuera de una corrida H8 y
+    falla dentro de ella (``helpers.modo.no_verificable``).
     """
     cmd = os.environ.get(VAR_CMD_REINICIO, "").strip()
     if not cmd:
-        pytest.skip(
+        no_verificable(
             f"{VAR_CMD_REINICIO} no configurada: el reinicio del SUT (INV-8) "
             "lo orquesta el evaluador"
         )

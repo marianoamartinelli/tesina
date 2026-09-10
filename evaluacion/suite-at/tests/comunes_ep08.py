@@ -16,9 +16,9 @@ evaluacion/suite-at/entorno/README.md):
 
 import secrets
 
-import pytest
 from Crypto.Hash import keccak
 
+from helpers.modo import no_verificable
 from helpers.eip55 import a_checksum
 from helpers.espera import esperar_hasta
 from helpers.montos import CHAIN_ID, CONFIRMACIONES_REQUERIDAS, a_int
@@ -144,9 +144,9 @@ def fondear_usdc(usuario, rpc, monto_usdcmin: int) -> None:
 
 
 def usdc_del_entorno(rpc) -> str:
-    """Dirección del contrato USDC-mock del entorno (o skip si no está configurada)."""
+    """Dirección del USDC-mock del entorno; sin ella, salta (uso parcial) o falla (H8)."""
     if not rpc.direccion_usdc:
-        pytest.skip("EVAL_USDC_ADDRESS no configurada (entorno/desplegar-usdc.py)")
+        no_verificable("EVAL_USDC_ADDRESS no configurada (entorno/desplegar-usdc.py)")
     return rpc.direccion_usdc
 
 

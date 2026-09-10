@@ -498,8 +498,9 @@ def test_liberacion_total_de_la_reserva_al_abortar_un_retiro(usuario, rpc):
       HU-08-04 RN-5)
 
     La cancelación solo procede sobre un retiro PENDING sin broadcast; si el SUT
-    ya lo broadcasteó (CONFLICT 409), la rama no es reproducible en esta corrida
-    y el test se salta (la ventana depende del scheduler interno del SUT).
+    ya lo broadcasteó (CONFLICT 409), la rama de aborto no fue observable: la spec
+    no fija una ventana mínima antes del primer broadcast, y lo no verificable es
+    no conformidad (ADR-030).
     """
     # Dado
     fondear_eth(usuario, rpc, WEI_POR_ETH)
@@ -514,10 +515,11 @@ def test_liberacion_total_de_la_reserva_al_abortar_un_retiro(usuario, rpc):
     resp = cancelar_retiro(usuario, retiro["withdrawalId"])
     if resp.status_code == 409:
         assert_error(resp, "CONFLICT")
-        pytest.skip(
-            "el SUT broadcasteó el retiro antes de poder cancelarlo: la rama de "
-            "aborto de AT-02-02-11 no es reproducible en esta corrida "
-            "(HU-08-04 RN-13: sólo PENDING sin txHash es cancelable)"
+        pytest.fail(
+            "el SUT broadcasteó el retiro antes de poder cancelarlo: la rama de aborto "
+            "de AT-02-02-11 no fue observable (HU-08-04 RN-13: sólo PENDING sin txHash es "
+            "cancelable; la spec no fija una ventana mínima antes del primer broadcast) y "
+            "lo no verificable es no conformidad (ADR-030)"
         )
     assert resp.status_code == 200, resp.text
     assert resp.json()["status"] == "FAILED"  # HU-09-01 RN-21

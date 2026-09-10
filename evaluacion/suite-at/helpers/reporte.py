@@ -178,3 +178,27 @@ def resumen(filas: list[dict]) -> dict[str, int]:
     for fila in filas:
         conteo[fila["resultado"]] = conteo.get(fila["resultado"], 0) + 1
     return conteo
+
+
+def motivos_de_invalidez(filas: list[dict]) -> list[str]:
+    """Por qué una corrida H8 con estas filas no es válida (vacío si lo es).
+
+    Regla (ADR-011 `skip = 0`, endurecida por ADR-030): en una corrida H8 ningún AT
+    con test puede quedar `skip` y ningún AT backend puede quedar `sin_test`.
+    """
+    motivos = []
+    saltados = [f["at_id"] for f in filas if f["resultado"] == "skip"]
+    if saltados:
+        motivos.append(
+            f"{len(saltados)} AT(s) en `skip`: {', '.join(saltados[:10])}"
+            + (" …" if len(saltados) > 10 else "")
+            + " — lo no verificado es no conformidad; un skip en H8 es un defecto de la "
+            "suite o del entorno, no un veredicto"
+        )
+    sin_test = [f["at_id"] for f in filas if f["resultado"] == "sin_test"]
+    if sin_test:
+        motivos.append(
+            f"{len(sin_test)} AT(s) backend `sin_test`: {', '.join(sin_test[:10])}"
+            + (" …" if len(sin_test) > 10 else "")
+        )
+    return motivos

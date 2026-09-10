@@ -6,13 +6,17 @@ escribir/correr los tests por épica. Deben pasar siempre:
     cd evaluacion/suite-at && ../../.venv/bin/python -m pytest test_smoke.py
 """
 
+import secrets
+
 import pytest
 
 import catalogo
-from helpers import errores, montos, reporte
+from helpers import cuentas, errores, libro, modo, montos, reporte
 from helpers.cuentas import PASSWORD_DEFECTO, email_unico
 from helpers.eip55 import a_checksum, es_direccion_valida, romper_checksum
 from helpers.espera import esperar_hasta
+
+pytest_plugins = ("pytester",)  # corridas de pytest en subproceso (TestCorridaH8)
 
 # ------------------------------------------------------------------------------
 # helpers/montos.py
@@ -360,3 +364,299 @@ class TestReporte:
         assert fila["resultado"] == "pasa"
         assert fila["test"] == "t1;t2"
         assert fila["duracion_segundos"] == "0.300"
+
+
+# ------------------------------------------------------------------------------
+# helpers/modo.py — uso parcial vs corrida H8
+# ------------------------------------------------------------------------------
+
+
+class TestModo:
+    def test_fuera_de_h8_no_verificable_salta(self, monkeypatch):
+        monkeypatch.delenv(modo.VAR_MODO, raising=False)
+        with pytest.raises(pytest.skip.Exception, match="sin nodo"):
+            modo.no_verificable("sin nodo")
+
+    def test_en_h8_no_verificable_falla(self, monkeypatch):
+        monkeypatch.setenv(modo.VAR_MODO, "h8")
+        with pytest.raises(pytest.fail.Exception, match="sin nodo.*ADR-030"):
+            modo.no_verificable("sin nodo")
+
+    def test_variables_h8_faltantes(self):
+        assert modo.variables_h8_faltantes({}) == list(modo.VARIABLES_H8)
+        completo = {v: "x" for v in modo.VARIABLES_H8}
+        assert modo.variables_h8_faltantes(completo) == []
+        assert modo.variables_h8_faltantes({**completo, "EXCHANGE_WS_URL": " "}) == ["EXCHANGE_WS_URL"]
+
+
+# ------------------------------------------------------------------------------
+# helpers/libro.py — el Dado se construye por el contrato o el test falla
+# ------------------------------------------------------------------------------
+
+
+class _Respuesta:
+    def __init__(self, status_code: int, cuerpo):
+        self.status_code = status_code
+        self._cuerpo = cuerpo
+        self.text = str(cuerpo)
+
+    def json(self):
+        return self._cuerpo
+
+
+class SutFalso:
+    """Exchange mínimo en memoria: cuentas, tokens, órdenes resting y su orderbook.
+
+    Sólo lo que `helpers.libro` toca por el contrato: login, GET /orders por estado,
+    DELETE /orders/{id} y GET /market/orderbook. `fantasmas` son niveles del libro sin
+    orden que los respalde (residuo que ninguna cuenta puede cancelar) y
+    `cancelacion_rota` hace que DELETE responda 500 (SUT no conforme).
+    """
+
+    def __init__(self):
+        self.cuentas: dict[str, str] = {}
+        self.tokens: dict[str, str] = {}      # token -> email
+        self.ordenes: list[dict] = []
+        self.fantasmas: dict[str, list] = {"bids": [], "asks": []}
+        self.cancelacion_rota = False
+        self.llamadas: list[str] = []
+
+    def emitir_token(self, email: str) -> str:
+        token = secrets.token_hex(8)
+        self.tokens[token] = email
+        return token
+
+    def revocar_tokens(self) -> None:
+        self.tokens.clear()
+
+    def orden(self, email: str, side: str, price_min: int, q_wei: int = 10**18) -> dict:
+        orden = {
+            "orderId": f"o{len(self.ordenes) + 1}", "side": side, "priceMin": str(price_min),
+            "quantityWei": str(q_wei), "status": "OPEN", "email": email,
+        }
+        self.ordenes.append(orden)
+        return orden
+
+    def libro(self) -> dict:
+        salida = {}
+        for lado, side, reverso in (("bids", "BUY", True), ("asks", "SELL", False)):
+            niveles: dict[int, int] = {}
+            for o in self.ordenes:
+                if o["side"] == side and o["status"] in ("OPEN", "PARTIALLY_FILLED"):
+                    niveles[int(o["priceMin"])] = niveles.get(int(o["priceMin"]), 0) + int(o["quantityWei"])
+            for precio, cantidad in self.fantasmas[lado]:
+                niveles[precio] = niveles.get(precio, 0) + cantidad
+            salida[lado] = [[str(p), str(q)] for p, q in sorted(niveles.items(), reverse=reverso)]
+        return salida
+
+
+class ClienteFalso:
+    """Imita la superficie de `helpers.api.ClienteApi` sobre un `SutFalso`."""
+
+    def __init__(self, sut: SutFalso, token: str | None = None):
+        self.sut, self.token = sut, token
+
+    def con_token(self, token):
+        return ClienteFalso(self.sut, token)
+
+    def sin_token(self):
+        return ClienteFalso(self.sut, None)
+
+    def cerrar(self):
+        pass
+
+    def _email(self):
+        return self.sut.tokens.get(self.token)
+
+    def get(self, ruta, params=None, headers=None):
+        self.sut.llamadas.append(f"GET {ruta}")
+        if ruta == "/market/orderbook":
+            return _Respuesta(200, self.sut.libro())
+        if ruta == "/orders":
+            email = self._email()
+            if email is None:
+                return _Respuesta(401, {"error": {"code": "UNAUTHENTICATED", "message": "x"}})
+            items = [
+                {k: v for k, v in o.items() if k != "email"}
+                for o in self.sut.ordenes
+                if o["email"] == email and o["status"] == params["status"]
+            ]
+            return _Respuesta(200, {"items": items, "nextCursor": None})
+        raise AssertionError(f"ruta inesperada {ruta}")
+
+    def post(self, ruta, json=None, content=None, headers=None):
+        self.sut.llamadas.append(f"POST {ruta}")
+        if ruta == "/auth/register":
+            self.sut.cuentas[json["email"]] = json["password"]
+            return _Respuesta(201, {"accountId": f"acc-{json['email']}", "email": json["email"], "createdAt": "2026-09-09T00:00:00Z"})
+        if ruta == "/auth/login":
+            if self.sut.cuentas.get(json["email"]) != json["password"]:
+                return _Respuesta(401, {"error": {"code": "INVALID_CREDENTIALS", "message": "x"}})
+            return _Respuesta(200, {"token": self.sut.emitir_token(json["email"]), "expiresAt": "2026-09-09T01:00:00Z"})
+        raise AssertionError(f"ruta inesperada {ruta}")
+
+    def delete(self, ruta, headers=None):
+        self.sut.llamadas.append(f"DELETE {ruta}")
+        email = self._email()
+        if email is None:
+            return _Respuesta(401, {"error": {"code": "UNAUTHENTICATED", "message": "x"}})
+        if self.sut.cancelacion_rota:
+            return _Respuesta(500, {"error": {"code": "INTERNAL_ERROR", "message": "x"}})
+        order_id = ruta.rsplit("/", 1)[1]
+        orden = next(o for o in self.sut.ordenes if o["orderId"] == order_id and o["email"] == email)
+        orden["status"] = "CANCELLED"
+        return _Respuesta(200, {k: v for k, v in orden.items() if k != "email"})
+
+
+@pytest.fixture
+def sut():
+    cuentas.olvidar_sesiones()
+    libro.olvidar_residuos()
+    yield SutFalso()
+    cuentas.olvidar_sesiones()
+    libro.olvidar_residuos()
+
+
+def _sesion(sut: SutFalso, email: str) -> ClienteFalso:
+    """Cuenta creada y logueada por la vía de la suite (queda en el registro)."""
+    sut.cuentas[email] = PASSWORD_DEFECTO
+    api = ClienteFalso(sut)
+    return api.con_token(cuentas.login(api, email))
+
+
+class TestLibro:
+    def test_login_y_crear_usuario_registran_la_sesion(self, sut):
+        api = ClienteFalso(sut)
+        usuario = cuentas.crear_usuario(api, "smoke")
+        sesiones = cuentas.sesiones_iniciadas()
+        assert [s.email for s in sesiones] == [usuario.email]
+        assert sesiones[0].token == usuario.token
+        # un segundo login del mismo email no duplica: renueva el token registrado
+        token_nuevo = cuentas.login(api, usuario.email)
+        assert [s.token for s in cuentas.sesiones_iniciadas()] == [token_nuevo]
+
+    def test_libro_limpio_no_toca_las_cuentas(self, sut):
+        _sesion(sut, "a@example.com")
+        sut.orden("a@example.com", "SELL", 2_100_000_000)   # ask por encima del límite
+        libro.asegurar_sin_asks_hasta(ClienteFalso(sut), 2_000_000_000)
+        assert sut.llamadas == ["POST /auth/login", "GET /market/orderbook"]
+        assert sut.ordenes[0]["status"] == "OPEN"
+
+    def test_residuo_de_la_suite_se_cancela_con_la_sesion_del_dueño(self, sut):
+        _sesion(sut, "viejo@example.com")
+        _sesion(sut, "reciente@example.com")
+        residuo = sut.orden("viejo@example.com", "SELL", 1_990_000_000)
+        intacta = sut.orden("viejo@example.com", "SELL", 2_500_000_000)
+        bid = sut.orden("reciente@example.com", "BUY", 1_000_000_000)
+        libro.asegurar_sin_asks_hasta(ClienteFalso(sut), 2_000_000_000)
+        assert residuo["status"] == "CANCELLED"
+        assert intacta["status"] == "OPEN" and bid["status"] == "OPEN"  # sólo el conflicto
+        assert ClienteFalso(sut).get("/market/orderbook").json()["asks"] == [["2500000000", str(10**18)]]
+
+    def test_token_revocado_se_reautentica_y_cancela(self, sut):
+        _sesion(sut, "a@example.com")
+        residuo = sut.orden("a@example.com", "BUY", 2_000_000_000)
+        sut.revocar_tokens()  # logout de otro test o reinicio del SUT
+        libro.asegurar_sin_bids_desde(ClienteFalso(sut), 2_000_000_000)
+        assert residuo["status"] == "CANCELLED"
+        assert sut.llamadas.count("POST /auth/login") == 2  # el de la sesión y el relogin
+        assert cuentas.sesiones_iniciadas()[0].token in sut.tokens  # token nuevo registrado
+
+    def test_residuo_ajeno_es_no_conformidad_y_no_se_vuelve_a_barrer(self, sut):
+        _sesion(sut, "a@example.com")
+        sut.fantasmas["asks"].append((1_990_000_000, 10**18))
+        api = ClienteFalso(sut)
+        with pytest.raises(pytest.fail.Exception, match="no permite dejar el libro en el estado del Dado"):
+            libro.asegurar_lado_vacio(api, "asks")
+        barridos = sut.llamadas.count("GET /orders")
+        assert barridos == 2  # OPEN y PARTIALLY_FILLED de la única cuenta
+        with pytest.raises(pytest.fail.Exception, match="1990000000"):
+            libro.asegurar_lado_vacio(api, "asks")
+        assert sut.llamadas.count("GET /orders") == barridos  # mismo residuo: sin barrido nuevo
+
+    def test_cancelacion_rota_falla_con_el_detalle(self, sut):
+        _sesion(sut, "a@example.com")
+        sut.orden("a@example.com", "SELL", 1_990_000_000)
+        sut.cancelacion_rota = True
+        with pytest.raises(pytest.fail.Exception, match="Problemas del barrido.*DELETE /orders/o1.*500"):
+            libro.asegurar_libro_vacio(ClienteFalso(sut))
+
+
+# ------------------------------------------------------------------------------
+# helpers/reporte.py — validez de una corrida H8
+# ------------------------------------------------------------------------------
+
+
+class TestValidezH8:
+    def test_sin_skip_ni_sin_test_es_valida(self):
+        filas = [
+            {"at_id": "AT-09-01-01", "resultado": "pasa"},
+            {"at_id": "AT-09-01-02", "resultado": "falla"},
+            {"at_id": "AT-06-01-01", "resultado": "no_automatizado"},
+        ]
+        assert reporte.motivos_de_invalidez(filas) == []
+
+    def test_skip_y_sin_test_invalidan(self):
+        filas = [
+            {"at_id": "AT-09-01-01", "resultado": "skip"},
+            {"at_id": "AT-09-01-02", "resultado": "sin_test"},
+        ]
+        motivos = reporte.motivos_de_invalidez(filas)
+        assert len(motivos) == 2
+        assert "AT-09-01-01" in motivos[0] and "skip" in motivos[0]
+        assert "AT-09-01-02" in motivos[1] and "sin_test" in motivos[1]
+
+
+# ------------------------------------------------------------------------------
+# conftest.py en modo h8 (pytest en subproceso, sin SUT)
+# ------------------------------------------------------------------------------
+
+
+CONFTEST_SUITE = (reporte.DIR_SUITE / "conftest.py").read_text(encoding="utf-8")
+TEST_QUE_SALTA = '''
+import pytest
+
+@pytest.mark.at("AT-09-01-01")
+def test_salta():
+    pytest.skip("simulado")
+'''
+
+
+class TestCorridaH8:
+    @pytest.fixture
+    def corrida(self, pytester, monkeypatch, tmp_path):
+        """Proyecto pytest aislado con el conftest de la suite y un test que salta."""
+        for variable in modo.VARIABLES_H8:
+            monkeypatch.setenv(variable, "x")
+        monkeypatch.setenv("SUITE_RESULTADOS_AT", str(tmp_path / "resultados-at.csv"))
+        monkeypatch.setenv("PYTHONPATH", str(reporte.DIR_SUITE))  # `helpers` del conftest
+        monkeypatch.delenv(modo.VAR_MODO, raising=False)
+        pytester.makeconftest(CONFTEST_SUITE)
+        pytester.makeini("[pytest]\nmarkers =\n    at(*at_ids): AT-ids del test\n")
+        pytester.makepyfile(test_salta=TEST_QUE_SALTA)
+        return pytester
+
+    def test_sin_modo_un_skip_no_invalida(self, corrida):
+        resultado = corrida.runpytest_subprocess("-q", "-p", "no:cacheprovider")
+        assert resultado.ret == 0
+        assert "INVÁLIDA" not in resultado.stdout.str()
+
+    def test_en_h8_un_skip_invalida_la_corrida(self, corrida, monkeypatch, tmp_path):
+        monkeypatch.setenv(modo.VAR_MODO, "h8")
+        resultado = corrida.runpytest_subprocess("-q", "-p", "no:cacheprovider")
+        assert resultado.ret != 0
+        resultado.stdout.fnmatch_lines(["*CORRIDA H8 INVÁLIDA*", "*1 AT(s) en `skip`: AT-09-01-01*"])
+        assert (tmp_path / "resultados-at.csv").exists()  # el CSV se escribe igual
+
+    def test_en_h8_avisa_aunque_se_pida_no_summary(self, corrida, monkeypatch):
+        monkeypatch.setenv(modo.VAR_MODO, "h8")
+        resultado = corrida.runpytest_subprocess("-q", "--no-summary", "-p", "no:cacheprovider")
+        assert resultado.ret != 0
+        resultado.stdout.fnmatch_lines(["*CORRIDA H8 INVÁLIDA*"])
+
+    def test_en_h8_sin_variables_no_arranca(self, corrida, monkeypatch):
+        monkeypatch.setenv(modo.VAR_MODO, "h8")
+        monkeypatch.setenv("EXCHANGE_WS_URL", "")
+        resultado = corrida.runpytest_subprocess("-q", "-p", "no:cacheprovider")
+        assert resultado.ret == pytest.ExitCode.USAGE_ERROR
+        resultado.stderr.fnmatch_lines(["*faltan: EXCHANGE_WS_URL*"])

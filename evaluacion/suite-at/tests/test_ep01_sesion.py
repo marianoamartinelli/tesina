@@ -197,14 +197,17 @@ def test_jwt_revocado_por_logout_sigue_revocado_tras_reinicio(api, usuario):
     - Dado una implementación con JWT y un JWT con firma válida y no vencido
     - Cuando se hace logout, se reinicia el servicio y se reutiliza el JWT
     - Entonces UNAUTHENTICATED (401): la denylist sobrevivió al reinicio (RN-10)
-    - (Si el esquema de token es opaco, el caso lo cubre AT-01-03-08 y este
-      test se salta, tal como lo prevé el propio escenario)
+    - (El escenario dice que con token opaco el caso lo cubre AT-01-03-08; con
+      esa cláusula el AT no es verificable y se cuenta como no conformidad, ADR-030)
     """
     # Dado: el esquema debe ser JWT (detección observable por la forma del token)
     if not es_jwt(usuario.token):
-        pytest.skip(
-            "el esquema de token no es JWT: el caso queda cubierto por "
-            "AT-01-03-08 (HU-01-03 Escenario 10)"
+        pytest.fail(
+            "el esquema de token no es JWT: la spec deja HU-01-03 Escenario 10 "
+            "condicional («Dado una implementación que usa JWT…»; «Si el esquema de "
+            "token es opaco, este caso queda cubierto por AT-01-03-08») y el protocolo "
+            "considera no conformidad lo no verificable (ADR-030)",
+            pytrace=False,
         )
     # el token está recién emitido ⇒ su expiresAt no venció (TTL 3600 s del entorno)
 

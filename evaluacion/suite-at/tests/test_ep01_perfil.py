@@ -27,12 +27,19 @@ from comunes_ep01 import (
 )
 
 
+NO_VERIFICABLE_PERFIL_POR_ID = (
+    "la API no expone el perfil por identificador (GET /accounts/{accountId}): la spec "
+    "deja HU-01-04 RN-3 condicional («Si la API expone el perfil por identificador…») y "
+    "el protocolo considera no conformidad lo no verificable (ADR-030)"
+)
+
+
 def _perfil_por_id_expuesto(usuario) -> bool:
     """Sonda del contrato condicional de RN-3: GET /accounts/{accountId propio}.
 
     - 200 ⇒ la ruta existe y el propio perfil se devuelve (RN-2/RN-4);
     - 404 ⇒ la implementación no expone perfil por id (ruta inexistente,
-      HU-09-01 RN-14) y los ATs 05/06 no aplican.
+      HU-09-01 RN-14): los ATs 05/06 no son verificables y fallan (ADR-030).
     """
     resp = usuario.api.get(f"/accounts/{usuario.account_id}")
     if resp.status_code == 404:
@@ -160,14 +167,12 @@ def test_consultar_el_perfil_de_otra_cuenta_es_unauthorized(usuario, usuario_b):
     - Cuando solicita /accounts/{accountId_B}
     - Entonces UNAUTHORIZED (403) con details.resource
     - Y no se devuelve ningún dato de la cuenta B
-    - (Condicional: si la API no expone perfil por id, RN-3 no aplica y se salta)
+    - (RN-3 es condicional a que la API exponga el perfil por id; si no lo expone,
+      el AT no es verificable y se cuenta como no conformidad, ADR-030)
     """
     # Dado: la ruta condicional existe (RN-3)
     if not _perfil_por_id_expuesto(usuario):
-        pytest.skip(
-            "la API no expone el perfil por identificador (/accounts/{accountId}): "
-            "HU-01-04 RN-3 es condicional y no aplica"
-        )
+        pytest.fail(NO_VERIFICABLE_PERFIL_POR_ID, pytrace=False)
 
     # Cuando
     resp = usuario.api.get(f"/accounts/{usuario_b.account_id}")
@@ -194,10 +199,7 @@ def test_sin_token_y_recurso_ajeno_prevalece_unauthenticated(api, usuario, usuar
     """
     # Dado: la ruta condicional existe (sondada con la cuenta A)
     if not _perfil_por_id_expuesto(usuario):
-        pytest.skip(
-            "la API no expone el perfil por identificador (/accounts/{accountId}): "
-            "HU-01-04 RN-3 es condicional y no aplica"
-        )
+        pytest.fail(NO_VERIFICABLE_PERFIL_POR_ID, pytrace=False)
 
     # Cuando: sin token (el fixture `api` no lleva Authorization)
     resp = api.get(f"/accounts/{usuario_b.account_id}")
