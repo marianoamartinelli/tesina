@@ -23,6 +23,7 @@ RE_PENDING = re.compile(r"PENDING|pendiente|solicitad|firmando", re.I)
 RE_BROADCAST = re.compile(r"BROADCAST|broadcaste|enviad", re.I)
 RE_NUEVO = re.compile(r"nuevo|new", re.I)
 RE_REINTENTAR_MISMO = re.compile(r"reintentar|retry", re.I)
+RE_CONFLICT = re.compile(r"CONFLICT|conflicto|distintos|otros par[aá]metros|ya (fue )?(usad|registrad)", re.I)
 # La causa puede mostrarse como código o como etiqueta legible (RN-8/RN-9): se aceptan ambas.
 RE_CAUSA = {
     "BROADCAST_FAILED": re.compile(r"BROADCAST_FAILED|broadcast|no se pudo enviar|env[ií]o", re.I),
@@ -201,26 +202,28 @@ def test_chain_id_mismatch_informa_solo_sepolia(sesion):
 
 
 @pytest.mark.at("AT-10-06-15")
-def test_reintento_reutiliza_client_withdrawal_id_y_conflict_no_duplica(sesion):
+def test_reintento_reutiliza_client_withdrawal_id_y_no_duplica(sesion):
     """HU-10-06 Escenario 15 (idempotencia/concurrencia): reintento reutiliza clientWithdrawalId.
 
     - Dado una solicitud de retiro cuyo resultado no llegó (la respuesta se corta)
-    - Cuando el cliente reintenta el mismo retiro con el mismo clientWithdrawalId
-    - Y la API responde CONFLICT (409) por clientWithdrawalId ya registrado
-    - Entonces el cliente no crea un segundo retiro
-    - Y muestra el estado del retiro ya registrado (por clientWithdrawalId o del listado)
+    - Cuando el cliente reintenta el mismo retiro con el mismo clientWithdrawalId y parámetros
+    - Y la API responde 202 con el mismo retiro (mismo withdrawalId; HU-08-01 RN-10)
+    - Entonces el cliente no crea un segundo retiro y muestra ese retiro una sola vez
+    - Y si la API responde CONFLICT (409: misma clave, parámetros distintos), el cliente
+      informa el error, no muestra ningún retiro como registrado por ese envío y no vuelve
+      a enviar con la misma clave
 
-    Nota: HU-09-01 RN-11 hace que un reenvío con los mismos parámetros devuelva el retiro
-    existente (no 409); el 409 sintético sigue el Gherkin literal de esta HU.
+    El backend sintético sigue HU-09-01 RN-11: misma clave + mismos parámetros ⇒ replay del
+    retiro existente; misma clave + parámetros distintos ⇒ 409 CONFLICT.
     """
     page, estado = sesion.page, {"items": []}
     intentos = {"n": 0}
 
+    def firma(cuerpo_request):
+        return (cuerpo_request.get("asset"), cuerpo_request.get("amountMinUnit"),
+                cuerpo_request.get("address"))
+
     def al_crear(cuerpo_request):
-        """1er POST: registra el retiro y corta la respuesta. 2º POST con la misma clave: 409
-        CONFLICT (Gherkin). Después, mismo clientWithdrawalId ⇒ replay idempotente del
-        registrado (HU-09-01 RN-11); otra clave ⇒ se crearía un segundo retiro (lo que el
-        test prohíbe)."""
         intentos["n"] += 1
         clave = cuerpo_request.get("clientWithdrawalId")
         if intentos["n"] == 1:
@@ -229,12 +232,13 @@ def test_reintento_reutiliza_client_withdrawal_id_y_conflict_no_duplica(sesion):
             estado["items"].insert(0, item)
             estado["registrado"] = item
             estado["clave"] = clave
+            estado["firma"] = firma(cuerpo_request)
             return None, None
         if clave == estado["clave"]:
-            if intentos["n"] == 2:
-                return 409, s.error("CONFLICT", "clientWithdrawalId ya registrado",
-                                    {"reason": "clientWithdrawalId ya registrado para la cuenta"})
-            return 202, s.respuesta_202(estado["registrado"])
+            if firma(cuerpo_request) == estado["firma"]:
+                return 202, s.respuesta_202(estado["registrado"])
+            return 409, s.error("CONFLICT", "clientWithdrawalId ya usado con otros parámetros",
+                                {"reason": "clientWithdrawalId ya usado con otros parámetros"})
         item = s.retiro(withdrawal_id=s.nuevo_id(), asset=cuerpo_request["asset"],
                         amount=cuerpo_request["amountMinUnit"], address=cuerpo_request["address"])
         estado["items"].insert(0, item)
@@ -266,25 +270,89 @@ def test_reintento_reutiliza_client_withdrawal_id_y_conflict_no_duplica(sesion):
     esperar_condicion(page, lambda: sesion.registro.cuantos("POST", "withdrawals") == 1, 5_000)
     page.wait_for_timeout(1_000)  # que el cliente procese el fallo de red
 
-    # Cuando: reintento del mismo flujo (mismo formulario)
-    reintento = primero(page.get_by_role("button", name=re.compile(r"reintentar|retry", re.I)),
+    # Cuando: reintento del mismo flujo (mismo formulario) ⇒ 202 con el mismo retiro
+    reintento = primero(page.get_by_role("button", name=RE_REINTENTAR_MISMO),
                         page.get_by_role("button", name=re.compile(r"retirar|withdraw", re.I)))
     with page.expect_response(lambda r: ruta_termina(r.url, "withdrawals") and r.request.method == "POST") as resp:
         reintento.click()
-    assert resp.value.status == 409
+    assert resp.value.status == 202, resp.value.status
+    assert resp.value.json().get("withdrawalId") == estado["registrado"]["withdrawalId"]
 
-    # Entonces: mismo clientWithdrawalId en ambos envíos y ningún retiro nuevo (todo POST
-    # posterior, si lo hay, es el replay de recuperación con la misma clave)
+    # Entonces: mismo clientWithdrawalId en ambos envíos y ningún retiro nuevo
     ids = _client_ids(sesion)
     assert len(ids) >= 2 and ids[0] and ids[0] == ids[1], ids
     page.wait_for_timeout(2_000)
     assert len(set(_client_ids(sesion))) == 1, _client_ids(sesion)
     assert len(estado["items"]) == 1, "se creó un segundo retiro"
 
-    # Y: muestra el estado del retiro ya registrado (una sola vez)
+    # Y: muestra el estado del retiro registrado, una sola vez
     esperar_texto(page, RE_PENDING, timeout=20_000)
     assert len(re.findall(r"25\.000000|25 USDC|USDC 25", cuerpo(page))) >= 1
     assert cuerpo(page).count(estado["registrado"]["withdrawalId"]) <= 1
+
+    # Y: un CONFLICT (misma clave, parámetros distintos según el backend) se informa como
+    # error sin asociar ningún retiro. Segundo flujo: la respuesta se corta y el reintento
+    # con la misma clave recibe 409.
+    fase2 = {"clave": None, "posts": 0, "claves": []}
+
+    def al_crear_fase2(cuerpo_request):
+        clave = cuerpo_request.get("clientWithdrawalId")
+        if fase2["clave"] is None:
+            import time
+            fase2["clave"], fase2["t0"] = clave, time.monotonic()
+            return None, None
+        import time
+        fase2["posts"] += 1
+        fase2["claves"].append(clave)
+        fase2.setdefault("t", []).append(round(time.monotonic() - fase2["t0"], 2))
+        if clave == fase2["clave"]:
+            fase2.setdefault("t409", fase2["t"][-1])
+            return 409, s.error("CONFLICT", "clientWithdrawalId ya usado con otros parámetros",
+                                {"reason": "clientWithdrawalId ya usado con otros parámetros"})
+        item = s.retiro(withdrawal_id=s.nuevo_id(), asset=cuerpo_request["asset"],
+                        amount=cuerpo_request["amountMinUnit"], address=cuerpo_request["address"])
+        estado["items"].insert(0, item)
+        return 202, s.respuesta_202(item)
+
+    def manejar_fase2(route):
+        import json
+        if route.request.method != "POST":
+            return manejar(route)
+        st, cu = al_crear_fase2(route.request.post_data_json)
+        if st is None:
+            return route.abort("timedout")
+        return route.fulfill(status=st, content_type="application/json", body=json.dumps(cu))
+
+    page.unroute(re.compile(r".*/api/v1/withdrawals(\?.*)?$"))
+    page.route(re.compile(r".*/api/v1/withdrawals(\?.*)?$"), manejar_fase2)
+    ir_a_retiros(page)
+    boton = completar_retiro(page, asset="USDC", address=s.DIRECCION_DESTINO, monto="26")
+    with page.expect_request(lambda r: ruta_termina(r.url, "withdrawals") and r.method == "POST"):
+        boton.click()
+    esperar_condicion(page, lambda: fase2["clave"] is not None, 5_000)
+    # El reintento puede ser automático del cliente (tras el timeout) o manual: se espera
+    # 3 s por el automático y, si no llega, se pulsa reintentar.
+    page.wait_for_timeout(3_000)
+    if fase2["posts"] == 0:
+        reintento = primero(page.get_by_role("button", name=RE_REINTENTAR_MISMO),
+                            page.get_by_role("button", name=re.compile(r"retirar|withdraw", re.I)))
+        with page.expect_response(lambda r: ruta_termina(r.url, "withdrawals") and r.request.method == "POST") as resp:
+            reintento.click()
+        assert resp.value.status == 409, resp.value.status
+    assert fase2["claves"][0] == fase2["clave"], "el reintento no reutilizó el clientWithdrawalId"
+    try:
+        esperar_condicion(page, lambda: aparecio(page, RE_CONFLICT), 10_000, "no informa el CONFLICT")
+    except AssertionError as exc:
+        raise AssertionError(f"{exc}; texto visible: {cuerpo(page)[-600:]!r}") from None
+    page.wait_for_timeout(3_000)
+    # Reenvíos con la misma clave DESPUÉS de recibir el 409 (los envíos simultáneos de un
+    # mismo clic no cuentan: los absorbe la idempotencia del backend, RN-10).
+    tardios = [c for c, t in zip(fase2["claves"], fase2["t"])
+               if c == fase2["clave"] and t > fase2["t409"] + 0.5]
+    assert not tardios, (f"volvió a enviar con la misma clave tras el CONFLICT: {fase2['claves']} "
+                         f"(segundos desde el envío cortado: {fase2['t']}; 409 en {fase2['t409']})")
+    assert not re.search(r"26\.000000|26 USDC|USDC 26", cuerpo(page)), "muestra como registrado el retiro del CONFLICT"
+    assert len(estado["items"]) == 1, "el CONFLICT creó un retiro"
 
 
 @pytest.mark.at("AT-10-06-16")

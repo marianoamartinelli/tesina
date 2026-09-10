@@ -25,7 +25,7 @@ Cubre dos flujos del cliente React sobre **Sepolia (chainId 11155111)**: (1) **D
 10. **RN-10 (anti doble submit).** Mientras una solicitud de retiro está en curso, el botón se deshabilita para evitar enviar dos retiros idénticos por doble clic.
 11. **RN-11 (red única — RNE-8).** Toda la UX on-chain refiere exclusivamente a **Sepolia (chainId 11155111)**; no se ofrecen otras redes ni se permite seleccionar chainId.
 12. **RN-12 (depósito descartado por reorg o reversión — RNE-10).** Un depósito **`ACREDITADO` es terminal**: el backend **nunca** revierte un crédito ya aplicado (HU-07-04 RN-10), por lo que **no existe** un estado "REVERTIDO". El caso real es un depósito **`PENDIENTE`** (aún no acreditado) cuyo bloque queda huérfano por una reorg sin reinclusión, o cuya transacción resulta revertida: pasa a **`DESCARTADO`** con `discardReason ∈ {REORG, REVERTED}` (épica 07, HU-07-03 RN-12 / HU-07-04). El cliente lo muestra como **descartado** con su `(txHash, logIndex)` y la causa; como el monto **nunca se había sumado** al balance (un `PENDIENTE` no acredita), **no hay retroceso de saldo** que aplicar. El cliente sigue siempre al servidor como fuente de verdad (RNE-2).
-13. **RN-13 (idempotencia de retiro — análoga a RNE-7).** Cada intento lógico de retiro genera un `clientWithdrawalId` (UUID v4) al abrir el formulario o en el primer envío, y se **reutiliza** en reintentos del mismo flujo (timeout/red). El cliente lo incluye en el payload. Si el backend responde `CONFLICT` (409) porque ya existe un retiro con ese `clientWithdrawalId` para la cuenta, el cliente **no crea un segundo retiro**: muestra el estado del retiro ya registrado (recuperándolo por `clientWithdrawalId` o del listado de retiros). El backend devuelve el `withdrawalId` del retiro creado; el cliente lo conserva para el seguimiento (RN-8). Esto cubre el caso en que el request llega al backend, el retiro se crea y la respuesta se pierde por timeout: un segundo intento **no** genera un segundo retiro por el mismo importe. (RN-10 previene solo el doble clic; RN-13 cubre además la falla de red.)
+13. **RN-13 (idempotencia de retiro — análoga a RNE-7).** Cada intento lógico de retiro genera un `clientWithdrawalId` (UUID v4) al abrir el formulario o en el primer envío, y se **reutiliza** en reintentos del mismo flujo (timeout/red). El cliente lo incluye en el payload. Reenviar con la **misma** clave y **mismos** parámetros devuelve el **mismo** retiro (202 con el mismo `withdrawalId`, sin doble bloqueo; HU-08-01 RN-10, HU-09-01 RN-11): el cliente **no crea un segundo retiro** y muestra el estado de ese retiro. Si el backend responde `CONFLICT` (409) —misma clave con **parámetros distintos**— ningún retiro quedó asociado a ese envío: el cliente lo informa como error, no muestra ningún retiro como registrado y no reintenta automáticamente con la misma clave. El cliente conserva el `withdrawalId` devuelto para el seguimiento (RN-8). Esto cubre el caso en que el request llega al backend, el retiro se crea y la respuesta se pierde por timeout: un segundo intento **no** genera un segundo retiro por el mismo importe. (RN-10 previene solo el doble clic; RN-13 cubre además la falla de red.) Análogo a HU-11-06 RN-13.
 
 ## Criterios de aceptación (DoD)
 
@@ -118,10 +118,11 @@ Cubre dos flujos del cliente React sobre **Sepolia (chainId 11155111)**: (1) **D
 
 ### Escenario 15 (idempotencia/concurrencia): reintento de retiro reutiliza clientWithdrawalId [AT-10-06-15]
 - Dado una solicitud de retiro enviada con `clientWithdrawalId` cuyo resultado no llegó (timeout de red)
-- Cuando el cliente reintenta el **mismo** retiro con el **mismo** `clientWithdrawalId`
-- Y la API responde `{ error: { code: "CONFLICT", details: { reason } } }` (409) por `clientWithdrawalId` ya registrado
+- Cuando el cliente reintenta el **mismo** retiro con el **mismo** `clientWithdrawalId` y los **mismos** parámetros
+- Y la API responde 202 con el **mismo** retiro ya creado (mismo `withdrawalId`; HU-08-01 RN-10)
 - Entonces el cliente **no** crea un segundo retiro
-- Y muestra el estado del retiro ya registrado (recuperado por `clientWithdrawalId` o del listado de retiros), sin duplicar el importe (RN-13)
+- Y muestra el estado de ese retiro una sola vez, sin duplicar el importe (RN-13)
+- Y si en cambio la API responde `{ error: { code: "CONFLICT", details } }` (409) —misma clave con parámetros distintos, HU-09-01 RN-11—, el cliente informa el error, no muestra ningún retiro como registrado por ese envío y no vuelve a enviar con la misma clave (RN-13)
 
 ### Escenario 16 (borde): depósito PENDIENTE descartado por reorg [AT-10-06-16]
 - Dado un depósito previamente mostrado como `PENDIENTE n/12` con identidad `(txHash, logIndex)`
