@@ -653,6 +653,55 @@ def ejecutar_paso(corrida: Corrida, paso: Paso, comando: list[str], familia: str
     return codigo
 
 
+def uso_rag(corrida: Corrida) -> dict[str, int] | None:
+    """Cuántas veces se consultó el RAG en la etapa, leído del `-rag.jsonl`.
+
+    `None` en celdas sin RAG. En celdas con RAG devuelve `consultas_rag` (eventos
+    `consulta_rag`, uno por llamada a la herramienta) y `arranques_servidor_rag`
+    (eventos `servidor_rag_inicio`, uno por proceso del servidor: el principal y cada
+    subagente). Los dos hacen falta para leer un cero: sin arranques, el servidor no
+    se lanzó (falla del harness); con arranques y sin consultas, el agente no la usó
+    (H4-03 de piloto-02: 34 arranques, 0 consultas en B).
+
+    El archivo lo escribe el servidor MCP como proceso hijo del CLI; si no existe, la
+    cuenta es 0 y no un error.
+    """
+    if corrida.rag_config is None:
+        return None
+    cuenta = {"consultas_rag": 0, "arranques_servidor_rag": 0}
+    if not corrida.ruta_log_rag.is_file():
+        return cuenta
+    with corrida.ruta_log_rag.open(encoding="utf-8") as archivo:
+        for linea in archivo:
+            try:
+                tipo = json.loads(linea).get("tipo")
+            except (json.JSONDecodeError, AttributeError):
+                continue
+            if tipo == "consulta_rag":
+                cuenta["consultas_rag"] += 1
+            elif tipo == "servidor_rag_inicio":
+                cuenta["arranques_servidor_rag"] += 1
+    return cuenta
+
+
+def aviso_rag_sin_uso(corrida: Corrida, uso: dict[str, int] | None) -> str | None:
+    """Aviso para el operador cuando una celda con RAG cierra la etapa sin consultas.
+
+    Es información, no un tope (ADR-016): no corta ni reintenta, y va al stdout del
+    orquestador —que el agente nunca ve— para que el operador lo anote como
+    intervención y decida (protocolo §5). Un factor manipulado que no se usa deja la
+    celda indistinguible de su par sin RAG (H4-03).
+    """
+    if uso is None or uso["consultas_rag"] > 0:
+        return None
+    causa = ("el servidor MCP no arrancó ni una vez: revisar el harness"
+             if uso["arranques_servidor_rag"] == 0 else
+             f"el servidor arrancó {uso['arranques_servidor_rag']} veces y el agente no lo "
+             f"consultó")
+    return (f"AVISO: {corrida.celda} cerró la etapa {corrida.etapa} con 0 consultas al RAG "
+            f"({causa}); ver {corrida.ruta_log_rag}")
+
+
 def correr_etapa(corrida: Corrida, cli: str, version: str, familia: str,
                  construir_comando, desde_paso: int = 1) -> int:
     """Bucle de una etapa: los N pasos de la secuencia, en una sesión fresca cada uno.
@@ -660,8 +709,19 @@ def correr_etapa(corrida: Corrida, cli: str, version: str, familia: str,
     `construir_comando(corrida, paso)` es lo único que aporta cada orquestador; puede
     devolver `(comando, datos_para_el_log)` si necesita registrar algo propio de su
     familia.
+
+    Al cerrar —por `fin` o por `corte`— el evento lleva `consultas_rag` y
+    `arranques_servidor_rag` (`None` en celdas sin RAG) y, si la celda tiene RAG y no
+    hubo consultas, el orquestador imprime un aviso (ver `aviso_rag_sin_uso`).
     """
     registro = RegistroJSONL(corrida.ruta_log)
+    uso = None
+
+    def cierre() -> dict[str, int | None]:
+        nonlocal uso
+        uso = uso_rag(corrida)
+        return uso or {"consultas_rag": None, "arranques_servidor_rag": None}
+
     try:
         registro.evento("inicio", desde_paso=desde_paso, **metadata_corrida(corrida, cli, version))
         for paso in corrida.pasos:
@@ -676,14 +736,17 @@ def correr_etapa(corrida: Corrida, cli: str, version: str, familia: str,
                 # Falla del CLI, no del modelo: se corta y decide el operador
                 # (protocolo §5), el orquestador no reintenta.
                 registro.evento("corte", motivo="codigo_salida_no_cero",
-                                orden=paso.orden, codigo_salida=codigo)
+                                orden=paso.orden, codigo_salida=codigo, **cierre())
                 return codigo
-        registro.evento("fin", etapa=corrida.etapa, pasos=len(corrida.pasos))
+        registro.evento("fin", etapa=corrida.etapa, pasos=len(corrida.pasos), **cierre())
     except Exception as exc:  # el log tiene que conservar la causa del corte
         registro.evento("error_orquestador", excepcion=repr(exc))
         raise
     finally:
         registro.cerrar()
+        aviso = aviso_rag_sin_uso(corrida, uso)
+        if aviso:
+            print(aviso)
     print(f"Etapa {corrida.etapa} de {corrida.celda}: {len(corrida.pasos)} "
           f"invocaciones registradas en {corrida.ruta_log}")
     return 0

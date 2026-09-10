@@ -67,7 +67,7 @@ handoff son archivos bajo `.pipeline/` pasados por puntero en el prompt.
 | Prompt del paso | por stdin | por stdin (`-` como prompt) |
 | Aislamiento del host | `--setting-sources ""` + `--strict-mcp-config` | `--ignore-user-config` |
 | ADR-008 (recuperación web) | `--disallowed-tools WebSearch,WebFetch` | `-c web_search="disabled"` + `--disable apps browser_use computer_use` |
-| RAG (sólo celdas con RAG) | `--mcp-config <archivo>` | `-c mcp_servers.corpus.command/.args` |
+| RAG (sólo celdas con RAG) | `--mcp-config <archivo>`; la herramienta es un `tool_use` directo | `-c mcp_servers.corpus.command/.args`; la herramienta es una función anidada y diferida de `exec`, invisible salvo por `ALL_TOOLS` (ADR-032) |
 | Subagentes en el log | `--forward-subagent-text` | eventos de thread (mapeo sin verificar) |
 | Contexto | ventana efectiva 1 000 000 | `-c model_context_window=1000000` (ADR-010 D2) |
 | Confinamiento | `--dangerously-skip-permissions` (sin sandbox del SO) | `--dangerously-bypass-approvals-and-sandbox` (ADR-019) |
@@ -97,6 +97,20 @@ Detalles que no son obvios y están verificados en las versiones instaladas:
   las dos cosas: con los `--disable` solos, las búsquedas web siguen. Restringe
   herramientas, no red: un agente con shell y red puede recuperar igual, y eso vale
   también para A.
+
+- **En B la herramienta del RAG no está a la vista del modelo.** Con `gpt-5.6-sol`
+  (`tool_mode: code_mode_only` en el catálogo de 0.146.0 y de 0.153.4) el modelo recibe
+  `exec` (JavaScript), `wait`, `request_user_input` y `collaboration`; las MCP se llaman
+  como `tools.mcp__corpus__consultar_corpus(...)` dentro de `exec` y, por diferidas, no
+  figuran ni en la descripción de `exec`: sólo aparecen filtrando `ALL_TOOLS`. Verificado
+  el 2026-09-09 capturando el request con un proveedor falso local (`codex debug
+  prompt-input` no muestra herramientas); ningún flag ni `-c` lo cambia, y reemplazar el
+  catálogo (`-c model_catalog_json`) saca a B del code mode pero deja la MCP detrás de
+  `tool_search`. Detalle y decisión en
+  [ADR-032](../decisiones/ADR-032-rag-de-primer-nivel-en-el-harness-b.md). Desde ese ADR,
+  el evento `fin` (y `corte`) del JSONL lleva `consultas_rag` y `arranques_servidor_rag`,
+  leídos del `-rag.jsonl`, y el orquestador avisa por stdout si una celda con RAG cierra
+  con 0 consultas, sin cortar.
 
 - `--verbose` **no es opcional** en A: el CLI rechaza `--print` con
   `--output-format=stream-json` sin él.

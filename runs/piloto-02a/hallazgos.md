@@ -93,6 +93,12 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
      incluidas las que sólo se listan desde tu entorno de ejecución». Es vendor-neutral en
      la letra pero sólo cambia algo en B; queda declarado como ajuste al factor, no al
      modelo. Costo: cero tokens; toca el prompt antes de las corridas oficiales.
+- **Seguimiento (2026-09-09).** La opción 1 se verificó sin llamar al modelo y **cae**:
+  ningún flag ni `-c` de 0.146.0 (ni de 0.153.4) saca la herramienta MCP de `exec`, y
+  reemplazar el catálogo del modelo la deja diferida detrás de `tool_search`. ADR-032
+  (propuesto) lleva la opción 2 con el diff exacto, más el conteo de `consultas_rag` en el
+  evento `fin` con aviso al operador (implementado) y la etapa descartable que separa
+  prompt de effort.
   No hacer nada también es una opción: el resultado sería «B con esta configuración no
   adopta la herramienta», que es un hallazgo del experimento y deja la celda b-con-rag sin
   contraste real con b-sin-rag.
