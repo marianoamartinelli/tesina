@@ -1,7 +1,7 @@
 # ADR-031 — Las filas de las rúbricas que el juez agéntico no puede provocar salen de la rúbrica y se verifican con pruebas deterministas
 
-- **Estado:** **Propuesto** (decisión del tesista del 2026-09-09; se acepta cuando se
-  emitan las rúbricas v1.3 y el runner las honre)
+- **Estado:** **Aceptado** (decidido por el tesista el 2026-09-09; rúbrica web v1.3 y
+  mobile v1.2 emitidas y runner ajustado en el mismo commit)
 - **Fecha:** 2026-09-09
 - **Contexto:** ventana H6, con `piloto-01` (A) y `piloto-02a`/`piloto-02b` evaluados,
   antes de las 4 corridas oficiales (H7).

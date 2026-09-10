@@ -10,20 +10,21 @@ centralizado y simplificado.
 
 ## Estado del proyecto
 
-Hitos **H0–H5 completos**: spec congelada en el tag `spec-v1.2` (57 HUs, 693 AT-ids),
-protocolo experimental pre-registrado (ADR-004, hoy v1.7), corpus RAG de 9 documentos con
+Hitos **H0–H5 completos**: spec congelada en el tag `spec-v1.3` (58 HUs, 698 AT-ids),
+protocolo experimental pre-registrado (ADR-004, hoy v1.10), corpus RAG de 9 documentos con
 manifest + SHA-256, pipeline de agentes con paridad A/B verificable (ADR-009, que
-reemplaza a ADR-005) y harness de evaluación: suite black-box más agente evaluador
-white-box (ADR-007) para los ATs no automatizables (521 AT-ids backend + 78 web /
-94 mobile con rúbrica).
+reemplaza a ADR-005) y harness de evaluación: suite black-box (469 ATs) más agente
+evaluador white-box (ADR-007) para los 57 ATs no automatizables, `suite-web` (16 filas)
+y rúbricas agénticas (63 web / 76 mobile).
 
 Hito en curso: **H6 — corrida piloto** (dos pre-pilotos cerradas, `piloto-01` corrida con la
 spec completa y la pareja `piloto-02a`/`piloto-02b` generada y evaluada en paralelo el
-2026-09-08/09 con el pipeline de ADR-027; checklist en 23 de 24). Tras piloto-02: **ADR-028**
-aceptado (evaluador en una pasada, protocolo v1.9), fallos operativos resueltos en código y
-**ADR-029 a ADR-032 propuestos** (custodia en la spec, skip = no conformidad, filas no
-evaluables a `suite-web`, RAG en B). Próximo: **H7**, las 4 corridas oficiales. Plan
-completo de hitos en [ROADMAP.md](ROADMAP.md).
+2026-09-08/09 con el pipeline de ADR-027; checklist en 23 de 24). Tras piloto-02: **ADR-028
+a ADR-031 aceptados** (evaluador en una pasada; hot wallet única en la spec; lo no probado
+es no conformidad, sin `skip` ni `NO_EVALUABLE`; 16 filas web a `suite-web` y 18 mobile a
+white-box), re-freeze **`spec-v1.3`** y protocolo v1.10. **ADR-032 propuesto** (RAG en B).
+Próximo: **H7**, las 4 corridas oficiales. Plan completo de hitos en
+[ROADMAP.md](ROADMAP.md).
 
 **En curso (2026-08-23):** ADR-009 cambió la base de los harness —dejan de construirse
 sobre los SDK de agentes y pasan a ser los CLI de cada proveedor (`claude -p` y

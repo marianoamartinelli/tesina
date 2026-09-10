@@ -1,6 +1,6 @@
 # ADR-029 — Custodia agrupada, hot wallet única y observable, gas y fees: lo que la spec no fija y las RN que lo fijarían en `spec-v1.3`
 
-- **Estado:** **Propuesto** (a decidir por el tesista)
+- **Estado:** **Aceptado** (decidido por el tesista el 2026-09-09; aplicado en `spec-v1.3`)
 - **Fecha:** 2026-09-09
 - **Contexto:** ventana H6, con `piloto-02a` (A) y `piloto-02b` (B) evaluadas. Sale del
   pedido del tesista del 2026-09-09: «el sistema de B no tiene una billetera propia del

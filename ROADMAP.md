@@ -16,8 +16,11 @@ registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`
   (defectos hallados al construir la suite de H5 más 2 menores ya conocidos de H1)
   con AT-ids intactos. **Segundo re-freeze como `spec-v1.2` el 2026-09-06** (ADR-024,
   tras la pre-piloto): el rate limiting de `/auth/*` pasa de opcional a obligatorio y
-  determinista, 60 por origen en 60 s; AT-ids y catálogo intactos. Las corridas
-  pinnean v1.2.)*
+  determinista, 60 por origen en 60 s; AT-ids y catálogo intactos. **Tercer re-freeze
+  como `spec-v1.3` el 2026-09-09** (ADR-029 y ADR-030, tras piloto-02): hot wallet
+  única y observable (HU-06-05 nueva, AT-06-05-01..05: 58 HUs, 698 AT-ids) y cinco
+  reglas condicionales fijadas; los 693 AT-ids previos intactos. Las corridas pinnean
+  v1.3.)*
 - [x] **H2 — Protocolo experimental pre-registrado.** Documento que fija, antes de
   cualquier corrida: criterios de intervención humana (cuándo intervenir, cómo se
   clasifica según las 8 causas raíz de la propuesta), orden de construcción

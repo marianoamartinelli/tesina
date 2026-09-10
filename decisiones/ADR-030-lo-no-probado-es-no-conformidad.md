@@ -1,6 +1,6 @@
 # ADR-030 — Lo que no se pudo probar es no conformidad: sin `skip` en la suite, sin `NO_EVALUABLE` por opcionalidad en los instrumentos del juez, y reapertura de la spec a `spec-v1.3`
 
-- **Estado:** **Propuesto** (para decisión del tesista; sale de su directiva del
+- **Estado:** **Aceptado** (decidido por el tesista el 2026-09-09; sale de su directiva del
   2026-09-09: «Tests automáticos que no aplican: no se debería dar este caso en absoluto.
   Es crítico endurecer los criterios para que no haya opcionalidades, o que si algo no se
   pudo evaluar o probar se considere una no conformidad»)
