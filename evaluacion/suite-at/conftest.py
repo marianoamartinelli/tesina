@@ -13,7 +13,11 @@ Plugin de reporte:
   backend del catálogo (pasa/falla/skip/no_automatizado/sin_test) y el resumen
   en la terminal lista aparte los no automatizables;
 - con ``SUITE_MODO=h8`` (corrida oficial), un ``skip`` o un ``sin_test`` en el
-  reporte marca la corrida como **inválida**: mensaje al final y exit ≠ 0 (ADR-030).
+  reporte marca la corrida como **inválida**: mensaje al final y exit ≠ 0 (ADR-030);
+- también la invalida que la cadena local deje de responder en cualquier momento
+  (``helpers.onchain.primera_caida``): se anuncia el primer test afectado y la
+  corrida entera se repite después de levantarla (`correr-suite.sh` la verifica
+  además antes de pytest y al terminar).
 """
 
 import os
@@ -25,7 +29,7 @@ from helpers import reporte
 from helpers.api import ClienteApi, url_api_configurada
 from helpers.cuentas import crear_usuario
 from helpers.modo import VAR_MODO, es_modo_h8, no_verificable, variables_h8_faltantes
-from helpers.onchain import ClienteRpc
+from helpers.onchain import CHAIN_ID_SEPOLIA, CadenaCaida, ClienteRpc, primera_caida
 from helpers.ws import ConexionWs, url_ws_configurada
 
 # --------------------------------------------------------------------------------
@@ -95,10 +99,16 @@ def rpc() -> ClienteRpc:
     Si el nodo no responde o no es la red esperada: salta (falla en h8).
     """
     cliente = ClienteRpc()
-    if not cliente.disponible():
+    try:
+        chain_id = cliente.chain_id()
+    except CadenaCaida as exc:  # ya registrada en helpers.onchain.primera_caida()
+        no_verificable(f"{exc} (entorno/levantar-cadena.sh <celda> <puerto>)")
+    except Exception as exc:  # respondió algo que no es JSON-RPC: no es un nodo
+        no_verificable(f"{cliente.url} no responde como nodo JSON-RPC: {exc}")
+    if chain_id != CHAIN_ID_SEPOLIA:
         no_verificable(
-            f"nodo RPC no disponible o chainId ≠ 11155111 en {cliente.url} "
-            "(levantar evaluacion/suite-at/entorno/)"
+            f"chainId {chain_id} ≠ {CHAIN_ID_SEPOLIA} en {cliente.url}: no es la cadena "
+            "del entorno (entorno/levantar-cadena.sh fija --chain-id 11155111)"
         )
     return cliente
 
@@ -163,6 +173,23 @@ def pytest_runtest_makereport(item, call):
     elif report.when == "teardown" and report.failed:
         registro["outcome"] = "failed"
 
+    # Cadena caída: el primer test durante el cual el nodo dejó de responder por
+    # transporte (aunque el test haya atrapado la excepción o esté fuera de h8).
+    caida = primera_caida()
+    if caida is not None and getattr(item.config, "_cadena_caida", None) is None:
+        item.config._cadena_caida = {"test": item.nodeid, **caida}
+
+
+def _motivo_cadena_caida(config) -> str | None:
+    caida = getattr(config, "_cadena_caida", None)
+    if caida is None:
+        return None
+    return (
+        "la cadena local dejó de responder durante la corrida "
+        f"(primer fallo en {caida['test']}); levantarla y repetir la corrida entera "
+        f"[{caida['hora']} {caida['metodo']} en {caida['url']}: {caida['error']}]"
+    )
+
 
 def _filas_del_reporte(config, exitstatus):
     """Filas del reporte por AT, o None si esta corrida no debe reportar."""
@@ -193,24 +220,29 @@ def pytest_sessionfinish(session, exitstatus):
     defecto, no una decisión.
     """
     filas = _filas_del_reporte(session.config, exitstatus)
-    if filas is None:
+    motivo_cadena = _motivo_cadena_caida(session.config) if es_modo_h8() else None
+    if filas is None and motivo_cadena is None:
         return
-    destino = os.environ.get("SUITE_RESULTADOS_AT")
-    session.config._ruta_resultados = reporte.escribir_resultados(
-        filas, Path(destino) if destino else reporte.RUTA_RESULTADOS
-    )
-    session.config._filas_reporte = filas
+    if filas is not None:
+        destino = os.environ.get("SUITE_RESULTADOS_AT")
+        session.config._ruta_resultados = reporte.escribir_resultados(
+            filas, Path(destino) if destino else reporte.RUTA_RESULTADOS
+        )
+        session.config._filas_reporte = filas
 
     # Corrida H8 inválida (ADR-030): se anuncia acá —este hook corre aun con
     # `--no-summary`— y se fuerza exit ≠ 0 aunque ningún test haya fallado.
-    motivos = reporte.motivos_de_invalidez(filas) if es_modo_h8() else []
+    # La cadena caída va primero: explica cualquier skip/falla posterior.
+    motivos = [motivo_cadena] if motivo_cadena else []
+    if filas is not None and es_modo_h8():
+        motivos += reporte.motivos_de_invalidez(filas)
     session.config._motivos_invalidez = motivos
     if motivos:
         tr = session.config.pluginmanager.get_plugin("terminalreporter")
         if tr is not None:
             tr.write_sep("!", f"CORRIDA H8 INVÁLIDA ({VAR_MODO}=h8)", red=True, bold=True)
             for motivo in motivos:
-                tr.write_line(f"  - {motivo}", red=True)
+                tr.write_line(f"CORRIDA H8 INVÁLIDA: {motivo}", red=True)
             tr.write_line(
                 "  el reporte por AT se escribió igual, pero no vale como evaluación "
                 "(README de la suite, §\"Cómo leer resultados-at.csv\")",

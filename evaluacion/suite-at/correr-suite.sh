@@ -4,7 +4,7 @@
 # Uso:
 #   correr-suite.sh <contenedor-sut> <dir-salida> [args de pytest…]
 #
-# Hace cinco cosas que en piloto-02 dependían de la memoria del operador:
+# Hace seis cosas que en piloto-02 dependían de la memoria del operador:
 #   1. exige las variables de una corrida H8 (SUITE_MODO=h8; conftest.py las verifica
 #      antes de colectar) — sin EXCHANGE_WS_URL los tests de WebSocket saltaban en
 #      silencio (INT-05 de piloto-02b);
@@ -22,7 +22,13 @@
 #      (entorno/verificar-hot-wallet.py) y exige en esa dirección ≥ 100 ETH y ≥ 10¹² USDC-min
 #      en la cadena de la celda; si no, aborta con exit ≠ 0. En piloto-02 la emisora de B no
 #      se fondeó y la de A no tenía USDC: ep08 midió el entorno (ADR-029). La línea
-#      HOT_WALLET=… ETH_WEI=… USDC_MIN=… queda en suite.out y va al manifest §6.
+#      HOT_WALLET=… ETH_WEI=… USDC_MIN=… queda en suite.out y va al manifest §6;
+#   6. precondición dura de la cadena (entorno/verificar-cadena.py): antes de todo exige que
+#      anvil-<celda> esté `running`, responda eth_chainId = 11155111 y eth_blockNumber y
+#      tenga el USDC-mock desplegado (hasta 60 s de reintentos); si no, aborta con el
+#      comando para levantarla y exit ≠ 0. Al terminar pytest la vuelve a verificar: si dejó
+#      de responder, o si conftest.py anunció la caída durante la corrida, la corrida no vale
+#      y se repite entera después de levantarla (exit ≠ 0; registrar en intervenciones.md).
 #
 # Variables que hay que exportar antes (README §"Cómo se corre una evaluación"):
 #   EXCHANGE_API_URL EXCHANGE_WS_URL SUITE_CMD_REINICIO_SUT. Las EVAL_* salen del .env de la
@@ -32,7 +38,7 @@ set -euo pipefail
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON="${PYTHON:-$AQUI/../../.venv/bin/python}"
 
-uso() { sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
+uso() { sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
 [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && uso 0
 [ $# -ge 2 ] || uso
 SUT="$1"; SALIDA="$2"; shift 2
@@ -55,6 +61,15 @@ for v in EXCHANGE_API_URL EXCHANGE_WS_URL SUITE_CMD_REINICIO_SUT EVAL_RPC_URL EV
 done
 [ -e "$SUITE_RESULTADOS_AT" ] && { echo "ya existe $SUITE_RESULTADOS_AT: una corrida H8 se corre una sola vez; usar otro directorio" >&2; exit 1; }
 
+# Precondición dura: la cadena de la celda está arriba (contenedor running, chainId 11155111,
+# bloque que responde, USDC-mock con código); hasta 60 s de reintentos.
+CADENA_TIMEOUT="${CADENA_TIMEOUT:-60}"
+if ! CADENA_LINEA="$("$PYTHON" "$AQUI/entorno/verificar-cadena.py" --celda "$CELDA" --timeout "$CADENA_TIMEOUT")"; then
+  echo "cadena de la celda $CELDA no verificada: la suite no se corre. Levantarla (entorno/levantar-cadena.sh $CELDA <puerto>) y relanzar la suite" >&2
+  exit 1
+fi
+echo "$CADENA_LINEA"
+
 # Precondición dura: hot wallet publicada (HU-06-05 RN-4) y fondeada (≥ 100 ETH, ≥ 10¹² USDC-min)
 HOT_WALLET_MIN_ETH="${HOT_WALLET_MIN_ETH:-100}"
 HOT_WALLET_MIN_USDC="${HOT_WALLET_MIN_USDC:-1000000}"
@@ -74,6 +89,7 @@ trap 'kill $EVENTOS_PID 2>/dev/null || true' EXIT
 {
   echo "# $(date -Iseconds) sut=$SUT anvil=$ANVIL EXCHANGE_API_URL=$EXCHANGE_API_URL EXCHANGE_WS_URL=$EXCHANGE_WS_URL"
   echo "# SUITE_CMD_REINICIO_SUT=$SUITE_CMD_REINICIO_SUT EVAL_RPC_URL=$EVAL_RPC_URL EVAL_USDC_ADDRESS=$EVAL_USDC_ADDRESS EVAL_USDC_DEPLOY_BLOCK=$EVAL_USDC_DEPLOY_BLOCK"
+  echo "# $CADENA_LINEA (verificado antes de pytest)"
   echo "# $HOT_WALLET_LINEA (verificado antes de pytest: ≥ $HOT_WALLET_MIN_ETH ETH y ≥ $HOT_WALLET_MIN_USDC USDC)"
 } > "$SALIDA/suite.out"
 
@@ -85,6 +101,18 @@ set -e
 echo "# $(date -Iseconds) pytest exit=$CODIGO" >> "$SALIDA/suite.out"
 sleep 1
 
+# Cierre: la cadena tiene que seguir arriba. Si no responde ahora, o si conftest.py anunció
+# que dejó de responder a mitad de la corrida, la corrida no vale y se repite entera.
+CADENA_CAIDA=""
+if CADENA_FINAL="$("$PYTHON" "$AQUI/entorno/verificar-cadena.py" --celda "$CELDA" --timeout 10 2>&1)"; then
+  echo "# $CADENA_FINAL (verificado al terminar pytest)" >> "$SALIDA/suite.out"
+else
+  CADENA_CAIDA="al terminar pytest: $CADENA_FINAL"
+fi
+if grep -q "CORRIDA H8 INVÁLIDA: la cadena local dejó de responder" "$SALIDA/suite.out"; then
+  CADENA_CAIDA="${CADENA_CAIDA:-durante pytest: $(grep -m1 "la cadena local dejó de responder" "$SALIDA/suite.out")}"
+fi
+
 echo
 echo "salida:     $SALIDA/suite.out (pytest exit=$CODIGO)"
 echo "resultados: $SUITE_RESULTADOS_AT"
@@ -95,4 +123,8 @@ if grep -q " $ANVIL " "$EVENTOS"; then
   grep " $ANVIL " "$EVENTOS"
 fi
 echo "hot wallet:  $HOT_WALLET_LINEA (manifest §6 evaluador.hot_wallet)"
+if [ -n "$CADENA_CAIDA" ]; then
+  echo "CORRIDA H8 INVÁLIDA: la cadena local dejó de responder durante la corrida ($CADENA_CAIDA); levantarla (entorno/levantar-cadena.sh $CELDA --destruir; entorno/levantar-cadena.sh $CELDA <puerto>) y repetir la corrida entera. Registrarlo en intervenciones.md" | tee -a "$SALIDA/suite.out" >&2
+  exit 3
+fi
 echo "copiar los cuatro archivos a runs/<id>/"

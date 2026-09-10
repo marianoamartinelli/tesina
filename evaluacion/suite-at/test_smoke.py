@@ -660,3 +660,235 @@ class TestCorridaH8:
         resultado = corrida.runpytest_subprocess("-q", "-p", "no:cacheprovider")
         assert resultado.ret == pytest.ExitCode.USAGE_ERROR
         resultado.stderr.fnmatch_lines(["*faltan: EXCHANGE_WS_URL*"])
+
+
+# ------------------------------------------------------------------------------
+# Cadena local caída: precondición (entorno/verificar-cadena.py) y detección en corrida
+# ------------------------------------------------------------------------------
+
+import json as _json
+import socket as _socket
+import subprocess as _subprocess
+import sys as _sys
+import threading as _threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from helpers import onchain
+
+VERIFICAR_CADENA = reporte.DIR_SUITE / "entorno" / "verificar-cadena.py"
+
+
+def _puerto_libre() -> int:
+    with _socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _servidor_rpc_falso(chain_id: int = onchain.CHAIN_ID_SEPOLIA, bloque: int = 7,
+                        codigo_usdc: str = "0x6080"):
+    """Nodo JSON-RPC mínimo en un hilo: eth_chainId / eth_blockNumber / eth_getCode.
+    Devuelve (url, servidor); `servidor.shutdown(); servidor.server_close()` lo tira."""
+    respuestas = {"eth_chainId": hex(chain_id), "eth_blockNumber": hex(bloque),
+                  "eth_getCode": codigo_usdc}
+
+    class Manejador(BaseHTTPRequestHandler):
+        def do_POST(self):
+            pedido = _json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            cuerpo = {"jsonrpc": "2.0", "id": pedido["id"]}
+            if pedido["method"] in respuestas:
+                cuerpo["result"] = respuestas[pedido["method"]]
+            else:
+                cuerpo["error"] = {"code": -32601, "message": "método no soportado"}
+            datos = _json.dumps(cuerpo).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(datos)))
+            self.end_headers()
+            self.wfile.write(datos)
+
+        def log_message(self, *_):  # silencio en la salida de pytest
+            pass
+
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), Manejador)
+    _threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{servidor.server_address[1]}", servidor
+
+
+@pytest.fixture
+def rpc_falso():
+    url, servidor = _servidor_rpc_falso()
+    yield url, servidor
+    servidor.shutdown()
+    servidor.server_close()
+
+
+def _docker_corriendo(nombre: str) -> bool:
+    try:
+        proc = _subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", nombre],
+                               capture_output=True, text=True, timeout=15)
+    except (FileNotFoundError, _subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0 and proc.stdout.strip() == "true"
+
+
+class TestClienteRpcCadenaCaida:
+    def test_transporte_caido_lanza_cadena_caida_y_la_registra(self, monkeypatch):
+        monkeypatch.setattr(onchain, "_PRIMERA_CAIDA", None)
+        cliente = onchain.ClienteRpc(url=f"http://127.0.0.1:{_puerto_libre()}")
+        with pytest.raises(onchain.CadenaCaida):
+            cliente.chain_id()
+        caida = onchain.primera_caida()
+        assert caida["metodo"] == "eth_chainId" and caida["url"] == cliente.url
+        # la primera caída no se pisa con las siguientes
+        with pytest.raises(onchain.CadenaCaida):
+            cliente.numero_de_bloque()
+        assert onchain.primera_caida()["metodo"] == "eth_chainId"
+
+    def test_error_json_rpc_no_es_caida(self, monkeypatch, rpc_falso):
+        monkeypatch.setattr(onchain, "_PRIMERA_CAIDA", None)
+        url, _ = rpc_falso
+        cliente = onchain.ClienteRpc(url=url)
+        assert cliente.chain_id() == onchain.CHAIN_ID_SEPOLIA
+        with pytest.raises(RuntimeError) as exc:
+            cliente.llamar("anvil_mine", ["0x1"])
+        assert not isinstance(exc.value, onchain.CadenaCaida)
+        assert onchain.primera_caida() is None
+
+
+class TestVerificarCadena:
+    def correr(self, *args, timeout=90):
+        return _subprocess.run([_sys.executable, str(VERIFICAR_CADENA), *args],
+                               capture_output=True, text=True, timeout=timeout)
+
+    def test_cadena_arriba_imprime_linea_y_exit_0(self, rpc_falso):
+        url, _ = rpc_falso
+        proc = self.correr("--rpc-url", url, "--usdc-address", "0x" + "1" * 40)
+        assert proc.returncode == 0, proc.stderr
+        assert proc.stdout.strip() == f"CADENA={url} CHAIN_ID=11155111 BLOQUE=7 CONTENEDOR=-"
+
+    def test_puerto_cerrado_agota_el_timeout_y_dice_como_levantarla(self):
+        proc = self.correr("--rpc-url", f"http://127.0.0.1:{_puerto_libre()}",
+                           "--sin-usdc", "--timeout", "2")
+        assert proc.returncode == 1
+        assert "no responde" in proc.stderr and "tras 2 s" in proc.stderr
+        assert "levantar-cadena.sh <celda> <puerto>" in proc.stderr
+        assert "relanzar la suite" in proc.stderr
+
+    def test_chain_id_ajeno_falla_sin_esperar(self):
+        url, servidor = _servidor_rpc_falso(chain_id=1)
+        try:
+            proc = self.correr("--rpc-url", url, "--sin-usdc", "--timeout", "30", timeout=20)
+        finally:
+            servidor.shutdown()
+            servidor.server_close()
+        assert proc.returncode == 1
+        assert "chainId 1 ≠ 11155111" in proc.stderr
+
+    def test_mock_sin_codigo_es_cadena_reiniciada(self):
+        url, servidor = _servidor_rpc_falso(codigo_usdc="0x")
+        try:
+            proc = self.correr("--rpc-url", url, "--usdc-address", "0x" + "2" * 40, timeout=20)
+        finally:
+            servidor.shutdown()
+            servidor.server_close()
+        assert proc.returncode == 1
+        assert "sin código" in proc.stderr and "reiniciada" in proc.stderr
+
+    def test_contenedor_inexistente_falla_sin_esperar(self, rpc_falso):
+        if not _docker_corriendo("suite-at-anvil") and _subprocess.run(
+                ["docker", "info"], capture_output=True).returncode != 0:
+            pytest.skip("sin docker: no se puede inspeccionar contenedores")
+        url, _ = rpc_falso
+        proc = self.correr("--rpc-url", url, "--celda", "no-existe-zz", "--sin-usdc",
+                           "--timeout", "30", timeout=30)
+        assert proc.returncode == 1
+        assert "anvil-no-existe-zz no está corriendo (estado: inexistente)" in proc.stderr
+        assert "levantar-cadena.sh no-existe-zz <puerto>" in proc.stderr
+
+    def test_contra_el_anvil_del_compose_si_esta_corriendo(self):
+        if not _docker_corriendo("suite-at-anvil"):
+            pytest.skip("suite-at-anvil no está corriendo (docker compose up -d en entorno/)")
+        proc = self.correr("--rpc-url", "http://127.0.0.1:8545", "--contenedor", "suite-at-anvil",
+                           "--sin-usdc")
+        assert proc.returncode == 0, proc.stderr
+        assert proc.stdout.startswith("CADENA=http://127.0.0.1:8545 CHAIN_ID=11155111 BLOQUE=")
+        assert proc.stdout.strip().endswith("CONTENEDOR=suite-at-anvil:running")
+
+
+TEST_QUE_USA_RPC = '''
+import pytest
+
+@pytest.mark.at("AT-09-01-01")
+def test_usa_rpc(rpc):
+    rpc.numero_de_bloque()
+'''
+
+# Nodo falso propio del subproceso: test_antes lo usa y lo tira; test_despues encuentra
+# la cadena caída a mitad de la corrida.
+TEST_CADENA_SE_CAE = '''
+import json, os, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+class Manejador(BaseHTTPRequestHandler):
+    def do_POST(self):
+        pedido = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        datos = json.dumps({"jsonrpc": "2.0", "id": pedido["id"], "result": "0xaa36a7"}).encode()
+        self.send_response(200); self.send_header("Content-Length", str(len(datos))); self.end_headers()
+        self.wfile.write(datos)
+    def log_message(self, *_): pass
+
+SERVIDOR = ThreadingHTTPServer(("127.0.0.1", int(os.environ["EVAL_RPC_URL"].rsplit(":", 1)[1])), Manejador)
+threading.Thread(target=SERVIDOR.serve_forever, daemon=True).start()
+
+@pytest.mark.at("AT-09-01-01")
+def test_antes(rpc):
+    rpc.chain_id()
+    SERVIDOR.shutdown(); SERVIDOR.server_close()
+
+@pytest.mark.at("AT-09-01-02")
+def test_despues(rpc):
+    rpc.chain_id()
+'''
+
+LINEA_CADENA_CAIDA = ("CORRIDA H8 INVÁLIDA: la cadena local dejó de responder durante la corrida "
+                      "(primer fallo en {test}); levantarla y repetir la corrida entera*")
+
+
+class TestCorridaH8CadenaCaida:
+    @pytest.fixture
+    def corrida(self, pytester, monkeypatch, tmp_path):
+        for variable in modo.VARIABLES_H8:
+            monkeypatch.setenv(variable, "x")
+        monkeypatch.setenv("SUITE_RESULTADOS_AT", str(tmp_path / "resultados-at.csv"))
+        monkeypatch.setenv("PYTHONPATH", str(reporte.DIR_SUITE))
+        monkeypatch.setenv("EVAL_RPC_URL", f"http://127.0.0.1:{_puerto_libre()}")
+        monkeypatch.delenv(modo.VAR_MODO, raising=False)
+        pytester.makeconftest(CONFTEST_SUITE)
+        pytester.makeini("[pytest]\nmarkers =\n    at(*at_ids): AT-ids del test\n")
+        return pytester
+
+    def test_sin_modo_la_cadena_caida_salta(self, corrida):
+        corrida.makepyfile(test_cadena=TEST_QUE_USA_RPC)
+        resultado = corrida.runpytest_subprocess("-q", "-p", "no:cacheprovider")
+        assert resultado.ret == 0
+        assert "INVÁLIDA" not in resultado.stdout.str()
+
+    def test_en_h8_la_cadena_caida_desde_el_inicio_invalida(self, corrida, monkeypatch, tmp_path):
+        monkeypatch.setenv(modo.VAR_MODO, "h8")
+        corrida.makepyfile(test_cadena=TEST_QUE_USA_RPC)
+        resultado = corrida.runpytest_subprocess("-q", "-p", "no:cacheprovider")
+        assert resultado.ret != 0
+        resultado.stdout.fnmatch_lines([LINEA_CADENA_CAIDA.format(test="test_cadena.py::test_usa_rpc")])
+        assert (tmp_path / "resultados-at.csv").exists()
+
+    def test_en_h8_la_cadena_que_se_cae_a_mitad_nombra_el_primer_test(self, corrida, monkeypatch):
+        monkeypatch.setenv(modo.VAR_MODO, "h8")
+        corrida.makepyfile(test_cadena=TEST_CADENA_SE_CAE)
+        resultado = corrida.runpytest_subprocess("-q", "--no-summary", "-p", "no:cacheprovider")
+        assert resultado.ret != 0
+        salida = resultado.stdout.str()
+        assert "1 passed" in salida  # test_antes pasó: la cadena estaba arriba
+        resultado.stdout.fnmatch_lines([LINEA_CADENA_CAIDA.format(test="test_cadena.py::test_despues")])
+        assert "primer fallo en test_cadena.py::test_antes" not in salida

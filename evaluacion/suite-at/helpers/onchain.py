@@ -13,10 +13,20 @@ control del mundo on-chain:
 
 Las cuentas de anvil (mnemonic canónico de Hardhat/Anvil, HU-06-02) están
 desbloqueadas: ``eth_sendTransaction`` no requiere firmar del lado del test.
+
+Cadena caída: un fallo de **transporte** (conexión rechazada, timeout, conexión
+cortada) al hablar con el nodo lanza ``CadenaCaida`` y queda registrado en
+``primera_caida()`` con la hora, el método y el error. ``conftest.py`` lo lee después
+de cada test: en una corrida H8 la primera caída invalida la corrida entera (README de
+la suite, §"Cómo leer resultados-at.csv").
 """
 
+import http.client
 import json
 import os
+import socket
+import time
+import urllib.error
 import urllib.request
 
 VAR_RPC_URL = "EVAL_RPC_URL"
@@ -34,6 +44,29 @@ SELECTOR_MINT = "0x40c10f19"        # mint(address,uint256)
 SELECTOR_TRANSFER = "0xa9059cbb"    # transfer(address,uint256)
 SELECTOR_BALANCE_OF = "0x70a08231"  # balanceOf(address)
 SELECTOR_DECIMALS = "0x313ce567"    # decimals()
+
+
+class CadenaCaida(RuntimeError):
+    """El nodo RPC no respondió por transporte (no es un error JSON-RPC del nodo)."""
+
+
+_PRIMERA_CAIDA: dict | None = None
+
+
+def primera_caida() -> dict | None:
+    """Primer fallo de transporte de esta sesión: {url, metodo, error, hora} o None."""
+    return _PRIMERA_CAIDA
+
+
+def _registrar_caida(url: str, metodo: str, error: Exception) -> None:
+    global _PRIMERA_CAIDA
+    if _PRIMERA_CAIDA is None:
+        _PRIMERA_CAIDA = {
+            "url": url,
+            "metodo": metodo,
+            "error": f"{type(error).__name__}: {error}",
+            "hora": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        }
 
 
 def _abi_direccion(direccion: str) -> str:
@@ -62,8 +95,18 @@ class ClienteRpc:
         pedido = urllib.request.Request(
             self.url, data=cuerpo, headers={"Content-Type": "application/json"}
         )
-        with urllib.request.urlopen(pedido, timeout=10) as resp:
-            respuesta = json.loads(resp.read())
+        try:
+            with urllib.request.urlopen(pedido, timeout=10) as resp:
+                respuesta = json.loads(resp.read())
+        except urllib.error.HTTPError:
+            raise  # el nodo respondió (aunque con error HTTP): no es una caída
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError,
+                http.client.HTTPException) as exc:
+            _registrar_caida(self.url, metodo, exc)
+            raise CadenaCaida(
+                f"la cadena local no responde en {self.url} ({metodo}): "
+                f"{type(exc).__name__}: {exc}"
+            ) from exc
         if "error" in respuesta:
             raise RuntimeError(f"RPC {metodo} falló: {respuesta['error']}")
         return respuesta["result"]

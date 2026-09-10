@@ -90,6 +90,11 @@ export EVAL_USDC_DEPLOY_BLOCK="1"
 `correr-suite.sh <contenedor-sut> <dir-salida> [args de pytest]` hace lo que en
 piloto-02 dependía del operador:
 
+- verifica que la **cadena de la celda está arriba** antes que nada
+  (`entorno/verificar-cadena.py`: `anvil-<celda>` `running`, `eth_chainId = 11155111`,
+  `eth_blockNumber` que responde, USDC-mock desplegado; hasta 60 s de reintentos) y de
+  nuevo al terminar pytest; si falla, no corre la suite o la declara inválida
+  (`entorno/README.md` §"La cadena es precondición dura");
 - exige las **siete variables** de una corrida H8 (las seis de arriba más
   `SUITE_RESULTADOS_AT`, que él mismo fija) exportando `SUITE_MODO=h8`: con ese modo
   `conftest.py` se niega a arrancar si falta alguna, en vez de dejar tests en `skip`;
@@ -175,6 +180,16 @@ vía de evaluación).
 Si a pesar de eso el reporte termina con un `skip` o un `sin_test`, `conftest.py`
 imprime `CORRIDA H8 INVÁLIDA` con los AT-ids y termina con exit ≠ 0: el CSV se escribe
 igual, pero no vale como evaluación y hay que corregir la suite o el entorno y repetir.
+
+Tercera causa de invalidez: **cadena caída**. Si en cualquier momento de la corrida el
+nodo de la celda deja de responder por transporte (`helpers.onchain.CadenaCaida`: conexión
+rechazada, timeout), `conftest.py` imprime `CORRIDA H8 INVÁLIDA: la cadena local dejó de
+responder durante la corrida (primer fallo en <test>); levantarla y repetir la corrida
+entera` y termina con exit ≠ 0; `correr-suite.sh` vuelve a verificar la cadena al terminar
+y sale con exit 3 en ese caso. Los `falla`/`skip` posteriores al primer fallo no dicen
+nada del SUT: el CSV entero se descarta, la corrida se anota como inválida en
+`intervenciones.md` y se repite entera después de levantar la cadena (`entorno/README.md`
+§"La cadena es precondición dura").
 
 ## Mantenimiento
 

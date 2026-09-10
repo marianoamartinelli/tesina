@@ -17,6 +17,7 @@ mismo `chainId` (**11155111**) que la spec fija como única red
 | `desplegar-usdc.py`  | Despliega el mock vía `eth_sendTransaction` (cuenta 0 de anvil) y escribe `usdc-mock.address` + `entorno.env` (con `--celda`, los archivos `-<celda>`) |
 | `fondear.py`         | Fondea cualquier dirección con ETH y/o USDC-mock (p. ej. la hot wallet del SUT) |
 | `verificar-hot-wallet.py` | Precondición dura de la suite (ADR-029 D6): lee `GET /api/v1/hot-wallet` del SUT, valida su esquema y exige ≥ 100 ETH y ≥ 10¹² USDC-min en esa dirección; `correr-suite.sh` lo corre antes de pytest |
+| `verificar-cadena.py` | Precondición dura de la suite: `anvil-<celda>` `running`, `eth_chainId = 11155111`, `eth_blockNumber` que responde y USDC-mock con código, con hasta 60 s de reintentos; `correr-suite.sh` lo corre antes de la hot wallet y otra vez al terminar pytest (§"La cadena es precondición dura") |
 | `servir-sut.sh`      | Levanta el SUT congelado en contenedor, en la red de su celda, con la persistencia en un volumen Docker |
 | `servir-web.sh`      | Levanta el cliente web congelado en contenedor                          |
 
@@ -165,6 +166,44 @@ piloto-02a el backend no publicaba CORS y el cliente se sirvió tras el proxy de
 piloto-02b el backend aceptaba el origen del cliente (`CORS_ALLOWED_ORIGINS` en su env)
 y el cliente apuntó directo (`VITE_API_URL=http://127.0.0.1:3302`).
 
+### La cadena es precondición dura: cómo se verifica y qué pasa si cae
+
+Ningún instrumento asume que la cadena está arriba: se verifica antes, se detecta
+durante y se vuelve a verificar al cerrar. Una corrida con la cadena caída en cualquier
+momento **no vale y se repite entera** después de levantarla.
+
+- **Al levantarla.** `levantar-cadena.sh` no devuelve el control hasta que el nodo
+  responde `eth_chainId = 11155111` (hasta 30 intentos de 2 s + 1 s de espera); si no,
+  imprime los últimos 20 renglones del log, borra el contenedor a medias y sale con
+  exit ≠ 0.
+- **Antes de la suite.** `correr-suite.sh` ejecuta `verificar-cadena.py --celda <celda>`
+  antes que cualquier otra cosa (antes de la hot wallet). Exige, con reintentos durante
+  hasta 60 s (`CADENA_TIMEOUT`): `anvil-<celda>` en estado `running` (`docker inspect`;
+  si no lo está, falla sin esperar), `eth_chainId = 11155111` (el que fijan
+  `levantar-cadena.sh` y `docker-compose.yml`; otro chainId falla sin esperar),
+  `eth_blockNumber` que responde (con automine el bloque no avanza solo: se exige
+  respuesta, no avance) y código del USDC-mock en `EVAL_USDC_ADDRESS` — un anvil
+  reiniciado responde como si nada pero vuelve al bloque 0 sin el mock (H4-08 de
+  piloto-02a). Si falla: mensaje con el comando para levantarla y «relanzar la suite»,
+  exit ≠ 0, pytest no corre. La línea `CADENA=… CHAIN_ID=… BLOQUE=… CONTENEDOR=…`
+  queda en el encabezado de `suite.out`.
+- **Durante la suite.** Un fallo de transporte contra el nodo (conexión rechazada,
+  timeout, conexión cortada; no un error JSON-RPC) lanza `helpers.onchain.CadenaCaida`
+  y queda registrado con hora, método y test. En modo `h8` el test falla y, además,
+  `conftest.py` cierra con `CORRIDA H8 INVÁLIDA: la cadena local dejó de responder
+  durante la corrida (primer fallo en <test>); levantarla y repetir la corrida entera`
+  y exit ≠ 0 — aunque el test haya atrapado la excepción. Los `docker events` del anvil
+  que graba `correr-suite.sh` dicen si además el contenedor murió o se reinició.
+- **Al cerrar.** `correr-suite.sh` repite `verificar-cadena.py` (10 s) después de
+  pytest. Si no responde, o si `suite.out` contiene el anuncio de caída, imprime el mismo
+  mensaje y sale con exit 3.
+
+Qué hacer: `levantar-cadena.sh <celda> --destruir`, `levantar-cadena.sh <celda>
+<puerto>`, volver a servir el SUT con base nueva y fondear la hot wallet (con seed nuevo
+cambia), y correr la suite de nuevo en otro directorio de salida. La corrida descartada se
+registra en `intervenciones.md` como corrida inválida (protocolo), con el `suite.out` que
+la anuncia.
+
 ### Hot wallet: leerla del SUT, fondearla y verificarla (precondición dura)
 
 Desde `spec-v1.3` (ADR-029) todo retiro sale de una **única** hot wallet, derivada en
@@ -179,7 +218,7 @@ export EXCHANGE_API_URL=http://127.0.0.1:<puerto>; source entorno-<celda>.env   
 curl -s $EXCHANGE_API_URL/api/v1/hot-wallet                       # 1. {"address":"0x…","derivationPath":"m/44'/60'/0'/1/0","chainId":"11155111"}
 python fondear.py <address> --eth 100 --usdc 1000000              # 2. 100 ETH + 1 000 000 USDC (10¹² USDC-min)
 python verificar-hot-wallet.py                                    # 3. HOT_WALLET=0x… ETH_WEI=… USDC_MIN=… (exit 0)
-../correr-suite.sh sut-<celda> <dir-salida>                       # 4. suite (repite el paso 3 y aborta si no se cumple)
+../correr-suite.sh sut-<celda> <dir-salida>                       # 4. suite (verifica la cadena, repite el paso 3 y aborta si algo no se cumple)
 ```
 
 **Precondición dura.** `correr-suite.sh` ejecuta `verificar-hot-wallet.py` antes de
