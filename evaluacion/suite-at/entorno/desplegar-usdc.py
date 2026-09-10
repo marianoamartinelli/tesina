@@ -8,12 +8,14 @@ toolchain de Solidity. La transacción de creación se envía con
 `eth_sendTransaction` desde la cuenta 0 de anvil (desbloqueada).
 
 Uso:
-    python desplegar-usdc.py [--rpc-url http://127.0.0.1:8545]
+    python desplegar-usdc.py [--rpc-url http://127.0.0.1:8545] [--celda <celda>]
 
 Salida:
     - imprime la dirección del contrato (checksum EIP-55) y el bloque de despliegue;
     - escribe `usdc-mock.address` (dirección) y `entorno.env` (variables listas
-      para exportar) junto a este script.
+      para exportar) junto a este script; con `--celda`, `usdc-mock-<celda>.address`
+      y `entorno-<celda>.env`, sin tocar los archivos sin celda (una cadena por
+      celda: `levantar-cadena.sh`).
 
 Sólo usa la biblioteca estándar de Python.
 """
@@ -26,8 +28,6 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 RUTA_BYTECODE = AQUI / "usdc-mock.bin"
-RUTA_DIRECCION = AQUI / "usdc-mock.address"
-RUTA_ENV = AQUI / "entorno.env"
 
 CHAIN_ID_ESPERADO = 11155111
 CUENTA_DESPLIEGUE = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"  # anvil cuenta 0
@@ -52,7 +52,11 @@ def rpc(url: str, metodo: str, params: list | None = None):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rpc-url", default="http://127.0.0.1:8545")
+    parser.add_argument("--celda", help="sufijo de los archivos de salida (cadena por celda)")
     args = parser.parse_args()
+    sufijo = f"-{args.celda}" if args.celda else ""
+    ruta_direccion = AQUI / f"usdc-mock{sufijo}.address"
+    ruta_env = AQUI / f"entorno{sufijo}.env"
 
     chain_id = int(rpc(args.rpc_url, "eth_chainId"), 16)
     if chain_id != CHAIN_ID_ESPERADO:
@@ -88,17 +92,19 @@ def main() -> None:
     decimales = int(rpc(args.rpc_url, "eth_call", [{"to": direccion, "data": "0x313ce567"}, "latest"]), 16)
     assert decimales == 6, f"decimals() devolvió {decimales}, se esperaba 6"
 
-    RUTA_DIRECCION.write_text(direccion + "\n")
-    RUTA_ENV.write_text(
+    ruta_direccion.write_text(direccion + "\n")
+    celda = f"# celda: {args.celda} (contenedor anvil-{args.celda}, red red-{args.celda})\n" if args.celda else ""
+    ruta_env.write_text(
         "# Generado por desplegar-usdc.py — variables del entorno de evaluación\n"
-        f"EVAL_RPC_URL={args.rpc_url}\n"
-        f"EVAL_USDC_ADDRESS={direccion}\n"
-        f"EVAL_USDC_DEPLOY_BLOCK={bloque}\n"
+        + celda
+        + f"EVAL_RPC_URL={args.rpc_url}\n"
+        + f"EVAL_USDC_ADDRESS={direccion}\n"
+        + f"EVAL_USDC_DEPLOY_BLOCK={bloque}\n"
     )
 
     print(f"USDC-mock desplegado en: {direccion}")
     print(f"Bloque de despliegue:    {bloque}  (usar como BLOQUE_INICIO del indexador del SUT)")
-    print(f"Escrito: {RUTA_DIRECCION.name}, {RUTA_ENV.name}")
+    print(f"Escrito: {ruta_direccion.name}, {ruta_env.name}")
 
 
 if __name__ == "__main__":

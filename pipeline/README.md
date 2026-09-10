@@ -155,6 +155,12 @@ pipeline/lanzar-etapa.sh a-con-rag backend --desde-paso 1     # continuación (�
   corre **adentro** y escribe su JSONL ahí), y —sólo en celdas con RAG— `comun/` y el
   corpus, read-only. **`evaluacion/` nunca se monta**: la no-exposición del holdout la
   sostiene el mecanismo, no el procedimiento.
+  El contenedor corre en la **red de la celda** (`--network red-<celda>`), donde el
+  anvil `anvil-<celda>` lleva el alias `host.docker.internal`: la URL que fija el prompt
+  (`http://host.docker.internal:8545`) resuelve a la cadena propia de la celda y no al
+  host. Antes de cada paso el núcleo verifica que ese anvil esté corriendo en esa red
+  (`contenedor.verificar_cadena`) y corta si no. Sin `--add-host`: con él `/etc/hosts`
+  gana al alias y el nombre vuelve al host (medido el 2026-09-09).
 - Credenciales (suscripción, no API keys), por mecanismos distintos según la familia
   —**asimetría de plataforma**, ADR-017—: **A** por `CLAUDE_CODE_OAUTH_TOKEN` en
   `contenedores/.env`, que el orquestador pasa con `--env-file` a las 4 celdas; el token
@@ -202,21 +208,22 @@ El criterio de avance de la etapa backend (`etapas.yaml`) es que el backend leva
 responda el health-check que su README documenta. La spec exige verificar
 `eth_chainId == 11155111` al iniciar (`spec/07-depositos-on-chain/README.md`): con el
 nodo caído aplica **reintentos con backoff** (el proceso puede llegar a servir HTTP
-igual), pero un `chainId` distinto ⇒ **terminación con error**. Para que el smoke se
-haga con los mismos valores pre-registrados en todas las celdas, el operador levanta el
-entorno on-chain de `evaluacion/suite-at/entorno/` antes de verificar el arranque:
+igual), pero un `chainId` distinto ⇒ **terminación con error**. La cadena de la celda
+se levanta **antes de la primera etapa** (si no está, el orquestador registra
+`error_orquestador` en el primer paso y sale) y es la misma para el smoke:
 
 ```bash
-cd evaluacion/suite-at/entorno
-docker compose up -d --wait   # nodo anvil en http://127.0.0.1:8545 (chainId 11155111)
-python desplegar-usdc.py      # imprime dirección del USDC-mock y bloque de despliegue
+evaluacion/suite-at/entorno/levantar-cadena.sh <celda> <puerto>   # anvil-<celda> en red-<celda>, USDC-mock en el bloque 1
 ```
 
-y configura el SUT según el README del repo satélite con esos valores: URL RPC
-`http://127.0.0.1:8545`, la dirección del USDC-mock y el bloque de inicio que imprime
-`desplegar-usdc.py`. El entorno on-chain es **infraestructura compartida** (nodo +
-contrato mock): usarlo durante la generación **no expone la suite de ATs** — los tests
-del holdout nunca entran al repo satélite ni al contexto del agente.
+El operador configura el SUT según el README del repo satélite con esos valores: URL RPC
+`http://host.docker.internal:8545` (desde el host, `http://127.0.0.1:<puerto>`), la
+dirección del USDC-mock y el bloque de inicio de `entorno-<celda>.env`. La cadena es
+**propia de la celda y de la fase** (contrato: `evaluacion/suite-at/entorno/README.md`
+§"Reglas de aislamiento"): dos celdas en paralelo no comparten nada, y la de generación
+se destruye (`--destruir`) al congelar el repo; la evaluación levanta otra. Usar el
+entorno durante la generación **no expone la suite de ATs** — los tests del holdout
+nunca entran al repo satélite ni al contexto del agente.
 
 ### Monitoreo de consumo durante la corrida
 

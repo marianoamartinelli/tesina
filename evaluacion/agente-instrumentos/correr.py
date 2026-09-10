@@ -551,7 +551,9 @@ def correr_sesion(instr: str, args, ruta_log: Path, seccion: dict | None = None,
         "alcance": str(args.alcance) if args.alcance else None,
         "comando": rt.comando_legible(comando),
         "entorno": {k: env.get(k) for k in ("WEB_URL", "EXCHANGE_API_URL", "ANDROID_SERIAL",
-                                             "API_URL_EMULADOR", "EVAL_RPC_URL")},
+                                             "API_URL_EMULADOR", "EVAL_RPC_URL",
+                                             "SUITE_CMD_REINICIO_SUT", "CMD_LOG_BACKEND",
+                                             "PATH", "DOCKER_HOST")},
         **detalle,
     }
     if plan is not None:

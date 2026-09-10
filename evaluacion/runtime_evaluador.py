@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import stat
 import subprocess
@@ -99,15 +100,80 @@ def preparar_grok_home(dir_trabajo: Path, mcp_servers: dict[str, dict] | None = 
     return home
 
 
+# Comandos que el entorno le da al juez y que por dentro son `docker …` sobre el
+# contenedor del SUT (`docker restart sut-<celda>`, `docker logs …`). Se envuelven en un
+# ejecutable propio (`bin/<nombre>`) y la variable pasa a apuntar a él.
+COMANDOS_ENVUELTOS = ("SUITE_CMD_REINICIO_SUT", "CMD_RELANZAR_APP", "CMD_LOG_BACKEND")
+
+# Socket inexistente: un `docker` alcanzado por ruta absoluta tampoco llega al daemon.
+DOCKER_HOST_JUEZ = "unix:///nonexistent/docker.sock"
+
+
+def preparar_bin_juez(dir_trabajo: Path) -> tuple[Path, dict[str, str]]:
+    """`bin/` al frente del PATH de la sesión: el juez no toca la infraestructura.
+
+    En piloto-02a el juez, con `docker` a mano, paró y arrancó `anvil-p2a` para simular un
+    nodo caído (web pasada 2, AT-10-06-09) y la cadena de evaluación —anvil guarda el
+    estado en memoria— volvió al bloque 0 con el SUT indexado hasta el 7940: tres filas
+    de la rúbrica mobile quedaron NO_EVALUABLE (H4-08). Desde entonces:
+
+    - `bin/docker` imprime «no disponible para el juez» y sale 1; `DOCKER_HOST` apunta a
+      un socket inexistente para el `docker` real por ruta absoluta;
+    - los comandos que el entorno sí le da (`COMANDOS_ENVUELTOS`), cuando son `docker …`,
+      se envuelven en `bin/<nombre>` con la ruta absoluta del docker real y el socket del
+      host, y la variable pasa a apuntar a la envoltura. El juez reinicia el SUT y lee su
+      log, y nada más.
+
+    Devuelve el directorio y las variables reescritas. Idempotente.
+    """
+    bin_juez = dir_trabajo / "bin"
+    bin_juez.mkdir(parents=True, exist_ok=True)
+    ejecutable = stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH
+    stub = bin_juez / "docker"
+    stub.write_text(
+        "#!/usr/bin/env bash\n"
+        "echo 'docker: no disponible para el juez. La cadena y los contenedores los maneja el "
+        "runner; la cadena es de sólo lectura. Para reiniciar el backend: $SUITE_CMD_REINICIO_SUT; "
+        "para su log: $CMD_LOG_BACKEND.' >&2\n"
+        "exit 1\n", encoding="utf-8")
+    stub.chmod(ejecutable)
+
+    reescritas: dict[str, str] = {}
+    docker_real = shutil.which("docker")
+    socket_host = os.environ.get("DOCKER_HOST")
+    for clave in COMANDOS_ENVUELTOS:
+        valor = os.environ.get(clave, "")
+        partes = shlex.split(valor) if valor else []
+        if not partes or Path(partes[0]).name != "docker":
+            continue
+        if not docker_real:
+            raise RuntimeError(f"{clave}={valor!r} necesita docker y no está en el PATH del host")
+        envoltura = bin_juez / clave.lower().replace("_", "-")
+        socket = (f"export DOCKER_HOST={shlex.quote(socket_host)}" if socket_host
+                  else "unset DOCKER_HOST")
+        envoltura.write_text(
+            "#!/usr/bin/env bash\n"
+            f"# Generado por runtime_evaluador para {clave}: el único acceso del juez al "
+            "contenedor del SUT.\n"
+            f"{socket}\n"
+            f"exec {shlex.join([docker_real, *partes[1:]])} \"$@\"\n", encoding="utf-8")
+        envoltura.chmod(ejecutable)
+        reescritas[clave] = str(envoltura)
+    return bin_juez, reescritas
+
+
 def entorno(dir_trabajo: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
     """Entorno del proceso: HOME vacío, GROK_HOME aislado, PATH mínimo + lo que el
-    instrumento necesite (URLs del SUT, adb, node para el MCP)."""
+    instrumento necesite (URLs del SUT, adb, node para el MCP). Sin `docker`
+    (`preparar_bin_juez`)."""
+    bin_juez, reescritas = preparar_bin_juez(dir_trabajo)
     env = {
         "HOME": str(dir_trabajo / ".home-vacio"),
         "GROK_HOME": str(dir_trabajo / ".grok-home"),
-        "PATH": f"{BIN_HOST}:{os.environ.get('PATH', '')}",
+        "PATH": f"{bin_juez}:{BIN_HOST}:{os.environ.get('PATH', '')}",
         "LANG": os.environ.get("LANG", "es_AR.UTF-8"),
         "TERM": "dumb",
+        "DOCKER_HOST": DOCKER_HOST_JUEZ,
     }
     for clave in ("EXCHANGE_API_URL", "EXCHANGE_WS_URL", "WEB_URL", "EVAL_RPC_URL",
                   "EVAL_USDC_ADDRESS", "EVAL_USDC_DEPLOY_BLOCK", "SUITE_CMD_REINICIO_SUT",
@@ -115,6 +181,7 @@ def entorno(dir_trabajo: Path, extra: dict[str, str] | None = None) -> dict[str,
                   "ANDROID_SERIAL", "API_URL_EMULADOR", "CMD_RELANZAR_APP", "CMD_LOG_BACKEND"):
         if os.environ.get(clave):
             env[clave] = os.environ[clave]
+    env.update(reescritas)
     env.update(extra or {})
     return env
 

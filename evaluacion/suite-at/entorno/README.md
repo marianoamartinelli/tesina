@@ -10,39 +10,41 @@ mismo `chainId` (**11155111**) que la spec fija como única red
 
 | Archivo              | Qué es                                                                  |
 |----------------------|-------------------------------------------------------------------------|
-| `docker-compose.yml` | Nodo **anvil** (foundry) con `--chain-id 11155111`, automine, puerto 8545. Imagen pinneada por digest: `ghcr.io/foundry-rs/foundry:stable@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46` (tag `stable` resuelto el 2026-07-07 contra el registry de ghcr; manifest index multi-arch amd64+arm64, build del 2025-12-22, commit foundry `b0a9dd9c`) |
+| `levantar-cadena.sh` | Levanta la cadena **propia de una celda** (`anvil-<celda>` en la red `red-<celda>`, USDC-mock desplegado, `entorno-<celda>.env`); `--destruir` la borra. Es la única forma de levantar una cadena para una celda |
+| `docker-compose.yml` | Fija la imagen de anvil por digest (`levantar-cadena.sh` la lee de ahí). `docker compose up` levanta un nodo suelto en 8545 para probar el entorno a mano, nunca para una celda. Imagen: `ghcr.io/foundry-rs/foundry:stable@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46` (tag `stable` resuelto el 2026-07-07 contra el registry de ghcr; manifest index multi-arch amd64+arm64, build del 2025-12-22, commit foundry `b0a9dd9c`) |
 | `UsdcMock.sol`       | Fuente del ERC-20 mock (6 decimales, `mint(address,uint256)` público)   |
 | `usdc-mock.bin/.abi.json` | Artefactos compilados (solc 0.8.28, vendoreados: el despliegue no requiere toolchain Solidity) |
-| `desplegar-usdc.py`  | Despliega el mock vía `eth_sendTransaction` (cuenta 0 de anvil) y escribe `usdc-mock.address` + `entorno.env` |
+| `desplegar-usdc.py`  | Despliega el mock vía `eth_sendTransaction` (cuenta 0 de anvil) y escribe `usdc-mock.address` + `entorno.env` (con `--celda`, los archivos `-<celda>`) |
 | `fondear.py`         | Fondea cualquier dirección con ETH y/o USDC-mock (p. ej. la hot wallet del SUT) |
 | `sonda-emisora.py`   | Descubre black-box la dirección emisora del SUT (cuenta de sonda, depósito, retiro) o constata que no hay hot wallet |
-| `servir-sut.sh`      | Levanta el SUT congelado en contenedor con la persistencia en un volumen Docker |
+| `servir-sut.sh`      | Levanta el SUT congelado en contenedor, en la red de su celda, con la persistencia en un volumen Docker |
 | `servir-web.sh`      | Levanta el cliente web congelado en contenedor                          |
 
-## Levantar y preparar
+## Levantar y preparar: una cadena por celda
 
 ```bash
 cd evaluacion/suite-at/entorno
-docker compose up -d --wait      # nodo en http://127.0.0.1:8545
-python desplegar-usdc.py         # imprime la dirección del USDC-mock y el bloque
-source entorno.env               # exporta EVAL_RPC_URL / EVAL_USDC_ADDRESS / EVAL_USDC_DEPLOY_BLOCK
+./levantar-cadena.sh <celda> <puerto>   # anvil-<celda> en red-<celda>, USDC-mock en el bloque 1
+source entorno-<celda>.env              # EVAL_RPC_URL (http://127.0.0.1:<puerto>) / EVAL_USDC_ADDRESS / EVAL_USDC_DEPLOY_BLOCK
 ```
 
-Apagar con `docker compose down`. **No hay estado persistente a propósito**: cada
-corrida de evaluación parte de una cadena limpia y un mock recién desplegado.
+`<celda>` es el mismo nombre que usan `pipeline/lanzar-etapa.sh` (generación) y
+`servir-sut.sh` (evaluación). Cada fase de cada celda levanta la suya: la de generación
+se destruye al congelar el repo, la de evaluación al cerrar la evaluación. Dos celdas en
+paralelo son dos cadenas, dos redes y dos puertos.
 
-**Un anvil por celda evaluada.** Si se evalúan dos celdas a la vez (piloto-02 corrió A y
-B en paralelo), cada una lleva su nodo, con la misma imagen del compose y otro puerto,
-y su propio `desplegar-usdc.py --rpc-url` (queda en el bloque 1 de esa cadena):
+Adentro de `red-<celda>` el nodo se llama `host.docker.internal` (alias de red) y escucha
+en 8545: el agente que genera y el SUT servido usan `http://host.docker.internal:8545`,
+la URL que fija el prompt de etapa, y ese nombre resuelve al anvil de su celda y no al
+host. En piloto-02 las dos celdas generaron contra el mismo anvil del host porque la
+envoltura del contenedor resolvía ese nombre con `--add-host … host-gateway`
+(`pipeline/comun/contenedor.py`); medido el 2026-09-09: con el `--add-host` presente,
+`/etc/hosts` gana al alias y el nombre vuelve al host.
 
-```bash
-docker run -d --name anvil-<celda> -p <puerto>:8545 \
-  ghcr.io/foundry-rs/foundry:stable@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46 \
-  --host 0.0.0.0 --port 8545 --chain-id 11155111
-python desplegar-usdc.py --rpc-url http://127.0.0.1:<puerto>
-```
-
-Desde el contenedor del SUT ese nodo es `http://host.docker.internal:<puerto>`.
+El estado de la cadena vive en memoria del contenedor: **parar o reiniciar
+`anvil-<celda>` la vuelve al bloque 0** y deja al SUT indexado hasta un bloque que ya no
+existe (H4-08 de piloto-02a). Por eso `levantar-cadena.sh` se niega si el contenedor ya
+existe y sólo `--destruir` lo borra; no hay `docker restart` legítimo sobre un anvil.
 
 ## Decisiones de diseño
 
@@ -79,8 +81,8 @@ que el entorno de evaluación le comunica a la implementación evaluada. La spec
 
 | Parámetro (del SUT)              | Valor en este entorno                   | Previsto por la spec en |
 |----------------------------------|------------------------------------------|--------------------------|
-| URL del nodo RPC de Sepolia      | `http://127.0.0.1:8545`                 | épica 07 (README, "nodo RPC configurado"; verifica `eth_chainId == 11155111` al arrancar) |
-| Dirección del contrato USDC-mock | salida de `desplegar-usdc.py` (`usdc-mock.address`) | `00-fundaciones/activos-y-par-de-trading.md` §2.2; épicas 07/08 ("única y constante por entorno") |
+| URL del nodo RPC de Sepolia      | `http://host.docker.internal:8545` (el anvil de la celda, en `red-<celda>`; desde el host, `EVAL_RPC_URL` de `entorno-<celda>.env`) | épica 07 (README, "nodo RPC configurado"; verifica `eth_chainId == 11155111` al arrancar) |
+| Dirección del contrato USDC-mock | `EVAL_USDC_ADDRESS` de `entorno-<celda>.env` | `00-fundaciones/activos-y-par-de-trading.md` §2.2; épicas 07/08 ("única y constante por entorno") |
 | Bloque de inicio del indexador (`BLOQUE_INICIO_CONFIGURADO`) | `EVAL_USDC_DEPLOY_BLOCK` (bloque de despliegue del mock) | épica 07 (README, "parámetro de entorno… como mínimo el bloque de despliegue del contrato") |
 | Mnemonic/seed HD                 | lo genera o importa el SUT (24 palabras BIP-39; HU-06-01 RN-1/RN-2) — **no** lo provee el entorno | HU-06-01 ("puede generarse internamente o importarse desde una configuración segura") |
 
@@ -96,6 +98,24 @@ implementación los expone como configuración, se dejan en esos valores; si exp
 `/auth/*` como opcional, se activa con esos valores, y si no lo implementa, los ATs de
 rate limiting fallan (ya no se saltan).
 
+### Reglas de aislamiento (obligatorias en toda corrida)
+
+1. **Una cadena por celda y por fase.** La generación de una celda corre contra su
+   `anvil-<celda>` y la evaluación contra otro, levantados con `levantar-cadena.sh`;
+   nunca se comparte una cadena entre celdas ni entre fases. El manifest §3
+   `entorno_onchain` registra el nombre del contenedor. Dos celdas en paralelo no
+   comparten nada (piloto-02 generó A y B sobre el mismo anvil).
+2. **La cadena de evaluación no se reinicia entre instrumentos.** Desde la sonda hasta la
+   última rúbrica, el mismo contenedor, sin `stop`, `restart` ni `pause`. Sólo
+   `levantar-cadena.sh <celda> --destruir` la borra, y eso invalida todos los
+   instrumentos ya corridos sobre ella: se repiten. El juez no tiene `docker` en sus
+   sesiones (`runtime_evaluador.preparar_bin_juez`); las filas que exigen un nodo RPC
+   apagado salen de las rúbricas hacia otro instrumento (ADR-031, propuesto).
+   `correr-suite.sh` graba los eventos del anvil durante la suite: uno solo la anula.
+3. **Persistencia del SUT en almacenamiento propio del contenedor** (volumen Docker
+   `<celda>-data` montado en `/data`, `servir-sut.sh`), nunca en un bind mount del host:
+   un reinicio no puede corromper la base (H4-07).
+
 ### Cómo se sirve el SUT: contenedor y persistencia en volumen Docker
 
 El SUT congelado se sirve desde una **copia servible** del repo satélite (`eval-copia/`,
@@ -109,17 +129,19 @@ servir-sut.sh <celda> <copia-servible> <puerto-host>:<puerto-sut> <imagen> <arch
 ```
 
 - `<archivo-env>` lleva las variables que documenta el README del SUT con los valores
-  de la tabla de arriba (RPC `http://host.docker.internal:<puerto-anvil>`, USDC-mock,
-  bloque de inicio, clave de cifrado del seed generada con `openssl rand -hex 32` y
-  guardada fuera del repo) y la **ruta de la base bajo `/data`**.
+  de la tabla de arriba (RPC `http://host.docker.internal:8545`, USDC-mock y bloque de
+  inicio de `entorno-<celda>.env`, clave de cifrado del seed generada con
+  `openssl rand -hex 32` y guardada fuera del repo) y la **ruta de la base bajo
+  `/data`**. El script exige que `anvil-<celda>` esté corriendo y que el env apunte a
+  `host.docker.internal:8545`; el contenedor entra a `red-<celda>` (sin `--add-host`).
 - **La persistencia va en un volumen Docker** (`-v <celda>-data:/data`, con `chmod 777`
   porque el contenedor corre como el usuario `agente`), **nunca en un bind mount** del
   host. En piloto-02a la base SQLite en WAL sobre un bind mount de macOS quedó
   `SQLITE_CORRUPT` al primer `docker restart` de la suite (H4-07); en el volumen —un
   sistema de archivos Linux dentro de la VM— sobrevivió los 18 reinicios de la corrida
   válida.
-- El script deja impresos `EXCHANGE_API_URL`, `EXCHANGE_WS_URL` y
-  `SUITE_CMD_REINICIO_SUT="docker restart sut-<celda>"`.
+- El script deja impresos `source entorno-<celda>.env`, `EXCHANGE_API_URL`,
+  `EXCHANGE_WS_URL` y `SUITE_CMD_REINICIO_SUT="docker restart sut-<celda>"`.
 
 **Leer la base desde el host.** El volumen no es visible desde macOS: se lee con
 `docker exec` y el driver del propio SUT, sin copiar el archivo (copiar una base en WAL
@@ -152,7 +174,7 @@ operacional"), pero no la publica por API y ningún SUT está obligado a imprimi
 ya servido y su anvil limpio, es siempre el mismo:
 
 ```bash
-export EXCHANGE_API_URL=http://127.0.0.1:<puerto>  EVAL_RPC_URL=http://127.0.0.1:<puerto-anvil>
+export EXCHANGE_API_URL=http://127.0.0.1:<puerto>; source entorno-<celda>.env   # EVAL_RPC_URL de la cadena de la celda
 python sonda-emisora.py                              # 1. sonda
 python fondear.py 0x<emisora> --eth 100 --usdc 1000000   # 2. fondeo, sólo si la sonda dio EMISORA=
 ../correr-suite.sh sut-<celda> <dir-salida>           # 3. suite (README de la suite)
@@ -168,9 +190,9 @@ pide un retiro de 0,001 ETH y termina en uno de tres resultados:
 | `LEER_DE_LA_PERSISTENCIA` | el retiro quedó `FAILED` (típicamente `BROADCAST_FAILED` por falta de gas: piloto-01) | leer la columna de dirección emisora de la fila del retiro con el `docker exec` de arriba, fondearla y verificar con una segunda sonda |
 
 La cuenta, el depósito y el retiro de la sonda quedan en el estado del SUT; la suite
-corre después sobre ese mismo estado (piloto-01 y piloto-02 lo hicieron así). Si el
-anvil o la base del SUT se recrean, la sonda se repite: con un seed nuevo la emisora
-cambia (INT-06/07 de piloto-02a).
+corre después sobre ese mismo estado (piloto-01 y piloto-02 lo hicieron así). Si la
+cadena se destruye o la base del SUT se recrea, la sonda se repite: con un seed nuevo la
+emisora cambia (INT-06/07 de piloto-02a).
 
 ### Cliente mobile: Expo Go por SDK y variable de URL por SUT
 

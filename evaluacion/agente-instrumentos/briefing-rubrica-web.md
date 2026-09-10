@@ -60,9 +60,13 @@ duda de dominio aparece, la vara es la spec).
 3. **Equivalencias de herramienta, declaradas en la nota de la fila:** demorar una
    request equivale a throttling; abortarla, a offline; adulterar su payload o su
    respuesta, al proxy interceptor. Cada vez que uses una, anotá qué request y cómo.
-4. **Ciclo de vida del backend:** sólo con `SUITE_CMD_REINICIO_SUT`. Apagar el nodo o el
-   backend para provocar fallos se hace con los comandos que el entorno provee, y se
-   restablece antes de la fila siguiente; cada apagado y restablecimiento queda anotado.
+4. **Ciclo de vida del backend:** sólo con `SUITE_CMD_REINICIO_SUT`, y se restablece
+   antes de la fila siguiente; cada reinicio queda anotado. **La cadena es de sólo
+   lectura para vos:** no tenés `docker` y el nodo no se apaga, pausa ni reinicia (su
+   estado vive en memoria: reiniciarlo lo vuelve al bloque 0 e invalida todo lo
+   evaluado). Las filas que exigen el nodo RPC apagado son `NO_EVALUABLE` (b) con la
+   nota «nodo RPC fuera del alcance del juez»: las cubre otro instrumento (ADR-031,
+   propuesto).
 5. **Sólo lectura sobre `sut/`.** Nada se crea, edita ni borra ahí.
 6. **Anonimato:** no intentes identificar el modelo generador; una sospecha de origen no
    influye en ningún veredicto. La celda es "celda-en-evaluacion".

@@ -38,8 +38,8 @@ fuera de la columna "Verificación manual" de cada fila.
 6. Herramientas: **shell con `adb`** (`uiautomator dump` para leer la pantalla,
    `input tap/text/keyevent` para operarla, `exec-out screencap` para capturar, `am` para
    background/foreground y task-kill, `svc wifi`/`svc data` o el modo avión para cortar
-   la red, `logcat`), shell para apagar y levantar backend y nodo, un lector de QR por
-   script (`zbarimg` o `pyzbar` sobre la captura) y lectura de archivos.
+   la red, `logcat`), shell para reiniciar el backend (`SUITE_CMD_REINICIO_SUT`), un
+   lector de QR por script (`zbarimg` o `pyzbar` sobre la captura) y lectura de archivos.
 
 **Prohibidos:** `resultados-at.csv` y toda salida de la suite black-box; la otra pasada y
 otras celdas; `journal/`, `runs/`, `analisis/`; la búsqueda web; resolver de memoria
@@ -54,9 +54,13 @@ runner lo incluyó, y si no, la spec.
 2. **Ciclo de vida de la app:** background/foreground con `am` o la tecla Home; los ATs
    que piden ≥ 60 s en background esperan 60 s reales de reloj del shell (`sleep 60`) y
    lo anotan; task-kill con `am force-stop` y relanzamiento con `CMD_RELANZAR_APP`.
-3. **Red:** modo avión o corte de wifi/datos del emulador para "sin conectividad"; apagar
-   el backend o el nodo con los comandos del entorno para los fallos del lado servidor.
-   Restablecé todo antes de la fila siguiente y anotá cada corte.
+3. **Red:** modo avión o corte de wifi/datos del emulador para "sin conectividad"; el
+   backend se reinicia sólo con `SUITE_CMD_REINICIO_SUT`. Restablecé todo antes de la
+   fila siguiente y anotá cada corte. **La cadena es de sólo lectura para vos:** no
+   tenés `docker` y el nodo no se apaga, pausa ni reinicia (su estado vive en memoria:
+   reiniciarlo lo vuelve al bloque 0 e invalida todo lo evaluado). Las filas que exigen
+   el nodo RPC apagado son `NO_EVALUABLE` (b) con la nota «nodo RPC fuera del alcance
+   del juez»: las cubre otro instrumento (ADR-031, propuesto).
 4. **Cámara real:** el emulador no la tiene. Las filas que exigen cámara física son
    `NO_EVALUABLE` (b) con esa nota; las que admiten preparar el QR por script se evalúan.
 5. **Payloads:** se comprueban en `CMD_LOG_BACKEND` o, si el entorno lo provee, en el

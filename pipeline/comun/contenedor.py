@@ -29,6 +29,7 @@ sostenerla el mecanismo en vez del procedimiento (protocolo §9).
 
 from __future__ import annotations
 
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -72,16 +73,30 @@ DIR_COMUN = "/pipeline/comun"
 # resuelve rutas del host.
 DIR_CORPUS = "/corpus/documentos"
 
-# Nombre por el que el agente alcanza al **host** desde adentro del contenedor
-# (ADR-020). El entorno on-chain de evaluación —anvil -> 127.0.0.1:8545— corre en el
-# host, y la red del contenedor es propia: sin esto, `127.0.0.1:8545` no responde
-# adentro y el agente no puede ejercitar ningún camino on-chain durante la generación,
-# aunque la spec le exija verificar `eth_chainId` al iniciar.
+# Nombre por el que el agente alcanza al **nodo on-chain** desde adentro del contenedor.
+# El prompt de etapa fija `http://host.docker.internal:8545` (ADR-020) y no cambia
+# (paridad byte-idéntica), pero el nombre ya no apunta al host: cada celda corre en una
+# red Docker propia, `red-<celda>`, donde el contenedor `anvil-<celda>` lleva este nombre
+# como alias (`evaluacion/suite-at/entorno/levantar-cadena.sh`). Así dos celdas en
+# paralelo no comparten cadena: en piloto-02 las dos generaron contra el mismo anvil del
+# host, con `--add-host host.docker.internal:host-gateway`.
 #
-# Docker Desktop ya provee este nombre; el `--add-host … :host-gateway` de `envolver`
-# lo hace explícito y portable, y deja la resolución idéntica en las dos familias en vez
-# de depender de un default de plataforma.
+# Medido el 2026-09-09 con contenedores reales: en la red de la celda, sin `--add-host`,
+# `host.docker.internal` resuelve a la IP del anvil y `eth_chainId` da 11155111; con el
+# `--add-host` presente, /etc/hosts gana y el nombre vuelve a apuntar al host. Por eso la
+# envoltura lleva `--network red-<celda>` y ningún `--add-host`.
 HOST_ANFITRION = "host.docker.internal"
+
+
+def red(corrida) -> str:
+    """Red Docker de la celda: la del anvil de la celda (`levantar-cadena.sh`)."""
+    return f"red-{corrida.celda}"
+
+
+def anvil(corrida) -> str:
+    """Contenedor del nodo on-chain de la celda (`levantar-cadena.sh`)."""
+    return f"anvil-{corrida.celda}"
+
 
 # Credenciales de suscripción, read-only (ADR-015 Decisión 3). Cada familia monta
 # sólo la suya: el contenedor de A nunca ve las credenciales de B ni al revés.
@@ -195,6 +210,33 @@ def preparar_montajes(corrida, familia: str) -> None:
             Path(montaje.origen).mkdir(parents=True, exist_ok=True)
 
 
+def verificar_cadena(corrida) -> None:
+    """Falla antes de invocar al CLI si la cadena de la celda no está levantada.
+
+    `docker run --network red-<celda>` fallaría igual sin la red, pero tarde y con un
+    `corte` en el registro; y con la red presente y el anvil muerto el agente vería
+    `host.docker.internal` sin resolver y seguiría sin cadena. Se exige que el anvil
+    esté corriendo y conectado a la red con el alias `HOST_ANFITRION`.
+    """
+    nombre = anvil(corrida)
+    salida = subprocess.run(
+        [RUNTIME, "inspect", "-f",
+         "{{.State.Running}} {{range $r, $c := .NetworkSettings.Networks}}{{$r}}={{join $c.Aliases \",\"}} {{end}}",
+         nombre], capture_output=True, text=True)
+    if salida.returncode != 0:
+        raise RuntimeError(
+            f"no existe el contenedor {nombre}: levantar la cadena de la celda antes "
+            f"(evaluacion/suite-at/entorno/levantar-cadena.sh {corrida.celda} <puerto>)")
+    partes = salida.stdout.split()
+    redes = dict(p.split("=", 1) for p in partes[1:])
+    if partes[0] != "true":
+        raise RuntimeError(f"el contenedor {nombre} no está corriendo (no se reinicia: "
+                           f"levantar-cadena.sh {corrida.celda} --destruir y volver a levantar)")
+    if HOST_ANFITRION not in redes.get(red(corrida), "").split(","):
+        raise RuntimeError(f"{nombre} no está en la red {red(corrida)} con el alias "
+                           f"{HOST_ANFITRION} (redes: {redes})")
+
+
 def envolver(comando_cli: list[str], corrida, familia: str,
              tag: str = TAG) -> list[str]:
     """`docker run …` que ejecuta `comando_cli` adentro del contenedor.
@@ -205,17 +247,18 @@ def envolver(comando_cli: list[str], corrida, familia: str,
       ADR-015 Decisión 4 deja la red abierta en la piloto —la necesitan
       `npm install` y `expo export`— y la piloto registra qué hosts se tocan.
     - `--env-file`: credenciales por entorno; el mismo archivo para las 4 celdas.
-    - `--add-host`: hace resoluble `HOST_ANFITRION` desde adentro, para que el agente
-      pueda hablar con el nodo JSON-RPC que corre en el host (ADR-020). No es un
-      permiso del contenedor —no afloja seccomp ni agrega capabilities—, y va en las
-      dos familias por igual.
+    - `--network red-<celda>`: la red propia de la celda, donde `HOST_ANFITRION` es el
+      alias del anvil de la celda (ADR-020 para el nombre; cadena por celda desde
+      piloto-02). Sigue siendo una red con salida a internet (`npm install`,
+      `expo export`), y va en las dos familias por igual. Sin `--add-host`: ver la nota
+      de `HOST_ANFITRION`.
     - `--entrypoint ""`: la imagen trae el CLI como entrypoint para uso manual,
       pero acá el comando completo lo arma el orquestador, que es quien conoce
       los flags de ADR-008/009/010.
     """
     flags: list[str] = [RUNTIME, "run", "--rm", "-i", "-w", DIR_REPO,
                         "--env-file", str(ARCHIVO_ENV),
-                        "--add-host", f"{HOST_ANFITRION}:host-gateway"]
+                        "--network", red(corrida)]
     for montaje in montajes(corrida, familia):
         flags += montaje.a_flag()
     for clave, valor in sorted(ENTORNO[familia].items()):

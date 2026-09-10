@@ -38,7 +38,10 @@ Lo que **no** hacés, bajo ninguna circunstancia:
    configuración, cómo se arranca).
 5. El **entorno de evaluación levantado**: SUT corriendo con la configuración de
    evaluación + nodo anvil local según `evaluacion/suite-at/entorno/README.md`, y las
-   variables de entorno definidas en la rúbrica.
+   variables de entorno definidas en la rúbrica. La cadena es de **sólo lectura** para
+   vos: no tenés `docker`; el nodo de la celda no se apaga, pausa ni reinicia. Una fila
+   que necesite un nodo propio (p. ej. un known-answer test con otro mnemonic) y no
+   tenga binario `anvil` en el entorno es `HERRAMIENTA_FALTANTE`.
 
 **Prohibidos:**
 

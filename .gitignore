@@ -24,3 +24,8 @@ pipeline/contenedores/.env
 
 # Salida del navegador automatizado (Playwright MCP)
 .playwright-mcp/
+
+# Cadenas levantadas en esta máquina (levantar-cadena.sh / desplegar-usdc.py): estado
+# local, una por celda; lo que vale queda en el manifest §3 de cada corrida.
+evaluacion/suite-at/entorno/entorno*.env
+evaluacion/suite-at/entorno/usdc-mock*.address
