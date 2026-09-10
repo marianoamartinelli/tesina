@@ -19,11 +19,12 @@ La dirección emisora (hot wallet, HU-06-05) se lee de `GET /api/v1/hot-wallet`
 (`hot_wallet` / `descubrir_emisora`); spec-v1.3 la fija única y pública (ADR-029).
 """
 
+import os
 import secrets
 
 from Crypto.Hash import keccak
 
-from helpers.modo import no_verificable
+from helpers.modo import es_modo_h8, no_verificable
 from helpers.eip55 import a_checksum, assert_direccion
 from helpers.espera import esperar_hasta
 from helpers.montos import CHAIN_ID, CONFIRMACIONES_REQUERIDAS, a_int
@@ -60,6 +61,9 @@ TIMEOUT_AGOTAR_REINTENTOS_S = 6 * (
 
 # Hot wallet (HU-06-05 RN-1/RN-4): path fijo y endpoint público de consulta.
 HOT_WALLET_DERIVATION_PATH = "m/44'/60'/0'/1/0"
+# Escape diagnóstico, sólo fuera de h8: emisora de un SUT anterior a spec-v1.3 (sin el
+# endpoint), fijada por el evaluador. Ver `descubrir_emisora`.
+VAR_HOT_WALLET_DIAGNOSTICO = "SUITE_HOT_WALLET_ADDRESS"
 
 # v de una firma legacy EIP-155 con chainId 11155111: v = 35|36 + 2·chainId (INV-6)
 V_EIP155 = {2 * CHAIN_ID + 35, 2 * CHAIN_ID + 36}
@@ -296,7 +300,16 @@ def descubrir_emisora(usuario) -> str:
     Hasta spec-v1.2 se descubría con un retiro sonda por test; desde spec-v1.3
     (ADR-029 D6) la única emisora es pública y toda tx de retiro sale de ella
     (HU-08-03 RN-15).
+
+    Escape diagnóstico para corridas anteriores a spec-v1.3 (los SUT de piloto-02 no
+    tienen el endpoint): fuera del modo h8, si `GET /hot-wallet` responde 404 y está
+    definida `SUITE_HOT_WALLET_ADDRESS`, se usa esa dirección (normalizada a EIP-55).
+    En h8 la variable se ignora y el endpoint es obligatorio.
     """
+    if not es_modo_h8():
+        fijada = os.environ.get(VAR_HOT_WALLET_DIAGNOSTICO, "").strip()
+        if fijada and usuario.api.get("/hot-wallet").status_code == 404:
+            return a_checksum(fijada)
     return hot_wallet(usuario.api)["address"]
 
 
