@@ -160,3 +160,43 @@ como decisión para el tesista.
   meta-análisis pueda recalcular si el proveedor los cambia.
 - Contrastar la estimación local contra el dashboard de billing de OpenAI en la piloto-02
   (ítem 2 de la checklist H6), que es donde este número se valida de verdad.
+
+## 6. Re-verificación del 2026-09-09: la tarifa bajó
+
+Pedido del tesista al cerrar piloto-02: la estimación de B tenía que usar la tarifa vigente
+del modelo, buscada en la página del proveedor. Consultadas de nuevo las dos páginas de §2
+el **2026-09-09**:
+
+- <https://developers.openai.com/api/docs/pricing.md>
+- <https://developers.openai.com/api/docs/models/gpt-5.6-sol>
+
+Coinciden entre sí y **no coinciden con §2**. Precio de lista en USD por millón de tokens:
+
+| Tramo | Entrada | Entrada cacheada | Salida |
+|---|---|---|---|
+| ≤ 272 000 tokens de input por request | 4.00 | 0.40 | 20.00 |
+| > 272 000 | 8.00 | 0.80 | 30.00 |
+
+La regla del tramo largo sigue textual en la página del modelo («Prompts with >272K input
+tokens are priced at 2x input and 1.5x output for the full request»). La página de precios
+lista además tramos Batch y Flex a la mitad; no aplican, `codex exec` no los usa.
+
+`claude-opus-5` se re-verificó el mismo día en
+<https://platform.claude.com/docs/en/about-claude/models/overview.md>: sigue en **5 / 25**,
+sin tramo largo. El pareo de §3 queda así:
+
+| Concepto | A | B | B / A |
+|---|---|---|---|
+| Entrada, tramo corto | 5.00 | 4.00 | 0.80 |
+| Salida, tramo corto | 25.00 | 20.00 | 0.80 |
+| Entrada, > 272K input | 5.00 | 8.00 | 1.60 |
+| Salida, > 272K input | 25.00 | 30.00 | 1.20 |
+
+B pasó de ser 20 % más caro en salida a 20 % más barato en las dos patas del tramo corto; la
+brecha del tramo largo se achicó (2,00x / 1,80x → 1,60x / 1,20x). Ninguna corrida oficial
+arrancó todavía, así que el cambio no parte ninguna serie de costo: `piloto-02b` se estima
+entera con esta tabla.
+
+Cargada en `pipeline/comun/nucleo.py` (`PRECIOS_USD_POR_MTOK["gpt-5.6-sol"]`) el 2026-09-09.
+La tarifa de §2 (5 / 0,50 / 30 y 10 / 1 / 45) queda como registro de lo que valía el
+2026-08-16.

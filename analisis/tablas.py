@@ -26,7 +26,9 @@ De dónde sale cada número
 - §5 (etapas): JSONL de etapa de `--logs`. Harness A: evento `evento_cli` con
   `tipo_cli == "result"`, **uno por `session_id`** (H-11: hay varios por sesión); tokens de
   `modelUsage`, sumados sobre los modelos y sobre las sesiones (pasos) de la etapa.
-  Harness B: suma de los `turn.completed`.
+  Harness B: si existe `<logs>/sesiones-codex/` (rollouts, ADR-023), tokens y costo de
+  **todos** los threads de la etapa —principal y subagentes— leídos de los rollouts; si no,
+  suma de los `turn.completed` del `--json` (sólo thread principal). Criterio abajo.
 - §6 (evaluador): por pasada (`pasada-N` o `veredicto-final`), las sesiones son
   `<pasada>-<sección>.jsonl` si existen (rúbricas por sección, ADR-027) o `<pasada>.jsonl`; minutos = suma de pared de las sesiones, tokens =
   suma del acumulado final de cada una (evento `end`), `costo_usd` = `total_cost_usd` del CLI
@@ -53,6 +55,25 @@ Criterios de lectura que no son obvios en los datos primarios
   `costo_usd` = un `total_cost_usd` por `session_id` (es acumulado de sesión; sumarlos
   todos triplicaría el costo). Verificado: la suma de `costUSD` por modelo de `modelUsage`
   coincide con `total_cost_usd` en las 9 sesiones de A (dif. máx. 7,1e-15 USD).
+- Rollouts de B (`<logs>/sesiones-codex/**/rollout-*.jsonl`, uno por thread). **Una sola
+  fuente por thread: el rollout.** Se elige sobre el `--json` porque los subagentes no
+  aparecen en el `--json` (H2-01), porque el rollout trae `token_count` por request —la
+  granularidad a la que OpenAI decide el tramo largo— y porque una invocación cortada sin
+  `turn.completed` (SIGKILL, rate limit) deja rollout igual. El `--json` queda como cruce:
+  por cada `turn.completed`, el último `total_token_usage` del rollout del principal debe
+  coincidir con su `usage`; `cruce_json` dice si coincide (en piloto-02b, exacto en 3/3).
+    * Principal = `thread_id` del `thread.started` del `--json`; hijos = rollouts cuyo
+      `parent_thread_id` (primer `session_meta` del archivo; el segundo es copia del padre)
+      remonta a ese principal.
+    * Tokens por request = **delta de `total_token_usage`** entre `token_count` consecutivos,
+      no `last_token_usage`: el CLI repite un mismo request en varios `token_count` y la suma
+      de `last_token_usage` sobrecuenta (~0,8 % en piloto-02b); la de deltas cierra exacto con
+      el último total. `output_tokens` ya incluye el razonamiento, así que el costo cobra
+      `salida` sola.
+    * `costo_usd` = `nucleo.costo_estimado_usd` por request, acumulado, tramo largo decidido
+      por request (`es_agregado=False`); `requests_tramo_largo` cuenta los que lo cruzaron.
+  Sin rollouts, `costo_usd` sale de cada `turn.completed` con `es_agregado=True` (sin tramo
+  largo) y cubre sólo el thread principal; el comentario de `costo_total_usd` lo dice.
 - Redondeo de minutos: `round(segundos / 60, 1)`, el redondeo a un decimal de Python sobre
   el flotante. Es el criterio con el que se publicaron los manifests: el único empate exacto
   de la pre-piloto-2 (rúbrica web, pasada 2 de A: 1 089 s = 18,15 min) queda en 18,1.
@@ -81,8 +102,11 @@ from collections import Counter, OrderedDict
 
 import yaml
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "evaluacion"))
+_RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(_RAIZ, "evaluacion"))
+sys.path.insert(0, os.path.join(_RAIZ, "pipeline"))
 import runtime_evaluador as rt  # noqa: E402
+from comun.nucleo import PRECIOS_USD_POR_MTOK, costo_estimado_usd  # noqa: E402
 
 INSTRUMENTOS = ["no-automatizables", "rol-revisor", "alucinaciones", "rubrica-web", "rubrica-mobile"]
 
@@ -414,27 +438,150 @@ def etapa_a(rutas, criterio="modelusage"):
     return tok, round(sum(costo.values()), 2), cortes, modelos
 
 
-def etapa_b(rutas):
-    """Harness B: suma de los `turn.completed` (sólo thread principal, H2-01)."""
+CAMPOS_ROLLOUT = {
+    "entrada": "input_tokens",
+    "entrada_cacheada": "cached_input_tokens",
+    "salida": "output_tokens",
+    "razonamiento": "reasoning_output_tokens",
+}
+
+
+def leer_rollout(ruta):
+    """Un thread de Codex leído de su rollout: id, padre, modelo, tokens por request y total."""
+    eventos = leer_jsonl(ruta)
+    meta = next((e["payload"] for e in eventos if e.get("type") == "session_meta"), {})
+    modelo = next((e["payload"].get("model") for e in eventos if e.get("type") == "turn_context"), None)
+    requests, prev = [], {}
+    for e in eventos:
+        p = e.get("payload") or {}
+        if e.get("type") != "event_msg" or p.get("type") != "token_count" or not p.get("info"):
+            continue
+        total = p["info"]["total_token_usage"]
+        delta = {k: total.get(campo, 0) - prev.get(campo, 0) for k, campo in CAMPOS_ROLLOUT.items()}
+        if any(v < 0 for v in delta.values()):
+            sys.exit(f"total_token_usage decrece en {ruta}: el criterio de deltas no aplica")
+        prev = total
+        if any(delta.values()):      # todo cero = el mismo request reportado de nuevo
+            requests.append(delta)
+    return {
+        "id": meta.get("id"),
+        "padre": meta.get("parent_thread_id"),
+        "modelo": modelo,
+        "requests": requests,
+        "total": {k: prev.get(campo, 0) for k, campo in CAMPOS_ROLLOUT.items()},
+    }
+
+
+def leer_rollouts(dir_logs):
+    """{id de thread: rollout} de `<logs>/sesiones-codex/`; vacío si no hay rollouts."""
+    patron = os.path.join(dir_logs, "sesiones-codex", "**", "rollout-*.jsonl")
+    threads = {}
+    for ruta in sorted(glob.glob(patron, recursive=True)):
+        r = leer_rollout(ruta)
+        threads[r["id"]] = r
+    return threads
+
+
+def raiz_de(thread_id, threads):
+    while threads.get(thread_id, {}).get("padre"):
+        thread_id = threads[thread_id]["padre"]
+    return thread_id
+
+
+def costo_thread(r):
+    """(costo acumulado por request, requests en tramo largo, motivo si no hay precio)."""
+    umbral = (PRECIOS_USD_POR_MTOK.get(r["modelo"]) or {}).get("umbral_tramo_largo") \
+        if isinstance(PRECIOS_USD_POR_MTOK.get(r["modelo"]), dict) else None
+    costo, largos = 0.0, 0
+    for q in r["requests"]:
+        c, motivo = costo_estimado_usd(r["modelo"], q["entrada"], q["salida"], q["entrada_cacheada"])
+        if c is None:
+            return None, 0, motivo
+        costo += c
+        if umbral is not None and q["entrada"] > umbral:
+            largos += 1
+    return costo, largos, None
+
+
+def etapa_b(rutas, threads, modelo):
+    """Harness B. Con rollouts (`threads`): todos los threads de la etapa, leídos de los
+    rollouts (criterio en el docstring del módulo). Sin rollouts: suma de los `turn.completed`
+    del `--json`, sólo thread principal (H2-01), costo por turno con `es_agregado=True`.
+
+    Devuelve `(tokens, costo, cortes, modelos, extra)`; `extra` trae `tokens_subagentes`,
+    `requests_tramo_largo`, `cruce_json` y `fuente_tokens`."""
     tok = {"entrada": 0, "entrada_cacheada": 0, "salida": 0, "razonamiento": 0, "turnos": 0}
     cortes = 0
+    principales, completados = [], OrderedDict()
     for ruta in rutas:
+        actual = None
         for e in leer_jsonl(ruta):
             if e.get("tipo") == "corte":
                 cortes += 1
-            if e.get("tipo") != "evento_cli" or e.get("tipo_cli") != "turn.completed":
+            if e.get("tipo") != "evento_cli":
                 continue
-            u = e.get("payload", {}).get("usage", {})
-            tok["entrada"] += u.get("input_tokens", 0)
-            tok["entrada_cacheada"] += u.get("cached_input_tokens", 0)
-            tok["salida"] += u.get("output_tokens", 0)
-            tok["razonamiento"] += u.get("reasoning_output_tokens", 0)
-            tok["turnos"] += 1
-    return tok, None, cortes, None
+            pl = e.get("payload", {})
+            if e.get("tipo_cli") == "thread.started":
+                actual = pl.get("thread_id")
+                principales.append(actual)
+            elif e.get("tipo_cli") == "turn.completed":
+                tok["turnos"] += 1
+                completados[actual] = pl.get("usage", {})
+
+    if not threads:
+        costo, motivo = 0.0, None
+        for u in completados.values():
+            for k, campo in CAMPOS_ROLLOUT.items():
+                tok[k] += u.get(campo, 0)
+            c, m = costo_estimado_usd(modelo, u.get("input_tokens", 0), u.get("output_tokens", 0),
+                                      u.get("cached_input_tokens", 0), es_agregado=True)
+            if c is None:
+                costo, motivo = None, m
+            elif costo is not None:
+                costo += c
+        extra = {"tokens_subagentes": None, "requests_tramo_largo": None,
+                 "cruce_json": None, "fuente_tokens": "json", "motivo_costo": motivo}
+        return tok, (None if costo is None else round(costo, 2)), cortes, None, extra
+
+    ids = [t for t in principales if t in threads]
+    sin_rollout = [t for t in principales if t not in threads]
+    if sin_rollout:
+        sys.exit(f"invocaciones sin rollout en sesiones-codex/: {sin_rollout}")
+    hijos = [r for r in threads.values() if r["padre"] and raiz_de(r["id"], threads) in set(ids)]
+    sub = {k: 0 for k in CAMPOS_ROLLOUT}
+    for r in hijos:
+        for k in sub:
+            sub[k] += r["total"][k]
+    for t in ids:
+        for k in CAMPOS_ROLLOUT:
+            tok[k] += threads[t]["total"][k]
+
+    costo, largos, motivo = 0.0, 0, None
+    for r in [threads[t] for t in ids] + hijos:
+        c, n, m = costo_thread(r)
+        if c is None:
+            costo, motivo = None, m
+            break
+        costo += c
+        largos += n
+
+    difieren = [t for t, u in completados.items()
+                if any(threads[t]["total"][k] != u.get(campo, 0) for k, campo in CAMPOS_ROLLOUT.items())]
+    cruce = (f"coincide en {len(completados)}/{len(completados)} turn.completed" if not difieren
+             else f"difiere en {len(difieren)}/{len(completados)} turn.completed: {difieren}")
+    extra = {
+        "tokens_subagentes": OrderedDict([("threads", len(hijos))] + list(sub.items())),
+        "requests_tramo_largo": largos,
+        "cruce_json": cruce,
+        "fuente_tokens": "rollouts",
+        "motivo_costo": motivo,
+    }
+    return tok, (None if costo is None else round(costo, 2)), cortes, None, extra
 
 
 def leer_etapas(dir_logs, criterio_a="modelusage"):
     etapas, rag = agrupar_logs(dir_logs)
+    threads = leer_rollouts(dir_logs)
     salida = OrderedDict()
     harness = run_id = None
     for etapa, rutas in etapas.items():
@@ -445,10 +592,12 @@ def leer_etapas(dir_logs, criterio_a="modelusage"):
             run_id = inicio_etapa.get("celda", run_id)
         inicios = [e for e in eventos if e.get("tipo") == "inicio"]
         cierres = [e for e in eventos if e.get("tipo") in ("fin", "corte")]
+        extra = {}
         if harness == "a":
             tok, costo, cortes, modelos = etapa_a(rutas, criterio_a)
         else:
-            tok, costo, cortes, modelos = etapa_b(rutas)
+            tok, costo, cortes, modelos, extra = etapa_b(
+                rutas, threads, (inicio_etapa or {}).get("modelo"))
         salida[etapa] = {
             "inicio": iso(ts(inicios[0])),
             "fin": iso(ts(cierres[-1])) if cierres else None,
@@ -457,6 +606,7 @@ def leer_etapas(dir_logs, criterio_a="modelusage"):
             "costo_usd": costo,
             "consultas_rag": consultas_rag(rag.get(etapa, [])),
             "cortes_por_rate_limit": cortes,
+            **extra,
         }
     return harness, run_id, salida
 
@@ -654,6 +804,8 @@ def fragmento_5(d, con_modelos=False):
         campos = OrderedDict([("inicio", e["inicio"]), ("fin", e["fin"]), ("tokens", e["tokens"])])
         if con_modelos and e["modelos"]:
             campos["modelos"] = e["modelos"]
+        if e.get("tokens_subagentes") is not None:
+            campos["tokens_subagentes"] = e["tokens_subagentes"]
         campos["costo_usd"] = e["costo_usd"]
         campos["cortes_por_rate_limit"] = e["cortes_por_rate_limit"]
         campos["consultas_rag"] = e["consultas_rag"]
@@ -669,11 +821,39 @@ def fragmento_5(d, con_modelos=False):
                 for k, v in u.items():
                     destino[k] += v
         out.append(f"tokens_totales_por_modelo: {_yaml_plano(acum)}")
-    costos = [e["costo_usd"] for e in d["etapas"].values() if e["costo_usd"] is not None]
-    out.append(f"costo_total_usd: {round(sum(costos), 2) if costos else 'null'}")
+    etapas = list(d["etapas"].values())
+    con_rollouts = d["harness"] == "b" and all(e.get("fuente_tokens") == "rollouts" for e in etapas)
+    if con_rollouts:
+        sub = OrderedDict((k, sum(e["tokens_subagentes"][k] for e in etapas))
+                          for k in etapas[0]["tokens_subagentes"])
+        out.append(f"tokens_subagentes: {_yaml_plano(sub)}   "
+                   "# hijos de los threads principales, rollouts de sesiones-codex/ (ADR-023); "
+                   "NO están en tokens_totales")
+    costos = [e["costo_usd"] for e in etapas if e["costo_usd"] is not None]
+    total = round(sum(costos), 2) if costos and len(costos) == len(etapas) else "null"
+    if d["harness"] == "b":
+        motivos = [e.get("motivo_costo") for e in etapas if e.get("motivo_costo")]
+        if motivos:
+            out.append(f"costo_total_usd: {total}   # {motivos[0]}")
+        elif con_rollouts:
+            out.append(f"costo_total_usd: {total}   # estimado a precio de lista "
+                       "(nucleo.PRECIOS_USD_POR_MTOK), thread principal + subagentes (rollouts)")
+        else:
+            out.append(f"costo_total_usd: {total}   # estimado a precio de lista "
+                       "(nucleo.PRECIOS_USD_POR_MTOK), sólo thread principal (turn.completed "
+                       "del --json), por turno y sin tramo largo")
+    else:
+        out.append(f"costo_total_usd: {total}")
     if d["harness"] == "a":
         out.append(f"# tokens: criterio `{d['tokens_a']}`, un `result` por session_id; "
                    "turnos: `num_turns` máximo por sesión (H-11)")
+    if con_rollouts:
+        largos = sum(e["requests_tramo_largo"] for e in etapas)
+        cruces = "; ".join(f"{etapa}: {e['cruce_json']}" for etapa, e in d["etapas"].items())
+        out.append("# tokens: rollouts de sesiones-codex/, una fuente por thread (principal + "
+                   "hijos), deltas de total_token_usage por request; tramo largo decidido por "
+                   f"request: {largos} requests > 272 000 de input; turnos: turn.completed del "
+                   f"--json; cruce rollout del principal vs turn.completed — {cruces}")
     return "\n".join(out)
 
 

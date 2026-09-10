@@ -49,10 +49,12 @@ RUTA_SERVIDOR_MCP = Path(__file__).resolve().parent / "rag" / "servidor_mcp.py"
 # `claude -p` informa `total_cost_usd` nativo bajo suscripción (ADR-009 §Evidencia
 # verificada).
 #
-# Verificados el 2026-08-16 contra la documentación de cada proveedor; el detalle,
-# las URLs y la comparación del pareo están en `runs/piloto-01/precio-gpt-5-6-sol.md`
-# (ítem 20 de la checklist H6; la tarifa de caché se cargó el 2026-09-09, hallazgo
-# H4-04 de piloto-02).
+# Verificados el 2026-08-16 contra la documentación de cada proveedor y re-verificados
+# el 2026-09-09: `gpt-5.6-sol` bajó a 4,00 / 0,40 / 20,00 (tramo largo 8,00 / 0,80 /
+# 30,00); `claude-opus-5` sigue en 5 / 25. El detalle, las URLs y la comparación del
+# pareo están en `runs/piloto-01/precio-gpt-5-6-sol.md` (§2 la tarifa vieja, §6 la
+# vigente; ítem 20 de la checklist H6; la tarifa de caché se cargó el 2026-09-09,
+# hallazgo H4-04 de piloto-02).
 #
 # `umbral_tramo_largo` = tokens de INPUT a partir de los cuales el request COMPLETO
 # se factura al tramo largo; None = el proveedor no tiene tramo largo. Un modelo sin
@@ -60,7 +62,7 @@ RUTA_SERVIDOR_MCP = Path(__file__).resolve().parent / "rag" / "servidor_mcp.py"
 # plausible: `costo_estimado_usd` devuelve entonces `(None, motivo)`.
 #
 # `entrada_cacheada` / `entrada_cacheada_tramo_largo` = tarifa de la entrada **cacheada**
-# en cada tramo (`runs/piloto-01/precio-gpt-5-6-sol.md` §2: 0,50 y 1,00). Un modelo sin
+# en cada tramo (`runs/piloto-01/precio-gpt-5-6-sol.md` §6: 0,40 y 0,80). Un modelo sin
 # esa clave cobra la entrada cacheada como fresca y lo dice en el motivo. Por qué
 # importa, medido en la pre-piloto (H-14): en la etapa backend de `pre-piloto-b` el 95 %
 # de los tokens de entrada fueron cacheados (16,5 M de 17,3 M); en piloto-02b, 60,6 M
@@ -76,13 +78,13 @@ PRECIOS_USD_POR_MTOK: dict[str, dict[str, float | int | None] | str] = {
         "umbral_tramo_largo": None,
     },
     "gpt-5.6-sol": {
-        "entrada": 5.0,
-        "entrada_cacheada": 0.5,
-        "salida": 30.0,
+        "entrada": 4.0,
+        "entrada_cacheada": 0.4,
+        "salida": 20.0,
         "umbral_tramo_largo": 272_000,
-        "entrada_tramo_largo": 10.0,
-        "entrada_cacheada_tramo_largo": 1.0,
-        "salida_tramo_largo": 45.0,
+        "entrada_tramo_largo": 8.0,
+        "entrada_cacheada_tramo_largo": 0.8,
+        "salida_tramo_largo": 30.0,
     },
 }
 

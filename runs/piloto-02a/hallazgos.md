@@ -106,7 +106,11 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
 - **Observado:** la función devuelve «tarifa de caché no ratificada para gpt-5.6-sol (ítem
   20)» y cobra los 60,6 M de tokens cacheados como frescos (USD 307,61), pero
   `runs/piloto-01/precio-gpt-5-6-sol.md` verificó esa tarifa el 2026-08-16 (0,50/M).
-- **Estado:** abierto; el manifest deja `costo_total_usd: null` y una cota inferior en la nota.
+- **Estado:** cerrado el 2026-09-09. Tarifa de caché cargada en `nucleo.py`; la tabla entera
+  se re-verificó ese día contra la página de OpenAI y había bajado (4,00 / 0,40 / 20,00;
+  `precio-gpt-5-6-sol.md` §6). `analisis/tablas.py` estima ahora el costo de B desde los
+  rollouts (principal + subagentes, tramo largo por request): piloto-02b, USD 185,73 en
+  manifest §5. Los subagentes aportan 3,8x la entrada del principal (289,9 M contra 75,6 M).
 
 ## H4-05 — Los runners del evaluador copiaban el `.venv` del SUT en Python y fallaban
 

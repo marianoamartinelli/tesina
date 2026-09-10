@@ -226,8 +226,9 @@ Con suscripciones, el tope vinculante son los **rate limits** de cada proveedor 
 - **A** informa costo nativo: `total_cost_usd` y `modelUsage` viajan en los eventos del
   `stream-json` y quedan verbatim en el JSONL.
 - **B** informa tokens (`turn.completed`) pero no USD. `nucleo.costo_estimado_usd`
-  estima localmente con los precios de lista verificados el 2026-08-16
-  ([`runs/piloto-01/precio-gpt-5-6-sol.md`](../runs/piloto-01/precio-gpt-5-6-sol.md)),
+  estima localmente con los precios de lista verificados el 2026-08-16 y re-verificados
+  el 2026-09-09, cuando `gpt-5.6-sol` bajó a 4,00 / 0,40 / 20,00 USD por millón
+  ([`runs/piloto-01/precio-gpt-5-6-sol.md`](../runs/piloto-01/precio-gpt-5-6-sol.md) §6),
   pero **hoy el orquestador no lo llama**: se computa sobre
   los `evento_cli` ya registrados en el JSONL, por fuera del bucle de ejecución. El
   cableado en vivo espera a que la piloto pinnee los nombres exactos de los campos de
@@ -237,7 +238,7 @@ Con suscripciones, el tope vinculante son los **rate limits** de cada proveedor 
   entrada y 1,5x de salida, y con `model_context_window` en 1 000 000 (ADR-010 D2)
   cruzar ese umbral es esperable, no un borde. Un modelo sin precio verificado se
   registra con el motivo en vez de un número, y el estimador devuelve `(None, motivo)`.
-- La entrada **cacheada** se cobra a su tarifa (0,50 USD/M en el tramo corto, 1,00 en el
+- La entrada **cacheada** se cobra a su tarifa (0,40 USD/M en el tramo corto, 0,80 en el
   largo; `entrada_cacheada` en `PRECIOS_USD_POR_MTOK`, cargada el 2026-09-09 por H4-04).
   En piloto-02b, 60,6 M de los 61,1 M tokens de entrada del thread principal fueron
   cacheados: cobrarlos como frescos daba USD 307,61 de piso. La escritura de caché no
@@ -400,7 +401,8 @@ de [`runs/piloto-01/checklist-h6.md`](../runs/piloto-01/checklist-h6.md):
   `codex debug prompt-input`), y qué hace cada CLI ante un rate limit a mitad de etapa.
 - **Ítem 20 — precio por token de `gpt-5.6-sol`: ratificado el 2026-08-23**, cargado en
   `nucleo.PRECIOS_USD_POR_MTOK` con decisión de tramo por request; la tarifa de entrada
-  cacheada (0,50 / 1,00) se cargó el 2026-09-09 (H4-04). Lo que la piloto valida es la
+  cacheada se cargó el 2026-09-09 (H4-04) y ese mismo día la tabla se re-verificó contra
+  la página de OpenAI (bajó a 4,00 / 0,40 / 20,00). Lo que la piloto valida es la
   estimación contra el dashboard de billing (ítem 2), no el precio de lista.
 - **Ítem 22 — compactación de B con historia larga:** el efecto de
   `model_context_window=1000000` no está verificado; hay que correr una etapa cuya
