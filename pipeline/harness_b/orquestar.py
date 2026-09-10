@@ -102,6 +102,31 @@ FLAG_SIN_SANDBOX = "--dangerously-bypass-approvals-and-sandbox"
 FEATURES_DESACTIVADAS = ("apps", "browser_use", "computer_use")
 MODO_WEB_SEARCH = "disabled"
 
+# Cómo ve el modelo la herramienta del RAG en B (H4-03 de piloto-02, ADR-032).
+#
+# En 0.146.0 el catálogo del CLI (`codex debug models`) fija `tool_mode:
+# code_mode_only` para `gpt-5.6-sol`: el modelo recibe una sola herramienta de
+# ejecución, `exec` (JavaScript), más `wait`, `request_user_input` y el namespace
+# `collaboration`. Las herramientas MCP no son funciones de primer nivel: se llaman
+# como `tools.mcp__corpus__consultar_corpus(...)` dentro de `exec` y, como Codex
+# las trata como *deferred*, ni siquiera figuran en la descripción de `exec`: sólo
+# aparecen inspeccionando `ALL_TOOLS` desde un script. En A la misma herramienta es
+# un `tool_use` directo.
+#
+# Verificado el 2026-09-09 sin llamar al modelo, capturando el request que `codex
+# exec` envía con un proveedor falso (`-c model_providers.<x>.base_url` local):
+# `consultar_corpus` no aparece en nada de lo que el modelo ve —sólo en la cabecera
+# `x-codex-turn-metadata`—, y no cambia con `--disable code_mode_host`,
+# `--disable unified_exec`, `-c code_mode.enabled=false`,
+# `-c code_mode.direct_only_tool_namespaces=[…]`, `-c tool_mode="direct"` ni
+# `-c multi_agent_v2.non_code_mode_only=true`. Reemplazar el catálogo con
+# `-c model_catalog_json=<copia con tool_mode: "direct">` sí saca a B del code mode
+# (`exec_command`, `apply_patch`, … como funciones), pero las MCP siguen diferidas
+# detrás de un `tool_search` (feature `tool_search_always_defer_mcp_tools`, sin
+# toggle en esta versión ni en 0.153.4) y cambia el toolset entero de B: se
+# descarta. Por eso acá NO hay flag para esto; la corrección va por el prompt
+# común (ADR-032, propuesto) y la medición en `nucleo.uso_rag`.
+
 DETALLE_HERRAMIENTAS = (
     f"toolset nativo de Codex sin sandbox nativo ({FLAG_SIN_SANDBOX}; el "
     f"confinamiento es el contenedor, ADR-019); web_search={MODO_WEB_SEARCH} y "
