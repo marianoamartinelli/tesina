@@ -131,6 +131,8 @@ Numeración `H4-NN` (H3 fue piloto-01). Los de B van en el mismo archivo; se ind
   a este diseño, y la suite tampoco lo asume: `descubrir_emisora` lee `from` de la tx real.
   Los 31 fallos de ep08 de B son entonces resultado, no un hueco de preparación.
 - **Estado:** medido; el contrato de arranque de H8 debe prever «sin hot wallet».
+- **Corrección (2026-09-09, [ADR-029](../../decisiones/ADR-029-custodia-hot-wallet-gas-y-fees-en-la-spec.md)):** B sí tiene una emisora única: `hot_wallet_index = 0` del mismo árbol de depósitos (`exchange/onchain_withdrawals.py`, líneas 62 y 184), que coincidió con la dirección de depósito de la sonda porque su cuenta fue la primera de la base (`address_index = 0`); los 86 retiros con `sender_address` de `eval-data/exchange.db` salen de esa misma dirección `0x1aE72fa7…3EC60`. La sonda la clasificó como «sin hot wallet» y nunca se fondeó: en la corrida válida, 46 `BROADCAST_FAILED`, 6 `DROPPED`, 0 `CONFIRMED`.
+- **Clasificación de las fallas (ADR-029 §Clasificación):** los 31 fallos de ep08 de B y los 3 de ep08 de A (emisora de A sin USDC durante la suite: 16 `TX_REVERTED` por `insufficient balance`) son de entorno, no de la spec ni del SUT; 6 de los de B tienen además una violación latente (`DROPPED`/`REVERTED` en vez de `TX_DROPPED`/`TX_REVERTED`, HU-09-01 RN-18); los 14 de ep07 de B no dependen de la custodia.
 
 ## H4-07 — SQLite en WAL sobre un bind mount de Docker Desktop se corrompió al reiniciar el SUT de A
 
