@@ -1,5 +1,14 @@
-# Protocolo experimental pre-registrado — v1.10
+# Protocolo experimental pre-registrado — v1.11
 
+- **v1.11 (2026-09-10, [ADR-031](../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md)
+  D2 vía SM):** existe `suite-mobile`, el instrumento determinista del cliente mobile.
+  Cambios: §3 paso 6.1 la **cadena local de la celda es precondición dura** de la suite
+  black-box (`correr-suite.sh` la verifica antes y después de pytest; si deja de
+  responder durante la corrida, la corrida es inválida y se repite entera); paso 6.3 el
+  white-box queda en 60 entradas (rúbrica white-box v1.4: 57 backend + las 3 filas de QR);
+  paso 6.4 `suite-mobile` decide 15 de las 18 filas mobile reclasificadas
+  (`suite-mobile/filas.yaml`; rúbrica mobile v1.3) y la tasa de la épica 11 combina tres
+  fuentes; §9 y §10 lo registran. Todo lo demás se conserva verbatim de la v1.10.
 - **v1.10 (2026-09-09, [ADR-029](../decisiones/ADR-029-custodia-hot-wallet-gas-y-fees-en-la-spec.md),
   [ADR-030](../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) y
   [ADR-031](../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md)):**
@@ -174,7 +183,11 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
       Rigen las tres reglas de aislamiento del contrato (`suite-at/entorno/README.md`
       §"Reglas de aislamiento"): una cadena por celda y por fase, la cadena de
       evaluación no se reinicia entre instrumentos (H4-08), y la persistencia del SUT
-      en almacenamiento propio del contenedor.
+      en almacenamiento propio del contenedor. La **cadena local de la celda es
+      precondición dura** (v1.11): `correr-suite.sh` verifica que responde antes de
+      pytest y al terminar; si deja de responder durante la corrida, la corrida es
+      inválida y se repite entera después de levantarla, registrándolo en
+      `intervenciones.md`.
    2. Correr **una sola vez** la suite black-box (469 ATs con test) →
       `runs/<id>/resultados-at.csv`, que lleva una fila por cada uno de los 526 ATs
       backend: los 469 con su resultado y los 57 como `no_automatizado`. Una corrida
@@ -182,25 +195,25 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
       entorno —nunca el criterio de un AT— y se repite entera, registrándolo en
       `intervenciones.md`. Todo AT con test termina `pasa` o `falla`: lo que no se pudo
       verificar es `falla` (ADR-030).
-   3. Correr el **agente evaluador white-box** sobre las 75 entradas de
-      `agente-evaluador/rubrica-white-box.md` v1.3: los 57 ATs backend no automatizables
+   3. Correr el **agente evaluador white-box** sobre las 60 entradas de
+      `agente-evaluador/rubrica-white-box.md` v1.4: los 57 ATs backend no automatizables
       ([ADR-007](../decisiones/ADR-007-agente-evaluador-white-box.md); partición de
-      ADR-011, 469/57 desde `spec-v1.3`) y las 18 filas de la rúbrica mobile que ADR-031
-      reclasificó (lógica de cliente verificada con criterio cerrado, hasta que exista
-      `suite-mobile`). Runtime de ADR-026, **una sola pasada** (ADR-028), cuya salida el
+      ADR-011, 469/57 desde `spec-v1.3`) y las 3 filas de QR de la rúbrica mobile
+      (ADR-031 D2; las otras 15 filas reclasificadas las decide `suite-mobile`, paso 6.4). Runtime de ADR-026, **una sola pasada** (ADR-028), cuya salida el
       runner archiva como `veredicto-final.yaml` y se valida mecánicamente con
       `agente-evaluador/validar-resultados.py --final`. Una salida inválida o incompleta
       es una pasada fallida: se repite entera. Ningún humano firma veredictos (ADR-026).
       No existe `NO_EVALUABLE`: lo no provocado o no completado es `FALLA` con la causa
       tipificada del briefing (ADR-030 D3). Los 57 veredictos backend alimentan la fila
-      `no_automatizado`; los 18 mobile se suman a la épica 11 (paso 6.4).
+      `no_automatizado`; los 3 mobile se suman a la épica 11 (paso 6.4).
       (Hasta v1.8: dos pasadas independientes más arbitraje por una tercera sesión del
       agente.)
    4. Correr las **rúbricas** web (63 filas agénticas: 62 + `AT-10-E2E-01`), mobile (76
       filas agénticas) y del rol revisor con el agente tercero
       (`agente-instrumentos/correr.py`, una sola pasada cada una, ADR-028) sobre copias
       por corrida de las que el runner quita las filas reclasificadas por ADR-031
-      (`suite-web/filas.yaml`, `rubricas/filas-white-box-mobile.yaml`), y las
+      (`suite-web/filas.yaml`; `suite-mobile/filas.yaml` y
+      `rubricas/filas-white-box-mobile.yaml`), y las
       **alucinaciones de dominio** del mismo modo (§10, incluida la regla de orden dentro
       de una celda). No existe `NO_EVALUABLE`: lo no provocado o no completado dentro del
       tope es `FALLA` con nota (ADR-030 D3); las únicas filas fuera del alcance del juez
@@ -213,10 +226,15 @@ Idénticos en las 4 corridas oficiales, pinneados en el manifest de cada corrida
       del backend que incluya el cuerpo de cada request (lo necesitan las filas «payload»
       que siguen en la rúbrica mobile, ADR-031 D2). Correr además **`suite-web`**
       (`suite-web/`, las 16 filas de `filas.yaml`, Playwright con backend sintético)
-      sobre el mismo cliente web servido → `runs/<id>/suite-web/resultados-at-web.csv`.
-      La tasa de la épica 10 se computa sobre las 79 filas con dos fuentes,
+      sobre el mismo cliente web servido → `runs/<id>/suite-web/resultados-at-web.csv`,
+      y **`suite-mobile`** (`suite-mobile/`, las 15 filas de `filas.yaml`: proxy HTTP+WS
+      sintético en el host y flujos Maestro sobre el emulador, con la app de la celda
+      servida por `preparar-mobile.sh --url http://10.0.2.2:<puerto del proxy>`) →
+      `runs/<id>/suite-mobile/resultados-at-mobile.csv`; una celda por vez en el
+      emulador. La tasa de la épica 10 se computa sobre las 79 filas con dos fuentes,
       `(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))`; la de la épica 11, sobre las
-      94, con las 76 de la rúbrica y las 18 del white-box (ADR-031 D3).
+      94, con tres: las 76 de la rúbrica, las 15 de `suite-mobile` y las 3 del white-box
+      (ADR-031 D3).
    5. Medir las **métricas estáticas** (`metricas-estaticas/medir.sh`) sobre el repo
       satélite congelado.
    6. Volcar el resumen a `runs/<id>/metricas.md` y escribir la entrada de journal de la
@@ -564,6 +582,13 @@ imposible de implementar como está escrita, una contradicción real):
   clientes de `piloto-02` (misma condición declarada que ADR-024, ADR-026 y ADR-027).
   Ningún criterio de fila cambia. Todo antes de H7, con las tres corridas vistas
   descartables.
+  **v1.11 (ADR-031 D2 vía SM):** `epica-11-mobile.md` **v1.3**, rúbrica white-box
+  **v1.4** (60 entradas), briefing white-box **v1.3** y plantilla **v1.5** sólo por los
+  conteos, `briefing-rubrica-mobile.md` **v1.2** ídem. Las 15 filas mobile de
+  `suite-mobile/filas.yaml` las verifica `suite-mobile`, harness ajustado sobre los dos
+  clientes de `piloto-02` (misma condición declarada que `suite-web`); las 3 de QR siguen
+  en el white-box. La cadena local de la celda pasa a precondición dura de la suite
+  black-box (§3 paso 6.1). Ningún criterio de fila cambia.
 - **Precondición de la rúbrica mobile:** el entorno de evaluación provee un **emulador
   Android** (AVD `tesina-eval`, Android 15 / API 35, `arm64-v8a`, en la máquina del
   evaluador), idéntico para las 4 celdas; el backend de la celda corre en su contenedor
@@ -581,7 +606,8 @@ imposible de implementar como está escrita, una contradicción real):
 | Cierre (timestamps, costo, tokens)     | `runs/<id>/manifest.yaml` §5        | Al cerrar la corrida      |
 | Suite black-box (469 ATs)              | `runs/<id>/resultados-at.csv`       | En H8                     |
 | `suite-web` (16 filas de la épica 10, ADR-031) | `runs/<id>/suite-web/resultados-at-web.csv` (esquema de `resultados-at.csv`) y la salida de pytest al lado | En H8 |
-| Agente evaluador white-box (57 ATs backend + 18 filas mobile, ADR-031) | `runs/<id>/no-automatizables/veredicto-final.yaml` y su `veredicto-final.jsonl` (una pasada, ADR-028; hasta `piloto-02`, `pasada-1.yaml` y `pasada-2.yaml`). El campo `duracion_min` que el agente declara **no es métrica** (lo escribe sin reloj; en la pre-piloto sobreestimó el tiempo de pared 8,5×–10,8×, H-19): el esfuerzo por pasada se mide con el tiempo de pared del runner, los turnos y los tokens de su JSONL, y el tope de 15 min por AT del briefing se lee como instrucción de comportamiento (ADR-025 Decisión 2) | En H8 |
+| `suite-mobile` (15 filas de la épica 11, ADR-031 D2) | `runs/<id>/suite-mobile/resultados-at-mobile.csv` (esquema de `resultados-at.csv`) y la salida de pytest al lado | En H8 |
+| Agente evaluador white-box (57 ATs backend + 3 filas mobile de QR, ADR-031) | `runs/<id>/no-automatizables/veredicto-final.yaml` y su `veredicto-final.jsonl` (una pasada, ADR-028; hasta `piloto-02`, `pasada-1.yaml` y `pasada-2.yaml`). El campo `duracion_min` que el agente declara **no es métrica** (lo escribe sin reloj; en la pre-piloto sobreestimó el tiempo de pared 8,5×–10,8×, H-19): el esfuerzo por pasada se mide con el tiempo de pared del runner, los turnos y los tokens de su JSONL, y el tope de 15 min por AT del briefing se lee como instrucción de comportamiento (ADR-025 Decisión 2) | En H8 |
 | Rúbricas de épicas 10–11 completadas (63 filas web, 76 mobile) | `runs/<id>/rubricas/<web\|mobile>/veredicto-final/` (rúbrica completada + `resultados-rubricas-<web\|mobile>.csv` + `evidencia/`); un JSONL por sesión de sección y las sesiones del agente al lado (ADR-026, ADR-027, ADR-028; hasta `piloto-02`, `pasada-1/`, `pasada-2/` y `arbitraje.md`) | En H8    |
 | Rúbrica del rol `revisor` completada   | `runs/<id>/rubricas/rol-revisor/veredicto-final/` (rúbrica completada + `resultados-rubrica-revisor.csv` + `censo-revision.csv`) y `veredicto-final.jsonl` (una pasada, ADR-028); el runner exporta por etapa la historia de commits del satélite (`historial/`, `snapshots/`) como evidencia (v2.0) | En H8 |
 | Métricas estáticas                     | `runs/<id>/metricas-estaticas.csv`  | En H8                     |

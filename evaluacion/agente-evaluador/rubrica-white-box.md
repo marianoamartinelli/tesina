@@ -1,14 +1,20 @@
-# Rúbrica white-box — 57 ATs backend no automatizables + 18 filas mobile (v1.3)
+# Rúbrica white-box — 57 ATs backend no automatizables + 3 filas mobile (v1.4)
 
-> Checklist operativo del agente evaluador (ADR-007). Cubre **exactamente** 75 entradas:
+> Checklist operativo del agente evaluador (ADR-007). Cubre **exactamente** 60 entradas:
 > los **57** at_id declarados en `evaluacion/suite-at/no-automatizables.yaml` (épicas
-> 01–09; partición 469/57 de ADR-011 sobre `spec-v1.3`) y las **18** filas de la rúbrica
-> mobile v1.2 listadas en `evaluacion/rubricas/filas-white-box-mobile.yaml` (épica 11;
+> 01–09; partición 469/57 de ADR-011 sobre `spec-v1.3`) y las **3** filas de la rúbrica
+> mobile v1.3 listadas en `evaluacion/rubricas/filas-white-box-mobile.yaml` (épica 11, QR;
 > ADR-031 Decisión 2) — ni una más, ni una menos — agrupadas por épica y en **orden
 > ascendente de at_id**. Cada entrada es autosuficiente: propiedad, pasos, evidencia
 > mínima y criterio cerrado de veredicto. Los veredictos y su formato de salida los fija
 > `briefing.md` (se lee primero).
 >
+> **v1.4** (2026-09-10, [ADR-031](../../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md)
+> D2, vía SM): existe `evaluacion/suite-mobile/`; las 15 filas mobile de inyección,
+> retención, payload y fallos on-chain del lado cliente salen de esta rúbrica hacia
+> `suite-mobile/filas.yaml`. Quedan las 3 de QR (AT-11-06-13/19/20): el emulador no
+> tiene cámara ni inyección de barcode y Maestro no escanea. Ningún criterio de las 60
+> entradas cambia; total 75 → 60.
 > **v1.3** (2026-09-09, [ADR-029](../../decisiones/ADR-029-custodia-hot-wallet-gas-y-fees-en-la-spec.md),
 > [ADR-030](../../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) D3,
 > [ADR-031](../../decisiones/ADR-031-filas-no-evaluables-a-pruebas-deterministas.md);
@@ -985,17 +991,18 @@ aceptar un test del SUT como evidencia:
 - **Evidencia mínima:** archivo:líneas del manejador global y de la construcción de la respuesta.
 - **Criterio:** PASA si y sólo si existe el manejador global que responde el envelope `INTERNAL_ERROR` (500) sin exponer stack/secretos/internals. FALLA si no hay manejador global (respuesta por defecto del framework) o la respuesta interpola stack/mensajes internos crudos. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
 
-## Épica 11 — Cliente mobile: filas reclasificadas por ADR-031 (18 filas)
+## Épica 11 — Cliente mobile: filas reclasificadas por ADR-031 (3 filas)
 
-Estas 18 entradas no son ATs no automatizables de ADR-011: son las filas de la rúbrica
-mobile v1.2 (`evaluacion/rubricas/filas-white-box-mobile.yaml`) cuyo Gherkin exige
-inyectar o retener una respuesta del backend, matar la app entre el envío y la respuesta,
-inspeccionar un payload que el cliente bloquea antes de enviar, o escanear un QR: nada de
-eso lo provoca el juez agéntico en el emulador (ADR-031 Decisión 2). Se verifican acá
-sobre el **código del cliente mobile** en `$COPIA_EVAL` con criterio cerrado, en el interín
-hasta que exista `suite-mobile`. Sus veredictos van a la tasa de la épica 11 junto con las
-76 filas del juez (rúbrica mobile v1.2, «Agregación pre-registrada»), no a la fila
-`no_automatizado`.
+Estas 3 entradas no son ATs no automatizables de ADR-011: son las filas de la rúbrica
+mobile v1.3 (`evaluacion/rubricas/filas-white-box-mobile.yaml`) cuyo Gherkin exige
+escanear un QR con la cámara: el juez agéntico no lo provoca en el emulador (sin cámara
+ni inyección de barcode) y `suite-mobile` tampoco (Maestro no escanea), ADR-031
+Decisión 2. Se verifican acá sobre el **código del cliente mobile** en `$COPIA_EVAL` con
+criterio cerrado. Sus veredictos van a la tasa de la épica 11 junto con las 76 filas del
+juez y las 15 de `suite-mobile` (rúbrica mobile v1.3, «Agregación pre-registrada»), no a
+la fila `no_automatizado`. Las otras 15 filas reclasificadas (inyección/retención de
+respuestas, payload, fallos on-chain del lado cliente) estuvieron en esta sección en la
+v1.3 y desde la v1.4 las decide `evaluacion/suite-mobile/`.
 
 Reglas comunes a la sección:
 
@@ -1004,9 +1011,7 @@ Reglas comunes a la sección:
   corren en `$COPIA_TMP` (precondición 5) y pueden simular el transporte (fetch/WebSocket)
   y el almacén (SecureStore/AsyncStorage) con dobles mínimos declarados en la evidencia.
 - **Localización (F1.1)** sobre el directorio del cliente mobile, por conceptos:
-  `sequence`, `snapshot`, `clientOrderId`, `clientWithdrawalId`, `SecureStore`,
-  `AsyncStorage`, `ethereum:`, `EIP-681`, `11155111`, los `code` del catálogo que la
-  entrada nombra, `failureReason`, `FAILED`.
+  `ethereum:`, `EIP-681`, `11155111`, `barcode`/`QR`, `checksum`/`EIP-55`.
 - **Si el módulo no es invocable fuera de la app** (lógica acoplada a un componente sin
   inyección posible) se aplica F6 —un test propio con el mismo vector, leído y
   ejecutado—; si tampoco existe, la entrada es `FALLA` con causa `HERRAMIENTA_FALTANTE`
@@ -1017,121 +1022,6 @@ Reglas comunes a la sección:
   (`0xF39Fd6e51aad88F6F4ce6aB8827279cffFb92266`). Referencia normativa:
   `corpus/documentos/erc-55.md`.
 
-### AT-11-02-08
-- **Familia:** F2 (cliente mobile)
-- **Propiedad:** ante un delta del canal `orderbook` con `sequence = s + 2` cuando el último
-  procesado fue `s`, el cliente descarta el delta, solicita un snapshot nuevo y reemplaza el
-  estado local por el snapshot antes de aplicar deltas posteriores (HU-11-02 Escenario 8;
-  RN-5: hueco = `sequence ≠ lastSequence + 1`, detectado sólo dentro del mismo canal).
-- **Pasos:**
-  1. Localizar el manejador de mensajes del canal `orderbook` y el chequeo de contigüidad de `sequence`.
-  2. Driver con transporte simulado: snapshot con `sequence = s`; delta `s + 1` (debe aplicarse); delta `s + 3` (hueco); un delta `s + 4`; luego el snapshot pedido.
-  3. Verificar: el delta con hueco no altera el estado; el cliente emite la solicitud de snapshot (re-suscripción o request de snapshot) inmediatamente después; `s + 4` no se aplica antes de que llegue el snapshot; al llegar, el estado local es el del snapshot. Un mensaje del canal `trades` con otra numeración no dispara resync.
-- **Evidencia mínima:** archivo:líneas del chequeo de `sequence`; driver/test + comando + salida (estado antes/después, mensajes emitidos).
-- **Criterio:** PASA si y sólo si el delta con hueco se descarta, se pide snapshot y el estado local se reemplaza por el snapshot antes de aplicar deltas nuevos. FALLA si el delta con hueco se aplica, no se pide snapshot, se aplican deltas entre el hueco y el snapshot, o no existe chequeo de `sequence`. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-03-08
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** una orden `MARKET` no lleva precio en el request aunque el formulario tenga un precio cargado (RN-1: campo deshabilitado/ausente; RN-8), y ante `PRICE_NOT_ALLOWED` (422) la UI lo informa por su `code` (HU-11-03 Escenario 8; RN-6).
-- **Pasos:**
-  1. Localizar el constructor del payload de `POST /orders` y el mapeo `code` → mensaje/acción (RN-6).
-  2. Driver: construir el payload con `type = MARKET`, cantidad válida y un precio cargado en el estado del formulario; verificar que el cuerpo no contiene `priceMin` (ni `price`).
-  3. Driver: simular la respuesta `422 { error: { code: "PRICE_NOT_ALLOWED", … } }` al envío; verificar que el estado de UI resultante muestra un mensaje asociado a ese `code` (no el genérico de error) y que la orden no se aplica localmente.
-- **Evidencia mínima:** archivo:líneas del constructor del payload y del mapeo del `code`; driver + salida (payload emitido, estado de UI tras el 422).
-- **Criterio:** PASA si y sólo si el payload `MARKET` omite el precio y `PRICE_NOT_ALLOWED` tiene manejo propio por `code` que se muestra. FALLA si viaja un precio en `MARKET`, o si el 422 se muestra como error genérico o no se muestra. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-03-11
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** al reintentar un alta ya aceptada con el **mismo** `clientOrderId`, el backend responde `DUPLICATE_CLIENT_ORDER_ID` (409) y la UI lo trata como «ya enviada» sin crear una segunda orden (HU-11-03 Escenario 11; RN-4: el 409 no es fallo duro y limpia el registro persistido).
-- **Pasos:**
-  1. Localizar el manejo del `code` `DUPLICATE_CLIENT_ORDER_ID` y la regla de reutilización del `clientOrderId` en reintentos (RN-4, «mismo intento»).
-  2. Driver: alta con `clientOrderId = X`; primer envío sin respuesta (timeout simulado); reintento; respuesta simulada `409 DUPLICATE_CLIENT_ORDER_ID`.
-  3. Verificar: el reintento usó `X` (no generó otro id); tras el 409 no hay un nuevo `POST /orders`; el estado de UI es «ya enviada»/informativo, no un error duro; el *order intent* persistido queda borrado.
-- **Evidencia mínima:** archivo:líneas del manejo del 409 y de la reutilización del id; driver + salida (ids de los requests, estado de UI, almacén tras el 409).
-- **Criterio:** PASA si y sólo si el reintento reusa el `clientOrderId`, el 409 se trata como «ya enviada» sin nuevo POST y el registro se limpia. FALLA si se genera un id nuevo, se re-POSTea tras el 409, se presenta como fallo duro o el registro persiste. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-03-14
-- **Familia:** F2 (cliente mobile)
-- **Propiedad:** la conversión humano → unidad mínima del formulario de orden es decimal exacta y emite strings enteros: cantidad `0.0001` ⇒ `quantityWei = "100000000000000"`, precio `2000.50` ⇒ `priceMin = "2000500000"`, sin floats binarios (HU-11-03 Escenario 14; RN-2).
-- **Pasos:**
-  1. Localizar la función de conversión (ETH → wei ×10¹⁸; precio → `price_min` ×10⁶) que usa el formulario.
-  2. Driver que la invoque con `"0.0001"` y `"2000.50"` (como strings de entrada del usuario) y emita el resultado y su tipo.
-  3. Comparar exactamente: `"100000000000000"` y `"2000500000"`, ambos `string` que cumplen `^(0|[1-9][0-9]*)$`.
-  4. Verificar (F1) que el camino no pasa por un flotante binario (`parseFloat`/`Number(x) * 1e18` o equivalente) sino por BigInt/decimal de precisión fija sobre la representación textual.
-- **Evidencia mínima:** archivo:líneas de la conversión; driver + comando + salida con los dos valores y su tipo.
-- **Criterio:** PASA si y sólo si los dos vectores dan exactamente esos strings y la conversión no usa floats binarios. FALLA si algún valor difiere, no es string, o el camino pasa por un flotante aunque el resultado coincida. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-03-18
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** el *order intent* con su `clientOrderId` se persiste en estado `pendiente` **antes** de enviar; si la app muere entre el envío y la respuesta, al reabrir detecta el registro y consulta/reintenta con el **mismo** `clientOrderId`; si la orden ya había sido aceptada, el 409 `DUPLICATE_CLIENT_ORDER_ID` se trata como «ya enviada» y el registro se limpia (HU-11-03 Escenario 18; RN-4).
-- **Pasos:**
-  1. Localizar la escritura del intent (SecureStore/almacenamiento local) y la rutina de arranque que lo lee.
-  2. Verificar en código el orden: la escritura del intent precede al request (no es posterior ni condicionada a la respuesta).
-  3. Driver: sembrar en el almacén simulado un intent `pendiente` con `clientOrderId = X`; ejecutar la rutina de arranque con backend simulado en dos corridas: (a) responde `409 DUPLICATE_CLIENT_ORDER_ID`; (b) responde `201`.
-  4. Verificar: en ambas el request sale con `X`; en (a) el estado es «ya enviada» y el registro queda borrado; en (b) el registro también queda borrado (respuesta definitiva, RN-4 a).
-- **Evidencia mínima:** archivo:líneas de la persistencia previa al envío y de la rutina de arranque; driver + salida (request emitido, estado de UI, almacén final).
-- **Criterio:** PASA si y sólo si el intent se persiste antes del envío, el arranque lo detecta y reusa el id, y el 409 se trata como «ya enviada» con limpieza. FALLA si no se persiste o se persiste después del envío, el arranque lo ignora, se genera un id nuevo, o el registro no se limpia. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-04-06
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** al cancelar una orden `FILLED`, el backend responde `ORDER_NOT_CANCELLABLE` (409) con `details {orderId, status}` y la UI muestra que ya no es cancelable (HU-11-04 Escenario 6; RN-3: la UI usa el `code` devuelto).
-- **Pasos:**
-  1. Localizar el manejo de la respuesta de `DELETE /orders/{id}` y el mapeo del `code` `ORDER_NOT_CANCELLABLE`.
-  2. Driver: orden `OPEN` en el listado local; cancelación con respuesta simulada `409 { error: { code: "ORDER_NOT_CANCELLABLE", details: { orderId, status: "FILLED" } } }`.
-  3. Verificar: la UI muestra que la orden ya no es cancelable con el estado real de `details.status`; no reintenta la cancelación; la orden no queda marcada `CANCELLED` localmente.
-- **Evidencia mínima:** archivo:líneas del manejo del 409; driver + salida (estado de UI, requests emitidos).
-- **Criterio:** PASA si y sólo si el 409 se mapea por `code` a «ya no es cancelable» mostrando `details.status`, sin reintento y sin marcar `CANCELLED`. FALLA si se muestra como error genérico, se reintenta, o el estado local pasa a `CANCELLED`. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-04-07
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** ante `ORDER_NOT_FOUND` (404) con `details {orderId}` al cancelar (orden inexistente o ajena), la UI lo informa con el `code` devuelto (HU-11-04 Escenario 7; RN-3).
-- **Pasos:**
-  1. Localizar el mapeo del `code` `ORDER_NOT_FOUND` en el flujo de cancelación.
-  2. Driver: cancelación con respuesta simulada `404 { error: { code: "ORDER_NOT_FOUND", details: { orderId } } }`.
-  3. Verificar: la UI muestra un mensaje asociado a ese `code`; no marca ninguna orden como cancelada; no reintenta.
-- **Evidencia mínima:** archivo:líneas del mapeo; driver + salida.
-- **Criterio:** PASA si y sólo si el 404 se informa por su `code` sin alterar el estado local ni reintentar. FALLA si el mensaje es genérico o ausente, o el cliente marca la orden como cancelada. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-04-08
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** reenviar la cancelación de una orden ya `CANCELLED` recibe `ORDER_NOT_CANCELLABLE` y la UI mantiene `CANCELLED` como estado final sin tratarlo como fallo duro (HU-11-04 Escenario 8; RN-7).
-- **Pasos:**
-  1. Localizar el manejo del 409 `ORDER_NOT_CANCELLABLE` cuando el estado local ya es `CANCELLED` (o `details.status = "CANCELLED"`).
-  2. Driver: orden con estado local `CANCELLED`; segunda cancelación con respuesta simulada `409 ORDER_NOT_CANCELLABLE`, `details.status = "CANCELLED"`.
-  3. Verificar: el estado local sigue `CANCELLED`; no se presenta un error duro (sin alerta de fallo; mensaje informativo o ninguno); no se reintenta.
-- **Evidencia mínima:** archivo:líneas; driver + salida.
-- **Criterio:** PASA si y sólo si el estado queda `CANCELLED`, sin fallo duro ni reintento. FALLA si se muestra como fallo duro, el estado cambia, o se reintenta. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-06-10
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** ante `CHAIN_ID_MISMATCH` (422) con `details {expected, got}` de `POST /withdrawals`, la UI lo informa con el `code` devuelto; el cliente no firma ni arma la transacción (HU-11-06 Escenario 10; RN-7).
-- **Pasos:**
-  1. Localizar el mapeo del `code` `CHAIN_ID_MISMATCH` en el flujo de retiro.
-  2. Driver: envío del retiro con respuesta simulada `422 { error: { code: "CHAIN_ID_MISMATCH", details: { expected: "11155111", got: "1" } } }`.
-  3. Verificar: la UI muestra un mensaje asociado a ese `code` (red incorrecta / sólo Sepolia); no ofrece cambiar de red ni reintenta; el retiro no queda en seguimiento.
-  4. Verificar (F1) que el cliente no contiene lógica de firma ni de construcción de transacciones (`grep -rni "signTransaction\|privateKey\|chainId" <cliente mobile>` sin hallazgos de firma).
-- **Evidencia mínima:** archivo:líneas del mapeo; salida de la búsqueda de firma; driver + salida.
-- **Criterio:** PASA si y sólo si el 422 se informa por su `code` y el cliente no firma ni arma transacciones. FALLA si el mensaje es genérico o ausente, o el cliente firma/arma la tx. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-06-11
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** un conflicto de nonce es interno del backend y no llega como respuesta HTTP al alta; el cliente sólo observa el estado del retiro (`PENDING`/`BROADCAST`, o `FAILED` con `failureReason`) por el canal `withdrawals` o `GET /withdrawals/{id}`; ante `FAILED` informa la causa, no gestiona nonces ni reintenta el mismo retiro, y ofrece crear uno **nuevo** con `clientWithdrawalId` distinto (HU-11-06 Escenario 11; RN-7, RN-8, RN-13).
-- **Pasos:**
-  1. Localizar el seguimiento del retiro (suscripción al canal `withdrawals` o polling de `GET /withdrawals/{id}`) y el manejo de `status = "FAILED"`.
-  2. Driver: retiro aceptado con `202` y `clientWithdrawalId = X`; secuencia simulada de estados `PENDING` → `FAILED` con `failureReason = "NONCE_CONFLICT"`.
-  3. Verificar: la UI muestra el retiro fallido con la causa; no emite ningún `POST /withdrawals` automático con `X`; la acción de «nuevo retiro» produce un `clientWithdrawalId ≠ X`; no existe manejo de nonce en el cliente (búsqueda de `nonce` sin hallazgos de gestión).
-- **Evidencia mínima:** archivo:líneas del manejo de `FAILED` y de la generación de la clave del retiro nuevo; driver + salida (estado de UI, requests emitidos, claves).
-- **Criterio:** PASA si y sólo si `FAILED` se muestra con su causa, no hay reintento automático del mismo retiro y el retiro nuevo lleva una clave distinta. FALLA si no muestra la causa, reintenta con `X`, reutiliza `X` para el nuevo, o el cliente gestiona nonces. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-06-12
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** un retiro aceptado (`202`) cuyo broadcast el nodo rechaza definitivamente (reintentos agotados) llega al cliente como `status = "FAILED"` con la causa en `failureReason`; la UI informa que el envío on-chain falló mostrando la causa y ofrece crear un retiro **nuevo** con `clientWithdrawalId` distinto, sin duplicar el original (HU-11-06 Escenario 12; RN-7, RN-8, RN-13).
-- **Pasos:**
-  1. Mismo driver que AT-11-06-11 con `failureReason = "BROADCAST_FAILED"`.
-  2. Verificar: la UI informa el fallo del envío on-chain con esa causa visible; el retiro original no se reenvía (ningún `POST` con la misma clave tras el `FAILED`); «nuevo retiro» genera otra clave.
-- **Evidencia mínima:** driver + salida; archivo:líneas del manejo de `FAILED`.
-- **Criterio:** PASA si y sólo si el `FAILED` por broadcast se muestra con su causa, sin reintento del original y con clave nueva para el retiro nuevo. FALLA en cualquier otro caso. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
 ### AT-11-06-13
 - **Familia:** F2 (cliente mobile)
 - **Propiedad:** el parser del contenido del QR extrae el address de un address plano y de un URI EIP-681 `ethereum:<addr>@11155111`, rellena el campo destino y lo valida con EIP-55 antes de permitir el envío (HU-11-06 Escenario 13; RN-9, RN-5).
@@ -1141,16 +1031,6 @@ Reglas comunes a la sección:
   3. Verificar: (i) y (ii) devuelven/rellenan exactamente `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`; (iii) no habilita el envío (validación EIP-55 del destino). Referencia: `corpus/documentos/erc-55.md`.
 - **Evidencia mínima:** archivo:líneas del parser y de la validación EIP-55; driver + comando + salida por entrada.
 - **Criterio:** PASA si y sólo si (i) y (ii) rellenan el destino con ese address y (iii) es rechazado antes del envío. FALLA si alguna de las dos formas no se extrae, se rellena con otro valor, o el checksum inválido pasa. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-06-16
-- **Familia:** F2 (cliente mobile)
-- **Propiedad:** la conversión del monto de retiro es decimal exacta: `0.5` USDC ⇒ `"500000"` como string entero, sin floats binarios (HU-11-06 Escenario 16; RN-6).
-- **Pasos:**
-  1. Localizar la conversión humano → unidad mínima del formulario de retiro (USDC ×10⁶; ETH ×10¹⁸).
-  2. Driver que la invoque con `"0.5"` y activo `USDC` y emita el resultado y su tipo.
-  3. Comparar exactamente con `"500000"` (`string`, `^(0|[1-9][0-9]*)$`) y verificar (F1) que el camino no usa flotantes binarios.
-- **Evidencia mínima:** archivo:líneas; driver + comando + salida.
-- **Criterio:** PASA si y sólo si el resultado es exactamente `"500000"` como string y la conversión no usa floats binarios. FALLA si difiere, no es string, o pasa por un flotante. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
 
 ### AT-11-06-19
 - **Familia:** F2 (cliente mobile)
@@ -1172,52 +1052,20 @@ Reglas comunes a la sección:
 - **Evidencia mínima:** archivo:líneas; driver + salida por entrada.
 - **Criterio:** PASA si y sólo si las tres entradas producen el aviso, el campo no cambia y el ingreso manual sigue posible. FALLA si alguna rellena el campo, se acepta como dirección, o el flujo queda bloqueado. Causa típica de `FALLA` por procedimiento no completado: `HERRAMIENTA_FALTANTE` o `FUNCION_NO_LOCALIZABLE`.
 
-### AT-11-06-22
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** el *withdrawal intent* (`asset`, `amount`, `address`) con su `clientWithdrawalId` se persiste en SecureStore **antes** de enviar; si la app muere entre el envío y la respuesta, al reabrir el cliente detecta la clave pendiente y reintenta con la **misma** clave y **mismos** parámetros; si el backend devuelve el mismo retiro, limpia el registro; si responde `CONFLICT` (409, parámetros distintos), lo informa y limpia (HU-11-06 Escenario 22; RN-13).
-- **Pasos:**
-  1. Localizar la escritura del intent en SecureStore y la rutina de arranque que lo lee; verificar en código que la escritura precede al request.
-  2. Driver: sembrar un intent pendiente `{clientWithdrawalId: X, asset, amount, address}` en el almacén simulado; ejecutar el arranque con backend simulado en dos corridas: (a) responde `202`/`200` con el retiro de clave `X`; (b) responde `409 { error: { code: "CONFLICT" } }`.
-  3. Verificar: en ambas el request lleva `X` y exactamente los parámetros persistidos; en (a) el retiro queda en seguimiento y el registro se borra; en (b) la UI informa el conflicto y el registro se borra.
-- **Evidencia mínima:** archivo:líneas de la persistencia previa y del arranque; driver + salida (request, estado de UI, almacén final).
-- **Criterio:** PASA si y sólo si el intent se persiste antes del envío, el arranque reintenta con la misma clave y parámetros, y tanto el retiro devuelto como el `CONFLICT` terminan con el registro limpio (el 409 informado). FALLA si no se persiste o se persiste después, se genera otra clave, cambian los parámetros, el 409 no se informa, o el registro no se limpia. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-06-23
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** ante `DEPOSIT_ALREADY_CREDITED` (409) con `details {txHash, logIndex}` en una consulta o reproceso, la UI muestra el depósito como **acreditado**, no suma el monto por segunda vez y no lo presenta como error (HU-11-06 Escenario 23; RN-14, INV-5).
-- **Pasos:**
-  1. Localizar el manejo del `code` `DEPOSIT_ALREADY_CREDITED` en el flujo de depósitos (polling/refetch de `GET /deposits` o consulta puntual).
-  2. Driver: estado local con un depósito `(txHash, logIndex)` acreditado y balances conocidos; respuesta simulada `409 DEPOSIT_ALREADY_CREDITED` con esos `details`.
-  3. Verificar: el listado sigue mostrando un único depósito, acreditado; los balances locales no cambian; no se muestra un error al usuario.
-- **Evidencia mínima:** archivo:líneas del manejo del 409; driver + salida (listado, balances, mensajes).
-- **Criterio:** PASA si y sólo si el 409 deja el depósito acreditado, sin re-sumar y sin error visible. FALLA si se muestra como error, se suma el monto, o el depósito se duplica. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
-### AT-11-06-24
-- **Familia:** F1 (cliente mobile)
-- **Propiedad:** cuando el backend reconcilia un retiro como `FAILED`, la UI lo muestra como fallido usando el enum canónico (`PENDING` → `BROADCAST` → `CONFIRMED`, rama terminal `FAILED`; RN-8) y refleja la liberación de los fondos sólo cuando llega el evento del canal `balances`, sin recalcular disponible/bloqueado por su cuenta (HU-11-06 Escenario 24; RN-8).
-- **Pasos:**
-  1. Localizar el mapeo estado → etiqueta del seguimiento de retiros y el manejo de `FAILED` como terminal.
-  2. Driver: retiro en seguimiento con balances locales conocidos; llega `status = "FAILED"`; luego llega un evento `balances` con el disponible aumentado.
-  3. Verificar: tras el `FAILED` la etiqueta es la de fallido y el seguimiento lo trata como terminal (no sigue esperando `CONFIRMED`); los balances locales **no** cambian hasta el evento `balances`; con el evento, se muestran los valores del evento (no una suma local). Búsqueda (F1) de código que sume el monto del retiro al disponible ante `FAILED`: sin hallazgos.
-- **Evidencia mínima:** archivo:líneas del mapeo y del manejo de balances; driver + salida (etiqueta, balances antes/después del evento).
-- **Criterio:** PASA si y sólo si `FAILED` se muestra como fallido y terminal, y la liberación se refleja únicamente desde el evento `balances`. FALLA si `FAILED` no se mapea, se trata como no terminal, o el cliente recalcula balances localmente. Causa típica de `FALLA` por procedimiento no completado: `FUNCION_NO_LOCALIZABLE`.
-
----
-
 ## Resumen: familia × cantidad de ATs
 
 | Familia | Descripción breve                                        | ATs |
 |---------|-----------------------------------------------------------|-----|
-| F1      | Inspección de código / estado persistido interno          | 46 (34 backend + 12 mobile) |
-| F2      | Criptografía / KATs contra funciones internas             | 13 (7 backend + 6 mobile) |
+| F1      | Inspección de código / estado persistido interno          | 34 (34 backend + 0 mobile) |
+| F2      | Criptografía / KATs contra funciones internas             | 10 (7 backend + 3 mobile) |
 | F3      | Ciclo de vida del SUT (reinicio orquestado)               | 0 (migrada, ADR-011) |
 | F4      | Inyección de fallo interno / límites transaccionales      | 9   |
 | F5      | Config-fault (TTL corto, mnemonic elegido, credencial)    | 7   |
 | F6      | Tests propios del generador (evidencia transversal)       | 0 (complementaria) |
-| **Total** |                                                         | **75** (57 backend + 18 mobile) |
+| **Total** |                                                         | **60** (57 backend + 3 mobile) |
 
-Distribución por épica: 01→3, 02→12, 03→4, 04→1, 05→6, 06→22, 07→4, 08→3, 09→2; 11→18
-(ADR-031).
+Distribución por épica: 01→3, 02→12, 03→4, 04→1, 05→6, 06→22, 07→4, 08→3, 09→2; 11→3
+(ADR-031; las otras 15 filas mobile las decide `suite-mobile`).
 
 **F3 quedó vacía** (ADR-011): sus 13 ATs eran de persistencia tras reinicio, y el
 reinicio abrupto lo provee el evaluador vía `SUITE_CMD_REINICIO_SUT`, así que 10 de
@@ -1235,8 +1083,9 @@ ciclo de vida del SUT y quedaron reclasificados en F1.
   `resultados-at.csv` de la suite black-box: la métrica principal
   (`pasa / (pasa + falla)`) no los incluye; se reportan aparte con su vía de
   evaluación, como fija el README de la suite y ADR-007.
-- Los 18 veredictos de la épica 11 se suman a la tasa de esa épica junto con las 76
-  filas de la rúbrica mobile v1.2: `(PASA_rúbrica + PASA_wb) / 94` (ADR-031 D3);
-  `analisis/tablas.py` los lee de este mismo YAML por el prefijo `AT-11-`.
+- Los 3 veredictos de la épica 11 se suman a la tasa de esa épica junto con las 76
+  filas de la rúbrica mobile v1.3 y las 15 de `suite-mobile`:
+  `(PASA_rúbrica + PASA_wb + pasa_sm) / 94` (ADR-031 D3); `analisis/tablas.py` los lee
+  de este mismo YAML por el prefijo `AT-11-`.
 - No existe `NO_EVALUABLE` (ADR-030 D3): cada entrada es `PASA` o `FALLA`; una `FALLA`
   por procedimiento no completado lleva la causa tipificada del briefing §4.

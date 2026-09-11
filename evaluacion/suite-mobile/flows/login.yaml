@@ -1,0 +1,9 @@
+# Tipea las credenciales (los campos se localizan por su etiqueta accesible). El botón
+# lo toca el harness (soporte/dispositivo.tocar_texto): Maestro toca el primer nodo que
+# matchea un texto y en el login suele ser el título, no el botón.
+appId: ${APP_ID}
+---
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Contraseña"
+- inputText: ${PASSWORD}

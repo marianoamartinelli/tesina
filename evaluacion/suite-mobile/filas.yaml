@@ -1,0 +1,58 @@
+# Filas de la rúbrica mobile (evaluacion/rubricas/epica-11-mobile.md) que salen de la
+# rúbrica agéntica y se verifican con esta suite (ADR-031 Decisión 2, vía SM). Es el
+# universo del reporte `resultados-at-mobile.csv`: una fila por AT-id, con la clase de
+# provocación que exige su Gherkin. Las 3 filas de QR (AT-11-06-13/19/20) siguen en
+# `rubricas/filas-white-box-mobile.yaml`: el emulador no tiene cámara ni inyección de
+# barcode y Maestro no escanea.
+#
+# clase:
+#   inyeccion_rest  el proxy responde algo que el backend sano no produce
+#                   (422/404/409, estado FAILED)
+#   inyeccion_ws    se inyecta un mensaje en el canal WebSocket del cliente
+#   payload         el proxy registra el cuerpo y se afirma la conversión a unidad mínima
+#   retencion       el proxy retiene la respuesta; task-kill de la app; reapertura
+- at_id: AT-11-02-08
+  clase: inyeccion_ws
+  provocacion: libro sintético (snapshot WS y REST) y update con sequence = s+2 → descarta y pide snapshot fresco
+- at_id: AT-11-03-08
+  clase: inyeccion_rest
+  provocacion: POST /orders de una MARKET → 422 PRICE_NOT_ALLOWED
+- at_id: AT-11-03-11
+  clase: retencion
+  provocacion: primer POST /orders retenido hasta el timeout del cliente; reintento → 409 DUPLICATE_CLIENT_ORDER_ID + GET /orders?clientOrderId
+- at_id: AT-11-03-14
+  clase: payload
+  provocacion: POST /orders aceptado sintético; se afirman quantityWei y priceMin de 0.0001 ETH y 2000.50 USDC en el cuerpo
+- at_id: AT-11-03-18
+  clase: retencion
+  provocacion: POST /orders retenido + task-kill + reapertura; consulta/reintento con el mismo clientOrderId → 409; luego el registro queda limpio
+- at_id: AT-11-04-06
+  clase: inyeccion_rest
+  provocacion: orden OPEN sintética; DELETE → 409 ORDER_NOT_CANCELLABLE con details.status = FILLED
+- at_id: AT-11-04-07
+  clase: inyeccion_rest
+  provocacion: orden OPEN sintética; DELETE → 404 ORDER_NOT_FOUND con details.orderId
+- at_id: AT-11-04-08
+  clase: inyeccion_rest
+  provocacion: orden cancelada por otra vía (vista sin enterarse); DELETE → 409 ORDER_NOT_CANCELLABLE con details.status = CANCELLED
+- at_id: AT-11-06-10
+  clase: inyeccion_rest
+  provocacion: POST /withdrawals → 422 CHAIN_ID_MISMATCH con details {expected, got}
+- at_id: AT-11-06-11
+  clase: inyeccion_rest
+  provocacion: retiro 202 PENDING que pasa a FAILED/BROADCAST_FAILED (conflicto de nonce no resuelto; REST y canal withdrawals)
+- at_id: AT-11-06-12
+  clase: inyeccion_rest
+  provocacion: retiro 202 PENDING que pasa a FAILED/BROADCAST_FAILED (broadcast agotado; REST y canal withdrawals)
+- at_id: AT-11-06-16
+  clase: payload
+  provocacion: POST /withdrawals aceptado sintético; se afirma amountMinUnit de un monto USDC con decimales en el cuerpo
+- at_id: AT-11-06-22
+  clase: retencion
+  provocacion: POST /withdrawals retenido + task-kill + reapertura; reintento con la misma clave y parámetros → 202 del mismo retiro; luego el registro queda limpio
+- at_id: AT-11-06-23
+  clase: inyeccion_rest
+  provocacion: depósito ACREDITADO listado; el re-poll de GET /deposits → 409 DEPOSIT_ALREADY_CREDITED
+- at_id: AT-11-06-24
+  clase: inyeccion_rest
+  provocacion: retiro en seguimiento que pasa a FAILED/TX_REVERTED; evento balances con la liberación del bloqueado

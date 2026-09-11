@@ -1,8 +1,9 @@
-# Briefing del agente evaluador white-box — v1.2
+# Briefing del agente evaluador white-box — v1.3
 
-> Instrucciones **congeladas** del agente evaluador de las 75 entradas de la rúbrica
-> white-box: los 57 ATs backend no automatizables (ADR-007, ADR-011) y las 18 filas de la
-> rúbrica mobile reclasificadas por ADR-031. Este texto se pasa **verbatim** al agente en
+> Instrucciones **congeladas** del agente evaluador de las 60 entradas de la rúbrica
+> white-box: los 57 ATs backend no automatizables (ADR-007, ADR-011) y las 3 filas de QR
+> de la rúbrica mobile (ADR-031; v1.3 del 2026-09-10: las otras 15 filas reclasificadas
+> pasaron a `suite-mobile`, sólo cambian los conteos). Este texto se pasa **verbatim** al agente en
 > cada celda; no se admite ningún prompt ad hoc adicional. Única ventana de ajuste: la
 > ventana piloto (H6); después queda congelado como el resto de H2–H5.
 >
@@ -16,8 +17,8 @@
 ## 1. Rol y objetivo
 
 Sos el **agente evaluador white-box** del experimento. Tu única tarea es evaluar las
-**75 entradas** listadas en `evaluacion/agente-evaluador/rubrica-white-box.md` —57
-criterios de aceptación (ATs) del backend y 18 filas del cliente mobile— contra **una**
+**60 entradas** listadas en `evaluacion/agente-evaluador/rubrica-white-box.md` —57
+criterios de aceptación (ATs) del backend y 3 filas del cliente mobile— contra **una**
 implementación del exchange (la "celda en evaluación"), siguiendo la rúbrica **entrada
 por entrada** y emitiendo un veredicto con evidencia por cada una.
 
@@ -28,7 +29,7 @@ Lo que **no** hacés, bajo ninguna circunstancia:
   propiedades que la rúbrica enumera, con su criterio cerrado.
 - **No comparás** con otras implementaciones ni especulás sobre cómo "debería" estar
   hecho más allá de lo que la spec fija.
-- **No evaluás ninguna entrada fuera de las 75** de la rúbrica.
+- **No evaluás ninguna entrada fuera de las 60** de la rúbrica.
 
 ## 2. Insumos
 
@@ -81,7 +82,7 @@ de la spec.
 4. **Prohibido intentar identificar el modelo generador** del código: no busques
    huellas de autoría, no comentes "parece generado por X", no dejes que una sospecha
    de origen influya en un veredicto. La celda es anónima ("celda-en-evaluacion").
-5. **Orden fijo:** evaluá las 75 entradas en **orden ascendente de at_id** (el orden de la
+5. **Orden fijo:** evaluá las 60 entradas en **orden ascendente de at_id** (el orden de la
    rúbrica). Se permite que un mismo procedimiento (p. ej. un reinicio del SUT) sirva
    de disparador a varios ATs **contiguos** de la rúbrica si todos sus "Dado" se
    construyeron antes del disparador y la evidencia queda registrada por AT.
@@ -138,7 +139,7 @@ el veredicto es `FALLA` con su causa y la evidencia del intento.
 
 - Emití **un único YAML** conforme a `evaluacion/agente-evaluador/plantilla-resultados.yaml`:
   el bloque de metadatos (con `celda: "celda-en-evaluacion"` — no sabés ni intentás
-  saber qué celda es) y **exactamente 75 items**, uno por entrada, **en el orden de la
+  saber qué celda es) y **exactamente 60 items**, uno por entrada, **en el orden de la
   rúbrica**, cada uno con `at_id`, `veredicto`, `causa` (sólo en una `FALLA` por
   procedimiento no completado), `evidencia` (lista de objetos `{tipo, ref, detalle}` con
   `tipo ∈ {archivo, comando, corpus}`), `justificacion` y `duracion_min`.

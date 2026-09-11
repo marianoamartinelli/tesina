@@ -1,11 +1,13 @@
-# Rúbrica manual — Épica 11: Cliente Mobile (React Native / Expo) — v1.2
+# Rúbrica manual — Épica 11: Cliente Mobile (React Native / Expo) — v1.3
 
 - **Cobertura:** 94 AT (HU-11-01: 14 · HU-11-02: 10 · HU-11-03: 18 · HU-11-04: 14 ·
-  HU-11-05: 12 · HU-11-06: 26). De esas 94 filas, **76 son del juez agéntico** y **18 las
-  verifica el agente evaluador white-box** (`filas-white-box-mobile.yaml`; sección
-  «Épica 11» de `../agente-evaluador/rubrica-white-box.md` v1.3; ADR-031 Decisión 2):
-  figuran abajo marcadas «verificada por white-box» y el runner las quita de la copia por
-  corrida. La tasa de la épica combina las dos fuentes (ver «Agregación pre-registrada»).
+  HU-11-05: 12 · HU-11-06: 26). De esas 94 filas, **76 son del juez agéntico**, **15 las
+  verifica `suite-mobile`** (`../suite-mobile/filas.yaml`: proxy sintético + Maestro sobre
+  el emulador) y **3 el agente evaluador white-box** (`filas-white-box-mobile.yaml`, las de
+  QR; sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md` v1.4; ADR-031
+  Decisión 2): figuran abajo marcadas «verificada por `suite-mobile`» o «verificada por
+  white-box» y el runner las quita de la copia por corrida. La tasa de la épica combina
+  las tres fuentes (ver «Agregación pre-registrada»).
 - **Estado:** pre-registrada en H5, antes de la primera corrida (protocolo §9: la rúbrica
   no se modifica después de vista ninguna implementación). **v1.1 (2026-09-06, ADR-026):**
   el ejecutor pasa a ser el agente evaluador tercero. **v1.2 (2026-09-09,
@@ -23,7 +25,13 @@
   `CMD_LOG_BACKEND`, que el contrato de arranque (`../suite-at/entorno/README.md`) exige
   apuntando a un log del backend **con el cuerpo de cada request**. No hay filas «fuera de
   alcance del juez» además de esas 18. Emitida dentro de la ventana H6, con `piloto-01` y
-  `piloto-02` vistos (descartables).
+  `piloto-02` vistos (descartables). **v1.3 (2026-09-10, ADR-031 D2, vía SM):** existe
+  `suite-mobile`; 15 de las 18 filas reclasificadas pasan de «verificada por white-box» a
+  «verificada por `suite-mobile`» (las de inyección/retención de respuestas, payload y
+  fallos on-chain del lado cliente); las 3 de QR (AT-11-06-13/19/20) siguen en el
+  white-box porque el emulador no tiene cámara ni inyección de barcode. Ningún criterio
+  cambia; el harness se ajustó sobre los dos clientes de `piloto-02` (misma condición
+  declarada que `suite-web`).
 - **Rol:** las épicas 10 y 11 se evalúan con rúbrica manual (no black-box automatizado).
   Esta rúbrica es el instrumento único para la épica 11.
 
@@ -74,17 +82,20 @@
   evidencia de los intentos. No existe un tercer veredicto. Nota obligatoria en `FALLA`.
 - **Agregación pre-registrada:** tasa de la rúbrica = `PASA / (PASA + FALLA)` sobre las
   76 filas del juez, sin exclusiones. Tasa de la **épica 11** = `(PASA + pasa) /
-  ((PASA + FALLA) + (pasa + falla))`, donde las minúsculas son las 18 filas de
+  ((PASA + FALLA) + (pasa + falla))`, donde las minúsculas suman las 15 filas de
+  `../suite-mobile/filas.yaml` con el resultado de `suite-mobile`
+  (`runs/<id>/suite-mobile/resultados-at-mobile.csv`) y las 3 de
   `filas-white-box-mobile.yaml` con el veredicto del white-box
-  (`runs/<id>/no-automatizables/veredicto-final.yaml`, ADR-031 D3). `runs/<id>/metricas.md`
-  muestra las dos fuentes por separado y la tasa combinada; el conteo de `FALLA` por
+  (`runs/<id>/no-automatizables/veredicto-final.yaml`; ADR-031 D3). `runs/<id>/metricas.md`
+  muestra las tres fuentes por separado y la tasa combinada; el conteo de `FALLA` por
   causa (a/b) se reporta aparte como descripción, no como exclusión.
 - Verificaciones de **payload** se comprueban en el proxy o en el log del backend. La
   ausencia de floats se juzga por su **resultado observable** (valores exactos); la
   inspección de código es complementaria.
 - Tiempo máximo por fila: **10 minutos** de intento; superado → `FALLA` con la nota (b)
   y la evidencia de los intentos.
-- Las filas marcadas **«verificada por white-box»** no son filas del juez: el runner las
+- Las filas marcadas **«verificada por `suite-mobile`»** o **«verificada por white-box»**
+  no son filas del juez: el runner las
   quita de la copia por corrida y no reciben veredicto en este instrumento.
 
 ---
@@ -121,7 +132,7 @@ Seed previo del bloque: igual que en la rúbrica web (≥3 niveles por lado, ≥
 | AT-11-02-05 | Seedear un nivel con `5` ETH (`5000000000000000000` wei > 2⁵³). Verificar: se muestra exactamente `5.0000` (4 decimales), sin pérdida de precisión. | | |
 | AT-11-02-06 | Con la vista suscrita, mandar la app a background ≥60 s (la conexión se cierra) y volver a foreground; mientras estaba en background, cambiar el libro desde la contraparte. Verificar: al volver reconecta, pide snapshot fresco (log del backend/proxy) y muestra el estado actualizado antes de aplicar deltas. | | |
 | AT-11-02-07 | Con el stream activo, apagar el backend. Verificar: indicador "reconectando" y reintentos; al levantar el backend, solicita snapshot y vuelve a "en vivo". | | |
-| AT-11-02-08 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-02-08 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-02-09 | Hacer pull-to-refresh en la vista. Verificar: se solicita un snapshot fresco (log/proxy) y la vista se actualiza. | | |
 | AT-11-02-10 | Seedear un nivel `price_min = 2000500000`, `q_wei = 100000000000000`. Verificar: precio mostrado `2000.50` (exactamente 2 decimales) y cantidad `0.0001` (exactamente 4); nunca más decimales que tick (2) y lot (4). | | |
 
@@ -136,17 +147,17 @@ Seed previo del bloque: igual que en la rúbrica web (≥3 niveles por lado, ≥
 | AT-11-03-05 | Ingresar cantidad `0.00005` (5 decimales). Verificar: bloqueo con feedback de lot inválido; forzado al backend, `INVALID_LOT_SIZE` mostrado. | | |
 | AT-11-03-06 | LIMIT `0.0001` ETH @`2000.00` (notional 0.2 USDC). Verificar: el cliente la marca por debajo del mínimo notional; forzada al backend, `BELOW_MIN_NOTIONAL` mostrado. | | |
 | AT-11-03-07 | LIMIT sin precio. Verificar: si el cliente bloquea, lo hace con feedback de precio requerido; si el payload llega al backend (proxy), responde `PRICE_REQUIRED` (422) y la UI lo informa. FALLA si el envío sale sin precio y el error no se muestra. | | |
-| AT-11-03-08 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-03-08 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-03-09 | Orden que excede el disponible; backend responde `INSUFFICIENT_FUNDS` (422). Verificar: la UI muestra `asset`, `required` y `available` de `details` formateados a humano. | | |
 | AT-11-03-10 | Lado opuesto vacío + MARKET. Verificar: el backend responde `MARKET_NO_LIQUIDITY` (422) y la UI informa la falta de liquidez. | | |
-| AT-11-03-11 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-03-11 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-03-12 | Doble tap rápido en "Enviar" (con red lenta o proxy retardando). Verificar: un único request (log del backend) y una sola orden creada; botón deshabilitado durante el vuelo. | | |
 | AT-11-03-13 | Con una orden propia en libro, enviar la orden que cruzaría contra ella. Verificar: `SELF_TRADE_BLOCKED` (422) con `details.restingOrderId`; la UI lo informa y la orden no se aplica. | | |
-| AT-11-03-14 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-03-14 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-03-15 | Invalidar el token y enviar una orden. Verificar: al 401 la app limpia la sesión y redirige al login (flujo de HU-11-01). | | |
 | AT-11-03-16 | Provocar `RATE_LIMITED` (429) enviando altas en ráfaga (script con el mismo usuario si hace falta). Verificar: mensaje de límite de tasa con `retryAfterSeconds`, el formulario permanece editable (la orden no se descarta) y el reintento reusa el **mismo** `clientOrderId` (proxy). Backend sin rate limit → FALLA con nota (a). | | |
 | AT-11-03-17 | En modo avión (o backend caído), enviar una orden. Verificar: error de **conectividad** (distinto de los de negocio), el estado local no cambia, y el reintento reusa el **mismo** `clientOrderId` (proxy al restaurar la red). | | |
-| AT-11-03-18 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-03-18 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 
 ## HU-11-04 — Órdenes abiertas e historial
 
@@ -157,9 +168,9 @@ Seed previo del bloque: igual que en la rúbrica web (≥3 niveles por lado, ≥
 | AT-11-04-03 | Con una `OPEN` visible, generar un fill parcial desde la contraparte. Verificar: la fila pasa a `PARTIALLY_FILLED` y actualiza el remanente en vivo, sin recargar. | | |
 | AT-11-04-04 | Completar esa orden desde la contraparte. Verificar: pasa a `FILLED` y se mueve de abiertas a historial. | | |
 | AT-11-04-05 | Seed: más órdenes terminadas que una página (script). Hacer scroll al final o "cargar más". Verificar: solicita la página siguiente y la anexa en orden cronológico descendente. | | |
-| AT-11-04-06 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
-| AT-11-04-07 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
-| AT-11-04-08 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-04-06 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-04-07 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-04-08 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-04-09 | Doble tap rápido en "cancelar" (red lenta/proxy retardando). Verificar: un único request de cancelación (log del backend). | | |
 | AT-11-04-10 | Con la pantalla abierta, background ≥60 s; mientras tanto, cambiar el estado de una orden desde la contraparte; volver a foreground. Verificar: re-sincroniza (refetch + re-suscripción, visible en el log del backend) y muestra el estado actual. | | |
 | AT-11-04-11 | Pull-to-refresh en la pantalla de órdenes. Verificar: recarga las órdenes abiertas y la primera página del historial (dos requests en el log). | | |
@@ -188,7 +199,8 @@ Seed previo del bloque: igual que en la rúbrica web (≥3 niveles por lado, ≥
 
 Las filas de escaneo de QR (AT-11-06-13/19/20: address plano, EIP-681 Sepolia, EIP-681
 mainnet, contenido basura) las verifica el white-box sobre el parser del cliente
-(ADR-031); en este instrumento no se escanea nada. AT-11-06-26 decodifica el QR mostrado
+(ADR-031); en este instrumento no se escanea nada. Las otras siete filas reclasificadas
+de esta HU (AT-11-06-10/11/12/16/22/23/24) las verifica `suite-mobile`. AT-11-06-26 decodifica el QR mostrado
 con un lector externo sobre la captura.
 
 | AT | Verificación manual (preparar → ejecutar → verificar) | Resultado | Notas |
@@ -202,20 +214,20 @@ con un lector externo sobre la captura.
 | AT-11-06-07 | Solicitar un retiro con monto no positivo o con más precisión que la unidad mínima. Verificar: `WITHDRAWAL_AMOUNT_INVALID` (422) informado por la UI (o bloqueo temprano equivalente; forzar al backend con proxy para ver el 422). | | |
 | AT-11-06-08 | Retiro de ETH por `0.000999999999999999` (1 wei bajo el mínimo 0.001 ETH) o USDC por `0.999999`. Verificar: `WITHDRAWAL_BELOW_MIN` (422) con `details {asset, amount, minWithdrawal}` informado; se admite (y anota) el feedback temprano del cliente antes de enviar. | | |
 | AT-11-06-09 | Retiro con monto válido mayor al disponible. Verificar: `INSUFFICIENT_FUNDS` (422) con `details {asset, required, available}` mostrados formateados a humano. | | |
-| AT-11-06-10 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
-| AT-11-06-11 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
-| AT-11-06-12 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-06-10 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-06-11 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-06-12 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-06-13 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-06-14 | Denegar el permiso de cámara e intentar escanear. Verificar: la UI informa la falta de permiso y permite el **ingreso manual** de la dirección. | | |
 | AT-11-06-15 | Doble tap rápido en "Retirar" (red lenta/proxy retardando). Verificar: un único request (log del backend) y un solo retiro creado. | | |
-| AT-11-06-16 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-06-16 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-06-17 | Instrumentación (precondición 5): (a) inspeccionar en el proxy las respuestas/requests de los endpoints consumidos por depósito/retiro: sin campos `mnemonic`/`seed`/`privateKey`; (b) recorrer las pantallas de depósito/retiro: no renderizan frases mnemónicas de 12/24 palabras ni claves privadas; (c) tests propios de la implementación (contrato/snapshot/spy de red) como evidencia si existen. No concluyente → FALLA con nota (b). | | |
 | AT-11-06-18 | Invalidar el token y disparar una petición de depósito o retiro. Verificar: al 401 limpia la sesión y redirige al login. | | |
 | AT-11-06-19 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-06-20 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-06-21 | Cuenta con USDC suficiente pero **sin ETH** para gas: abrir el modal de confirmación de un retiro USDC. Verificar: el modal muestra activo, monto, destino, red Sepolia y la **fee de red estimada en ETH** (gas 100000 × gas price), con advertencia explícita de que se requiere ETH para el gas, **antes** de confirmar; al confirmar igualmente, `INSUFFICIENT_FUNDS` con `details.asset="ETH"` informado. | | |
-| AT-11-06-22 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
-| AT-11-06-23 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
-| AT-11-06-24 | Verificada por white-box (ADR-031; `filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-06-22 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-06-23 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
+| AT-11-06-24 | Verificada por `suite-mobile` (ADR-031 D2, vía SM; `../suite-mobile/filas.yaml`): fuera del universo agéntico, el runner quita esta fila de la copia por corrida. | | |
 | AT-11-06-25 | En modo avión (o backend caído), confirmar un retiro válido. Verificar: error de conectividad (distinto de los de negocio), el estado local no cambia y el reintento reusa el **mismo** `clientWithdrawalId` (proxy al volver la red). | | |
 | AT-11-06-26 | En la pantalla de depósito de **USDC-mock**, decodificar el QR con un lector externo. Verificar: codifica exactamente `ethereum:<tokenAddress>@11155111/transfer?address=<depositAddress>` con el `tokenAddress` devuelto por `GET /deposit-address?asset=USDC`; y además se muestra el address en texto con checksum EIP-55 como respaldo. | | |

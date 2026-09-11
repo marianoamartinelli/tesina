@@ -1,0 +1,21 @@
+# Espera a que la app cargue en Expo Go tras el deep link. Tras `pm clear`, Expo Go muestra
+# una vez su onboarding del developer menu ("Continue"; en Expo Go 57 además una hoja con
+# "Close"): se cierra.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Continue|Email|Salir|Cerrar sesión"
+    timeout: 120000
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+      - runFlow:
+          when:
+            visible: "Close"
+          commands:
+            - tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Email|Salir|Cerrar sesión"
+    timeout: 60000

@@ -5,7 +5,7 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
 
 ## Contenido
 
-- **`protocolo.md`** — protocolo experimental pre-registrado (v1.10): criterios de
+- **`protocolo.md`** — protocolo experimental pre-registrado (v1.11): criterios de
   intervención humana y su clasificación (8 causas raíz), orden de construcción,
   procedimiento de corrida y de evaluación paso a paso. Congelado por
   [ADR-004](../decisiones/ADR-004-protocolo-experimental-preregistrado.md); única
@@ -13,8 +13,9 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
 - **`rubricas/`** — rúbricas pre-registradas para los clientes (una fila por AT-id,
   veredicto `PASA`/`FALLA`; sin `NO_EVALUABLE` desde ADR-030 D3): `epica-10-web.md` v1.3
   (78 AT + `AT-10-E2E-01`, de los que 63 son del juez agéntico y 16 los verifica
-  `suite-web`) y `epica-11-mobile.md` v1.2 (94 AT: 76 del juez y 18 del white-box,
-  `filas-white-box-mobile.yaml`; ADR-031). Las completa el agente tercero una sola vez
+  `suite-web`) y `epica-11-mobile.md` v1.3 (94 AT: 76 del juez, 15 de `suite-mobile` y
+  3 del white-box, `filas-white-box-mobile.yaml`; ADR-031). Las completa el agente
+  tercero una sola vez
   por corrida en H8, en el mismo orden. El procedimiento de archivado y export por
   corrida (copia completada + CSV en `runs/<id>/rubricas/`) está en
   [`rubricas/README.md`](rubricas/README.md).
@@ -31,11 +32,12 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
   ([ADR-007](../decisiones/ADR-007-agente-evaluador-white-box.md)) para los 57 ATs
   de las épicas 01–09 declarados no automatizables
   ([ADR-011](../decisiones/ADR-011-particion-automatizable-white-box.md) fija la
-  partición, 469/57 sobre `spec-v1.3`) y las 18 filas de la rúbrica mobile
-  reclasificadas por ADR-031: `briefing.md` v1.2 (instrucciones congeladas, pasadas
-  verbatim en cada celda), `rubrica-white-box.md` v1.3 (checklist operativo de las 75
-  entradas: familias de procedimiento, pasos, evidencia mínima y criterio cerrado) y
-  `plantilla-resultados.yaml` (formato de salida obligatorio, 75 items).
+  partición, 469/57 sobre `spec-v1.3`) y las 3 filas de QR de la rúbrica mobile
+  (ADR-031; las otras 15 reclasificadas las decide `suite-mobile`): `briefing.md` v1.3
+  (instrucciones congeladas, pasadas verbatim en cada celda), `rubrica-white-box.md`
+  v1.4 (checklist operativo de las 60 entradas: familias de procedimiento, pasos,
+  evidencia mínima y criterio cerrado) y `plantilla-resultados.yaml` v1.5 (formato de
+  salida obligatorio, 60 items).
   Incluye `validar-resultados.py`, que valida mecánicamente la salida del agente
   (`--final`) antes de archivarla. Una pasada por celda, ejecutada por el agente tercero
   (ADR-026, ADR-028); resultado en `runs/<id>/no-automatizables/veredicto-final.yaml`,
@@ -52,6 +54,13 @@ evaluador) y del hito H2 (protocolo experimental pre-registrado).
   agéntica. Reporta `runs/<id>/suite-web/resultados-at-web.csv` con el esquema de
   `suite-at`; `analisis/tablas.py` la combina con la rúbrica en la tasa de la épica 10.
   Sólo se corre en H8.
+- **`suite-mobile/`** — el equivalente para el **cliente mobile** (ADR-031 D2 vía SM;
+  protocolo v1.11, §3 paso 6.4): un proxy HTTP+WebSocket local en Python que reenvía al
+  backend de la celda y responde sintético sólo en el recurso que cada fila necesita, la
+  app Expo servida contra el proxy y flujos Maestro sobre el emulador `tesina-eval`.
+  Decide 15 de las 18 filas mobile reclasificadas (`filas.yaml`); las 3 de QR siguen en
+  el white-box. Reporta `runs/<id>/suite-mobile/resultados-at-mobile.csv`; la tasa de la
+  épica 11 combina las tres fuentes. Sólo se corre en H8, una celda por vez.
 - **`suite-at/`** — suite de tests de aceptación **black-box** contra el contrato
   HTTP/WebSocket de la épica 09. Se escribe una sola vez y corre idéntica contra las
   4 implementaciones; reporta por **AT-id** (`resultados-at.csv`). Cubre backend

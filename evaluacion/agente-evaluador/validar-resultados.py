@@ -6,8 +6,9 @@ Valida un YAML de pasada (``runs/<id>/no-automatizables/pasada-<n>.yaml``) —o
 fijado por ``plantilla-resultados.yaml`` (la plantilla es la fuente del
 contrato; este script sólo lo mecaniza):
 
-1. Exactamente los items de ``plantilla-resultados.yaml`` (75 desde ADR-031: 57 ATs
-   backend + 18 filas mobile), cuyos ``at_id`` coinciden uno a uno **y en orden** con
+1. Exactamente los items de ``plantilla-resultados.yaml`` (60 desde la v1.5: 57 ATs
+   backend + 3 filas mobile de QR; las otras 15 filas de ADR-031 las decide
+   ``suite-mobile``), cuyos ``at_id`` coinciden uno a uno **y en orden** con
    los de la plantilla (orden canónico ascendente de la rúbrica).
    ``suite-at/no-automatizables.yaml`` (backend) y
    ``rubricas/filas-white-box-mobile.yaml`` (``AT-11-*``) se usan sólo como

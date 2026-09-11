@@ -1,0 +1,7 @@
+# Escribe en el campo que el harness dejó enfocado (borrando lo que tuviera). El teclado
+# lo cierra el harness (dispositivo.ocultar_teclado): el hideKeyboard de Maestro falla de
+# forma intermitente en Expo Go.
+appId: ${APP_ID}
+---
+- eraseText: 100
+- inputText: ${TEXTO}

@@ -22,9 +22,10 @@ Las rúbricas web y mobile corren en **una sesión por sección de la rúbrica**
 `rubrica.md` recortado a esa sección; el runner ensambla `pasada-N/` al final (ADR-027).
 `--sesion-unica` reproduce la sesión única anterior. La copia por corrida de cada rúbrica
 **no lleva las filas que otro instrumento verifica** (ADR-031 D3): las 16 de
-`suite-web/filas.yaml` en web y las 18 de `rubricas/filas-white-box-mobile.yaml` en
-mobile; el runner las quita del texto antes de partirlo en secciones y registra el
-archivo de exclusiones (ruta, sha256, cantidad) en el evento `inicio`.
+`suite-web/filas.yaml` en web y, en mobile, las 15 de `suite-mobile/filas.yaml` más las
+3 de `rubricas/filas-white-box-mobile.yaml`; el runner las quita del texto antes de
+partirlo en secciones y registra cada archivo de exclusiones (ruta, sha256, cantidad) en
+el evento `inicio`.
 
 Uso:
     correr.py --instrumento rubrica-web --sut <repo> --salida runs/<id>/rubricas/web \\
@@ -79,13 +80,14 @@ ETAPAS = ("backend", "web", "mobile")
 # Qué copia el runner para cada instrumento, según el §2 de su briefing.
 INSTRUMENTOS = {
     "rubrica-web": dict(briefing="briefing-rubrica-web.md", instrumento=RUBRICAS / "epica-10-web.md",
-                        excluidas=RAIZ / "evaluacion" / "suite-web" / "filas.yaml",
+                        excluidas=(RAIZ / "evaluacion" / "suite-web" / "filas.yaml",),
                         nombre_instr="rubrica.md", corpus=False, entorno=True, snapshots=False,
                         candidatos=False, mcp={"playwright": rt.MCP_PLAYWRIGHT},
                         salidas=("rubrica-completada.md", "resultados-rubricas-web.csv", "evidencia"),
                         clave="at_id", csv="resultados-rubricas-web.csv"),
     "rubrica-mobile": dict(briefing="briefing-rubrica-mobile.md", instrumento=RUBRICAS / "epica-11-mobile.md",
-                           excluidas=RUBRICAS / "filas-white-box-mobile.yaml",
+                           excluidas=(RAIZ / "evaluacion" / "suite-mobile" / "filas.yaml",
+                                      RUBRICAS / "filas-white-box-mobile.yaml"),
                            nombre_instr="rubrica.md", corpus=True, entorno=True, snapshots=False,
                            candidatos=False, mcp={},
                            salidas=("rubrica-completada.md", "resultados-rubricas-mobile.csv", "evidencia"),
@@ -304,12 +306,16 @@ PASSWORD_PRUEBA = "Eval-2026!"
 
 
 def filas_excluidas(cfg: dict) -> list[str]:
-    """AT-ids que otro instrumento verifica y no van en la copia del juez (ADR-031 D3)."""
-    ruta = cfg.get("excluidas")
-    if not ruta:
-        return []
+    """AT-ids que otro instrumento verifica y no van en la copia del juez (ADR-031 D3):
+    la unión de los archivos de `excluidas` (mobile: suite-mobile + white-box)."""
+    rutas = cfg.get("excluidas") or ()
     import yaml  # noqa: PLC0415
-    return [f["at_id"] for f in yaml.safe_load(ruta.read_text(encoding="utf-8"))]
+    salida: list[str] = []
+    for ruta in rutas:
+        salida += [f["at_id"] for f in yaml.safe_load(ruta.read_text(encoding="utf-8"))]
+    if len(salida) != len(set(salida)):
+        raise ValueError(f"{cfg['instrumento'].name}: AT-id repetido entre archivos de exclusiones")
+    return salida
 
 
 def texto_instrumento(cfg: dict) -> str:
@@ -585,8 +591,9 @@ def correr_sesion(instr: str, args, ruta_log: Path, seccion: dict | None = None,
         "sut": str(args.sut.resolve()), "dir_trabajo": str(dir_trabajo),
         "briefing": {"ruta": str(ruta_briefing), "sha256": sha256_archivo(ruta_briefing)},
         "instrumento_archivo": {"ruta": str(cfg["instrumento"]), "sha256": sha256_archivo(cfg["instrumento"])},
-        "filas_excluidas": ({"ruta": str(cfg["excluidas"]), "sha256": sha256_archivo(cfg["excluidas"]),
-                             "n": len(filas_excluidas(cfg))} if cfg.get("excluidas") else None),
+        "filas_excluidas": ([{"ruta": str(ruta), "sha256": sha256_archivo(ruta),
+                              "n": len(filas_excluidas({"excluidas": (ruta,), "instrumento": cfg["instrumento"]}))}
+                             for ruta in cfg["excluidas"]] if cfg.get("excluidas") else None),
         "alcance": str(args.alcance) if args.alcance else None,
         "comando": rt.comando_legible(comando),
         "entorno": {k: env.get(k) for k in ("WEB_URL", "EXCHANGE_API_URL", "ANDROID_SERIAL",

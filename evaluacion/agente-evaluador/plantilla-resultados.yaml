@@ -1,14 +1,15 @@
-# Plantilla de resultados del agente evaluador white-box — v1.4
+# Plantilla de resultados del agente evaluador white-box — v1.5
 # (ADR-007; conteo por ADR-011 y ADR-031; veredictos por ADR-030 D3; modelo por ADR-026)
 #
 # Formato de salida OBLIGATORIO de la pasada: un único YAML con este esquema,
-# exactamente 75 items —57 ATs backend (suite-at/no-automatizables.yaml) + 18 filas
-# mobile (rubricas/filas-white-box-mobile.yaml, ADR-031)— en el orden de la rúbrica
+# exactamente 60 items —57 ATs backend (suite-at/no-automatizables.yaml) + 3 filas
+# mobile de QR (rubricas/filas-white-box-mobile.yaml, ADR-031; las otras 15 filas
+# reclasificadas las decide suite-mobile desde el 2026-09-10)— en el orden de la rúbrica
 # (ascendente por at_id). El runner lo archiva como
 # runs/<id>/no-automatizables/veredicto-final.yaml (pasada única, ADR-028).
 # Los 57 backend alimentan sólo la fila `no_automatizado` del dataset (nunca se mezclan
-# con los pasa/falla de la suite black-box); los 18 AT-11-* se suman a la tasa de la
-# épica 11 con las 76 filas de la rúbrica mobile.
+# con los pasa/falla de la suite black-box); los 3 AT-11-* se suman a la tasa de la
+# épica 11 con las 76 filas de la rúbrica mobile y las 15 de suite-mobile.
 
 metadatos:
   celda: "celda-en-evaluacion"   # ANONIMIZADA: el agente no sabe (ni intenta saber) qué celda es
@@ -445,91 +446,7 @@ resultados:
     justificacion:
     duracion_min:
 
-  - at_id: AT-11-02-08
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-03-08
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-03-11
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-03-14
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-03-18
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-04-06
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-04-07
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-04-08
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-06-10
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-06-11
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-06-12
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
   - at_id: AT-11-06-13
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-06-16
     veredicto:            # PASA | FALLA
     causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
     evidencia: []
@@ -550,23 +467,3 @@ resultados:
     justificacion:
     duracion_min:
 
-  - at_id: AT-11-06-22
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-06-23
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:
-
-  - at_id: AT-11-06-24
-    veredicto:            # PASA | FALLA
-    causa:                # sólo en FALLA por procedimiento no completado: SUT_NO_ARRANCA | FUNCION_NO_LOCALIZABLE | PRECONDICION_IMPOSIBLE | HERRAMIENTA_FALTANTE | OTRO
-    evidencia: []
-    justificacion:
-    duracion_min:

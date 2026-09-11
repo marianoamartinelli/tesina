@@ -1,0 +1,6 @@
+# Pull-to-refresh de la vista actual (desde arriba).
+appId: ${APP_ID}
+---
+- swipe:
+    direction: DOWN
+    duration: 600

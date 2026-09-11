@@ -72,7 +72,7 @@ d=json.load(urllib.request.urlopen("https://exp.host/--/api/v2/versions/latest",
 sv=d.get("data",d)["sdkVersions"].get(sys.argv[1]+".0.0")
 if not sv: sys.exit("exp.host no lista el SDK "+sys.argv[1]+"; disponibles: "+", ".join(sorted(d.get("data",d)["sdkVersions"])))
 print(sv["androidClientUrl"]); print(sv.get("androidClientVersion",""))'
-read -r APK_URL APK_VERSION < <(python3 -c "$LEER_APK" "$SDK" | tr '\n' ' ')
+read -r APK_URL APK_VERSION < <(python3 -c "$LEER_APK" "$SDK" | tr '\n' ' '; echo)  # el echo cierra la línea: sin él, read devuelve 1 y set -e aborta
 APK="$CACHE/expo-go-${APK_VERSION:-sdk$SDK}.apk"
 if [ ! -s "$APK" ]; then
   echo "descargando Expo Go $APK_VERSION: $APK_URL"
@@ -118,7 +118,7 @@ METRO_OUT="$LOGS/metro-$CELDA.out"
 nohup env CI=1 REACT_NATIVE_PACKAGER_HOSTNAME=10.0.2.2 "$VAR=$URL" \
   npx expo start --port "$PUERTO_METRO" --clear > "$METRO_OUT" 2>&1 < /dev/null &
 disown 2>/dev/null || true
-echo "Metro lanzado (log: $METRO_OUT); esperando a que escuche en :$PUERTO_METRO…"
+echo "Metro lanzado (log: $METRO_OUT); esperando a que escuche en :${PUERTO_METRO}…"
 for _ in $(seq 1 60); do
   curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PUERTO_METRO/status" && break
   sleep 2

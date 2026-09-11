@@ -1,0 +1,6 @@
+# Espera a que un texto (regex) sea visible.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: ${TEXTO}
+    timeout: ${TIMEOUT}

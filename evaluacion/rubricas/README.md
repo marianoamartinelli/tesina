@@ -7,9 +7,9 @@ modifican después de vista ninguna implementación):
 | Archivo             | Cubre                                                        | Pre-registrado en |
 |---------------------|--------------------------------------------------------------|-------------------|
 | `epica-10-web.md`   | 78 ATs de la épica 10 + `AT-10-E2E-01` (fuera del catálogo de 698, se reporta por separado). Desde v1.3 (ADR-031), 63 filas son del juez agéntico y 16 las verifica `../suite-web/` (`../suite-web/filas.yaml`) | H5; v1.3 el 2026-09-09 |
-| `epica-11-mobile.md`| 94 ATs de la épica 11. Desde v1.2 (ADR-031), 76 filas son del juez agéntico y 18 las verifica el agente evaluador white-box (`filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`) | H5; v1.2 el 2026-09-09 |
+| `epica-11-mobile.md`| 94 ATs de la épica 11. Desde v1.2 (ADR-031), 76 filas son del juez agéntico; desde v1.3, de las 18 reclasificadas 15 las verifica `../suite-mobile/` (`../suite-mobile/filas.yaml`) y 3 el agente evaluador white-box (`filas-white-box-mobile.yaml`, sección «Épica 11» de `../agente-evaluador/rubrica-white-box.md`) | H5; v1.2 el 2026-09-09; v1.3 el 2026-09-10 |
 | `rol-revisor.md`    | por etapa, las revisiones por alcance `.pipeline/revisiones/<etapa>/*.md` y el índice `.pipeline/revision-<etapa>.md` (v2.0, ADR-027): 12 criterios `RV-01`..`RV-12` por etapa + censo de puntos | H6 (v1.1); v2.0 re-pre-registrada el 2026-09-08; v2.1 el 2026-09-09 |
-| `filas-white-box-mobile.yaml` | las 18 filas mobile reclasificadas (ADR-031 D2), con la clase de provocación y lo que el white-box verifica; el runner las quita de la copia por corrida | 2026-09-09 |
+| `filas-white-box-mobile.yaml` | las 3 filas mobile de QR que siguen en el white-box (ADR-031 D2), con lo que el white-box verifica; el runner las quita de la copia por corrida junto con las 15 de `../suite-mobile/filas.yaml` | 2026-09-09; 3 filas desde el 2026-09-10 |
 
 Desde [ADR-030](../../decisiones/ADR-030-lo-no-probado-es-no-conformidad.md) D3 ningún
 instrumento tiene el veredicto `NO_EVALUABLE`: toda fila o criterio no provocado o no

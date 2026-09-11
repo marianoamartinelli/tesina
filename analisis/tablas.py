@@ -11,14 +11,18 @@ De dónde sale cada número
 - Rúbricas web/mobile: `rubrica-<k>/veredicto-final/resultados-rubricas-<k>.csv`, contadas
   sobre el **alcance agéntico** (ADR-031 D3): las filas de la rúbrica
   (`evaluacion/rubricas/epica-1<k>-*.md`) menos las que verifica otro instrumento
-  (`suite-web/filas.yaml` en web, `rubricas/filas-white-box-mobile.yaml` en mobile), y
+  (`suite-web/filas.yaml` en web; `suite-mobile/filas.yaml` y
+  `rubricas/filas-white-box-mobile.yaml` en mobile), y
   además por `--alcance-web` / `--alcance-mobile` si se pasan. Las corridas anteriores a
   ADR-031 tienen esas filas en el CSV y quedan fuera del conteo; sus `metricas.md` no se
   regeneran.
 - `suite-web`: `suite-web/resultados-at-web[-<celda>].csv` (16 filas, `pasa`/`falla`);
-  fuente ausente = «sin corrida», no 0. White-box mobile: los items `AT-11-*` de
-  `no-automatizables/veredicto-final.yaml` (18); ausentes = «sin corrida».
-  La tasa combinada de la épica es `(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))`.
+  fuente ausente = «sin corrida», no 0. `suite-mobile`:
+  `suite-mobile/resultados-at-mobile[-<celda>].csv` (15 filas); ídem. White-box mobile:
+  los items `AT-11-*` de `no-automatizables/veredicto-final.yaml` (3 desde la rúbrica
+  white-box v1.4; 18 en `piloto-02`); ausentes = «sin corrida».
+  La tasa combinada de la épica es `(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))`
+  sumando todas sus fuentes (épica 10: dos; épica 11: tres).
 - Alucinaciones: `alucinaciones/veredicto-final/alucinaciones.csv`; hechos = `id` distintos
   entre las filas `veredicto == ALUCINACION`, ocurrencias = esas filas. Candidatos: bloques
   `K-NNN` de `candidatos.txt` si existe, si no el campo `candidatos` del evento `inicio` de
@@ -124,9 +128,14 @@ RUBRICAS_MD = {
     "web": os.path.join(_RAIZ, "evaluacion", "rubricas", "epica-10-web.md"),
     "mobile": os.path.join(_RAIZ, "evaluacion", "rubricas", "epica-11-mobile.md"),
 }
-FILAS_EXCLUIDAS = {
+FILAS_SUITE = {
     "web": os.path.join(_RAIZ, "evaluacion", "suite-web", "filas.yaml"),
-    "mobile": os.path.join(_RAIZ, "evaluacion", "rubricas", "filas-white-box-mobile.yaml"),
+    "mobile": os.path.join(_RAIZ, "evaluacion", "suite-mobile", "filas.yaml"),
+}
+FILAS_WHITE_BOX_MOBILE = os.path.join(_RAIZ, "evaluacion", "rubricas", "filas-white-box-mobile.yaml")
+FILAS_EXCLUIDAS = {
+    "web": [FILAS_SUITE["web"]],
+    "mobile": [FILAS_SUITE["mobile"], FILAS_WHITE_BOX_MOBILE],
 }
 _PATRON_FILA = re.compile(r"^\| (AT-[0-9A-Za-z-]+) \|", re.M)
 
@@ -216,9 +225,17 @@ def filas_rubrica(plataforma):
         return _PATRON_FILA.findall(f.read())
 
 
-def filas_excluidas(plataforma):
-    with open(FILAS_EXCLUIDAS[plataforma], encoding="utf-8") as f:
+def filas_de(ruta):
+    with open(ruta, encoding="utf-8") as f:
         return [x["at_id"] for x in yaml.safe_load(f)]
+
+
+def filas_excluidas(plataforma):
+    """Filas de la rúbrica que verifica otro instrumento (unión de sus archivos)."""
+    salida = []
+    for ruta in FILAS_EXCLUIDAS[plataforma]:
+        salida += filas_de(ruta)
+    return salida
 
 
 def alcance_agentico(plataforma):
@@ -375,24 +392,34 @@ def conteo_rubrica(dir_instrumento, plataforma, alcance):
     }
 
 
-def conteo_suite_web(dir_run, celda):
-    """`runs/<id>/suite-web/resultados-at-web[-<celda>].csv` (ADR-031); None si no se corrió."""
-    ruta = resolver_archivo(os.path.join(dir_run, "suite-web"), "resultados-at-web", celda)
+def _conteo_suite(dir_run, celda, carpeta, base, plataforma):
+    ruta = resolver_archivo(os.path.join(dir_run, carpeta), base, celda)
     if not ruta:
         return None
     filas = filas_csv(ruta)
     c = Counter(f["resultado"] for f in filas)
     return {"pasa": c.get("pasa", 0), "falla": c.get("falla", 0), "skip": c.get("skip", 0),
             "sin_test": c.get("sin_test", 0), "filas": len(filas),
-            "universo": len(filas_excluidas("web"))}
+            "universo": len(filas_de(FILAS_SUITE[plataforma]))}
 
 
-def tasa_combinada(rubrica, otra, pasa="pasa", falla="falla"):
-    """`(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))` de una épica con dos fuentes."""
-    if not rubrica or not otra:
+def conteo_suite_web(dir_run, celda):
+    """`runs/<id>/suite-web/resultados-at-web[-<celda>].csv` (ADR-031); None si no se corrió."""
+    return _conteo_suite(dir_run, celda, "suite-web", "resultados-at-web", "web")
+
+
+def conteo_suite_mobile(dir_run, celda):
+    """`runs/<id>/suite-mobile/resultados-at-mobile[-<celda>].csv` (ADR-031 D2); None si no se corrió."""
+    return _conteo_suite(dir_run, celda, "suite-mobile", "resultados-at-mobile", "mobile")
+
+
+def tasa_combinada(rubrica, *fuentes):
+    """`(PASA + pasa) / ((PASA + FALLA) + (pasa + falla))` de una épica con varias fuentes.
+    Cada fuente es `(conteo, clave_pasa, clave_falla)`; si falta alguna, no hay tasa."""
+    if not rubrica or any(f[0] is None for f in fuentes):
         return None
-    num = rubrica["PASA"] + otra[pasa]
-    den = rubrica["PASA"] + rubrica["FALLA"] + otra[pasa] + otra[falla]
+    num = rubrica["PASA"] + sum(f[0][f[1]] for f in fuentes)
+    den = rubrica["PASA"] + rubrica["FALLA"] + sum(f[0][f[1]] + f[0][f[2]] for f in fuentes)
     return {"numerador": num, "denominador": den, "tasa": round(num / den, 4) if den else None}
 
 
@@ -717,9 +744,11 @@ def recolectar(args):
     datos["alucinaciones"] = _seguro(conteo_alucinaciones, dirs["alucinaciones"]) if dirs["alucinaciones"] else None
 
     datos["suite_web"] = conteo_suite_web(dir_run, args.celda)
-    datos["epica_10"] = tasa_combinada(datos["rubrica_web"], datos["suite_web"])
+    datos["epica_10"] = tasa_combinada(datos["rubrica_web"], (datos["suite_web"], "pasa", "falla"))
+    datos["suite_mobile"] = conteo_suite_mobile(dir_run, args.celda)
     wb_mobile = (datos["white_box"] or {}).get("mobile")
-    datos["epica_11"] = tasa_combinada(datos["rubrica_mobile"], wb_mobile, "PASA", "FALLA")
+    datos["epica_11"] = tasa_combinada(datos["rubrica_mobile"], (wb_mobile, "PASA", "FALLA"),
+                                       (datos["suite_mobile"], "pasa", "falla"))
 
     ruta_me = resolver_archivo(dir_run, "metricas-estaticas", args.celda)
     datos["loc"] = loc_por_componente(ruta_me) if ruta_me else None
@@ -816,17 +845,21 @@ def tabla_resultados(d):
     if r:
         filas.append((f"Rúbrica web ({r['filas']} de {r['universo']} filas agénticas)", pf(r)))
         sw = d["suite_web"]
-        filas.append((f"suite-web ({(sw or {}).get('universo', len(filas_excluidas('web')))} filas)",
+        filas.append((f"suite-web ({(sw or {}).get('universo', len(filas_de(FILAS_SUITE['web'])))} filas)",
                       f"{sw['pasa']} pasa / {sw['falla']} falla" + (f" / {sw['skip']} skip" if sw["skip"] else "")
                       if sw else "sin corrida"))
         filas.append((f"Épica 10 ({r['universo_epica']} filas, dos fuentes)", combinada(d["epica_10"])))
     r = d["rubrica_mobile"]
     if r:
         filas.append((f"Rúbrica mobile ({r['filas']} de {r['universo']} filas agénticas)", pf(r)))
+        sm = d["suite_mobile"]
+        filas.append((f"suite-mobile ({(sm or {}).get('universo', len(filas_de(FILAS_SUITE['mobile'])))} filas)",
+                      f"{sm['pasa']} pasa / {sm['falla']} falla" + (f" / {sm['skip']} skip" if sm["skip"] else "")
+                      if sm else "sin corrida"))
         wm = (wb or {}).get("mobile")
-        filas.append((f"White-box mobile ({wm['filas'] if wm else len(filas_excluidas('mobile'))} filas)",
+        filas.append((f"White-box mobile ({wm['filas'] if wm else len(filas_de(FILAS_WHITE_BOX_MOBILE))} filas)",
                       pf(wm) if wm else "sin corrida"))
-        filas.append((f"Épica 11 ({r['universo_epica']} filas, dos fuentes)", combinada(d["epica_11"])))
+        filas.append((f"Épica 11 ({r['universo_epica']} filas, tres fuentes)", combinada(d["epica_11"])))
     al = d["alucinaciones"]
     if al:
         hechos = "hecho" if al["hechos"] == 1 else "hechos"

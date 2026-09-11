@@ -1,0 +1,6 @@
+# Dependencias de suite-mobile (pinneadas; instalar en el venv del repo, además de las de suite-at):
+#   .venv/bin/pip install -r evaluacion/suite-at/requirements.txt -r evaluacion/suite-mobile/requirements.txt
+# Fuera de pip: Maestro 2.10.0 (curl -Ls "https://get.maestro.mobile.dev" | bash → ~/.maestro/bin),
+# Java 17 (JAVA_HOME=/opt/homebrew/opt/openjdk@17) y adb (ANDROID_HOME).
+aiohttp==3.13.3
+websockets==16.0

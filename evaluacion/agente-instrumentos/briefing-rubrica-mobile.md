@@ -1,8 +1,10 @@
-# Briefing del agente evaluador de la rúbrica mobile (épica 11) — v1.1
+# Briefing del agente evaluador de la rúbrica mobile (épica 11) — v1.2
 
 > Instrucciones **congeladas** del agente que completa `evaluacion/rubricas/epica-11-mobile.md`
-> (v1.2: 76 filas del juez; las 18 de `rubricas/filas-white-box-mobile.yaml` no están en su
-> copia) sobre la app móvil de una celda. v1.0 pre-registrada el 2026-09-06 bajo ADR-026;
+> (v1.3: 76 filas del juez; las 15 de `suite-mobile/filas.yaml` y las 3 de
+> `rubricas/filas-white-box-mobile.yaml` no están en su copia) sobre la app móvil de una
+> celda. v1.2 el 2026-09-10: sólo cambia qué instrumento verifica las 18 filas ausentes.
+> v1.0 pre-registrada el 2026-09-06 bajo ADR-026;
 > v1.1 el 2026-09-09 bajo ADR-030 D3 y ADR-031, antes de cualquier corrida oficial y con
 > sólo material descartable visto (pre-piloto, piloto-01, piloto-02). Este texto se pasa
 > **verbatim** al agente en cada celda; no se admite ningún prompt ad hoc adicional.
@@ -23,7 +25,7 @@ fuera de la columna "Verificación manual" de cada fila.
 
 **Permitidos (únicos):**
 
-1. Este briefing y `rubrica.md` (copia de `epica-11-mobile.md` v1.2 sin las 18 filas que verifica el white-box; el texto de cada fila que queda es intacto).
+1. Este briefing y `rubrica.md` (copia de `epica-11-mobile.md` v1.3 sin las 18 filas que verifican `suite-mobile` (15) y el white-box (3); el texto de cada fila que queda es intacto).
 2. La **spec congelada** (`spec/`); prevalece `00-fundaciones/` ante conflicto.
 3. La **copia de evaluación** (`sut/`, sin `.git`, inmutable): documentación operativa,
    código y **tests propios** de la implementación (precondición 5 de la rúbrica).

@@ -1,70 +1,24 @@
 # Filas de la rúbrica mobile (evaluacion/rubricas/epica-11-mobile.md) que salen de la
 # rúbrica agéntica y se verifican con el agente evaluador white-box (ADR-031 Decisión 2;
-# sección «Épica 11» de evaluacion/agente-evaluador/rubrica-white-box.md v1.3). Mismo esquema
+# sección «Épica 11» de evaluacion/agente-evaluador/rubrica-white-box.md v1.4). Mismo esquema
 # que evaluacion/suite-web/filas.yaml; `agente-instrumentos/correr.py` quita estas filas de
-# la copia por corrida. Si antes de H7 se construye `suite-mobile`, este archivo pasa a ser
-# su universo sin cambiar de contenido.
+# la copia por corrida, junto con las 15 de evaluacion/suite-mobile/filas.yaml.
+#
+# Quedan acá sólo las 3 filas de QR: el emulador no tiene cámara ni inyección de barcode
+# y Maestro no escanea, así que `suite-mobile` no puede provocarlas; las otras 15 filas
+# reclasificadas (inyección/retención, payload, fallos on-chain del lado cliente) están
+# en suite-mobile/filas.yaml desde el 2026-09-10.
 #
 # clase:
-#   inyeccion_rest  el Gherkin exige una respuesta REST que el backend sano no produce
-#                   (422/404/409, estado FAILED)
-#   inyeccion_ws    exige inyectar un mensaje en el canal WebSocket
-#   retencion       exige cortar la respuesta y matar la app (task-kill) antes de recibirla
-#   payload         exige inspeccionar el request antes de que salga del cliente
 #   camara          exige escanear un QR con la cámara del dispositivo
 # provocacion: lo que el white-box verifica en el módulo del cliente (criterio cerrado en
 #   la rúbrica white-box).
-- at_id: AT-11-02-08
-  clase: inyeccion_ws
-  provocacion: reductor del canal orderbook ante sequence = s+2 → descarta el delta y dispara resync (snapshot)
-- at_id: AT-11-03-08
-  clase: inyeccion_rest
-  provocacion: MARKET no envía price; manejo de 422 PRICE_NOT_ALLOWED por su code
-- at_id: AT-11-03-11
-  clase: inyeccion_rest
-  provocacion: 409 DUPLICATE_CLIENT_ORDER_ID tratado como «ya enviada», sin segundo POST; limpia el order intent
-- at_id: AT-11-03-14
-  clase: payload
-  provocacion: conversión 0.0001 → "100000000000000" y 2000.50 → "2000500000" con aritmética decimal exacta
-- at_id: AT-11-03-18
-  clase: retencion
-  provocacion: order intent pendiente persistido antes del envío; al arrancar, reintento con el mismo clientOrderId y 409 como «ya enviada»
-- at_id: AT-11-04-06
-  clase: inyeccion_rest
-  provocacion: 409 ORDER_NOT_CANCELLABLE con details {orderId, status} → «ya no es cancelable», sin reintento
-- at_id: AT-11-04-07
-  clase: inyeccion_rest
-  provocacion: 404 ORDER_NOT_FOUND con details {orderId} informado por su code
-- at_id: AT-11-04-08
-  clase: inyeccion_rest
-  provocacion: segunda cancelación → 409 ORDER_NOT_CANCELLABLE mantiene CANCELLED como estado final, no fallo duro
-- at_id: AT-11-06-10
-  clase: inyeccion_rest
-  provocacion: 422 CHAIN_ID_MISMATCH con details {expected, got} informado por su code
-- at_id: AT-11-06-11
-  clase: inyeccion_rest
-  provocacion: retiro que pasa a FAILED con failureReason → informa la causa, sin reintento automático, ofrece retiro nuevo con clientWithdrawalId distinto
-- at_id: AT-11-06-12
-  clase: inyeccion_rest
-  provocacion: ídem AT-11-06-11 para FAILED por broadcast agotado (BROADCAST_FAILED)
 - at_id: AT-11-06-13
   clase: camara
   provocacion: "parser del QR: address plano y ethereum:<addr>@11155111 → rellena el destino y valida EIP-55"
-- at_id: AT-11-06-16
-  clase: payload
-  provocacion: conversión 0.5 USDC → "500000" con aritmética decimal exacta
 - at_id: AT-11-06-19
   clase: camara
   provocacion: "parser del QR: ethereum:<addr>@1 → error de red incorrecta, no rellena"
 - at_id: AT-11-06-20
   clase: camara
   provocacion: "parser del QR: contenido que no es una dirección → «sin dirección válida», no rellena"
-- at_id: AT-11-06-22
-  clase: retencion
-  provocacion: withdrawal intent con clientWithdrawalId persistido antes del envío; al arrancar, reintento con la misma clave y mismos parámetros; 409 CONFLICT informado; limpia el registro
-- at_id: AT-11-06-23
-  clase: inyeccion_rest
-  provocacion: 409 DEPOSIT_ALREADY_CREDITED → depósito acreditado, sin re-sumar, no es error
-- at_id: AT-11-06-24
-  clase: inyeccion_rest
-  provocacion: estado FAILED → etiqueta «fallido» del enum canónico; la liberación se toma del evento balances, sin recálculo local
