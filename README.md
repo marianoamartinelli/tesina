@@ -145,7 +145,7 @@ de claude.ai o como Sites:
 
 | | Artifact | Descripción |
 |---|---|---|
-| 🎞️ | [Presentación de avances](https://avance-tesina-martinelli.marianomartinelli.chatgpt.site) | Recorrido en 10 diapositivas para la primera reunión con directores: pregunta, dominio, pipeline, avance por objetivo, piloto-02 y próximos pasos (2026-09-10). |
+| 🎞️ | [Presentación de avances](https://avance-tesina-martinelli.marianomartinelli.chatgpt.site) | Recorrido en 16 diapositivas para la primera reunión con directores: dominio, RAG, pipeline, evaluación, arquitecturas, capturas, piloto-02 y próximos pasos (2026-09-11). |
 | 🚀 | [Corrida piloto-01](https://claude.ai/code/artifact/8903ffb3-77cd-479c-9d16-08ce42166b76) | Hallazgos, resultados y capturas de los clientes web y mobile de `piloto-01` (harness A, spec completa, 2026-09-07/08); rúbricas web/mobile con la pasada 2 pendiente. |
 | 🧪 | [Brief piloto-02](https://claude.ai/code/artifact/0e953f87-9844-4d43-bcde-be6836495f88) | Brief llano de la corrida `piloto-02` (A y B en paralelo, 2026-09-08/09): qué se hizo, cómo se evaluó, dónde hubo errores (clasificados) y qué queda pendiente. |
 | 🎓 | [Avance para directores](https://claude.ai/code/artifact/080ad423-0e1c-4238-abf0-f77769208a9b) | Estado del proyecto para la dirección (versión breve, 2026-09-09): objetivos de la propuesta con su estado, hallazgos de las corridas de ensayo, próximos pasos y tres decisiones a tomar. |
