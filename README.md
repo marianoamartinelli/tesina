@@ -13,18 +13,22 @@ centralizado y simplificado.
 Hitos **H0–H5 completos**: spec congelada en el tag `spec-v1.3` (58 HUs, 698 AT-ids),
 protocolo experimental pre-registrado (ADR-004, hoy v1.10), corpus RAG de 9 documentos con
 manifest + SHA-256, pipeline de agentes con paridad A/B verificable (ADR-009, que
-reemplaza a ADR-005) y harness de evaluación: suite black-box (469 ATs) más agente
-evaluador white-box (ADR-007) para los 57 ATs no automatizables, `suite-web` (16 filas)
-y rúbricas agénticas (63 web / 76 mobile).
+reemplaza a ADR-005) y harness de evaluación: suite black-box (469 ATs, con la cadena
+local como precondición dura) más agente evaluador white-box (ADR-007) para los 57 ATs
+backend + 3 filas mobile no automatizables, `suite-web` (16 filas) y `suite-mobile`
+(15 filas) para las filas de cliente que el juez agéntico no puede provocar, y rúbricas
+agénticas (63 web / 76 mobile).
 
 Hito en curso: **H6 — corrida piloto** (dos pre-pilotos cerradas, `piloto-01` corrida con la
 spec completa y la pareja `piloto-02a`/`piloto-02b` generada y evaluada en paralelo el
 2026-09-08/09 con el pipeline de ADR-027; checklist en 23 de 24). Tras piloto-02: **ADR-028
 a ADR-031 aceptados** (evaluador en una pasada; hot wallet única en la spec; lo no probado
-es no conformidad, sin `skip` ni `NO_EVALUABLE`; 16 filas web a `suite-web` y 18 mobile a
-white-box), re-freeze **`spec-v1.3`** y protocolo v1.10. **ADR-032 propuesto** (RAG en B).
-Próximo: **H7**, las 4 corridas oficiales. Plan completo de hitos en
-[ROADMAP.md](ROADMAP.md).
+es no conformidad, sin `skip` ni `NO_EVALUABLE`; 16 filas web a `suite-web` y 18 mobile
+reclasificadas —15 a `suite-mobile`, 3 de QR a white-box—), re-freeze **`spec-v1.3`** y
+protocolo v1.11. Re-corrida de retiros de las dos pilotos con la billetera fondeada:
+confirma que las fallas de la épica 08 medidas en piloto-02 eran de entorno, no del SUT.
+**ADR-032 propuesto** (RAG en B). Próximo: **H7**, las 4 corridas oficiales. Plan
+completo de hitos en [ROADMAP.md](ROADMAP.md).
 
 **En curso (2026-08-23):** ADR-009 cambió la base de los harness —dejan de construirse
 sobre los SDK de agentes y pasan a ser los CLI de cada proveedor (`claude -p` y

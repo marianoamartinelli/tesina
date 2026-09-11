@@ -106,6 +106,15 @@ registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`
   de ADR-027, generadas en paralelo (7 h 47 y 4 h 27; USD 452 A) y evaluadas enteras: black-box
   460/4/1 y 350/58/57, white-box 56/56 y 54/1/1, rúbricas y rol revisor con dos pasadas (sin
   arbitraje en tres rúbricas por consumo). Siete hallazgos H4 en `runs/piloto-02a/hallazgos.md`.
+  **Correcciones post piloto-02 (2026-09-09/10):** ADR-028 a ADR-031 aceptados y aplicados
+  (re-freeze **`spec-v1.3`**, protocolo **v1.11**, `suite-mobile` construida y corrida
+  contra los dos clientes, cadena local como precondición dura de `suite-at`). Re-corrida
+  de la épica 08 con la hot wallet fondeada sobre los dos SUT: confirma que las fallas de
+  `resultados-at.csv` (3 de A, 31 de B) eran de entorno, no de la implementación
+  (`runs/piloto-02{a,b}/re-corrida-ep08/`). Dos correcciones de harness que no eran del
+  SUT (cadencia de polling contra un rate limit legítimo; una carrera esperando un estado
+  intermedio que un SUT rápido puede saltear) y un flake de Metro/Expo Go mitigado con
+  reintentos, documentado en `journal/2026-09-10-suite-mobile.md`.
 - [ ] **H7 — Corridas oficiales.** Las 4 celdas del factorial, en ventana temporal
   corta (los modelos comerciales cambian), en el orden sorteado el 2026-08-23:
   **B-sin-RAG → A-sin-RAG → B-con-RAG → A-con-RAG**.
