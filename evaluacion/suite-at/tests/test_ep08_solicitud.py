@@ -21,7 +21,6 @@ from comunes_ep08 import (
     balance_de,
     crear_retiro,
     destino_revertidor,
-    esperar_broadcast,
     esperar_retiro,
     fondear_eth,
     fondear_usdc,
@@ -390,9 +389,19 @@ def test_reenvio_idempotente_de_un_retiro_ya_failed(usuario, rpc):
     resp1 = crear_retiro(usuario, "ETH", str(ETH_1), destino, client_id="w-terminal")
     assert resp1.status_code == 202, resp1.text
     wid = resp1.json()["withdrawalId"]
-    esperar_broadcast(usuario, rpc, wid)
-    rpc.minar_bloques(12)
-    retiro_failed = esperar_retiro(usuario, wid, ("FAILED",), prohibidos=("CONFIRMED",))
+    # HU-08-04 RN-1(a) no exige esperar confirmaciones para declarar FAILED por revert
+    # (a diferencia de CONFIRMED, RN-2): con automine un SUT rápido puede observar el
+    # receipt revertido y pasar PENDING → BROADCAST → FAILED entre dos polls de 1 s, sin
+    # que este test llegue a ver BROADCAST (medido en la re-corrida de piloto-02b,
+    # 2026-09-10: `esperar_broadcast` abortaba con "llegó a estado prohibido FAILED").
+    # Se tolera cualquiera de los dos caminos; si el retiro sigue en BROADCAST, se mina
+    # para que el SUT reconcilie.
+    retiro = esperar_retiro(usuario, wid, ("BROADCAST", "FAILED"), prohibidos=("CONFIRMED",))
+    if retiro["status"] == "BROADCAST":
+        rpc.minar_bloques(12)
+        retiro_failed = esperar_retiro(usuario, wid, ("FAILED",), prohibidos=("CONFIRMED",))
+    else:
+        retiro_failed = retiro
     balances_tras_failed = foto_balances(usuario)
     assert balances_tras_failed["ETH"][1] == 0  # reserva ya liberada (nada bloqueado)
 

@@ -351,7 +351,14 @@ def test_atomicidad_observable_sin_estados_parciales(usuario, rpc):
             rpc.minar_bloques(12)  # habilita la finalización; seguimos muestreando
             minado = True
         assert time.monotonic() < fin, "el retiro no llegó a CONFIRMED en la ventana"
-        time.sleep(0.2)  # cadencia de muestreo (polling, no espera fija)
+        # 1.2 s, no 0.2 s: GET /balances y GET /withdrawals/{id} son dos endpoints
+        # autenticados con umbral propio de 60/min por cuenta y endpoint (HU-09-02
+        # RN-1, obligatorio desde spec-v1.2). A 0.2 s este muestreo continuo agota
+        # ese umbral en ~12 s y un SUT que sí implementa RN-1 responde RATE_LIMITED
+        # (429), lo que este test interpretaba como falla del SUT (medido en la
+        # re-corrida de piloto-02b, AT-08-04-06, 2026-09-10). A 1.2 s cada endpoint
+        # queda en ~50/min, con margen bajo la ventana deslizante de 60 s.
+        time.sleep(1.2)
 
     assert foto_balances(usuario)["ETH"] == (a0 - RESERVA_1ETH, 0, a0 - RESERVA_1ETH)
 
