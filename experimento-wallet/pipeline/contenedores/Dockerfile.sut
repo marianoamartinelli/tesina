@@ -1,0 +1,28 @@
+# Imagen donde la evaluación sirve el sistema generado (`python3 main.py`) con
+# `evaluacion/suite-at/entorno/servir-sut.sh`. Mismo Python que el agente y, como él, sin
+# paquetes: lo que el agente usó y no es biblioteca estándar falla acá al importar.
+#
+# Lo que `servir-sut.sh` supone de la imagen:
+#   - `docker run --user 0 --entrypoint "" <imagen> chmod 777 /data` (prepara el volumen);
+#   - `docker run --entrypoint bash <imagen> -c "<comando>"` con `-w /repo`;
+#   - el contenedor corre con el usuario no root de la imagen (`agente`, uid 1001).
+#
+# Build (lo hace construir.sh):
+#   docker build -f Dockerfile.sut --build-arg IMAGEN_PYTHON=<ref> -t tesina/wallet-sut:<tag> .
+
+ARG IMAGEN_PYTHON=python:3.13-slim-trixie
+FROM ${IMAGEN_PYTHON}
+
+RUN python3 -m pip uninstall -y pip \
+ && python3 -c "import importlib.metadata as m, sys; d = sorted(x.metadata['Name'] for x in m.distributions()); sys.exit(f'paquetes instalados: {d}') if d else None" \
+ && command -v bash
+
+ARG UID=1001
+ARG GID=1001
+RUN groupadd -g "${GID}" agente && useradd -m -u "${UID}" -g "${GID}" -s /bin/bash agente
+
+WORKDIR /repo
+RUN chown agente:agente /repo
+USER agente
+
+CMD ["python3", "main.py"]

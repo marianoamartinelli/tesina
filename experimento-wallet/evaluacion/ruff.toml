@@ -1,0 +1,15 @@
+# Lint del evaluador: una sola configuración para las 12 celdas. metricas.py la pasa con
+# `ruff check --config <este archivo>`, que reemplaza cualquier configuración del repo
+# evaluado (verificado con ruff 0.16.1: un pyproject.toml del repo con otro `select` e
+# `ignore = ["F401"]` no cambió el resultado).
+#
+# Reglas: F (pyflakes), E9 (errores de sintaxis/E/S), PLE (errores de pylint) son código
+# que está mal; B (bugbear) y PLW (warnings de pylint) son patrones que suelen esconder
+# un bug. Quedan fuera E/W de estilo, PLR/PLC (diseño y convenciones; la complejidad ya la
+# mide lizard) y todo lo que dependa del gusto del agente: se mide defecto, no estilo.
+
+target-version = "py313"
+respect-gitignore = false
+
+[lint]
+select = ["F", "E9", "B", "PLE", "PLW"]

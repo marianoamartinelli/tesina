@@ -1,0 +1,52 @@
+# Alcance evaluado del nivel `base` del experimento wallet (ADR-033): la wallet, épicas
+# 06–08 de spec-v1.3. Cada nivel tiene su directorio en evaluacion/niveles/.
+#
+# Criterio (el mismo de la pre-piloto, evaluacion/pre-piloto/alcance.yaml): se evalúan
+# sólo las HU que la tarea pide implementar ÍNTEGRAMENTE. Las que se implementan como
+# soporte, completas o acotadas a los endpoints que usan los tests del alcance, no se
+# evalúan: sus ATs cubren comportamiento que la tarea no pide y sus fallas no
+# distinguirían un defecto de la implementación de un fuera-de-alcance esperado.
+#
+# Esta lista y el prompt de la tarea (experimento-wallet/pipeline/) tienen que
+# coincidir: si uno cambia, el otro también.
+#
+# Expansión a AT-ids y a tests: seleccionar.py (catalogo-at.csv y markers `at` de
+# evaluacion/suite-at/tests/, sin modificarlos).
+
+nivel: base
+suite: evaluacion/suite-at      # relativa a la raíz de la tesina; se reutiliza sin cambios
+
+hus_evaluadas:
+  # Épica 06 — wallet custodial y direcciones
+  - HU-06-01   # generación y custodia del seed
+  - HU-06-02   # derivación jerárquica BIP-32/BIP-44
+  - HU-06-03   # asignación de dirección de depósito
+  - HU-06-04   # consulta de dirección de depósito
+  - HU-06-05   # dirección emisora del exchange (hot wallet)
+  # Épica 07 — depósitos on-chain
+  - HU-07-01   # detección de depósito ETH nativo
+  - HU-07-02   # detección de depósito USDC (ERC-20)
+  - HU-07-03   # confirmaciones y acreditación
+  - HU-07-04   # idempotencia y reorgs
+  # Épica 08 — retiros on-chain
+  - HU-08-01   # solicitar retiro
+  - HU-08-02   # débito y reserva al solicitar
+  - HU-08-03   # firma EIP-155 y broadcast
+  - HU-08-04   # seguimiento de confirmaciones
+  - HU-08-05   # retiro USDC (ERC-20)
+
+# Implementadas como soporte, NO evaluadas. Son lo que los tests del alcance recorren:
+# registro, login, /me, /balances (y /deposit-address, /deposits, /withdrawals,
+# /hot-wallet, que ya son de las épicas evaluadas).
+hus_implementadas_sin_evaluar:
+  - HU-01-01   # registro de usuario
+  - HU-01-02   # inicio de sesión
+  - HU-01-04   # consulta de perfil (GET /me)
+  - HU-02-01   # consultar balances
+  - HU-02-02   # reserva y liberación de fondos
+  - HU-02-03   # libro contable de movimientos
+  - HU-02-04   # atomicidad y consistencia
+  # Épica 09: lo que lista pipeline/prompts/tarea.md.
+  - HU-09-01   # contrato REST, acotado a esos endpoints
+  - HU-09-02   # autenticación de la API, aplicada a esos endpoints
+  - HU-09-05   # modelo de errores de la API, completa (pipeline/prompts/tarea.md)

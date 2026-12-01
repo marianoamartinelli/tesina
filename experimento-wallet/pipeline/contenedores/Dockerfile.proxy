@@ -1,0 +1,22 @@
+# Procesos de red de una corrida, sólo biblioteca estándar (no instala nada):
+#   - `proxy.py`  proxy de allowlist, única salida a internet del agente (entrypoint);
+#   - `puente.py` reenvío fijo que publica al host el anvil de la corrida, que no tiene
+#                 salida propia (`--entrypoint python3 … /opt/proxy/puente.py`).
+#
+# Build (lo hace construir.sh):
+#   docker build -f Dockerfile.proxy --build-arg IMAGEN_PYTHON=<ref> -t tesina/wallet-proxy:<tag> .
+#
+# Runtime (lo hace `../entorno.sh`); variables en el docstring de cada script.
+
+ARG IMAGEN_PYTHON=python:3.13-slim-trixie
+FROM ${IMAGEN_PYTHON}
+
+COPY proxy.py puente.py /opt/proxy/
+
+# `proxy` (uid 13) ya existe en Debian (base-passwd). `entorno.sh` corre el proxy con el
+# uid del host (`--user`) para que pueda escribir el log en el bind mount.
+USER proxy
+
+ENV PUERTO_PROXY=3128
+EXPOSE 3128
+ENTRYPOINT ["python3", "-u", "/opt/proxy/proxy.py"]

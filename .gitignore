@@ -21,6 +21,7 @@ __pycache__/
 # Credenciales de las suscripciones para los contenedores de los agentes (ADR-015).
 # La plantilla `.env.example` sí se versiona; los valores reales nunca.
 pipeline/contenedores/.env
+experimento-wallet/pipeline/contenedores/.env
 
 # Salida del navegador automatizado (Playwright MCP)
 .playwright-mcp/
@@ -29,3 +30,4 @@ pipeline/contenedores/.env
 # local, una por celda; lo que vale queda en el manifest §3 de cada corrida.
 evaluacion/suite-at/entorno/entorno*.env
 evaluacion/suite-at/entorno/usdc-mock*.address
+experimento-wallet/corpus/_descargas/

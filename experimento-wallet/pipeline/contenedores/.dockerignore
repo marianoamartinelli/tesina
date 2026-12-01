@@ -1,0 +1,6 @@
+# El contexto de build es este directorio, que tiene `.env` con credenciales: al daemon
+# sólo se le manda lo que algún Dockerfile copia.
+*
+!proxy.py
+!puente.py
+!con-credenciales.sh

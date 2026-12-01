@@ -5,13 +5,25 @@ de código por agentes de IA.** Experimento factorial 2×2 (modelo Claude/GPT ×
 sobre corpus de BIPs y EIPs) usando como caso de estudio un exchange de criptomonedas
 centralizado y simplificado.
 
+Desde el 2026-11-23 el experimento vigente es otro, más acotado: una wallet cripto
+implementada de memoria o siguiendo un corpus, con modelo × corpus × esfuerzo como
+factores ([`experimento-wallet/`](experimento-wallet/README.md),
+[ADR-033](decisiones/ADR-033-reenfoque-experimento-wallet.md)).
+
 - **Alumno:** Mariano Alex Martinelli — Facultad de Informática, UNLP.
 - **Directores:** Dra. Claudia Pons, Dr. Matías Urbieta.
 
 ## Estado del proyecto
 
+**Reenfoque (2026-11-23, ADR-033).** La pregunta del 2×2 sobre el exchange completo se da
+por respondida con las pilotos; sus corridas oficiales (H7) y su evaluación (H8) no se
+ejecutan. El trabajo sigue en [`experimento-wallet/`](experimento-wallet/README.md): 16
+celdas (2 modelos × sin/con RAG × esfuerzo `low`/`high` × nivel base/exigente), en
+Python, sin librerías y sin internet. Lo que sigue en esta sección es el estado en que quedó el
+experimento anterior.
+
 Hitos **H0–H5 completos**: spec congelada en el tag `spec-v1.3` (58 HUs, 698 AT-ids),
-protocolo experimental pre-registrado (ADR-004, hoy v1.10), corpus RAG de 9 documentos con
+protocolo experimental pre-registrado (ADR-004, hoy v1.11), corpus RAG de 9 documentos con
 manifest + SHA-256, pipeline de agentes con paridad A/B verificable (ADR-009, que
 reemplaza a ADR-005) y harness de evaluación: suite black-box (469 ATs, con la cadena
 local como precondición dura) más agente evaluador white-box (ADR-007) para los 57 ATs
@@ -27,8 +39,8 @@ es no conformidad, sin `skip` ni `NO_EVALUABLE`; 16 filas web a `suite-web` y 18
 reclasificadas —15 a `suite-mobile`, 3 de QR a white-box—), re-freeze **`spec-v1.3`** y
 protocolo v1.11. Re-corrida de retiros de las dos pilotos con la billetera fondeada:
 confirma que las fallas de la épica 08 medidas en piloto-02 eran de entorno, no del SUT.
-**ADR-032 propuesto** (RAG en B). Próximo: **H7**, las 4 corridas oficiales. Plan
-completo de hitos en [ROADMAP.md](ROADMAP.md).
+**ADR-032 propuesto** (RAG en B). H7 no se lanzó. Plan completo de hitos en
+[ROADMAP.md](ROADMAP.md).
 
 **En curso (2026-08-23):** ADR-009 cambió la base de los harness —dejan de construirse
 sobre los SDK de agentes y pasan a ser los CLI de cada proveedor (`claude -p` y
@@ -140,6 +152,7 @@ evaluación; la corrida siguiente valida el pipeline nuevo.
 | `runs/`       | Un directorio por corrida: manifest, log de intervenciones, métricas. Las implementaciones generadas viven en **repos separados** referenciados desde cada manifest. |
 | `analisis/`   | Dataset comparativo y análisis de resultados.                                 |
 | `tesis/`      | Documento final en LaTeX, un archivo por capítulo.                           |
+| `experimento-wallet/` | Experimento vigente (ADR-033): diseño, reglas fijadas y puntos abiertos. Las carpetas `spec/`, `corpus/`, `pipeline/`, `evaluacion/`, `runs/` y `analisis/` de arriba son del experimento anterior. |
 
 ## Documentación en vivo (artifacts)
 

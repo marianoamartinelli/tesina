@@ -1,6 +1,11 @@
 # Roadmap de hitos
 
-Estado: `[ ]` pendiente · `[~]` en curso · `[x]` completado. Cada hito cerrado se
+Desde el 2026-11-23 el experimento vigente es el de la wallet
+([ADR-033](decisiones/ADR-033-reenfoque-experimento-wallet.md)); sus hitos están al
+final, en «Experimento wallet». Los hitos H0–H9 son del experimento 2×2 sobre el
+exchange completo.
+
+Estado: `[ ]` pendiente · `[~]` en curso · `[x]` completado · `[-]` no se ejecuta. Cada hito cerrado se
 registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`.
 
 ## Fase preparatoria (restante)
@@ -115,16 +120,17 @@ registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`
   SUT (cadencia de polling contra un rate limit legítimo; una carrera esperando un estado
   intermedio que un SUT rápido puede saltear) y un flake de Metro/Expo Go mitigado con
   reintentos, documentado en `journal/2026-09-10-suite-mobile.md`.
-- [ ] **H7 — Corridas oficiales.** Las 4 celdas del factorial, en ventana temporal
+- [-] **H7 — Corridas oficiales.** *(No se ejecuta, ADR-033.)* Las 4 celdas del factorial, en ventana temporal
   corta (los modelos comerciales cambian), en el orden sorteado el 2026-08-23:
   **B-sin-RAG → A-sin-RAG → B-con-RAG → A-con-RAG**.
   Cada corrida: repo propio + manifest + log de intervenciones + métricas.
-- [ ] **H8 — Evaluación.** Ejecución del harness de evaluación sobre las 4
+- [-] **H8 — Evaluación.** *(No se ejecuta, ADR-033.)* Ejecución del harness de evaluación sobre las 4
   implementaciones; consolidación del dataset comparativo en `analisis/`.
 
 ## Fase de análisis y cierre
 
-- [ ] **H9 — Análisis comparativo.** Efectos principales (modelo, RAG), interacción,
+- [-] **H9 — Análisis comparativo.** *(No se ejecuta sobre el 2×2, ADR-033; el análisis
+  pasa a W7.)* Efectos principales (modelo, RAG), interacción,
   patrones cualitativos por categoría de intervención, meta-análisis del journal.
 - [ ] **H10 — Redacción y defensa.** Documento final en `tesis/`.
 
@@ -134,3 +140,33 @@ registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`
   AgentMesh, RAG, arquitectura de exchanges, BIPs/EIPs.
 - [ ] **Capítulos 3 y 4** (caso de estudio y diseño experimental): redactables apenas
   cierren H1 y H2, sin esperar resultados.
+
+## Experimento wallet (ADR-033)
+
+Diseño, reglas fijadas y puntos abiertos en
+[`experimento-wallet/README.md`](experimento-wallet/README.md). Plan de hitos propuesto
+el 2026-11-23.
+
+- [ ] **W1 — Protocolo pre-registrado.** Cierra los puntos abiertos del diseño (alcance
+  exacto, repeticiones, IDs de modelo, regla de la celda con RAG que no consulta,
+  evaluador, medición de linting y cobertura) antes de cualquier corrida.
+- [ ] **W2 — Corpus ampliado.** Especificaciones de keccak-256, secp256k1, firma
+  determinista, AES-256-GCM y RLP, con manifest y hash; congelado antes de las corridas.
+- [~] **W3 — Pipeline.** Imagen del agente con Python y sin dependencias, salida de red
+  limitada a la API del proveedor y la cadena local, prompts por condición de corpus,
+  esfuerzo como parámetro, y verificación de que el modelo B ve la herramienta del RAG.
+  *(2026-11-23: escrito sobre opencode 2 para los dos modelos, imágenes construidas y
+  aislamiento verificado; falta la primera sesión dentro del contenedor.)*
+- [~] **W4 — Harness de evaluación.** Criterios de aceptación del alcance, chequeo de
+  dependencias vacías, métricas estáticas con linting y cobertura, y reporte por causa.
+  *(2026-11-23: escrito, con auditoría de integridad; probado sin un sistema que
+  implemente la wallet. Falta el instrumento para los 29 criterios que requieren
+  juicio.)*
+- [ ] **W4b — Nivel exigente.** Spec, datos, corpus y suite de aceptación de claves y
+  firmas de validador sobre BLS12-381, a partir de los vectores de prueba oficiales.
+- [ ] **W5 — Corrida de prueba.** Descartable; mide el costo por celda y fija las
+  repeticiones.
+- [ ] **W6 — Corridas oficiales.** 16 celdas por la cantidad de repeticiones fijada.
+- [ ] **W7 — Evaluación y análisis.** Efectos de modelo, corpus y esfuerzo, y la
+  interacción corpus × esfuerzo de la hipótesis.
+

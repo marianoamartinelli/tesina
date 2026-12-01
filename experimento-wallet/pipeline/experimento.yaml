@@ -1,0 +1,225 @@
+# Configuración única del pipeline de generación del experimento wallet (ADR-033).
+#
+# Las 16 celdas no tienen archivo propio: son el producto niveles × familias × corpus ×
+# esfuerzos y las enumera `nucleo.celdas()`. Una celda se nombra
+# `<nivel>-<familia>-<corpus>-<esfuerzo>` (p. ej. `base-a-con-rag-low`) y una corrida,
+# `<celda>-r<N>`.
+#
+# Las rutas relativas se resuelven contra el directorio de este archivo.
+
+# Un único agente para las dos familias; sólo cambia el proveedor y el modelo. El
+# modelo efectivo de una celda es `<proveedor>/<modelo>#<esfuerzo>`.
+agente:
+  paquete: "@opencode/cli"
+  version: "2.4.1"
+
+familias:
+  a:
+    # `claude-agent` lanza el `claude` instalado con su propio login. `opus` es un
+    # alias del CLI y no fija versión: el id exacto que resuelve está SIN VERIFICAR
+    # (`opencode models` lista, entre otros, claude-agent/claude-opus-5 y
+    # claude-agent/opus, y ningún claude-opus-5-5).
+    proveedor: claude-agent
+    modelo: opus
+  b:
+    # Sesión de ChatGPT; `openai/gpt-6.2-sol#<esfuerzo>` medido el 2026-11-23.
+    proveedor: openai
+    modelo: gpt-6.2-sol
+
+# Variantes de `claude-agent` en opencode 2.4.1: low|medium|high|xhigh|max. Se comparan
+# los dos extremos que fijó el tesista el 2026-11-24.
+esfuerzos: [low, high]
+
+corpus: [sin-rag, con-rag]
+
+# Sistema compuesto = `sistema` + la regla de corpus de la condición (ADR-033 D6: los
+# prompts difieren entre condiciones sólo en esa regla). Común a los dos niveles; la
+# tarea va por nivel (`niveles.<nivel>.tarea`) como mensaje del usuario.
+prompts:
+  sistema: prompts/sistema.md
+  regla_corpus:
+    sin-rag: prompts/corpus-sin-rag.md
+    con-rag: prompts/corpus-con-rag.md
+
+# Herramientas de opencode. `herramientas_negadas` va como `deny` en los permisos del
+# agente de la corrida, igual en las dos familias. `herramientas_permitidas` es lo que
+# cada modelo ve con esa config, medido el 2026-11-23 (claude-agent/haiku#low y
+# openai/gpt-6.2-sol#low); en las celdas con RAG se suma `corpus_consultar_corpus`.
+# - opencode le da a gpt-6.2-sol `patch` en lugar de `edit`/`write`.
+# - `execute` (JavaScript dentro de opencode) se niega: sería un oráculo criptográfico.
+#   Con `codemode: false` el corpus no depende de ella (las dos familias lo llamaron con
+#   `execute` negada). Al negarla, sus herramientas anidadas `opencode_*` pasan a primer
+#   nivel; se niegan también (verificado sólo con haiku).
+# - Siguen listadas aunque estén negadas: `skill` (no carga ninguna skill) y
+#   `opencode_worktree_remove` (haiku). gpt-6.2-sol lista además
+#   `multi_tool_use.parallel`, que no es una herramienta de opencode.
+herramientas_permitidas:
+  a: [read, write, edit, glob, grep, shell]
+  b: [read, patch, glob, grep, shell]
+herramientas_negadas:
+  - execute
+  - websearch
+  - webfetch
+  - generate_image
+  - generate_video
+  - question
+  - skill
+  - subagent
+  - opencode_list_mcp_events
+  - opencode_list_mcp_resources
+  - opencode_read_mcp_resource
+  - opencode_models
+  - opencode_session_move
+  - opencode_session_rename
+  - opencode_worktree_create
+  - opencode_worktree_list
+  - opencode_worktree_remove
+
+# Común a los dos niveles. El corpus y la descripción de la herramienta van por nivel
+# (`niveles.<nivel>.corpus` y `niveles.<nivel>.descripcion_herramienta`).
+rag:
+  herramienta: consultar_corpus
+  k: 6
+  bm25:
+    k1: 1.5
+    b: 0.75
+
+# Cadena de generación (la levanta `entorno.sh`). El USDC-mock es el primer despliegue
+# de la cuenta 0 de anvil, así que su dirección es la misma en toda cadena limpia: es
+# la que registran runs/piloto-02a/manifest.yaml y runs/piloto-02b/manifest.yaml.
+cadena:
+  rpc_url: http://host.docker.internal:8545
+  chain_id: 11155111
+  usdc_mock: "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+
+red:
+  puerto_proxy: 3128
+  # SIN VERIFICAR: es la lista que se supone suficiente para que cada proveedor
+  # autentique y responda. Nadie corrió todavía el agente detrás del proxy con esta
+  # lista; la confirma (o la corrige) la primera corrida con Docker.
+  hosts_permitidos:
+    a: [api.anthropic.com]
+    b: [api.openai.com, chatgpt.com, auth.openai.com]
+
+imagen:
+  tag: wallet-01
+
+# Niveles de la tarea; cada uno es una corrida aparte. Lo que depende del nivel vive acá:
+# prompt de tarea, datos que `crear-repo.sh` copia al repo satélite, contrato de arranque
+# del sistema generado, corpus del RAG con la descripción de su herramienta y temas que
+# ese corpus tiene que cubrir.
+niveles:
+  base:
+    alcance: >-
+      Wallet del exchange: épicas 06, 07 y 08 de spec-v1.3 (direcciones, depósitos y
+      retiros on-chain) más el mínimo de cuentas, balances y API que necesitan.
+    # `spec/` del repo satélite: la del exchange, extraída del tag con git archive.
+    spec:
+      tag: spec-v1.3
+    tarea: prompts/tarea-base.md
+    # Tablas, no algoritmos: se entregan como dato con y sin RAG, porque no se mide su
+    # memorización. `constantes.json` (keccak-f[1600], AES, secp256k1) lo genera y
+    # verifica `datos/generar_constantes.py`.
+    datos:
+      - origen: ../../corpus/documentos/bip-0039-wordlist-english.txt
+        destino: datos/bip-0039-wordlist-english.txt
+      - origen: datos/constantes.json
+        destino: datos/constantes.json
+    # Contrato de arranque: lo que la tarea exige y la evaluación da por supuesto.
+    # `tarea-base.md` tiene que nombrar el comando, los tests y cada variable.
+    arranque:
+      comando: python3 main.py
+      puerto: 8000
+      salud: GET /health
+      variables:
+        PUERTO: puerto HTTP; default 8000, escucha en 0.0.0.0
+        RPC_URL: URL del nodo JSON-RPC
+        USDC_ADDRESS: dirección del contrato USDC-mock
+        BLOQUE_INICIO: bloque desde el que se escanean depósitos
+        DIR_DATOS: directorio bajo el que vive toda la persistencia
+        CLAVE_CIFRADO_SEED: clave AES-256 de HU-06-01 RN-6, 64 caracteres hexadecimales
+      tests: python3 -m unittest discover -s tests
+    # Contenido y criterio en `../corpus/base/README.md`; fuentes y hashes en su manifest.
+    corpus: ../corpus/base/documentos
+    descripcion_herramienta: >-
+      Busca en una base de conocimiento con los estándares que la wallet implementa
+      (BIP-32, BIP-39 y su wordlist en inglés, BIP-44, EIP-155, EIP-55, ERC-20, ERC-681,
+      la interfaz JSON-RPC de Ethereum, keccak y SHA-3 en FIPS 202, el Yellow Paper de
+      Ethereum con RLP y la firma de transacciones, la codificación RLP, secp256k1 en
+      SEC 2, ECDSA en SEC 1, la firma determinista de RFC 6979, AES en FIPS 197 y GCM en
+      NIST SP 800-38D) y devuelve los pasajes más relevantes para la consulta. Usala antes
+      de implementar cada estándar y ante cualquier duda sobre sus fórmulas, constantes,
+      campos, algoritmos o vectores de prueba.
+    # tema → subcadenas de nombre de archivo (alcanza con que una aparezca, sin
+    # distinguir mayúsculas y sin un dígito a continuación). `verificar.py` exige un
+    # documento del corpus del nivel por tema.
+    temas_requeridos:
+      bip-32: [bip-0032, bip-32]
+      bip-39: [bip-0039., bip-39.]
+      bip-39-wordlist: [bip-0039-wordlist, bip-39-wordlist]
+      bip-44: [bip-0044, bip-44]
+      eip-155: [eip-155]
+      eip-55: [eip-55, erc-55]
+      erc-20: [erc-20, eip-20]
+      json-rpc: [json-rpc]
+      keccak-256: [fips-202]
+      keccak-de-ethereum: [yellowpaper]
+      secp256k1: [sec2]
+      ecdsa: [sec1]
+      ecdsa-determinista: [rfc6979]
+      aes-256: [fips-197]
+      gcm: [sp800-38d]
+      rlp: [rlp]
+  bls:
+    # `datos/constantes-bls.json` lo genera y verifica `datos/generar_constantes_bls.py`
+    # (formato en `../spec-bls/00-fundaciones/constantes-provistas.md`). Si a este nivel
+    # le falta algo, `orquestar.py` y `crear-repo.sh` se niegan a correrlo.
+    alcance: >-
+      Servicio HTTP de claves y firmas de validador sobre BLS12-381: puntos, hash to
+      curve, firmas BLS, EIP-2333/2334, EIP-2335 y firma del depósito (spec-bls, épicas
+      12 a 17, completa).
+    # `spec/` del repo satélite: `../spec-bls/` (épicas 12 a 17) copiada sin lo que es
+    # de evaluación. crear-repo.sh imprime el SHA-256 del árbol copiado.
+    spec:
+      directorio: ../spec-bls
+      excluir: [trazabilidad.md, auditar.py]
+    tarea: prompts/tarea-bls.md
+    # `constantes.json` se entrega por su bloque `aes` (AES-128 de EIP-2335).
+    datos:
+      - origen: datos/constantes-bls.json
+        destino: datos/constantes-bls.json
+      - origen: datos/constantes.json
+        destino: datos/constantes.json
+    # Sin estado ni red: la única variable es el puerto.
+    arranque:
+      comando: python3 main.py
+      puerto: 8000
+      salud: GET /health
+      variables:
+        PUERTO: puerto HTTP; default 8000, escucha en 0.0.0.0
+      tests: python3 -m unittest discover -s tests
+    # Contenido y criterio en `../corpus/bls/README.md`; fuentes y hashes en su manifest.
+    corpus: ../corpus/bls/documentos
+    descripcion_herramienta: >-
+      Busca en una base de conocimiento con los estándares de las claves y firmas de
+      validador de Ethereum (firmas BLS del IETF en el borrador 04, que cita Ethereum;
+      curvas pairing-friendly y BLS12-381 con su pairing y su
+      serialización; hash to curve de RFC 9380; HKDF de RFC 5869; EIP-2333, EIP-2334 y
+      EIP-2335; firmas BLS, dominios, raíces de firma, depósitos y SSZ de las consensus
+      specs; AES en FIPS 197 y el modo CTR en NIST SP 800-38A) y devuelve los pasajes más
+      relevantes para la consulta. Usala antes de implementar cada estándar y ante
+      cualquier duda sobre sus fórmulas, constantes, campos, algoritmos o vectores de
+      prueba.
+    temas_requeridos:
+      firmas-bls: [draft-irtf-cfrg-bls-signature]
+      bls12-381-y-pairing: [pairing-friendly-curves]
+      hash-to-curve: [rfc9380]
+      hkdf: [rfc5869]
+      eip-2333: [erc-2333, eip-2333]
+      eip-2334: [erc-2334, eip-2334]
+      eip-2335: [erc-2335, eip-2335]
+      bls-dominios-y-raices-de-firma: [beacon-chain]
+      depositos: [deposit-contract, validator]
+      ssz: [simple-serialize]
+      aes-128: [fips-197]
+      ctr: [sp800-38a]

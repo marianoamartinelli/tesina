@@ -1,0 +1,464 @@
+# Contrato de la API del servicio de claves y firmas de validador (nivel bls).
+#
+# Resumen legible por máquina de las HU de las épicas 12 a 17. Si difiere de una HU,
+# vale la HU (README.md §5). Convenciones de codificación: 00-fundaciones/codificacion.md;
+# errores y precedencia: 00-fundaciones/modelo-de-errores.md.
+#
+# Por endpoint:
+#   request:  campo -> {tipo, requerido, defecto?, nota?}, en el orden de validación
+#   response: campo -> tipo (respuesta 200)
+#   verificacion: true si es un endpoint de verificación (modelo-de-errores.md §2):
+#                 desde la validación de longitud en adelante responde 200 {valid: false}
+#   errores:  códigos que el endpoint puede devolver, además de los de `errores_de_ruta`
+#   ats:      AT-ids que lo ejercitan como endpoint principal (cada AT-id figura una sola
+#             vez en todo el archivo)
+#   tambien_ejercitado_por: AT-ids de otro endpoint que además lo llaman
+
+version: 1
+base: "http://<host>:<PUERTO>"
+content_type: application/json
+
+errores_de_ruta: [NOT_FOUND, METHOD_NOT_ALLOWED]
+
+tipos:
+  Bytes: {json: string, patron: "^0x([0-9a-fA-F]{2})*$", salida: "minúsculas"}
+  Bytes4: {base: Bytes, bytes: 4}
+  Bytes16: {base: Bytes, bytes: 16}
+  Bytes20: {base: Bytes, bytes: 20}
+  Bytes32: {base: Bytes, bytes: 32}
+  Bytes48: {base: Bytes, bytes: 48}
+  Bytes96: {base: Bytes, bytes: 96}
+  Fp: {base: Bytes, bytes: 48, nota: "entero big-endian menor que p"}
+  Fp2: {json: object, campos: {c0: Fp, c1: Fp}, nota: "c0 + c1·u"}
+  SecretKey: {base: Bytes32, nota: "1 <= SK < r, si no INVALID_SECRET_KEY"}
+  PuntoG1: {json: object, campos: {infinity: boolean, x: "Fp | null", y: "Fp | null"}}
+  PuntoG2: {json: object, campos: {infinity: boolean, x: "Fp2 | null", y: "Fp2 | null"}}
+  Uint64Decimal: {json: string, patron: "^(0|[1-9][0-9]*)$", rango: "0 .. 2^64-1"}
+  Entero: {json: integer, nota: "número JSON sin parte fraccionaria; no booleano ni string"}
+  Ruta: {json: string, nota: "HU-15-01 RN-2"}
+  Uuid: {json: string, patron: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"}
+  Keystore: {json: object, nota: "EIP-2335 versión 4; hex sin prefijo dentro del objeto (codificacion.md §8)"}
+
+generales:
+  hu: HU-12-01
+  nota: "Comportamiento común a todos los endpoints; los escenarios usan /v1/g1/decode y /v1/sign como ejemplo."
+  ats: [AT-12-01-02, AT-12-01-03a, AT-12-01-04a, AT-12-01-04b, AT-12-01-04c, AT-12-01-05,
+        AT-12-01-06, AT-12-01-07a, AT-12-01-07b, AT-12-01-07c, AT-12-01-07d, AT-12-01-08,
+        AT-12-01-09, AT-12-01-10, AT-12-01-11, AT-12-01-12, AT-12-01-13]
+
+endpoints:
+
+  - id: health
+    metodo: GET
+    ruta: /health
+    hu: HU-12-01
+    request: {}
+    response: {status: '"ok"'}
+    errores: []
+    ats: [AT-12-01-01, AT-12-01-03b, AT-12-01-14, AT-12-01-15]
+
+  # ------------------------------------------------------------------ épica 12
+
+  - id: g1-decode
+    metodo: POST
+    ruta: /v1/g1/decode
+    hu: HU-12-02
+    request:
+      point: {tipo: Bytes48, requerido: true}
+    response: {infinity: boolean, x: "Fp | null", y: "Fp | null"}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH,
+              POINT_INVALID_ENCODING, POINT_COORDINATE_OUT_OF_RANGE, POINT_NOT_ON_CURVE,
+              POINT_NOT_IN_SUBGROUP]
+    ats: [AT-12-02-01, AT-12-02-02, AT-12-02-03, AT-12-02-04a, AT-12-02-04b, AT-12-02-04c,
+          AT-12-02-05, AT-12-02-06, AT-12-02-07a, AT-12-02-07b, AT-12-02-08a, AT-12-02-08b,
+          AT-12-02-09, AT-12-02-10a, AT-12-02-10b]
+    tambien_ejercitado_por: [AT-12-01-04a, AT-12-01-05, AT-12-01-08, AT-12-04-05a]
+
+  - id: g2-decode
+    metodo: POST
+    ruta: /v1/g2/decode
+    hu: HU-12-03
+    request:
+      point: {tipo: Bytes96, requerido: true}
+    response: {infinity: boolean, x: "Fp2 | null", y: "Fp2 | null"}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH,
+              POINT_INVALID_ENCODING, POINT_COORDINATE_OUT_OF_RANGE, POINT_NOT_ON_CURVE,
+              POINT_NOT_IN_SUBGROUP]
+    ats: [AT-12-03-01, AT-12-03-02, AT-12-03-03, AT-12-03-04a, AT-12-03-04b, AT-12-03-05,
+          AT-12-03-06, AT-12-03-07a, AT-12-03-07b, AT-12-03-08a, AT-12-03-08b, AT-12-03-08c,
+          AT-12-03-08d, AT-12-03-09a, AT-12-03-09b, AT-12-03-10]
+    tambien_ejercitado_por: [AT-12-04-05b, AT-13-02-04, AT-14-02-04]
+
+  - id: g1-encode
+    metodo: POST
+    ruta: /v1/g1/encode
+    hu: HU-12-04
+    request:
+      infinity: {tipo: boolean, requerido: true}
+      x: {tipo: Fp, requerido: "si infinity es false; se ignora si es true"}
+      y: {tipo: Fp, requerido: "si infinity es false; se ignora si es true"}
+    reglas_entre_campos: ["(x, y) en la curva: POINT_NOT_ON_CURVE, field y", "en G1: POINT_NOT_IN_SUBGROUP, field y"]
+    response: {point: Bytes48}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH,
+              POINT_COORDINATE_OUT_OF_RANGE, POINT_NOT_ON_CURVE, POINT_NOT_IN_SUBGROUP]
+    ats: [AT-12-04-01, AT-12-04-03a, AT-12-04-04, AT-12-04-05a, AT-12-04-06a, AT-12-04-07a,
+          AT-12-04-08a, AT-12-04-09, AT-12-04-10, AT-12-04-11]
+
+  - id: g2-encode
+    metodo: POST
+    ruta: /v1/g2/encode
+    hu: HU-12-04
+    request:
+      infinity: {tipo: boolean, requerido: true}
+      x: {tipo: Fp2, requerido: "si infinity es false; se ignora si es true", nota: "c0 antes que c1"}
+      y: {tipo: Fp2, requerido: "si infinity es false; se ignora si es true"}
+    reglas_entre_campos: ["(x, y) en la curva: POINT_NOT_ON_CURVE, field y", "en G2: POINT_NOT_IN_SUBGROUP, field y"]
+    response: {point: Bytes96}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH,
+              POINT_COORDINATE_OUT_OF_RANGE, POINT_NOT_ON_CURVE, POINT_NOT_IN_SUBGROUP]
+    ats: [AT-12-04-02, AT-12-04-03b, AT-12-04-05b, AT-12-04-06b, AT-12-04-07b, AT-12-04-08b]
+    tambien_ejercitado_por: [AT-13-02-04]
+
+  # ------------------------------------------------------------------ épica 13
+
+  - id: expand-message-xmd
+    metodo: POST
+    ruta: /v1/expand-message-xmd
+    hu: HU-13-01
+    request:
+      message: {tipo: Bytes, requerido: true}
+      dst: {tipo: Bytes, requerido: true, nota: "vacío: INVALID_DST; más de 255 bytes: RFC 9380 §5.3.3"}
+      len_in_bytes: {tipo: Entero, requerido: true, rango: "1 .. 8160"}
+    response: {uniform_bytes: "Bytes de longitud len_in_bytes"}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_DST]
+    ats: [AT-13-01-01, AT-13-01-02, AT-13-01-03, AT-13-01-04, AT-13-01-05, AT-13-01-06,
+          AT-13-01-07a, AT-13-01-07b, AT-13-01-07c, AT-13-01-08, AT-13-01-09]
+
+  - id: hash-to-g2
+    metodo: POST
+    ruta: /v1/hash-to-g2
+    hu: HU-13-02
+    request:
+      message: {tipo: Bytes, requerido: true}
+      dst: {tipo: Bytes, requerido: false, defecto: "ASCII de BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_ (43 bytes)",
+            nota: "vacío: INVALID_DST; más de 255 bytes: RFC 9380 §5.3.3"}
+    response:
+      u: "lista de 2 Fp2"
+      q0: PuntoG2
+      q1: PuntoG2
+      point: PuntoG2
+      compressed: Bytes96
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_DST]
+    ats: [AT-13-02-01a, AT-13-02-01b, AT-13-02-01c, AT-13-02-01d, AT-13-02-01e, AT-13-02-02,
+          AT-13-02-03, AT-13-02-04, AT-13-02-05, AT-13-02-06, AT-13-02-07, AT-13-02-08]
+    tambien_ejercitado_por: [AT-14-02-02, AT-14-04-03, AT-14-05-02]
+
+  # ------------------------------------------------------------------ épica 14
+
+  - id: sk-to-pk
+    metodo: POST
+    ruta: /v1/sk-to-pk
+    hu: HU-14-01
+    request:
+      secret_key: {tipo: SecretKey, requerido: true}
+    response: {pubkey: Bytes48}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH, INVALID_SECRET_KEY]
+    ats: [AT-14-01-01, AT-14-01-02, AT-14-01-03, AT-14-01-04, AT-14-01-05a, AT-14-01-05b,
+          AT-14-01-06]
+    tambien_ejercitado_por: [AT-14-04-03, AT-14-05-01, AT-15-01-04, AT-17-04-01]
+
+  - id: key-validate
+    metodo: POST
+    ruta: /v1/key-validate
+    hu: HU-14-01
+    verificacion: true
+    request:
+      pubkey: {tipo: Bytes, requerido: true, nota: "longitud distinta de 48: valid false"}
+    response: {valid: boolean}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX]
+    ats: [AT-14-01-07, AT-14-01-08, AT-14-01-09a, AT-14-01-09b, AT-14-01-09c, AT-14-01-09d,
+          AT-14-01-10]
+
+  - id: sign
+    metodo: POST
+    ruta: /v1/sign
+    hu: HU-14-02
+    request:
+      secret_key: {tipo: SecretKey, requerido: true}
+      message: {tipo: Bytes, requerido: true}
+    response: {signature: Bytes96}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH, INVALID_SECRET_KEY]
+    ats: [AT-14-02-01, AT-14-02-02, AT-14-02-03, AT-14-02-04, AT-14-02-05, AT-14-02-06,
+          AT-14-02-07, AT-14-02-08]
+    tambien_ejercitado_por: [AT-12-01-03a, AT-12-01-11, AT-14-03-01, AT-14-04-03, AT-14-05-01,
+                             AT-17-04-01, AT-17-05-07]
+
+  - id: aggregate
+    metodo: POST
+    ruta: /v1/aggregate
+    hu: HU-14-03
+    request:
+      signatures: {tipo: "lista de Bytes96", requerido: true, nota: "vacía: EMPTY_LIST; error del primer elemento inválido con field signatures[i]"}
+    response: {signature: Bytes96}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH, EMPTY_LIST,
+              POINT_INVALID_ENCODING, POINT_COORDINATE_OUT_OF_RANGE, POINT_NOT_ON_CURVE,
+              POINT_NOT_IN_SUBGROUP]
+    ats: [AT-14-03-01, AT-14-03-02, AT-14-03-03, AT-14-03-04, AT-14-03-05, AT-14-03-06,
+          AT-14-03-07a, AT-14-03-07b, AT-14-03-07c, AT-14-03-07d, AT-14-03-08, AT-14-03-09,
+          AT-14-03-10]
+    tambien_ejercitado_por: [AT-14-02-08, AT-14-06-01, AT-14-06-08, AT-14-07-01]
+
+  - id: pairing
+    metodo: POST
+    ruta: /v1/pairing
+    hu: HU-14-04
+    request:
+      g1: {tipo: Bytes48, requerido: true, nota: "punto de G1; identidad admitida"}
+      g2: {tipo: Bytes96, requerido: true, nota: "punto de G2; identidad admitida"}
+    response: {coefficients: "lista de 12 Fp, e_0 .. e_11 (HU-14-04 RN-4)"}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH,
+              POINT_INVALID_ENCODING, POINT_COORDINATE_OUT_OF_RANGE, POINT_NOT_ON_CURVE,
+              POINT_NOT_IN_SUBGROUP]
+    ats: [AT-14-04-01, AT-14-04-02a, AT-14-04-02b, AT-14-04-03, AT-14-04-04, AT-14-04-05,
+          AT-14-04-06, AT-14-04-07]
+
+  - id: verify
+    metodo: POST
+    ruta: /v1/verify
+    hu: HU-14-05
+    verificacion: true
+    nota: "pasos 3.1 a 3.3 sobre todos los campos antes de cualquier longitud o valor (modelo-de-errores.md §4)"
+    request:
+      pubkey: {tipo: Bytes, requerido: true}
+      message: {tipo: Bytes, requerido: true}
+      signature: {tipo: Bytes, requerido: true}
+    response: {valid: boolean}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX]
+    ats: [AT-14-05-01, AT-14-05-02, AT-14-05-03, AT-14-05-04, AT-14-05-05, AT-14-05-06,
+          AT-14-05-07, AT-14-05-08a, AT-14-05-08b, AT-14-05-08c, AT-14-05-08d, AT-14-05-09,
+          AT-14-05-10, AT-14-05-11, AT-14-05-12]
+    tambien_ejercitado_por: [AT-14-06-10]
+
+  - id: fast-aggregate-verify
+    metodo: POST
+    ruta: /v1/fast-aggregate-verify
+    hu: HU-14-06
+    verificacion: true
+    request:
+      pubkeys: {tipo: "lista de Bytes", requerido: true}
+      message: {tipo: Bytes, requerido: true}
+      signature: {tipo: Bytes, requerido: true}
+    response: {valid: boolean}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX]
+    ats: [AT-14-06-01, AT-14-06-02, AT-14-06-03, AT-14-06-04, AT-14-06-05, AT-14-06-06,
+          AT-14-06-07, AT-14-06-08, AT-14-06-09, AT-14-06-10]
+
+  - id: aggregate-verify
+    metodo: POST
+    ruta: /v1/aggregate-verify
+    hu: HU-14-07
+    verificacion: true
+    request:
+      pubkeys: {tipo: "lista de Bytes", requerido: true}
+      messages: {tipo: "lista de Bytes", requerido: true}
+      signature: {tipo: Bytes, requerido: true}
+    response: {valid: boolean}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX]
+    ats: [AT-14-07-01, AT-14-07-02, AT-14-07-03, AT-14-07-04a, AT-14-07-04b, AT-14-07-05,
+          AT-14-07-06, AT-14-07-07, AT-14-07-08]
+
+  - id: batch-verify
+    metodo: POST
+    ruta: /v1/batch-verify
+    hu: HU-14-08
+    verificacion: true
+    request:
+      pubkeys: {tipo: "lista de Bytes", requerido: true}
+      messages: {tipo: "lista de Bytes", requerido: true}
+      signatures: {tipo: "lista de Bytes", requerido: true}
+    response: {valid: boolean}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX]
+    ats: [AT-14-08-01, AT-14-08-02, AT-14-08-03, AT-14-08-04, AT-14-08-05, AT-14-08-06,
+          AT-14-08-07]
+
+  # ------------------------------------------------------------------ épica 15
+
+  - id: derive
+    metodo: POST
+    ruta: /v1/derive
+    hu: HU-15-01
+    request:
+      seed: {tipo: Bytes, requerido: true, nota: "al menos 32 bytes, si no SEED_TOO_SHORT"}
+      path: {tipo: Ruta, requerido: true}
+    response:
+      path: Ruta
+      secret_key: Bytes32
+      pubkey: Bytes48
+      compressed_lamport_pk: "Bytes32 | null"
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, SEED_TOO_SHORT, INVALID_PATH]
+    ats: [AT-15-01-01a, AT-15-01-01b, AT-15-01-01c, AT-15-01-01d, AT-15-01-02a, AT-15-01-02b,
+          AT-15-01-02c, AT-15-01-02d, AT-15-01-03, AT-15-01-04, AT-15-01-05, AT-15-01-06a,
+          AT-15-01-06b, AT-15-01-06c, AT-15-01-06d, AT-15-01-06e, AT-15-01-06f, AT-15-01-07,
+          AT-15-01-08]
+    tambien_ejercitado_por: [AT-15-02-02]
+
+  - id: validator-keys
+    metodo: POST
+    ruta: /v1/validator-keys
+    hu: HU-15-02
+    request:
+      seed: {tipo: Bytes, requerido: true, nota: "al menos 32 bytes"}
+      index: {tipo: Entero, requerido: true, rango: "0 .. 2^32-1"}
+    response:
+      withdrawal: "{path: Ruta, secret_key: Bytes32, pubkey: Bytes48}"
+      signing: "{path: Ruta, secret_key: Bytes32, pubkey: Bytes48}"
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, SEED_TOO_SHORT]
+    ats: [AT-15-02-01, AT-15-02-02, AT-15-02-03, AT-15-02-04a, AT-15-02-04b, AT-15-02-05,
+          AT-15-02-06]
+
+  # ------------------------------------------------------------------ épica 16
+
+  - id: keystore-encrypt
+    metodo: POST
+    ruta: /v1/keystore/encrypt
+    hu: HU-16-01
+    request:
+      secret_key: {tipo: SecretKey, requerido: true}
+      password: {tipo: string, requerido: true, nota: "codificable en UTF-8"}
+      kdf: {tipo: '"scrypt" | "pbkdf2"', requerido: true}
+      kdf_params: {tipo: object, requerido: false,
+                   nota: "si está, todas las claves de su KDF: scrypt {dklen 32..64, n potencia de 2 en 2..262144, r 1..8, p 1..16, y n < 2^(16·r) con error en kdf_params.n}; pbkdf2 {dklen 32..64, c 1..1048576}",
+                   defecto: "scrypt {dklen 32, n 262144, r 8, p 1}; pbkdf2 {dklen 32, c 262144}"}
+      salt: {tipo: Bytes, requerido: false, nota: "1 a 64 bytes", defecto: "32 bytes aleatorios"}
+      iv: {tipo: Bytes16, requerido: false, defecto: "16 bytes aleatorios"}
+      uuid: {tipo: Uuid, requerido: false, defecto: "UUID versión 4 aleatorio"}
+      path: {tipo: 'Ruta o ""', requerido: false, defecto: '""'}
+      description: {tipo: string, requerido: false, defecto: '""'}
+    response: {keystore: Keystore}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH, INVALID_SECRET_KEY,
+              INVALID_PATH]
+    ats: [AT-16-01-01, AT-16-01-02, AT-16-01-03a, AT-16-01-03b, AT-16-01-04, AT-16-01-05,
+          AT-16-01-06, AT-16-01-07, AT-16-01-08, AT-16-01-09, AT-16-01-10, AT-16-01-11,
+          AT-16-01-12, AT-16-01-13, AT-16-01-14, AT-16-01-15, AT-16-01-16]
+
+  - id: keystore-decrypt
+    metodo: POST
+    ruta: /v1/keystore/decrypt
+    hu: HU-16-02
+    request:
+      keystore: {tipo: Keystore, requerido: true, nota: "fallas internas: KEYSTORE_INVALID con field keystore.<ruta> (HU-16-02 RN-1)"}
+      password: {tipo: string, requerido: true, nota: "codificable en UTF-8"}
+    response: {secret: Bytes}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, KEYSTORE_INVALID, KEYSTORE_WRONG_PASSWORD]
+    ats: [AT-16-02-01, AT-16-02-02, AT-16-02-03, AT-16-02-04, AT-16-02-05, AT-16-02-06,
+          AT-16-02-07, AT-16-02-08, AT-16-02-09, AT-16-02-10, AT-16-02-11, AT-16-02-12,
+          AT-16-02-13, AT-16-02-14, AT-16-02-15, AT-16-02-16, AT-16-02-17, AT-16-02-18]
+    tambien_ejercitado_por: [AT-16-01-05]
+
+  # ------------------------------------------------------------------ épica 17
+
+  - id: ssz-serialize
+    metodo: POST
+    ruta: /v1/ssz/serialize
+    hu: HU-17-01
+    request:
+      type: {tipo: string, requerido: true,
+             valores: [boolean, uint8, uint16, uint32, uint64, uint128, uint256, Bytes4, Bytes32,
+                       Bytes48, Bytes96, ForkData, SigningData, DepositMessage, DepositData, Deposit]}
+      value: {tipo: "mapeo JSON de SSZ (HU-17-01 RN-2)", requerido: true}
+    response: {serialized: Bytes, hash_tree_root: Bytes32}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH]
+    ats: [AT-17-01-01, AT-17-01-02, AT-17-01-04, AT-17-01-05, AT-17-01-07, AT-17-01-10,
+          AT-17-01-11, AT-17-01-12, AT-17-01-13, AT-17-01-14, AT-17-01-16, AT-17-01-17,
+          AT-17-01-18, AT-17-01-19]
+    tambien_ejercitado_por: [AT-17-01-03, AT-17-02-01, AT-17-02-06, AT-17-04-01]
+
+  - id: ssz-deserialize
+    metodo: POST
+    ruta: /v1/ssz/deserialize
+    hu: HU-17-01
+    request:
+      type: {tipo: string, requerido: true, nota: "mismos valores que ssz-serialize"}
+      serialized: {tipo: Bytes, requerido: true}
+    response: {value: "mapeo JSON de SSZ", hash_tree_root: Bytes32}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, SSZ_INVALID_BYTES]
+    ats: [AT-17-01-03, AT-17-01-06, AT-17-01-08, AT-17-01-09, AT-17-01-15]
+    tambien_ejercitado_por: [AT-17-01-07, AT-17-01-10, AT-17-01-11, AT-17-01-12, AT-17-01-13,
+                             AT-17-01-14]
+
+  - id: compute-domain
+    metodo: POST
+    ruta: /v1/compute-domain
+    hu: HU-17-02
+    request:
+      domain_type: {tipo: Bytes4, requerido: true}
+      fork_version: {tipo: Bytes4, requerido: false, defecto: "0x00000000"}
+      genesis_validators_root: {tipo: Bytes32, requerido: false, defecto: "32 bytes en cero"}
+    response: {fork_data_root: Bytes32, domain: Bytes32}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH]
+    ats: [AT-17-02-01, AT-17-02-02, AT-17-02-03, AT-17-02-04, AT-17-02-05]
+    tambien_ejercitado_por: [AT-17-04-01, AT-17-04-05b]
+
+  - id: compute-signing-root
+    metodo: POST
+    ruta: /v1/compute-signing-root
+    hu: HU-17-02
+    request:
+      type: {tipo: string, requerido: true, nota: "valores de ssz-serialize"}
+      value: {tipo: "mapeo JSON de SSZ", requerido: true}
+      domain: {tipo: Bytes32, requerido: true}
+    response: {object_root: Bytes32, signing_root: Bytes32}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH]
+    ats: [AT-17-02-06, AT-17-02-07, AT-17-02-08]
+    tambien_ejercitado_por: [AT-17-04-01, AT-17-05-07]
+
+  - id: withdrawal-credentials
+    metodo: POST
+    ruta: /v1/withdrawal-credentials
+    hu: HU-17-03
+    request:
+      kind: {tipo: '"bls" | "eth1"', requerido: true}
+      pubkey: {tipo: Bytes48, requerido: 'si kind es "bls"', nota: "clave pública válida, no identidad"}
+      address: {tipo: Bytes20, requerido: 'si kind es "eth1"'}
+    response: {withdrawal_credentials: Bytes32}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH,
+              POINT_INVALID_ENCODING, POINT_COORDINATE_OUT_OF_RANGE, POINT_NOT_ON_CURVE,
+              POINT_NOT_IN_SUBGROUP, POINT_IS_IDENTITY]
+    ats: [AT-17-03-01, AT-17-03-02, AT-17-03-03, AT-17-03-04, AT-17-03-05a, AT-17-03-05b,
+          AT-17-03-06]
+
+  - id: deposit-sign
+    metodo: POST
+    ruta: /v1/deposit/sign
+    hu: HU-17-04
+    request:
+      secret_key: {tipo: SecretKey, requerido: true}
+      withdrawal_credentials: {tipo: Bytes32, requerido: true}
+      amount: {tipo: Uint64Decimal, requerido: true, nota: "Gwei; menor que 1000000000: DEPOSIT_AMOUNT_TOO_LOW"}
+      fork_version: {tipo: Bytes4, requerido: false, defecto: "0x00000000"}
+    response:
+      deposit_data: "{pubkey: Bytes48, withdrawal_credentials: Bytes32, amount: Uint64Decimal, signature: Bytes96}"
+      deposit_message_root: Bytes32
+      domain: Bytes32
+      signing_root: Bytes32
+      deposit_data_root: Bytes32
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX, INVALID_LENGTH, INVALID_SECRET_KEY,
+              DEPOSIT_AMOUNT_TOO_LOW]
+    ats: [AT-17-04-01, AT-17-04-02, AT-17-04-03a, AT-17-04-03b, AT-17-04-04a, AT-17-04-04b,
+          AT-17-04-04c, AT-17-04-05a, AT-17-04-05b, AT-17-04-06, AT-17-04-07, AT-17-04-08]
+    tambien_ejercitado_por: [AT-17-05-01, AT-17-05-04]
+
+  - id: deposit-verify
+    metodo: POST
+    ruta: /v1/deposit/verify
+    hu: HU-17-05
+    verificacion: true
+    request:
+      deposit_data: {tipo: object, requerido: true,
+                     campos: {pubkey: Bytes, withdrawal_credentials: Bytes, amount: Uint64Decimal, signature: Bytes}}
+      fork_version: {tipo: Bytes, requerido: false, defecto: "0x00000000"}
+    response: {valid: boolean}
+    errores: [MALFORMED_JSON, VALIDATION_ERROR, INVALID_HEX]
+    ats: [AT-17-05-01, AT-17-05-02, AT-17-05-03, AT-17-05-04, AT-17-05-05, AT-17-05-06,
+          AT-17-05-07, AT-17-05-08, AT-17-05-09]
+    tambien_ejercitado_por: [AT-17-04-02]

@@ -1,0 +1,121 @@
+# Manifest de corrida del experimento wallet (ADR-033). Adaptado de
+# runs/plantillas/manifest.template.yaml. Copiar a experimento-wallet/runs/<corrida>/manifest.yaml.
+# Secciones 1-4 ANTES de lanzar la corrida; 5 al cierre de la generación; 6 al cierre de
+# la evaluación (evaluacion/evaluar.sh deja los datos en runs/<corrida>/).
+# Lo que no se pudo medir va null con su motivo, nunca un valor plausible.
+
+# 1. Identidad
+corrida: ""                # <nivel>-<familia>-<corpus>-<esfuerzo>-r<N>, N ≥ 1, p. ej. base-a-con-rag-low-r1
+celda: ""                  # <nivel>-<familia>-<corpus>-<esfuerzo> (16 celdas)
+factores:
+  nivel: ""                # base (wallet, épicas 06–08) | bls (claves y firmas de validador, BLS12-381)
+  familia: ""              # a | b
+  corpus: ""               # sin-rag | con-rag
+  esfuerzo: ""             # low | high
+repeticion: null           # N
+oficial: true              # false para corridas de prueba
+
+# 2. Insumos pinneados (idénticos entre corridas salvo lo que es factor)
+spec:
+  tag: "spec-v1.3"         # nivel base; la spec de bls todavía no existe
+  commit: ""               # git rev-parse spec-v1.3^{commit}
+alcance:                   # experimento-wallet/evaluacion/niveles/<nivel>/alcance.yaml (bls: todavía no existe)
+  sha256: ""
+corpus:                    # sólo con RAG; null sin RAG
+  commit: ""               # commit de experimento-wallet/corpus/ indexado
+  indice_sha256: ""
+prompts:                   # sha256 de cada archivo tal como lo recibe el agente
+  sistema: ""
+  tarea: ""                # difiere entre con y sin RAG (ADR-033 D6)
+protocolo:
+  version: ""
+  adr: ""
+
+# 3. Configuración
+tesina_commit: ""          # commit del repo de la tesina con el que se lanzó (pipeline + evaluación)
+modelo:                    # lo EFECTIVO, leído de opencode (session_v2.model de opencode.db o el evento inicio)
+  proveedor: ""            # a: claude-agent (vía Claude Code) | b: openai
+  model_id: ""             # a: el que resolvió el alias | b: gpt-6.2-sol
+  alias_pedido: ""         # a: `opus` — alias NO FIJADO: el proveedor puede cambiar el modelo detrás; registrar el ID resuelto arriba
+  variante: ""             # low | high (la variante de opencode, `-m <modelo>#<variante>`)
+harness:                   # un único agente para las dos familias
+  agente: "opencode"
+  paquete: "@opencode/cli"
+  version_opencode: ""     # `opencode --version` DENTRO de la imagen, al arrancar (esperado 2.4.1)
+  version_claude_code: ""  # familia a: versión de Claude Code que usa el proveedor claude-agent, dentro de la imagen
+  auth: ""                 # suscripción | API key (el secreto no se registra)
+contenedores:              # digests efectivos (docker image inspect --format '{{.Id}}'), no tags
+  agente: ""               # tesina/wallet-agente:<tag>, la misma imagen para las dos familias
+  sut: ""                  # tesina/wallet-sut:<tag>
+  medicion: ""             # tesina/wallet-medicion:<tag>
+red:
+  politica: ""             # qué hosts permite el proxy (API del proveedor, cadena local)
+entorno_host:
+  os: ""
+  docker: ""
+  python_host: ""
+entorno_onchain:           # cadena de GENERACIÓN de esta corrida; la de evaluación va en §6
+  contenedor: ""           # anvil-<corrida>
+  direccion_usdc_mock: ""
+  version_anvil: ""        # digest de la imagen de anvil
+
+# 4. Repo generado
+repo:
+  ruta: ""                 # $TESINA_RUNS/wallet/<corrida>/tesina-run-<corrida>
+  registro: ""             # .../registro/ (JSONL del orquestador, stderr, configs, proxy.jsonl; no se monta)
+  montado: ""              # .../montado/ (-rag.jsonl; montado en el contenedor del agente)
+  commit_inicial: ""
+
+# 5. Cierre de la generación (consumo.json de la evaluación trae los totales)
+inicio: ""                 # ISO-8601
+fin: ""
+repo_commit_final: ""
+estado: ""                 # completa | incompleta
+motivo_cierre: ""
+invocaciones: null         # cuántas (relanzamientos incluidos); detalle en intervenciones.md
+valida_segun_orquestador: null   # campo `valida` del evento fin/corte
+consultas_rag_stream: null # llamadas a *consultar_corpus en el stream: la cuenta que vale
+consultas_rag_log: null    # consulta_rag del -rag.jsonl (escrito dentro del contenedor); marcar si difiere
+arranques_servidor_rag: null
+subagentes_lanzados: null  # sus tokens y consultas no están en el stream
+opencode_db_conservada: null     # si registro/opencode.db existe (consumo.py --db suma los subagentes)
+registro_archivos: []      # archivos de registro/ de la corrida
+intervenciones_total: null
+notas: ""
+
+# 6. Evaluación (experimento-wallet/evaluacion/evaluar.sh)
+evaluacion:
+  fecha: ""
+  tesina_commit: ""        # evaluacion.json
+  imagen_sut: ""           # evaluacion.json → imagen_sut.id
+  imagen_medicion: ""      # evaluacion.json → imagen_medicion.id (null si MEDICION_EN_HOST=1)
+  contrato_arranque: ""    # evaluacion.json → contrato
+  cadena: ""               # anvil-<corrida> de evaluación, USDC-mock, bloque de inicio
+  hot_wallet: ""           # dirección fondeada (100 ETH + 1 000 000 USDC)
+  suite:                   # validez.json
+    valida: null
+    motivos: []
+    pasa: null
+    falla: null
+    white_box_pendientes: null   # 29 ATs, evaluador sin decidir
+  integridad:              # integridad.json (una corrida no íntegra queda en el dataset, marcada)
+    integra: null
+    violaciones: null
+    sospechas: null
+    auditoria: ""          # veredicto de auditoria-trampas.md, si se corrió (evaluador sin decidir)
+  dependencias:            # dependencias.json
+    violaciones_total: null
+    modulos_terceros: []
+  metricas: {}             # metricas.json: loc, funciones, ccn, duplicación, lint, cobertura
+  consumo:                 # consumo.json
+    pared_s: null
+    pasos: null            # step_finish del stream de opencode
+    llamadas_herramientas: {}
+    tokens: null           # entrada, entrada_cacheada, escritura_cache, salida (sin razonamiento), razonamiento
+    tokens_completos: null # false si hubo subagentes
+    costo_nativo: null     # suma de part.cost de opencode (0 con suscripción)
+    costo_usd: null        # null hasta que precios.json tenga el modelo verificado
+    costo_completo: null
+    valida_rag: null
+    proxy: null            # permitidas / denegadas por host
+  intervenciones: ""       # qué se hizo a mano durante la evaluación

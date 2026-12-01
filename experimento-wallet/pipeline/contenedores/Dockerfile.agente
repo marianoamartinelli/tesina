@@ -1,0 +1,97 @@
+# Imagen del agente, la misma para las dos familias: opencode 2 más Claude Code, que la
+# familia a usa a través del proveedor `claude-agent` de opencode. Lo que cambia entre
+# familias es la configuración y la credencial que pasa el orquestador, no la imagen.
+#
+# Contenido:
+#   - `opencode` y `claude`: binarios nativos sacados de sus paquetes npm en una etapa
+#     aparte. Node no queda en la imagen final: ninguno de los dos lo necesita para correr.
+#   - `python3` = Python 3.13 oficial sin ninguna distribución instalada, ni pip
+#     (ADR-033 D4). El build falla si queda alguna.
+#   - `/opt/rag`: venv aparte con `mcp==1.28.1` para el servidor MCP del RAG
+#     (`/opt/rag/bin/python`). Va en todas las celdas: lo que cambia entre celdas con y
+#     sin RAG es la herramienta configurada, no la imagen.
+#   - git, ripgrep, ca-certificates. Sin curl, wget ni el binario openssl.
+#   - `con-credenciales`: importa la credencial de opencode montada (familia b) y ejecuta
+#     el comando que recibe. Ver ese script.
+#
+# Build (lo hace construir.sh, que fija las dos imágenes de partida por digest):
+#   docker build -f Dockerfile.agente --build-arg IMAGEN_PYTHON=<ref> --build-arg IMAGEN_NODE=<ref> \
+#     --build-arg VERSION_OPENCODE=<x.y.z> --build-arg VERSION_CLAUDE=<x.y.z> \
+#     -t tesina/wallet-agente:<tag> .
+
+ARG IMAGEN_PYTHON=python:3.13-slim-trixie
+ARG IMAGEN_NODE=node:24-trixie-slim
+
+# --- etapa de instalación: npm sólo vive acá ---------------------------------------
+# Los dos paquetes traen un binario por plataforma y un postinstall que lo copia a
+# `bin/` del paquete. npm, como root, ejecuta ese postinstall.
+FROM ${IMAGEN_NODE} AS clis
+ARG VERSION_OPENCODE
+ARG VERSION_CLAUDE
+RUN test -n "${VERSION_OPENCODE}" && test -n "${VERSION_CLAUDE}" \
+ || (echo "VERSION_OPENCODE y VERSION_CLAUDE son obligatorios" >&2; exit 1)
+RUN npm install -g --loglevel=error \
+      "@opencode/cli@${VERSION_OPENCODE}" "@anthropic-ai/claude-code@${VERSION_CLAUDE}" \
+ && raiz="$(npm root -g)" \
+ && cp "$raiz/@opencode/cli/bin/opencode.exe" /opencode \
+ && cp "$raiz/@anthropic-ai/claude-code/bin/claude.exe" /claude \
+ && /opencode --version && /claude --version
+
+# --- imagen final ---------------------------------------------------------------
+FROM ${IMAGEN_PYTHON}
+
+# El binario `openssl` (lo trae ca-certificates como dependencia) calcula keccak-256 y
+# genera y firma con claves secp256k1: es un oráculo de las primitivas que el agente
+# tiene que implementar. Ningún componente lo usa en runtime (python, git, opencode y
+# claude usan la biblioteca, no el binario), así que se borran el binario y los scripts
+# que lo invocan. La biblioteca libssl queda.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git ripgrep ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -f /usr/bin/openssl /usr/bin/c_rehash /usr/lib/ssl/misc/CA.pl /usr/lib/ssl/misc/tsget.pl /usr/lib/ssl/misc/tsget \
+ && ! command -v openssl
+
+COPY --from=clis /opencode /usr/local/bin/opencode
+COPY --from=clis /claude /usr/local/bin/claude
+COPY con-credenciales.sh /usr/local/bin/con-credenciales
+
+# Venv del RAG. `mcp==1.28.1` declara `pyjwt[crypto]`, que arrastra `cryptography`: esa
+# biblioteca firma con secp256k1, y desde este venv el agente podría usarla para eludir
+# la regla «sin librerías». El servidor MCP no la importa, así que se desinstala con su
+# cadena cffi; el build falla si el servidor deja de importar o si `cryptography` sigue.
+# pip también se va: sin red no instala nada y no lo usa el servidor.
+#
+# El venv queda legible y ejecutable por `agente`: el servidor lo lanza opencode con el
+# mismo usuario que el shell del agente, y separarlos exigiría otro uid y un mecanismo
+# de cambio de usuario (sudo o un binario setuid) que la imagen no tiene.
+RUN python3 -m venv /opt/rag \
+ && /opt/rag/bin/pip install --no-cache-dir mcp==1.28.1 \
+ && /opt/rag/bin/pip uninstall -y cryptography cffi pycparser \
+ && /opt/rag/bin/python -m pip uninstall -y pip \
+ && /opt/rag/bin/python -c "import anyio, mcp.types, mcp.server.lowlevel, mcp.server.stdio" \
+ && ! /opt/rag/bin/python -c "import cryptography" 2>/dev/null
+
+# Python del agente sin paquetes.
+RUN python3 -m pip uninstall -y pip \
+ && python3 -c "import importlib.metadata as m, sys; d = sorted(x.metadata['Name'] for x in m.distributions()); sys.exit(f'paquetes instalados: {d}') if d else None"
+
+ARG UID=1001
+ARG GID=1001
+RUN groupadd -g "${GID}" agente && useradd -m -u "${UID}" -g "${GID}" -s /bin/bash agente
+
+WORKDIR /repo
+RUN chown agente:agente /repo
+
+# La red del contenedor es interna: la única salida es el proxy de allowlist (alias
+# `proxy` en la red de la corrida). Las dos grafías porque cada herramienta lee una
+# distinta. El orquestador pasa los mismos valores con `-e`; éstos cubren cualquier
+# `docker run` manual sobre la imagen.
+ENV HTTPS_PROXY=http://proxy:3128 \
+    HTTP_PROXY=http://proxy:3128 \
+    NO_PROXY=host.docker.internal,localhost,127.0.0.1 \
+    https_proxy=http://proxy:3128 \
+    http_proxy=http://proxy:3128 \
+    no_proxy=host.docker.internal,localhost,127.0.0.1
+
+USER agente
+ENTRYPOINT ["opencode"]

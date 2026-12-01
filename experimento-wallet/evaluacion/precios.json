@@ -1,0 +1,15 @@
+{
+  "_leeme": [
+    "Tabla de precios por millón de tokens (USD) con la que consumo.py estima el costo de una corrida.",
+    "Vacía a propósito: con suscripción opencode informa costo 0 y no hay precios verificados de los modelos del experimento. Mientras falte un modelo, su costo sale null con el motivo.",
+    "Cargar un modelo sólo con precios leídos de la documentación del proveedor, con la fuente y la fecha de verificación.",
+    "La clave de cada modelo es el valor exacto del campo `modelo` del evento `inicio` del orquestador.",
+    "Claves por modelo:",
+    "  entrada, entrada_cacheada, salida: USD por millón de tokens (el razonamiento se cobra como salida);",
+    "  escritura_cache: obligatoria si algún paso escribe caché (si falta, el costo sale null);",
+    "  umbral_tramo_largo: tokens de entrada de UN paso a partir de los cuales se factura el tramo largo (null si no hay);",
+    "  entrada_tramo_largo, entrada_cacheada_tramo_largo, escritura_cache_tramo_largo, salida_tramo_largo: tarifas de ese tramo;",
+    "  fuente (URL o documento) y verificado (fecha ISO): obligatorias; sin ellas el precio no se usa."
+  ],
+  "modelos": {}
+}

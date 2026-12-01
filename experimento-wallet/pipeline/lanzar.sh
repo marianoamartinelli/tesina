@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Lanza una corrida del experimento wallet desacoplada de la terminal.
+#
+# Arranca `orquestar.py <corrida>` con `nohup`, stdin cerrado y fuera del control del
+# proceso que lo invoca; stdout/stderr van a `registro/orquestador-<corrida>-<ts>.out` y
+# el PID al `.pid` vecino. Motivo (H4-02, piloto-02): la sesión de Claude Code que operaba
+# la corrida mató a los orquestadores lanzados como procesos en segundo plano suyos.
+#
+# Uso:
+#   experimento-wallet/pipeline/lanzar.sh <corrida> [--repo <repo-satelite>]
+#
+#   <corrida>  <nivel>-<familia>-<corpus>-<esfuerzo>-r<N>, p. ej. base-a-con-rag-low-r1
+#   --repo     por defecto $TESINA_RUNS/wallet/<corrida>/tesina-run-<corrida>
+#              (TESINA_RUNS: $HOME/Desktop/projects/tesina-runs)
+#
+# Desde una sesión de agente: invocarlo en primer plano (vuelve al instante), nunca en
+# segundo plano de la sesión.
+set -euo pipefail
+
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RAIZ_TESINA="$(cd "$AQUI/../.." && pwd)"
+PYTHON="${PYTHON:-$RAIZ_TESINA/.venv/bin/python}"
+TESINA_RUNS="${TESINA_RUNS:-$HOME/Desktop/projects/tesina-runs}"
+
+uso() { sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
+
+[ $# -ge 1 ] || uso
+case "$1" in -h|--help) uso 0 ;; esac
+CORRIDA="$1"; shift
+REPO=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --repo) REPO="$2"; shift 2 ;;
+    -h|--help) uso 0 ;;
+    *) echo "argumento desconocido: $1" >&2; uso ;;
+  esac
+done
+
+[[ "$CORRIDA" =~ ^[a-z][a-z0-9]*-[ab]-(sin|con)-rag-[a-z]+-r[1-9][0-9]*$ ]] \
+  || { echo "id de corrida inválido: '$CORRIDA'" >&2; exit 1; }
+[ -x "$PYTHON" ] || { echo "no existe el intérprete $PYTHON (PYTHON=… para otro)" >&2; exit 1; }
+
+[ -n "$REPO" ] || REPO="$TESINA_RUNS/wallet/$CORRIDA/tesina-run-$CORRIDA"
+[ -d "$REPO/.git" ] || { echo "el repo satélite $REPO no existe o no es un repo git (crear-repo.sh)" >&2; exit 1; }
+REPO="$(cd "$REPO" && pwd)"
+LOGS="$(dirname "$REPO")/registro"  # no se monta en el contenedor del agente
+mkdir -p "$LOGS"
+
+TS="$(date +%Y%m%d-%H%M%S)"
+SALIDA="$LOGS/orquestador-$CORRIDA-$TS.out"
+PIDFILE="$LOGS/orquestador-$CORRIDA-$TS.pid"
+
+{
+  echo "# $(date -Iseconds) corrida=$CORRIDA"
+  echo "# $PYTHON $AQUI/orquestar.py $CORRIDA --repo $REPO"
+} > "$SALIDA"
+
+cd "$AQUI"
+nohup "$PYTHON" "$AQUI/orquestar.py" "$CORRIDA" --repo "$REPO" >> "$SALIDA" 2>&1 < /dev/null &
+PID=$!
+disown "$PID" 2>/dev/null || true
+echo "$PID" > "$PIDFILE"
+
+echo "orquestador lanzado: pid $PID (corrida $CORRIDA)"
+echo "salida: $SALIDA"
+echo "pid:    $PIDFILE"
+echo "seguir: tail -f $SALIDA   |   detener: kill \$(cat $PIDFILE); docker stop agente-gen-$CORRIDA"

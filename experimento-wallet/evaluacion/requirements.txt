@@ -1,0 +1,8 @@
+# Herramientas de medición del experimento wallet (metricas.py), versiones fijas para las
+# 12 celdas. metricas.py compara las instaladas con estas y aborta si difieren (salvo
+# --permitir-versiones, que queda registrado en la salida).
+# jscpd no es de pip: se fija en Dockerfile.medicion (npm, jscpd@5.0.11, la misma
+# versión que evaluacion/metricas-estaticas/medir.sh).
+lizard==1.23.0
+ruff==0.16.1
+coverage==7.6.1

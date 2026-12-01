@@ -1,0 +1,36 @@
+# Imagen de medición del experimento wallet: Python 3.13 (el de la implementación) con
+# las herramientas fijadas en requirements.txt y jscpd. evaluar.sh corre adentro
+# dependencias.py (lista de módulos estándar de 3.13) y metricas.py (cobertura con
+# los tests del agente, sin red).
+#
+# Construir (desde la raíz de la tesina):
+#   docker build -f experimento-wallet/evaluacion/Dockerfile.medicion \
+#     -t tesina/wallet-medicion:01 experimento-wallet/evaluacion
+# Construida el 2026-11-23 (id sha256:cd972df7e180…): Python 3.13.18, cpd 5.0.11,
+# ruff 0.16.1, lizard 1.23.0, coverage 7.6.1. El id de la imagen va a evaluacion.json de
+# cada corrida. Los FROM quedan fijados por el digest que resolvió esa construcción.
+
+ARG IMAGEN_PYTHON=python:3.13-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS node
+
+# El mismo Python base que tesina/wallet-sut (pipeline/contenedores/Dockerfile.sut).
+FROM ${IMAGEN_PYTHON}
+
+# Node sólo para jscpd (la misma herramienta y versión que evaluacion/metricas-estaticas).
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && npm install -g jscpd@5.0.11 \
+ && npm cache clean --force
+
+COPY requirements.txt /tmp/requirements-medicion.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-medicion.txt
+
+# metricas.py usa esta variable para saber que puede ejecutar los tests del agente
+# (contenedor sin red, `docker run --network none`).
+ENV TESINA_MEDICION=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN useradd --create-home medidor
+USER medidor
+WORKDIR /home/medidor
