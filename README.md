@@ -5,15 +5,19 @@ de código por agentes de IA.** Experimento factorial 2×2 (modelo Claude/GPT ×
 sobre corpus de BIPs y EIPs) usando como caso de estudio un exchange de criptomonedas
 centralizado y simplificado.
 
-Desde el 2026-11-23 el experimento vigente es otro, más acotado: una wallet cripto
-implementada de memoria o siguiendo un corpus, con modelo × corpus × esfuerzo como
-factores ([`experimento-wallet/`](experimento-wallet/README.md),
-[ADR-033](decisiones/ADR-033-reenfoque-experimento-wallet.md)).
+Desde el 2026-12-01 el experimento vigente es otro: módulos de un nodo de Monero sobre la
+red principal, implementados con la documentación del protocolo o por ingeniería
+inversa, con dos niveles de esfuerzo; más un experimento sólo de planificación
+([ADR-034](decisiones/ADR-034-experimento-nodo-monero-y-planificacion.md)).
 
 - **Alumno:** Mariano Alex Martinelli — Facultad de Informática, UNLP.
 - **Directores:** Dra. Claudia Pons, Dr. Matías Urbieta.
 
 ## Estado del proyecto
+
+**Nodo Monero (2026-12-01, ADR-034).** Reemplaza el diseño de la wallet: 4 celdas (un
+modelo × corpus/ingeniería inversa × esfuerzo bajo/alto) evaluadas en paralelo contra la
+red principal, y un 2×2 de planificación sin código. Arranca la redacción de la tesina.
 
 **Reenfoque (2026-11-23, ADR-033).** La pregunta del 2×2 sobre el exchange completo se da
 por respondida con las pilotos; sus corridas oficiales (H7) y su evaluación (H8) no se
@@ -152,7 +156,7 @@ evaluación; la corrida siguiente valida el pipeline nuevo.
 | `runs/`       | Un directorio por corrida: manifest, log de intervenciones, métricas. Las implementaciones generadas viven en **repos separados** referenciados desde cada manifest. |
 | `analisis/`   | Dataset comparativo y análisis de resultados.                                 |
 | `tesis/`      | Documento final en LaTeX, un archivo por capítulo.                           |
-| `experimento-wallet/` | Experimento vigente (ADR-033): diseño, reglas fijadas y puntos abiertos. Las carpetas `spec/`, `corpus/`, `pipeline/`, `evaluacion/`, `runs/` y `analisis/` de arriba son del experimento anterior. |
+| `experimento-wallet/` | Experimento de ADR-033, reemplazado por ADR-034; su harness se reutiliza donde aplique: diseño, reglas fijadas y puntos abiertos. Las carpetas `spec/`, `corpus/`, `pipeline/`, `evaluacion/`, `runs/` y `analisis/` de arriba son del experimento anterior. |
 
 ## Documentación en vivo (artifacts)
 

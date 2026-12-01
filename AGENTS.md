@@ -28,8 +28,11 @@ lint, ni dependencias: el "producto" es el corpus de Markdown en `spec/`.
 - `corpus/` — BIPs/EIPs para RAG; `pipeline/` — harness de agentes; `evaluacion/` —
   harness de evaluación y protocolo; `runs/` — manifest/intervenciones/métricas por
   corrida; `analisis/` — dataset y resultados; `tesis/` — documento final en LaTeX.
-- `experimento-wallet/` — **experimento vigente** desde ADR-033 (2026-11-23): wallet
-  implementada en Python, sin librerías ni internet, modelo × corpus × esfuerzo. Los
+- **Experimento vigente** desde ADR-034 (2026-12-01): módulos de un nodo de Monero
+  sobre la red principal (corpus vs. ingeniería inversa × esfuerzo), más un experimento
+  sólo de planificación. Todavía sin directorio propio.
+- `experimento-wallet/` — experimento de ADR-033 (2026-11-23), reemplazado por ADR-034;
+  su harness se reutiliza donde aplique. Wallet en Python, sin librerías ni internet. Los
   árboles anteriores (`spec/`, `corpus/`, `pipeline/`, `evaluacion/`, `runs/`,
   `analisis/`) son del experimento 2×2 sobre el exchange, cuyas corridas oficiales no se
   ejecutan; no se editan para el experimento nuevo.

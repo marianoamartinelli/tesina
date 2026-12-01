@@ -1,8 +1,8 @@
 # Roadmap de hitos
 
-Desde el 2026-11-23 el experimento vigente es el de la wallet
-([ADR-033](decisiones/ADR-033-reenfoque-experimento-wallet.md)); sus hitos están al
-final, en «Experimento wallet». Los hitos H0–H9 son del experimento 2×2 sobre el
+Desde el 2026-12-01 el experimento vigente es el del nodo Monero
+([ADR-034](decisiones/ADR-034-experimento-nodo-monero-y-planificacion.md)); sus hitos se
+definen con el protocolo. El de la wallet (ADR-033, al final) no se ejecuta. Los hitos H0–H9 son del experimento 2×2 sobre el
 exchange completo.
 
 Estado: `[ ]` pendiente · `[~]` en curso · `[x]` completado · `[-]` no se ejecuta. Cada hito cerrado se
@@ -142,6 +142,8 @@ registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`
   cierren H1 y H2, sin esperar resultados.
 
 ## Experimento wallet (ADR-033)
+
+*No se ejecuta: reemplazado por ADR-034 el 2026-12-01.*
 
 Diseño, reglas fijadas y puntos abiertos en
 [`experimento-wallet/README.md`](experimento-wallet/README.md). Plan de hitos propuesto
