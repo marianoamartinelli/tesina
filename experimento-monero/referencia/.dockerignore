@@ -1,0 +1,5 @@
+# Contexto de Dockerfile.monerod: sólo los scripts que copia.
+*
+!rpcmonero.py
+!arranque.py
+!desbaneador.py

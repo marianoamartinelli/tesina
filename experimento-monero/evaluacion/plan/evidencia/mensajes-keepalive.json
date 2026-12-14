@@ -1,0 +1,78 @@
+{
+ "timed_sync_de_monerod": {
+  "comando": 1002,
+  "nombre": "timed_sync",
+  "crudo_hex": "0121010101010101ac0000000000000001ea030000000000000100000001000000",
+  "tam": 172,
+  "espera_respuesta": true,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "current_height": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "362bfbda2334d9dd91a6b09d3b7f35c82286b811d5d90bb9b82aeafd0129b3ee"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 16
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "011101010101020101040c7061796c6f61645f646174610c141563756d756c61746976655f646966666963756c747905"
+ },
+ "timed_sync_respuesta": {
+  "comando": 1002,
+  "nombre": "timed_sync",
+  "crudo_hex": "0121010101010101ac0000000000000000ea030000010000000200000001000000",
+  "tam": 172,
+  "espera_respuesta": false,
+  "codigo": 1,
+  "flags": 2,
+  "version": 1,
+  "cuerpo": {
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 10606
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "current_height": {
+      "tipo": 5,
+      "valor": 10606
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "90207bcbb3d2f6e97c6135e8c883fa40201b3cbf72642756485523f96f152ab9"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 16
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "011101010101020101040c7061796c6f61645f646174610c141563756d756c61746976655f646966666963756c747905"
+ }
+}

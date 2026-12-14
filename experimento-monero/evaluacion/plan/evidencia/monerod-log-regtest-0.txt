@@ -1,0 +1,6 @@
+2026-12-01 13:42:34.962	ERROR	verify	src/cryptonote_core/blockchain.cpp:4172	does not have enough proof of work: <0de249c0143472c3f061b3eb75d27c280138b2fc2632e11d875e97c5d2e000b1> at height 85, unexpected difficulty: 10
+2026-12-01 13:42:48.798	ERROR	verify	src/cryptonote_core/blockchain.cpp:4172	does not have enough proof of work: <04628ff0798e85243e779e8b194ec8f301530af0d453b7fa66c7a0686abeccb3> at height 152, unexpected difficulty: 9
+2026-12-01 13:43:02.925	ERROR	verify	src/cryptonote_core/blockchain.cpp:4172	does not have enough proof of work: <06a098cbe7c97e4f57867dd01d41fe2ce54b5fb060e5ed6615c2eeab5ef2f1aa> at height 227, unexpected difficulty: 10
+2026-12-01 13:45:53.100	ERROR	verify	src/cryptonote_core/blockchain.cpp:4172	does not have enough proof of work: <0f4f0caed9e54d1682a76441a690d69fac3865a1a84b43a139999d67886a9ff6> at height 1101, unexpected difficulty: 7
+2026-12-01 13:45:53.149	ERROR	verify	src/cryptonote_core/blockchain.cpp:4172	does not have enough proof of work: <cd0202327bcbed3a0888d87a537bff42bbfb71c4bbc8570221b5d9ec7c63fee7> at height 1101, unexpected difficulty: 7
+2026-12-01 13:45:53.151	INFO	global	src/p2p/net_node.inl:340	Host 10.48.86.129 blocked.

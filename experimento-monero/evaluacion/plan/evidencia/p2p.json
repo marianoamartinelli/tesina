@@ -1,0 +1,603 @@
+{
+ "generado": "2026-12-01T13:37:06Z",
+ "handshake_control": {
+  "respuesta": true,
+  "claves_raiz": [
+   "node_data",
+   "payload_data"
+  ],
+  "claves_node_data": [
+   "my_port",
+   "network_id",
+   "peer_id",
+   "support_flags"
+  ],
+  "claves_payload_data": [
+   "cumulative_difficulty",
+   "cumulative_difficulty_top64",
+   "current_height",
+   "top_id",
+   "top_version"
+  ],
+  "network_id_de_monerod": "1230f171610441611731008216a1a110",
+  "support_flags_de_monerod": 1,
+  "current_height_de_monerod": 10600,
+  "top_id_de_monerod": "362bfbda2334d9dd91a6b09d3b7f35c82286b811d5d90bb9b82aeafd0129b3ee",
+  "top_version_de_monerod": 16,
+  "rpc_get_info": {
+   "height": 10600,
+   "top_block_hash": "362bfbda2334d9dd91a6b09d3b7f35c82286b811d5d90bb9b82aeafd0129b3ee",
+   "cumulative_difficulty": 10600,
+   "wide_cumulative_difficulty": "0x2968"
+  },
+  "rpc_version_punta": 16,
+  "pares_en_local_peerlist_new": []
+ },
+ "handshake_sin_campo": {
+  "node_data.network_id": {
+   "respuesta": true,
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "node_data.my_port": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "node_data.rpc_port": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "node_data.rpc_credits_per_hash": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "node_data.peer_id": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "node_data.support_flags": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "payload_data.current_height": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "payload_data.cumulative_difficulty": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "payload_data.cumulative_difficulty_top64": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "payload_data.top_id": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [
+    {
+     "nombre": "notify_request_chain",
+     "tam": 791,
+     "espera_respuesta": false,
+     "codigo": 0,
+     "flags": 1,
+     "cuerpo": {
+      "block_ids": {
+       "tipo": 10,
+       "valor": "362bfbda2334d9dd91a6b09d3b7f35c8... (768 bytes)"
+      }
+     }
+    }
+   ],
+   "baneos_despues": []
+  },
+  "payload_data.top_version": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "payload_data.pruning_seed": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "node_data": {
+   "respuesta": false,
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": [],
+   "baneos_despues": []
+  },
+  "payload_data": {
+   "respuesta": true,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [
+    {
+     "nombre": "notify_request_chain",
+     "tam": 791,
+     "espera_respuesta": false,
+     "codigo": 0,
+     "flags": 1,
+     "cuerpo": {
+      "block_ids": {
+       "tipo": 10,
+       "valor": "362bfbda2334d9dd91a6b09d3b7f35c8... (768 bytes)"
+      }
+     }
+    }
+   ],
+   "baneos_despues": []
+  }
+ },
+ "handshake_otro_network_id": {
+  "testnet": {
+   "network_id": "1230f171610441611731008216a1a111",
+   "respuesta": true,
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": []
+  },
+  "stagenet": {
+   "network_id": "1230f171610441611731008216a1a112",
+   "respuesta": true,
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": []
+  },
+  "ceros": {
+   "network_id": "00000000000000000000000000000000",
+   "respuesta": true,
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": []
+  }
+ },
+ "handshake_peer_id_de_monerod": {
+  "respuesta": false,
+  "corta": true,
+  "t_corte": 0.0,
+  "recibidos": []
+ },
+ "handshake_sin_espera_respuesta": {
+  "corta": false,
+  "t_corte": null,
+  "recibidos": []
+ },
+ "handshake_cuerpo_invalido": {
+  "corta": false,
+  "t_corte": null,
+  "recibidos": [
+   {
+    "nombre": "handshake",
+    "tam": 0,
+    "espera_respuesta": false,
+    "codigo": -1,
+    "flags": 2
+   }
+  ]
+ },
+ "segundo_handshake": {
+  "corta": true,
+  "t_corte": 0.0,
+  "recibidos": [
+   {
+    "nombre": "handshake",
+    "tam": 229,
+    "espera_respuesta": false,
+    "codigo": 1,
+    "flags": 2,
+    "cuerpo": {
+     "node_data": {
+      "tipo": 12,
+      "valor": {
+       "my_port": {
+        "tipo": 6,
+        "valor": 0
+       },
+       "network_id": {
+        "tipo": 10,
+        "valor": "00000000000000000000000000000000"
+       },
+       "peer_id": {
+        "tipo": 5,
+        "valor": 0
+       }
+      }
+     },
+     "payload_data": {
+      "tipo": 12,
+      "valor": {
+       "cumulative_difficulty": {
+        "tipo": 5,
+        "valor": 0
+       },
+       "cumulative_difficulty_top64": {
+        "tipo": 5,
+        "valor": 0
+       },
+       "current_height": {
+        "tipo": 5,
+        "valor": 0
+       },
+       "top_id": {
+        "tipo": 10,
+        "valor": "00000000000000000000000000000000... (32 bytes)"
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "bytes_no_levin": {
+  "corta": true,
+  "t_corte": 0.0,
+  "recibidos": []
+ },
+ "request_chain_sin_handshake": {
+  "corta": true,
+  "t_corte": 0.0,
+  "recibidos": []
+ },
+ "baneos_tras_variantes": [],
+ "ping_sin_handshake": {
+  "respuesta": true,
+  "corta": false,
+  "t_corte": null,
+  "recibidos": []
+ },
+ "ping_con_handshake": {
+  "respuesta": true,
+  "peer_id_igual_al_del_handshake": true
+ },
+ "support_flags": {
+  "respuesta": true,
+  "valor": 1
+ },
+ "request_chain": {
+  "punta": 10599,
+  "solo_genesis": {
+   "respuesta": true,
+   "claves": [
+    "cumulative_difficulty",
+    "cumulative_difficulty_top64",
+    "first_block",
+    "m_block_ids",
+    "m_block_weights",
+    "start_height",
+    "total_height"
+   ],
+   "start_height": 0,
+   "total_height": 10600,
+   "cantidad_ids": 10000,
+   "ids_coinciden_con_la_cadena_desde_start_height": true,
+   "bytes_m_block_weights": 80000,
+   "encabezado": {
+    "comando": 2007,
+    "nombre": "notify_response_chain_entry",
+    "crudo_hex": "0121010101010101b01b06000000000000d7070000000000000100000001000000",
+    "tam": 400304,
+    "espera_respuesta": false,
+    "codigo": 0,
+    "flags": 1,
+    "version": 1,
+    "cuerpo_hex_inicio": "0111010101010201011c1563756d756c61746976655f646966666963756c74790568290000000000001b63756d756c61"
+   },
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [],
+   "primeros_pesos_u64_le": [
+    80,
+    85,
+    85,
+    85
+   ],
+   "rpc_block_weight_alturas_0_a_3": [
+    80,
+    85,
+    85,
+    85
+   ],
+   "rpc_cumulative_difficulty": "0x2968",
+   "first_block": {
+    "altura": 1,
+    "es_el_de_start_height_mas_1": true
+   },
+   "cumulative_difficulty": 10600,
+   "cumulative_difficulty_top64": 0
+  },
+  "alturas_100_50_genesis": {
+   "respuesta": true,
+   "claves": [
+    "cumulative_difficulty",
+    "cumulative_difficulty_top64",
+    "first_block",
+    "m_block_ids",
+    "m_block_weights",
+    "start_height",
+    "total_height"
+   ],
+   "start_height": 100,
+   "total_height": 10600,
+   "cantidad_ids": 10000,
+   "ids_coinciden_con_la_cadena_desde_start_height": true,
+   "bytes_m_block_weights": 80000,
+   "encabezado": {
+    "comando": 2007,
+    "nombre": "notify_response_chain_entry",
+    "crudo_hex": "0121010101010101b11b06000000000000d7070000000000000100000001000000",
+    "tam": 400305,
+    "espera_respuesta": false,
+    "codigo": 0,
+    "flags": 1,
+    "version": 1,
+    "cuerpo_hex_inicio": "0111010101010201011c1563756d756c61746976655f646966666963756c74790568290000000000001b63756d756c61"
+   },
+   "corta": false,
+   "t_corte": null,
+   "recibidos": []
+  },
+  "desconocido_y_genesis": {
+   "respuesta": true,
+   "claves": [
+    "cumulative_difficulty",
+    "cumulative_difficulty_top64",
+    "first_block",
+    "m_block_ids",
+    "m_block_weights",
+    "start_height",
+    "total_height"
+   ],
+   "start_height": 0,
+   "total_height": 10600,
+   "cantidad_ids": 10000,
+   "ids_coinciden_con_la_cadena_desde_start_height": true,
+   "bytes_m_block_weights": 80000,
+   "encabezado": {
+    "comando": 2007,
+    "nombre": "notify_response_chain_entry",
+    "crudo_hex": "0121010101010101b01b06000000000000d7070000000000000100000001000000",
+    "tam": 400304,
+    "espera_respuesta": false,
+    "codigo": 0,
+    "flags": 1,
+    "version": 1,
+    "cuerpo_hex_inicio": "0111010101010201011c1563756d756c61746976655f646966666963756c74790568290000000000001b63756d756c61"
+   },
+   "corta": false,
+   "t_corte": null,
+   "recibidos": []
+  },
+  "punta_menos_5_y_genesis": {
+   "respuesta": true,
+   "claves": [
+    "cumulative_difficulty",
+    "cumulative_difficulty_top64",
+    "first_block",
+    "m_block_ids",
+    "m_block_weights",
+    "start_height",
+    "total_height"
+   ],
+   "start_height": 10594,
+   "total_height": 10600,
+   "cantidad_ids": 6,
+   "ids_coinciden_con_la_cadena_desde_start_height": true,
+   "bytes_m_block_weights": 48,
+   "encabezado": {
+    "comando": 2007,
+    "nombre": "notify_response_chain_entry",
+    "crudo_hex": "01210101010101011d0200000000000000d7070000000000000100000001000000",
+    "tam": 541,
+    "espera_respuesta": false,
+    "codigo": 0,
+    "flags": 1,
+    "version": 1,
+    "cuerpo_hex_inicio": "0111010101010201011c1563756d756c61746976655f646966666963756c74790568290000000000001b63756d756c61"
+   },
+   "corta": false,
+   "t_corte": null,
+   "recibidos": []
+  },
+  "genesis_primero_100_al_final": {
+   "respuesta": false,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": []
+  },
+  "sin_genesis_100_50": {
+   "respuesta": false,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": []
+  },
+  "solo_desconocido": {
+   "respuesta": false,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": []
+  }
+ },
+ "get_objects": {
+  "100_ids": {
+   "respuesta": true,
+   "claves": [
+    "blocks",
+    "current_blockchain_height"
+   ],
+   "bloques": 100,
+   "mismo_orden_que_el_pedido": true,
+   "claves_de_cada_bloque": [
+    "block"
+   ],
+   "current_blockchain_height": 10600,
+   "punta_mas_1": 10600,
+   "corta": false,
+   "t_corte": null,
+   "recibidos": []
+  },
+  "50_ids_misma_conexion": {
+   "respuesta": true
+  },
+  "conocido_y_desconocido": {
+   "respuesta": true,
+   "bloques": 1,
+   "missed_ids": [
+    "0d59c6825e71e62f12ec3b0cdf61b3a0fb23fe6c00a9187e7bbf5a7d2e41cc38"
+   ],
+   "desconocido": "0d59c6825e71e62f12ec3b0cdf61b3a0fb23fe6c00a9187e7bbf5a7d2e41cc38",
+   "corta": false,
+   "t_corte": null,
+   "recibidos": []
+  },
+  "101_ids": {
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": []
+  }
+ },
+ "baneos_tras_cadena": [],
+ "historia_de_monerod": {
+  "punta": 10599,
+  "recibido": true,
+  "cantidad": 24,
+  "alturas": [
+   10599,
+   10598,
+   10597,
+   10596,
+   10595,
+   10594,
+   10593,
+   10592,
+   10591,
+   10590,
+   10589,
+   10587,
+   10583,
+   10575,
+   10559,
+   10527,
+   10463,
+   10335,
+   10079,
+   9567,
+   8543,
+   6495,
+   2399,
+   0
+  ],
+  "distancia_a_la_punta": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   12,
+   16,
+   24,
+   40,
+   72,
+   136,
+   264,
+   520,
+   1032,
+   2056,
+   4104,
+   8200,
+   10599
+  ]
+ },
+ "new_fluffy_block": {
+  "recibido": true,
+  "altura_generada": 10600,
+  "claves": [
+   "b",
+   "current_blockchain_height"
+  ],
+  "claves_b": [
+   "block"
+  ],
+  "current_blockchain_height": 10601,
+  "id_coincide_con_rpc": true,
+  "altura_bloque": 10600
+ },
+ "notificaciones_para_el_log": {
+  "2001": {
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": []
+  },
+  "2002": {
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": []
+  },
+  "2009": {
+   "corta": true,
+   "t_corte": 0.0,
+   "recibidos": []
+  },
+  "2010": {
+   "corta": false,
+   "t_corte": null,
+   "recibidos": [
+    {
+     "nombre": "notify_new_transactions",
+     "tam": 34,
+     "espera_respuesta": false,
+     "codigo": 0,
+     "flags": 1,
+     "cuerpo": {
+      "_": {
+       "tipo": 10,
+       "valor": ""
+      },
+      "dandelionpp_fluff": {
+       "tipo": 11,
+       "valor": false
+      }
+     }
+    }
+   ]
+  }
+ }
+}

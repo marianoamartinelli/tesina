@@ -1,0 +1,299 @@
+{
+ "handshake_enviado": {
+  "comando": 1001,
+  "nombre": "handshake",
+  "crudo_hex": "01210101010101013e0100000000000001e9030000000000000100000001000000",
+  "tam": 318,
+  "espera_respuesta": true,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "node_data": {
+    "tipo": 12,
+    "valor": {
+     "network_id": {
+      "tipo": 10,
+      "valor": "1230f171610441611731008216a1a110"
+     },
+     "my_port": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "rpc_port": {
+      "tipo": 7,
+      "valor": 0
+     },
+     "rpc_credits_per_hash": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "peer_id": {
+      "tipo": 5,
+      "valor": 1606423574
+     },
+     "support_flags": {
+      "tipo": 6,
+      "valor": 1
+     }
+    }
+   },
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "current_height": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 1
+     },
+     "pruning_seed": {
+      "tipo": 6,
+      "valor": 0
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "01110101010102010108096e6f64655f646174610c180a6e6574776f726b5f69640a401230f171610441611731008216"
+ },
+ "handshake_respuesta": {
+  "comando": 1001,
+  "nombre": "handshake",
+  "crudo_hex": "0121010101010101060100000000000000e9030000010000000200000001000000",
+  "tam": 262,
+  "espera_respuesta": false,
+  "codigo": 1,
+  "flags": 2,
+  "version": 1,
+  "cuerpo": {
+   "node_data": {
+    "tipo": 12,
+    "valor": {
+     "my_port": {
+      "tipo": 6,
+      "valor": 18080
+     },
+     "network_id": {
+      "tipo": 10,
+      "valor": "1230f171610441611731008216a1a110"
+     },
+     "peer_id": {
+      "tipo": 5,
+      "valor": 10815154527333324708
+     },
+     "support_flags": {
+      "tipo": 6,
+      "valor": 1
+     }
+    }
+   },
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "current_height": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "362bfbda2334d9dd91a6b09d3b7f35c82286b811d5d90bb9b82aeafd0129b3ee"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 16
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "01110101010102010108096e6f64655f646174610c10076d795f706f727406a04600000a6e6574776f726b5f69640a40"
+ },
+ "ping_respuesta_sin_handshake": {
+  "comando": 1003,
+  "nombre": "ping",
+  "crudo_hex": "0121010101010101260000000000000000eb030000010000000200000001000000",
+  "tam": 38,
+  "espera_respuesta": false,
+  "codigo": 1,
+  "flags": 2,
+  "version": 1,
+  "cuerpo": {
+   "peer_id": {
+    "tipo": 5,
+    "valor": 10815154527333324708
+   },
+   "status": {
+    "tipo": 10,
+    "valor": "4f4b"
+   }
+  },
+  "cuerpo_hex_inicio": "0111010101010201010807706565725f696405a417a9d0bd251796067374617475730a084f4b"
+ },
+ "ping_respuesta": {
+  "comando": 1003,
+  "nombre": "ping",
+  "crudo_hex": "0121010101010101260000000000000000eb030000010000000200000001000000",
+  "tam": 38,
+  "espera_respuesta": false,
+  "codigo": 1,
+  "flags": 2,
+  "version": 1,
+  "cuerpo": {
+   "peer_id": {
+    "tipo": 5,
+    "valor": 10815154527333324708
+   },
+   "status": {
+    "tipo": 10,
+    "valor": "4f4b"
+   }
+  },
+  "cuerpo_hex_inicio": "0111010101010201010807706565725f696405a417a9d0bd251796067374617475730a084f4b"
+ },
+ "support_flags_respuesta": {
+  "comando": 1007,
+  "nombre": "request_support_flags",
+  "crudo_hex": "01210101010101011d0000000000000000ef030000010000000200000001000000",
+  "tam": 29,
+  "espera_respuesta": false,
+  "codigo": 1,
+  "flags": 2,
+  "version": 1,
+  "cuerpo": {
+   "support_flags": {
+    "tipo": 6,
+    "valor": 1
+   }
+  },
+  "cuerpo_hex_inicio": "011101010101020101040d737570706f72745f666c6167730601000000"
+ },
+ "response_chain_entry": {
+  "comando": 2007,
+  "nombre": "notify_response_chain_entry",
+  "crudo_hex": "0121010101010101b01b06000000000000d7070000000000000100000001000000",
+  "tam": 400304,
+  "espera_respuesta": false,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "cumulative_difficulty": {
+    "tipo": 5,
+    "valor": 10600
+   },
+   "cumulative_difficulty_top64": {
+    "tipo": 5,
+    "valor": 0
+   },
+   "first_block": {
+    "tipo": 10,
+    "valor": "1010ae97bbd806418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e300000000023d01ff0101808080f0ffff0703f8855366823316... (129 bytes)"
+   },
+   "m_block_ids": {
+    "tipo": 10,
+    "valor": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3a6e3ba4b4a20de47e32d082f5fa8c85f6695a4c29ec629a16a27f570a67cb526... (320000 bytes)"
+   },
+   "m_block_weights": {
+    "tipo": 10,
+    "valor": "50000000000000005500000000000000550000000000000055000000000000005500000000000000550000000000000055000000000000005500000000000000... (80000 bytes)"
+   },
+   "start_height": {
+    "tipo": 5,
+    "valor": 0
+   },
+   "total_height": {
+    "tipo": 5,
+    "valor": 10600
+   }
+  },
+  "cuerpo_hex_inicio": "0111010101010201011c1563756d756c61746976655f646966666963756c74790568290000000000001b63756d756c61"
+ },
+ "response_get_objects": {
+  "comando": 2004,
+  "nombre": "notify_response_get_objects",
+  "crudo_hex": "0121010101010101a43600000000000000d4070000000000000100000001000000",
+  "tam": 13988,
+  "espera_respuesta": false,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "blocks": {
+    "tipo": 140,
+    "valor": [
+     {
+      "block": {
+       "tipo": 10,
+       "valor": "1010ae97bbd806418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e300000000023d01ff0101808080f0ffff0703f8855366823316... (129 bytes)"
+      }
+     },
+     {
+      "block": {
+       "tipo": 10,
+       "valor": "1010ae97bbd806a6e3ba4b4a20de47e32d082f5fa8c85f6695a4c29ec629a16a27f570a67cb52600000000023e01ff0201c08080d0ffff070304f7af8908a9eb... (129 bytes)"
+      }
+     },
+     {
+      "block": {
+       "tipo": 10,
+       "valor": "1010ae97bbd806242e4c34fa44413fbf1df0fb647cc9c7592f307cdd667ff128b500d7bfd7523600000000023f01ff0301ff8180b0ffff07033df4562aa891cf... (129 bytes)"
+      }
+     },
+     "... 100 elementos"
+    ]
+   },
+   "current_blockchain_height": {
+    "tipo": 5,
+    "valor": 10600
+   }
+  },
+  "cuerpo_hex_inicio": "0111010101010201010806626c6f636b738c91010405626c6f636b0a05021010ae97bbd806418015bb9ae982a1975da7"
+ },
+ "new_fluffy_block": {
+  "comando": 2008,
+  "nombre": "notify_new_fluffy_block",
+  "crudo_hex": "0121010101010101bd0000000000000000d8070000000000000100000001000000",
+  "tam": 189,
+  "espera_respuesta": false,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "b": {
+    "tipo": 12,
+    "valor": {
+     "block": {
+      "tipo": 10,
+      "valor": "1010929cbbd806362bfbda2334d9dd91a6b09d3b7f35c82286b811d5d90bb9b82aeafd0129b3ee0000000002a45301ffe85201fbd3a9ddc0eb0703758dc238d6... (131 bytes)"
+     }
+    }
+   },
+   "current_blockchain_height": {
+    "tipo": 5,
+    "valor": 10601
+   }
+  },
+  "cuerpo_hex_inicio": "0111010101010201010801620c0405626c6f636b0a0d021010929cbbd806362bfbda2334d9dd91a6b09d3b7f35c82286"
+ }
+}

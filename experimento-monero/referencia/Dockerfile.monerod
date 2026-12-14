@@ -1,0 +1,57 @@
+# Imagen del `monerod` de referencia: el binario oficial de getmonero.org, sin compilar
+# nada, más los scripts de Python de este directorio (sólo biblioteca estándar) para
+# consultar el RPC desde dentro del contenedor o desde un contenedor hermano.
+#
+# Contenido:
+#   - /usr/local/bin/monerod, del tarball oficial `monero-linux-{x64,armv8}-v<versión>`.
+#     El tarball lo baja y verifica `construir-monerod.sh` en el host (firma GPG de
+#     hashes.txt + SHA-256) y llega por el contexto con nombre `descargas`; acá se vuelve a
+#     comprobar el SHA-256 antes de extraer.
+#   - /opt/referencia: rpcmonero.py, arranque.py, desbaneador.py.
+#   - usuario `monero` (1000), datos en /datos.
+#
+# Build (lo hace construir-monerod.sh):
+#   docker buildx build -f Dockerfile.monerod --build-context descargas=<dir> \
+#     --build-arg IMAGEN_BASE=<ref@sha256> --build-arg VERSION_MONERO=<x.y.z.w> \
+#     --build-arg SHA256_AMD64=<hex> --build-arg SHA256_ARM64=<hex> \
+#     --platform linux/amd64,linux/arm64 -t tesina/monerod:v<versión> .
+
+ARG IMAGEN_BASE=python:3.13-slim-trixie
+
+FROM ${IMAGEN_BASE} AS extraer
+ARG TARGETARCH
+ARG VERSION_MONERO
+ARG SHA256_AMD64
+ARG SHA256_ARM64
+RUN apt-get update && apt-get install -y --no-install-recommends bzip2 && rm -rf /var/lib/apt/lists/*
+COPY --from=descargas monero-linux-*-v${VERSION_MONERO}.tar.bz2 /tmp/
+RUN set -eu; \
+    case "${TARGETARCH}" in \
+      amd64) nombre="linux-x64"; esperado="${SHA256_AMD64}";; \
+      arm64) nombre="linux-armv8"; esperado="${SHA256_ARM64}";; \
+      *) echo "arquitectura no soportada: ${TARGETARCH}" >&2; exit 1;; \
+    esac; \
+    archivo="/tmp/monero-${nombre}-v${VERSION_MONERO}.tar.bz2"; \
+    test -n "${esperado}"; \
+    echo "${esperado}  ${archivo}" | sha256sum -c -; \
+    mkdir /extraido; \
+    tar -xjf "${archivo}" -C /extraido --strip-components=1; \
+    /extraido/monerod --version
+
+FROM ${IMAGEN_BASE}
+ARG VERSION_MONERO
+COPY --from=extraer /extraido/monerod /usr/local/bin/monerod
+COPY rpcmonero.py arranque.py desbaneador.py /opt/referencia/
+
+RUN groupadd -g 1000 monero && useradd -m -u 1000 -g 1000 -s /usr/sbin/nologin monero \
+ && mkdir /datos && chown monero:monero /datos \
+ && monerod --version | grep -F "v${VERSION_MONERO}"
+
+LABEL org.opencontainers.image.title="monerod de referencia (tesina)" \
+      org.opencontainers.image.version="v${VERSION_MONERO}"
+
+USER monero
+WORKDIR /datos
+VOLUME /datos
+ENTRYPOINT ["monerod"]
+CMD ["--help"]

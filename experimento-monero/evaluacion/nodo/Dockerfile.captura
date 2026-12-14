@@ -1,0 +1,18 @@
+# Captura de tráfico de un nodo evaluado: sólo tcpdump sobre Alpine.
+#
+# La tanda (tanda.py) la arranca primero, en la red de la tanda, y el nodo se suma a su
+# espacio de red con `--network container:<captura>`: así la captura tiene desde el primer
+# SYN del nodo. Corre como root (tcpdump necesita NET_RAW y NET_ADMIN) y escribe con
+# `-Z root` en el directorio montado.
+#
+# Build (multiarch; en la PC alcanza con linux/amd64):
+#   docker buildx build -f Dockerfile.captura --platform linux/amd64,linux/arm64 \
+#     -t tesina/monero-captura:01 --load .
+# tanda.py la construye para la plataforma local si falta (docker build).
+
+ARG IMAGEN_BASE=alpine:3.22
+FROM ${IMAGEN_BASE}
+RUN apk add --no-cache tcpdump && tcpdump --version
+LABEL org.opencontainers.image.title="captura de la evaluación del nodo Monero (tesina)"
+ENTRYPOINT ["tcpdump"]
+CMD ["--help"]

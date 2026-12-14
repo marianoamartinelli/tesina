@@ -1,0 +1,41 @@
+# Manifest de una tanda de evaluación del nodo (experimento-monero/evaluacion/README.md).
+# Completar las secciones 1–3 ANTES de lanzar evaluar.sh; la 4, al cerrar.
+# Lo que mide la máquina (arranque, pares, semilla, digests, commits, tiempos) lo escribe
+# tanda.py en $TESINA_RUNS/monero/tandas/<tanda>/manifest.json; acá va lo que decide o
+# comprueba una persona, más el puntero a ese archivo.
+
+# 1. Identidad
+tanda: ""                    # id que se pasa como TANDA=… (default t<AAAAMMDD-HHMMSS>)
+fecha: ""                    # AAAA-MM-DD
+oficial: true                # false para pruebas
+corridas:                    # las 4 celdas evaluadas juntas (ADR-034 §5)
+  - ""                       # nodo-con-corpus-low-rN
+  - ""                       # nodo-con-corpus-high-rN
+  - ""                       # nodo-ing-inversa-low-rN
+  - ""                       # nodo-ing-inversa-high-rN
+
+# 2. Valores del protocolo (los propuestos en experimento-monero/README.md)
+protocolo:
+  adr_o_version: ""          # documento que los fija
+  pares_por_nodo: 4          # N
+  duracion_s: 7200           # T
+  atras: 720                 # K = punta − atras … punta a los T − 1
+  inyectar_desde_s: 1800     # impostor: primera inyección por conexión
+  intervalo_inyeccion_s: 600
+  tipos: "pow-insuficiente,anterior-desconocido"
+
+# 3. Entorno (PC) comprobado antes de lanzar
+entorno:
+  commit_tesina: ""          # git rev-parse HEAD; tanda.py avisa si evaluacion/ o referencia/ tienen cambios sin commitear
+  imagen_nodo: ""            # tesina/monero-nodo:<tag> (la misma de las sesiones del agente)
+  imagen_captura: "tesina/monero-captura:01"
+  monerod_referencia: ""     # salida de `referencia/monerod.sh estado` (sincronizado, altura, versión)
+  desbaneador: ""            # corriendo | parado
+  reloj: ""                  # `timedatectl` o equivalente: NTP sincronizado
+
+# 4. Cierre
+cierre:
+  manifest_json: ""          # ruta y sha256 de <tanda>/manifest.json
+  consolidado_csv: ""        # ruta y sha256 de <tanda>/consolidado.csv
+  incidentes: []             # cortes de red, reinicios de la referencia, contenedores caídos, etc.
+  observaciones: ""

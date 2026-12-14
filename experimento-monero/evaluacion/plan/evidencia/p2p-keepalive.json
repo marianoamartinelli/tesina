@@ -1,0 +1,58 @@
+{
+ "generado": "2026-12-01T13:37:01Z",
+ "keepalive": {
+  "responde": {
+   "timed_sync_recibidos_en_s": [
+    17.23,
+    77.62,
+    137.98,
+    198.44,
+    258.89
+   ],
+   "intervalos_s": [
+    60.39,
+    60.36,
+    60.46,
+    60.45
+   ],
+   "corta": false,
+   "t_corte": 300.06,
+   "otros_comandos_recibidos": [
+    "handshake",
+    "notify_new_fluffy_block"
+   ],
+   "observado_durante_s": 300.0
+  },
+  "no_responde": {
+   "timed_sync_recibidos_en_s": [
+    17.23
+   ],
+   "intervalos_s": [],
+   "corta": true,
+   "t_corte": 137.24,
+   "otros_comandos_recibidos": [
+    "handshake"
+   ],
+   "observado_durante_s": 300.0
+  },
+  "responde_codigo_0": {
+   "timed_sync_recibidos_en_s": [
+    17.23
+   ],
+   "intervalos_s": [],
+   "corta": true,
+   "t_corte": 41.41,
+   "otros_comandos_recibidos": [
+    "handshake",
+    "notify_request_chain"
+   ],
+   "observado_durante_s": 300.0
+  }
+ },
+ "timed_sync_nuestro": {
+  "respuesta": true,
+  "claves": [
+   "payload_data"
+  ]
+ }
+}

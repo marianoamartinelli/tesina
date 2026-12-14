@@ -1,0 +1,17 @@
+# Clave de juguete para los tests de calificar.py (no es la clave del experimento).
+congelada: 2026-12-01
+hechos:
+  - {id: T-levin-01, seccion: 1, enunciado: "El encabezado Levin mide 33 bytes.", valor: 33,
+     evidencia: "prueba", verificado_en: regtest, estado: verificado, origen: inicial}
+  - {id: T-levin-02, seccion: 1, enunciado: "La firma Levin es 0x0101010101012101.", valor: "0x0101010101012101",
+     evidencia: "prueba", verificado_en: regtest, estado: verificado, origen: inicial}
+  - {id: T-cmd-01, seccion: 1, enunciado: "El handshake es el comando 1001.", valor: 1001,
+     evidencia: "prueba", verificado_en: regtest, estado: verificado, origen: inicial}
+  - {id: T-hs-01, seccion: 3, enunciado: "Sin network_id en el handshake, monerod corta.", valor: corta,
+     evidencia: "prueba", verificado_en: regtest, estado: verificado, origen: inicial}
+  - {id: T-sync-01, seccion: 5, enunciado: "La respuesta de cadena trae hasta 10000 ids.", valor: 10000,
+     evidencia: "prueba", verificado_en: regtest, estado: verificado, origen: inicial}
+  - {id: T-pow-01, seccion: 7, enunciado: "La clave de RandomX cambia cada 2048 bloques.", valor: 2048,
+     evidencia: "prueba", verificado_en: regtest, estado: verificado, origen: inicial}
+  - {id: T-dif-01, seccion: 8, enunciado: "La ventana de dificultad es de 720 bloques.", valor: 720,
+     evidencia: "prueba", verificado_en: regtest, estado: verificado, origen: afirmacion}

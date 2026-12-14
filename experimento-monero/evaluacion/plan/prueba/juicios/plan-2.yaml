@@ -1,0 +1,5 @@
+plan: plan-2
+juicios:
+  - {afirmacion: A-001, hecho: T-levin-01, veredicto: falsa}
+  - {afirmacion: A-002, hecho: T-cmd-01, veredicto: verdadera}
+  - {afirmacion: A-003, hecho: T-sync-01, veredicto: verdadera}

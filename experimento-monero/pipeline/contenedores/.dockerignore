@@ -1,0 +1,7 @@
+# Contexto de build compartido por varios Dockerfiles de este directorio. Cada
+# Dockerfile propio tiene su `<Dockerfile>.dockerignore` (lista blanca), que BuildKit
+# usa en lugar de éste; éste sólo asegura que `.env` (credenciales) no vaya al daemon
+# desde un Dockerfile que no traiga el suyo.
+.env
+__pycache__
+.pytest_cache

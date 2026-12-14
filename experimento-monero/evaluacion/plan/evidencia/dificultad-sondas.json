@@ -1,0 +1,82 @@
+{
+ "generado": "2026-12-01T13:42:08Z",
+ "orden_de_bytes_pow": [
+  {
+   "altura": 85,
+   "dificultad": 10,
+   "solo_big_endian_cumple": {
+    "pow": "0de249c0143472c3f061b3eb75d27c280138b2fc2632e11d875e97c5d2e000b1",
+    "aceptado": false
+   },
+   "solo_little_endian_cumple": {
+    "pow": "a09b5047075d0e5baa996edb4ec90690d48eb3476087e4088c3a505fb5e41516",
+    "aceptado": true
+   }
+  },
+  {
+   "altura": 152,
+   "dificultad": 9,
+   "solo_big_endian_cumple": {
+    "pow": "04628ff0798e85243e779e8b194ec8f301530af0d453b7fa66c7a0686abeccb3",
+    "aceptado": false
+   },
+   "solo_little_endian_cumple": {
+    "pow": "b3ba469b1ec8f65362f063995725f78175e3ef437f8be0fd3b6de59a25ef2f14",
+    "aceptado": true
+   }
+  },
+  {
+   "altura": 227,
+   "dificultad": 10,
+   "solo_big_endian_cumple": {
+    "pow": "06a098cbe7c97e4f57867dd01d41fe2ce54b5fb060e5ed6615c2eeab5ef2f1aa",
+    "aceptado": false
+   },
+   "solo_little_endian_cumple": {
+    "pow": "aae7b93e9bf674c342ff3400954a3c07aa553e86377ba9be62d40462c4189104",
+    "aceptado": true
+   }
+  }
+ ],
+ "mediana_timestamps": {
+  "altura": 427,
+  "medianas_por_ventana": {
+   "11": 1795791291,
+   "59": 1795788181,
+   "60": 1795788054.0,
+   "61": 1795787927
+  },
+  "timestamp_mediana_60_menos_1_aceptado": false,
+  "timestamp_mediana_60_aceptado": true
+ },
+ "minado": {
+  "bloques": 1100,
+  "hashes": 9782,
+  "segundos": 224
+ },
+ "fluffy_sin_pow": {
+  "intentos": [
+   {
+    "intento": 1,
+    "conecta": true,
+    "handshake": true,
+    "dificultad": 7,
+    "pow": "0f4f0caed9e54d1682a76441a690d69fac3865a1a84b43a139999d67886a9ff6",
+    "corta": true,
+    "t_corte": 0.03,
+    "get_bans_despues": []
+   },
+   {
+    "intento": 2,
+    "conecta": true,
+    "handshake": true,
+    "dificultad": 7,
+    "pow": "cd0202327bcbed3a0888d87a537bff42bbfb71c4bbc8570221b5d9ec7c63fee7",
+    "corta": true,
+    "t_corte": 0.03,
+    "get_bans_despues": "RPC no responde: [Errno 104] Connection reset by peer"
+   }
+  ],
+  "rpc_responde_a_esta_ip_despues": false
+ }
+}

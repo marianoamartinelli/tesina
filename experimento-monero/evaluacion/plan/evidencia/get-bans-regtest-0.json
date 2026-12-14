@@ -1,0 +1,13 @@
+{
+  "id": "0",
+  "jsonrpc": "2.0",
+  "result": {
+    "bans": [{
+      "host": "10.48.86.129",
+      "ip": 2169909258,
+      "seconds": 86400
+    }],
+    "status": "OK",
+    "untrusted": false
+  }
+}

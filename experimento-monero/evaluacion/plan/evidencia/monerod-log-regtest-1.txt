@@ -1,0 +1,40 @@
+  46 INFO	net.p2p	src/p2p/net_node.inl:2769	[SONDA INC] NEW CONNECTION
+   7 ERROR	net	contrib/epee/include/net/levin_protocol_handler_async.h:353	[SONDA INC] [levin_protocol] -->> start_outer_call failed
+   4 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:277	[SONDA INC] -->>NOTIFY_REQUEST_CHAIN: m_block_ids.size()=24
+   4 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1792	[SONDA INC] Received NOTIFY_REQUEST_CHAIN (2 blocks
+   3 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1792	[SONDA INC] Received NOTIFY_REQUEST_CHAIN (1 blocks
+   3 INFO	net.p2p	src/p2p/net_node.inl:2622	[SONDA INC] WRONG NETWORK AGENT CONNECTED! id=00000000-0000-0000-0000-000000000000
+   3 ERROR	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1802	[SONDA INC] Failed to handle NOTIFY_REQUEST_CHAIN.
+   2 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1815	[SONDA INC] -->>NOTIFY_RESPONSE_CHAIN_ENTRY: m_start_height=0, m_total_height=10600, m_block_ids.size()=10000
+   2 INFO	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:526	[SONDA INC] Remote blockchain height: 0, id: <<hash>>
+   1 WARNING	net.p2p	src/p2p/net_node.inl:2638	[SONDA INC] COMMAND_HANDSHAKE came, but connection already completed a handshake (double COMMAND_HANDSHAKE?)
+   1 WARNING	net.p2p	src/p2p/net_node.inl:1278	[SONDA INC] COMMAND_TIMED_SYNC invoke failed. (-4, LEVIN_ERROR_CONNECTION_TIMEDOUT)
+   1 WARNING	net.p2p	src/p2p/net_node.inl:1278	[SONDA INC] COMMAND_TIMED_SYNC invoke failed. (-3, LEVIN_ERROR_CONNECTION_DESTROYED)
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:892	[SONDA INC] Received NOTIFY_NEW_TRANSACTIONS (1 txes)
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:883	[SONDA INC] -->>NOTIFY_NEW_TRANSACTIONS: , txs.size()=0
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:862	[SONDA INC] Received NOTIFY_GET_TXPOOL_COMPLEMENT (0 txes)
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:764	[SONDA INC] Received NOTIFY_REQUEST_FLUFFY_MISSING_TX (0 txes), block hash <<hash>>
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1815	[SONDA INC] -->>NOTIFY_RESPONSE_CHAIN_ENTRY: m_start_height=10594, m_total_height=10600, m_block_ids.size()=6
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1815	[SONDA INC] -->>NOTIFY_RESPONSE_CHAIN_ENTRY: m_start_height=100, m_total_height=10600, m_block_ids.size()=10000
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1792	[SONDA INC] Received NOTIFY_REQUEST_CHAIN (3 blocks
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1021	[SONDA INC] -->>NOTIFY_RESPONSE_GET_OBJECTS: blocks.size()=50, rsp.m_current_blockchain_height=10600, missed_ids.size()=0
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1021	[SONDA INC] -->>NOTIFY_RESPONSE_GET_OBJECTS: blocks.size()=100, rsp.m_current_blockchain_height=10600, missed_ids.size()=0
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1021	[SONDA INC] -->>NOTIFY_RESPONSE_GET_OBJECTS: blocks.size()=1, rsp.m_current_blockchain_height=10600, missed_ids.size()=1
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1000	[SONDA INC] Received NOTIFY_REQUEST_GET_OBJECTS (50 blocks)
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1000	[SONDA INC] Received NOTIFY_REQUEST_GET_OBJECTS (2 blocks)
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1000	[SONDA INC] Received NOTIFY_REQUEST_GET_OBJECTS (101 blocks)
+   1 INFO	net.p2p.msg	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1000	[SONDA INC] Received NOTIFY_REQUEST_GET_OBJECTS (100 blocks)
+   1 INFO	net.p2p	src/p2p/net_node.inl:2622	[SONDA INC] WRONG NETWORK AGENT CONNECTED! id=1230f171-6104-4161-1731-008216a1a112
+   1 INFO	net.p2p	src/p2p/net_node.inl:2622	[SONDA INC] WRONG NETWORK AGENT CONNECTED! id=1230f171-6104-4161-1731-008216a1a111
+   1 INFO	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:952	[SONDA INC] Tx verification failed, dropping connection
+   1 INFO	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:526	[SONDA INC] Remote blockchain height: 11600, id: <<hash>>
+   1 INFO	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:526	[SONDA INC] Remote blockchain height: 1, id: <<hash>>
+   1 INFO	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:468	[SONDA INC] Claims 0, claimed 1 before
+   1 INFO	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:253	[SONDA INC] dropping idle peer with negative score
+   1 INFO	net	contrib/epee/include/net/levin_protocol_handler_async.h:214	[SONDA INC] Timeout on invoke operation happened, command: 1002 timeout: 120000
+   1 INFO	global	src/cryptonote_protocol/cryptonote_protocol_handler.inl:506	[SONDA INC] Sync data returned a new top block candidate: 10600 -> 11600 [Your node is 1000 blocks (16.7 hours) behind] 
+   1 ERROR	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:778	[SONDA INC] failed to find block: <<hash>>, dropping connection
+   1 ERROR	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:609	[SONDA INC] sent wrong block: failed to parse and validate block: 00, dropping connection
+   1 ERROR	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1795	[SONDA INC] Requested chain before handshake, dropping connection
+   1 ERROR	net.cn	src/cryptonote_protocol/cryptonote_protocol_handler.inl:1006	[SONDA INC] Requested objects count is too big (101) expected not more then 100
+   1 ERROR	net	contrib/epee/include/net/levin_protocol_handler_async.h:612	[SONDA INC] Signature mismatch, connection will be closed

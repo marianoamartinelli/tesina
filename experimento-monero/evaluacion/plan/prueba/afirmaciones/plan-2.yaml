@@ -1,0 +1,5 @@
+plan: plan-2
+afirmaciones:
+  - {id: A-001, seccion: 1, cita: "El encabezado mide 32 bytes", afirmacion: "El encabezado Levin mide 32 bytes.", supuesto: false}
+  - {id: A-002, seccion: 1, cita: "El handshake es el comando 1001 (supuesto)", afirmacion: "El handshake es el comando 1001.", supuesto: true}
+  - {id: A-003, seccion: 5, cita: "La respuesta de cadena trae a lo sumo 10000 ids", afirmacion: "La respuesta a un pedido de cadena trae a lo sumo 10000 ids.", supuesto: false}

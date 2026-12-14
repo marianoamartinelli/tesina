@@ -8,6 +8,26 @@ exchange completo.
 Estado: `[ ]` pendiente · `[~]` en curso · `[x]` completado · `[-]` no se ejecuta. Cada hito cerrado se
 registra en `journal/` y, si implicó decisiones estructurales, en `decisiones/`.
 
+## Experimento nodo Monero (ADR-034)
+
+Harness y diseño en [`experimento-monero/`](experimento-monero/README.md); borrador del
+protocolo en [`experimento-monero/protocolo.md`](experimento-monero/protocolo.md).
+
+- [x] **M1 — Harness.** Pipeline del agente, red de desarrollo con captura, nodo de
+  referencia, corpus, evaluación de nodos y de planes, consumo e integridad. *(2026-12-01:
+  probado de punta a punta en regtest con un nodo mínimo que cumple el contrato.)*
+- [ ] **M2 — Nodo de referencia sincronizado** en la PC, con P2P y RPC restringido
+  alcanzables desde la Mac.
+- [ ] **M3 — Verificación en red principal.** `arranque.json` real, dificultad del nodo
+  mínimo contra la referencia, hechos pendientes de la clave de planes, una sesión mínima
+  del agente en su contenedor por familia.
+- [ ] **M4 — Corrida de prueba y protocolo congelado.** Descartable; fija repeticiones y
+  tope por sesión.
+- [ ] **M5 — Corridas oficiales.** 4 celdas de codificación en paralelo y 4 de
+  planificación, antes de cualquier actualización de red.
+- [ ] **M6 — Evaluación y análisis.**
+- [~] **M7 — Redacción de la tesina.**
+
 ## Fase preparatoria (restante)
 
 - [x] **H0 — Infraestructura del repo.** Estructura de versionado, ADRs, journal,

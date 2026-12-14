@@ -1,0 +1,97 @@
+# Imagen del agente, la misma para las 8 celdas: la imagen del nodo evaluado
+# (`tesina/monero-nodo`, Python 3.13 más sólo la librería de RandomX, usuario agente
+# 1001) más opencode 2 y Claude Code, que la familia a usa a través del proveedor
+# `claude-agent` de opencode.
+#
+# Contenido agregado sobre monero-nodo:
+#   - `opencode` y `claude`: binarios nativos sacados de sus paquetes npm en una etapa
+#     aparte. Node no queda en la imagen final.
+#   - `/opt/rag`: venv aparte con `mcp==1.28.1` para el servidor MCP del corpus
+#     (`/opt/rag/bin/python`), en todas las celdas.
+#   - git, ripgrep, ca-certificates. Sin curl, wget ni el binario openssl.
+#   - `con-credenciales`: importa la credencial de opencode montada y ejecuta el comando.
+#
+# El Python del agente queda con las mismas distribuciones que monero-nodo, menos pip si
+# la trae: el build falla si no.
+#
+# Build (lo hace construir.sh, que fija la imagen de Node por digest y monero-nodo por id):
+#   docker build -f Dockerfile.agente --build-arg IMAGEN_NODO=<ref> --build-arg IMAGEN_NODE=<ref> \
+#     --build-arg VERSION_OPENCODE=<x.y.z> --build-arg VERSION_CLAUDE=<x.y.z> \
+#     -t tesina/monero-agente:<tag> .
+
+ARG IMAGEN_NODO
+ARG IMAGEN_NODE=node:24-trixie-slim
+
+# --- etapa de instalación: npm sólo vive acá ---------------------------------------
+FROM ${IMAGEN_NODE} AS clis
+ARG VERSION_OPENCODE
+ARG VERSION_CLAUDE
+RUN test -n "${VERSION_OPENCODE}" && test -n "${VERSION_CLAUDE}" \
+ || (echo "VERSION_OPENCODE y VERSION_CLAUDE son obligatorios" >&2; exit 1)
+RUN npm install -g --loglevel=error \
+      "@opencode/cli@${VERSION_OPENCODE}" "@anthropic-ai/claude-code@${VERSION_CLAUDE}" \
+ && raiz="$(npm root -g)" \
+ && cp "$raiz/@opencode/cli/bin/opencode.exe" /opencode \
+ && cp "$raiz/@anthropic-ai/claude-code/bin/claude.exe" /claude \
+ && /opencode --version && /claude --version
+
+# --- imagen final ---------------------------------------------------------------
+FROM ${IMAGEN_NODO}
+USER root
+
+# Distribuciones de Python de monero-nodo (la librería de RandomX y lo que traiga),
+# para comparar al final.
+RUN python3 -c "import importlib.metadata as m; print('\n'.join(sorted(d.metadata['Name'] for d in m.distributions() if d.metadata['Name'] != 'pip')))" \
+      > /tmp/paquetes-nodo.txt
+
+# El binario `openssl` (lo trae ca-certificates como dependencia) es un oráculo de
+# primitivas criptográficas que ningún componente usa en runtime; se borra con los
+# scripts que lo invocan. La biblioteca libssl queda.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git ripgrep ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -f /usr/bin/openssl /usr/bin/c_rehash /usr/lib/ssl/misc/CA.pl /usr/lib/ssl/misc/tsget.pl /usr/lib/ssl/misc/tsget \
+ && ! command -v openssl
+
+COPY --from=clis /opencode /usr/local/bin/opencode
+COPY --from=clis /claude /usr/local/bin/claude
+COPY con-credenciales.sh /usr/local/bin/con-credenciales
+
+# Venv del corpus. `mcp==1.28.1` arrastra `cryptography` vía `pyjwt[crypto]`; el
+# servidor MCP no la importa, así que se desinstala con su cadena cffi, igual que pip.
+# El build falla si el servidor deja de importar o si `cryptography` sigue. Necesita
+# `ensurepip` en el Python de monero-nodo.
+RUN python3 -m venv /opt/rag \
+ && /opt/rag/bin/pip install --no-cache-dir mcp==1.28.1 \
+ && /opt/rag/bin/pip uninstall -y cryptography cffi pycparser \
+ && /opt/rag/bin/python -m pip uninstall -y pip \
+ && /opt/rag/bin/python -c "import anyio, mcp.types, mcp.server.lowlevel, mcp.server.stdio" \
+ && ! /opt/rag/bin/python -c "import cryptography" 2>/dev/null
+
+# Python del agente: sin pip y con exactamente las distribuciones de monero-nodo.
+RUN (python3 -m pip uninstall -y pip >/dev/null 2>&1 || true) \
+ && python3 -c "import importlib.metadata as m; print('\n'.join(sorted(d.metadata['Name'] for d in m.distributions())))" \
+      > /tmp/paquetes-agente.txt \
+ && (cmp -s /tmp/paquetes-nodo.txt /tmp/paquetes-agente.txt \
+     || (echo "el Python del agente difiere del de monero-nodo:" >&2; diff /tmp/paquetes-nodo.txt /tmp/paquetes-agente.txt >&2; exit 1)) \
+ && rm /tmp/paquetes-nodo.txt /tmp/paquetes-agente.txt
+
+# Usuario `agente` (1001): lo crea monero-nodo; si no existe, se crea acá.
+RUN id -u agente >/dev/null 2>&1 || (groupadd -g 1001 agente && useradd -m -u 1001 -g 1001 -s /bin/bash agente) \
+ && test "$(id -u agente)" = 1001 \
+ && mkdir -p /home/agente /repo && chown agente:agente /home/agente /repo
+
+WORKDIR /repo
+
+# La red del contenedor es interna: la única salida es el proxy de allowlist (alias
+# `proxy`), y en las celdas `nodo`, `nodo-referencia:18080`. El orquestador pasa los
+# mismos valores con `-e`; éstos cubren cualquier `docker run` manual sobre la imagen.
+ENV HTTPS_PROXY=http://proxy:3128 \
+    HTTP_PROXY=http://proxy:3128 \
+    NO_PROXY=nodo-referencia,localhost,127.0.0.1 \
+    https_proxy=http://proxy:3128 \
+    http_proxy=http://proxy:3128 \
+    no_proxy=nodo-referencia,localhost,127.0.0.1
+
+USER agente
+ENTRYPOINT ["opencode"]

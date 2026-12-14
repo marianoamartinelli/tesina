@@ -1,0 +1,33 @@
+{
+ "fuente": "corpus/documentos/monerodocs-monerod-rpc.md",
+ "bloques": [
+  {
+   "altura_doc": 2751506,
+   "altura_txin_gen": 2751506,
+   "txs": 0,
+   "major_minor": [
+    16,
+    16
+   ],
+   "hash_tx_minado_coincide": true,
+   "id_doc": "43bd1f2b6556dcafa413d8372974af59e4e8f37dbf74dc6b2a9b7212d0577428",
+   "id_calculado": "43bd1f2b6556dcafa413d8372974af59e4e8f37dbf74dc6b2a9b7212d0577428",
+   "coincide": true,
+   "id_con_merkle_encadenado_coincide": true
+  },
+  {
+   "altura_doc": 2751210,
+   "altura_txin_gen": 2751210,
+   "txs": 2,
+   "major_minor": [
+    16,
+    16
+   ],
+   "hash_tx_minado_coincide": true,
+   "id_doc": "86d421322b700166dde2d7eba1cc8600925ef640abf6c0a2cc8ce0d6dd90abfd",
+   "id_calculado": "86d421322b700166dde2d7eba1cc8600925ef640abf6c0a2cc8ce0d6dd90abfd",
+   "coincide": true,
+   "id_con_merkle_encadenado_coincide": false
+  }
+ ]
+}

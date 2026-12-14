@@ -1,0 +1,63 @@
+# Imagen donde corren los nodos evaluados y base de la imagen del agente
+# (`FROM tesina/monero-nodo:<tag>` en Dockerfile.agente).
+#
+# Contenido:
+#   - Python 3.13 oficial con una sola distribución instalada: la librería de RandomX
+#     `openssl-encrypt-randomx` 1.0.0 (módulo `randomx_native`), compilada acá desde su
+#     sdist de PyPI, fijado por SHA-256 (ADR-034 D6). Sin pip. El build falla si queda
+#     cualquier otra distribución.
+#   - Sin compiladores: g++, rustc y cargo viven sólo en la etapa `compilar`.
+#   - Usuario `agente` (1001), WORKDIR /repo.
+#
+# La librería envuelve tevador/RandomX v1.1.10 (commit f9ae3f2…, copiado tal cual en el
+# sdist). Se compila desde el sdist en las dos arquitecturas, aunque en PyPI haya rueda
+# para x86-64: así amd64 y arm64 salen de la misma fuente y la misma receta.
+#
+# Build (lo hace construir-nodo.sh, que fija la imagen de Python por digest):
+#   docker buildx build -f Dockerfile.nodo --build-arg IMAGEN_PYTHON=<ref@sha256> \
+#     --platform linux/amd64,linux/arm64 -t tesina/monero-nodo:<tag> <directorio vacío>
+
+ARG IMAGEN_PYTHON=python:3.13-slim-trixie
+
+# --- etapa de compilación ----------------------------------------------------------
+FROM ${IMAGEN_PYTHON} AS compilar
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends g++ rustc cargo \
+ && rm -rf /var/lib/apt/lists/*
+
+# maturin es el backend de build del sdist. Se instala aparte, fijado por hash, y el
+# sdist se construye sin aislamiento para que pip no baje un backend sin fijar.
+# --locked: cargo usa el Cargo.lock del sdist tal cual (crates con checksum).
+RUN printf '%s\n' \
+      'maturin==1.16.0 \' \
+      '  --hash=sha256:e285ec9eb10243d45d10417178cb2eb76e0cbb184d0aa4378b503489fa12ee78 \' \
+      '  --hash=sha256:837db2f4d93d4899c3ac393fb3cc9eebf35b6002336e5d574f4a4fb6c49fe283' \
+      > /tmp/backend.txt \
+ && printf '%s\n' \
+      'openssl-encrypt-randomx==1.0.0 \' \
+      '  --hash=sha256:3941e2cc7a314fc62ed6f3fbed5293473fd75ba734036593d9fcaef7ec16ea5e' \
+      > /tmp/randomx.txt \
+ && python3 -m venv /construir \
+ && /construir/bin/pip install --no-cache-dir --require-hashes --only-binary :all: -r /tmp/backend.txt \
+ && PATH="/construir/bin:$PATH" MATURIN_PEP517_ARGS="--locked" pip wheel --no-cache-dir --require-hashes \
+      --no-binary :all: --no-build-isolation --no-deps -w /ruedas -r /tmp/randomx.txt \
+ && ls /ruedas
+
+# --- imagen final ------------------------------------------------------------------
+FROM ${IMAGEN_PYTHON}
+COPY --from=compilar /ruedas /tmp/ruedas
+RUN python3 -m pip install --no-cache-dir --no-index --no-deps /tmp/ruedas/*.whl \
+ && rm -rf /tmp/ruedas \
+ && python3 -m pip uninstall -y pip \
+ && python3 -c "import importlib.metadata as m, sys; d = sorted(x.metadata['Name'] for x in m.distributions()); sys.exit(f'distribuciones instaladas: {d}') if d != ['openssl-encrypt-randomx'] else None" \
+ && python3 -c "import randomx_native as r; vm = r.RandomX(b'test key 000'); h = vm.calculate_hash(b'This is a test').hex(); assert h == '639183aae1bf4c9a35884cb46b09cad9175f04efd7684e7262a0ac1c2f0b4e3f', h" \
+ && ! command -v gcc && ! command -v cc && ! command -v g++ && ! command -v rustc && ! command -v cargo
+
+ARG UID=1001
+ARG GID=1001
+RUN groupadd -g "${GID}" agente && useradd -m -u "${UID}" -g "${GID}" -s /bin/bash agente
+
+WORKDIR /repo
+RUN chown agente:agente /repo
+USER agente
+CMD ["python3"]

@@ -1,0 +1,4 @@
+# Sólo lo que copia Dockerfile.proxy.
+*
+!proxy.py
+!p2p.py

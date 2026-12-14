@@ -1,0 +1,3 @@
+# Sólo lo que copia Dockerfile.agente.
+*
+!con-credenciales.sh

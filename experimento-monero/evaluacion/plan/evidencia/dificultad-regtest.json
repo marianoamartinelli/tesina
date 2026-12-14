@@ -1,0 +1,118 @@
+{
+ "alturas": [
+  1,
+  1100
+ ],
+ "evaluadas": 1100,
+ "dificultad_min_max": [
+  1,
+  47
+ ],
+ "variantes": {
+  "monero": {
+   "no_coinciden": 0,
+   "primeras": []
+  },
+  "objetivo_60": {
+   "no_coinciden": 1098,
+   "primeras": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "objetivo_240": {
+   "no_coinciden": 1098,
+   "primeras": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "ventana_735_sin_retraso": {
+   "no_coinciden": 149,
+   "primeras": [
+    605,
+    607,
+    637,
+    638,
+    639
+   ]
+  },
+  "sin_retraso": {
+   "no_coinciden": 77,
+   "primeras": [
+    724,
+    727,
+    728,
+    729,
+    730
+   ]
+  },
+  "retraso_10": {
+   "no_coinciden": 30,
+   "primeras": [
+    734,
+    737,
+    738,
+    740,
+    741
+   ]
+  },
+  "sin_corte": {
+   "no_coinciden": 183,
+   "primeras": [
+    605,
+    607,
+    652,
+    653,
+    654
+   ]
+  },
+  "corte_30": {
+   "no_coinciden": 173,
+   "primeras": [
+    605,
+    607,
+    652,
+    653,
+    654
+   ]
+  },
+  "sin_ordenar_timestamps": {
+   "no_coinciden": 5,
+   "primeras": [
+    135,
+    294,
+    383,
+    874,
+    996
+   ]
+  },
+  "con_genesis": {
+   "no_coinciden": 603,
+   "primeras": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "redondeo_abajo": {
+   "no_coinciden": 1095,
+   "primeras": [
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  }
+ },
+ "acumulada_distinta_de_anterior_mas_dificultad": 0
+}
