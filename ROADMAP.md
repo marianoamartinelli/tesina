@@ -16,8 +16,10 @@ protocolo en [`experimento-monero/protocolo.md`](experimento-monero/protocolo.md
 - [x] **M1 — Harness.** Pipeline del agente, red de desarrollo con captura, nodo de
   referencia, corpus, evaluación de nodos y de planes, consumo e integridad. *(2026-12-01:
   probado de punta a punta en regtest con un nodo mínimo que cumple el contrato.)*
-- [ ] **M2 — Nodo de referencia sincronizado** en la PC, con P2P y RPC restringido
-  alcanzables desde la Mac.
+- [x] **M2 — Nodo de referencia sincronizado** en la PC, con P2P y RPC restringido
+  alcanzables desde la Mac. *(2026-12-15: mainnet sincronizada desde el 2026-12-14
+  19:56 UTC hasta ~09:49 UTC del 15 (~13 h 53 min); cifras y observaciones en
+  [`journal/2026-12-15-cierre-m2-nodo-sincronizado.md`](journal/2026-12-15-cierre-m2-nodo-sincronizado.md).)*
 - [ ] **M3 — Verificación en red principal.** `arranque.json` real, dificultad del nodo
   mínimo contra la referencia, hechos pendientes de la clave de planes, una sesión mínima
   del agente en su contenedor por familia.

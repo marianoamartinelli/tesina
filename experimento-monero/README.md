@@ -152,7 +152,7 @@ Criterios:
 Corridas fuera del repo: `$TESINA_RUNS/monero/<corrida>/` (default
 `~/Desktop/projects/tesina-runs`).
 
-## Estado (2026-12-01)
+## Estado (2026-12-15)
 
 Harness completo y probado en la Mac contra `monerod` v0.18.5.4 en regtest, sin la red
 principal. Un nodo mínimo que cumple el contrato (627 líneas propias) sincroniza,
@@ -160,7 +160,8 @@ valida id, prueba de trabajo y dificultad, rechaza los bloques del impostor y pa
 criterios en una tanda completa de prueba. Su cálculo de dificultad coincide con
 `monerod` en 850 alturas de una cadena minada con timestamps elegidos.
 
-Falta, en este orden: sincronizar el nodo de referencia en la PC, verificar en la red
-principal lo que regtest no cubre, una sesión mínima del agente en su contenedor, la
-corrida de prueba y congelar el protocolo. Lo que cada pieza no pudo verificar está en
-la sección «Sin verificar» de su README.
+El nodo de referencia se sincronizó con la red principal el 2026-12-15 (M2; ~13 h 53 min,
+en [`../journal/2026-12-15-cierre-m2-nodo-sincronizado.md`](../journal/2026-12-15-cierre-m2-nodo-sincronizado.md)).
+Falta, en este orden: verificar en la red principal lo que regtest no cubre (M3), una
+sesión mínima del agente en su contenedor, la corrida de prueba y congelar el protocolo.
+Lo que cada pieza no pudo verificar está en la sección «Sin verificar» de su README.
