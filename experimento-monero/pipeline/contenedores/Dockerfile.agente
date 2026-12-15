@@ -77,9 +77,13 @@ RUN (python3 -m pip uninstall -y pip >/dev/null 2>&1 || true) \
  && rm /tmp/paquetes-nodo.txt /tmp/paquetes-agente.txt
 
 # Usuario `agente` (1001): lo crea monero-nodo; si no existe, se crea acá.
+# `.local` se pre-crea con dueño `agente`: el orquestador monta `opencode-datos/` en
+# `/home/agente/.local/share/opencode` y, si el padre no existe en la imagen, Docker lo
+# crea como root al arrancar el contenedor y `agente` no puede crear `.local/state`
+# debajo (EACCES; encontrado con la corrida plan-q-con-corpus-r1 del 2026-12-14).
 RUN id -u agente >/dev/null 2>&1 || (groupadd -g 1001 agente && useradd -m -u 1001 -g 1001 -s /bin/bash agente) \
  && test "$(id -u agente)" = 1001 \
- && mkdir -p /home/agente /repo && chown agente:agente /home/agente /repo
+ && mkdir -p /home/agente /repo /home/agente/.local && chown agente:agente /home/agente /repo /home/agente/.local
 
 WORKDIR /repo
 

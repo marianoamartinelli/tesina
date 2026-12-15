@@ -27,6 +27,22 @@ familias:
     # experimento wallet.
     proveedor: openai
     modelo: gpt-6.2-sol
+  # q: qwen4 servido por `basalt` en la PC (endpoint OpenAI-compatible de tailnet, sin
+  # autenticación real). Existe para la variante off-the-grid `experimento-qwen4.yaml`
+  # (corrida descartable acordada el 2026-12-15); la config real no usa celdas de `q`.
+  # Medido el 2026-12-15 en la Mac con opencode 2.4.1: chat y herramientas responden,
+  # `#low`/`#high` aceptan esfuerzo y la API key del bloque `provider` basta (no hace
+  # falta `auth import`). Sin medir: qué herramientas expone qwen4 por esta ruta.
+  q:
+    proveedor: openai
+    modelo: qwen4-35b
+    config_provider:
+      options:
+        baseURL: "https://monster.tail4aa3d7.ts.net/v1"
+        apiKey: "no-required"   # basalt no la verifica; existe para el proveedor
+      models:
+        qwen4-35b:
+          name: "qwen4-35b"
 
 # Herramientas de opencode, comunes a los dos experimentos. `herramientas_negadas` va
 # como `deny` en los permisos del agente de la corrida; cada experimento puede negar
@@ -37,6 +53,10 @@ familias:
 herramientas_permitidas:
   a: [read, write, edit, glob, grep, shell]
   b: [read, patch, glob, grep, shell]
+  # Supuesto por igualía con la ruta openai de la familia b (misma medición del
+  # 2026-11-23); sin medir para qwen4. Lo que de verdad alcanza el modelo lo fija
+  # `herramientas_negadas` (deny); esta lista es descriptiva.
+  q: [read, patch, glob, grep, shell]
 herramientas_negadas:
   - execute
   - websearch
@@ -166,6 +186,9 @@ red:
   hosts_permitidos:
     a: [api.anthropic.com]
     b: [api.openai.com, chatgpt.com, auth.openai.com]
+    # Endpoint de basalt (qwen4) en la tailnet; medido el 2026-12-15: resuelve y
+    # responde 443 desde los contenedores de la Mac.
+    q: [monster.tail4aa3d7.ts.net]
   # p2p-gen-<corrida>: alias y puerto del nodo de referencia en la red interna. Reenvía
   # sólo a MONERO_REF_P2P (host:puerto de la PC) y captura el tráfico en
   # registro/p2p/. Sólo en los experimentos con `nodo_referencia: true`.

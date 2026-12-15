@@ -49,7 +49,10 @@ RUTA_RAG = RAIZ / "rag"
 RAIZ_TESINA = RAIZ.parent.parent
 
 ESFUERZOS_VALIDOS = ("low", "medium", "high", "xhigh", "max")
-FAMILIAS_VALIDAS = ("a", "b")
+# `q` es qwen4 (basalt, proveedor OpenAI-compatible) para la variante off-the-grid del
+# experimento (`experimento-qwen4.yaml`, corrida descartable del 2026-12-15). La config
+# real sólo usa celdas de `a` y `b`.
+FAMILIAS_VALIDAS = ("a", "b", "q")
 TIPOS = ("nodo", "plan")
 CONTEXTO_CON_CORPUS = "con-corpus"
 
@@ -132,6 +135,8 @@ class Experimento:
     ruta: Path                              # el experimento.yaml cargado
     agente: dict[str, str]                  # {paquete, version}
     familias: dict[str, dict[str, str]]     # familia -> {proveedor, modelo}
+    config_providers: dict[str, dict | None]  # familia -> bloque `provider` extra de
+                                              # opencode.json (None si la familia no trae)
     herramientas_permitidas: dict[str, tuple[str, ...]]
     herramientas_negadas: tuple[str, ...]
     tipos: dict[str, TipoExperimento]
@@ -167,6 +172,8 @@ class Celda:
     entregable: str | None
     agente: tuple[tuple[str, str], ...]
     tag_imagen: str
+    config_provider: dict | None = None     # bloque `provider` de opencode.json de la
+                                            # familia (None si no trae)
 
     @property
     def modelo_efectivo(self) -> str:
@@ -317,10 +324,15 @@ def cargar_experimento(ruta: str | Path = RUTA_EXPERIMENTO) -> Experimento:
     _exigir(isinstance(familias, dict) and sorted(familias) == list(FAMILIAS_VALIDAS),
             f"familias debe tener exactamente {list(FAMILIAS_VALIDAS)}")
     for familia, valor in familias.items():
-        _exigir(isinstance(valor, dict) and set(valor) == {"proveedor", "modelo"},
-                f"familias.{familia} debe tener exactamente proveedor y modelo")
-        _exigir(all(re.fullmatch(r"[^/#\s]+", str(x)) for x in valor.values()),
+        _exigir(isinstance(valor, dict)
+                and {"proveedor", "modelo"} <= set(valor)
+                <= {"proveedor", "modelo", "config_provider"},
+                f"familias.{familia} debe tener proveedor y modelo "
+                f"(opcionalmente config_provider)")
+        _exigir(all(re.fullmatch(r"[^/#\s]+", str(valor[k])) for k in ("proveedor", "modelo")),
                 f"familias.{familia}: proveedor y modelo sin '/', '#' ni espacios")
+        _exigir("config_provider" not in valor or isinstance(valor["config_provider"], dict),
+                f"familias.{familia}: config_provider debe ser un mapeo")
 
     permitidas, negadas = datos["herramientas_permitidas"], datos["herramientas_negadas"]
     _exigir(isinstance(permitidas, dict) and sorted(permitidas) == list(FAMILIAS_VALIDAS),
@@ -361,7 +373,11 @@ def cargar_experimento(ruta: str | Path = RUTA_EXPERIMENTO) -> Experimento:
         raiz=raiz,
         ruta=ruta,
         agente={k: str(v) for k, v in datos["agente"].items()},
-        familias={f: {k: str(v) for k, v in val.items()} for f, val in familias.items()},
+        familias={f: {k: str(v) for k, v in val.items() if k != "config_provider"}
+                 for f, val in familias.items()},
+        config_providers={f: (dict(val["config_provider"]) if "config_provider" in val
+                              else None)
+                          for f, val in familias.items()},
         herramientas_permitidas={f: tuple(v) for f, v in permitidas.items()},
         herramientas_negadas=tuple(negadas),
         tipos=tipos,
@@ -411,6 +427,7 @@ def celda(exp: Experimento, tipo: str, familia: str, contexto: str, esfuerzo: st
         entregable=t.entregable,
         agente=tuple(sorted(exp.agente.items())),
         tag_imagen=exp.tag_imagen,
+        config_provider=exp.config_providers.get(familia),
     )
 
 

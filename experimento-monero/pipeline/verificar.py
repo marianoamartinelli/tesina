@@ -55,6 +55,10 @@ NEGADAS = {"execute", "websearch", "webfetch", "generate_image", "generate_video
            "opencode_worktree_remove"}
 # Lo que en planificación permitiría ejecutar código, además de `execute`.
 NEGADAS_SOLO_PLAN = {"shell"}
+# Familias cuyo proveedor no requiere credencial importada (q = basalt/qwen4, API key en
+# el bloque `provider` de opencode.json). Escrito acá y no importado de contenedor.py:
+# si ese conjunto cambia, el chequeo tiene que fallar.
+SIN_CREDENCIAL = {"q"}
 NO_PROXY = "nodo-referencia,localhost,127.0.0.1"
 ENTORNO_OPENCODE = {"OPENCODE_CONFIG": "/config/opencode.json",
                     "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
@@ -349,7 +353,8 @@ def chequear_docker(exp: nucleo.Experimento, corridas: list[nucleo.Corrida]) -> 
             if len(archivos_env) != 1:
                 fallas.append(f"{c.id}: familia a con --env-file={archivos_env}")
         elif archivos_env:
-            fallas.append(f"{c.id}: familia b recibe --env-file {archivos_env} (token de la a)")
+            fallas.append(f"{c.id}: la familia {c.familia} recibe --env-file {archivos_env} "
+                          f"(token de la a)")
         if any(v.split("=", 1)[0] in CREDENCIALES_EN_ENTORNO for v in _valor(cmd, "-e")):
             fallas.append(f"{c.id}: una credencial va por -e en la línea de comandos")
         imagenes.add(cmd[cmd.index("--entrypoint") + 2])
@@ -379,23 +384,27 @@ def chequear_docker(exp: nucleo.Experimento, corridas: list[nucleo.Corrida]) -> 
         if not c.rag and rag:
             fallas.append(f"{c.id}: sin corpus y monta {rag}")
         credencial = destinos.get(CREDENCIAL)
-        if (credencial is None or credencial[1] != "ro"
+        if c.familia in SIN_CREDENCIAL:
+            if credencial is not None:
+                fallas.append(f"{c.id}: familia {c.familia} monta credencial {credencial}")
+        elif (credencial is None or credencial[1] != "ro"
                 or credencial[0].name != f"credenciales-{c.familia}.json"):
             fallas.append(f"{c.id}: la credencial en {CREDENCIAL} no es "
                           f"credenciales-{c.familia}.json ro ({credencial})")
         if len(montajes) != len(destinos):
             fallas.append(f"{c.id}: destinos de montaje repetidos")
-    if len(env_files) != 1:
+    if any(cc.celda.familia == "a" for cc in corridas) and len(env_files) != 1:
         fallas.append(f"--env-file distintos en la familia a: {env_files}")
     if imagenes != {f"tesina/monero-agente:{exp.tag_imagen}"}:
         fallas.append(f"imágenes: {imagenes}")
     return [Resultado(
         "docker.red-interna-proxy-y-montajes", not fallas, "; ".join(fallas) or
-        f"8 celdas: --network red-gen-<corrida>, proxy {url}, NO_PROXY {NO_PROXY}, sin "
-        f"--add-host ni puertos publicados, --entrypoint '', variables OPENCODE_*, "
+        f"{len(corridas)} celdas: --network red-gen-<corrida>, proxy {url}, NO_PROXY {NO_PROXY}, "
+        f"sin --add-host ni puertos publicados, --entrypoint '', variables OPENCODE_*, "
         f"montado/ en /logs, datos de opencode en un montaje propio, de registro/ sólo "
         f"las configs ro, sin evaluacion/ ni referencia/, corpus y rag sólo con corpus, "
-        f"cada familia sólo con su credencial (ro; --env-file sólo en a), imagen "
+        f"cada familia sólo con su credencial (ro; las de {sorted(SIN_CREDENCIAL)} sin "
+        f"credencial; --env-file sólo en a), imagen "
         f"tesina/monero-agente:{exp.tag_imagen}")]
 
 

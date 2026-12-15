@@ -36,7 +36,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[[ "$CORRIDA" =~ ^(nodo-(con-corpus|ing-inversa)-(low|high)|plan-(a|b)-(con-corpus|sin-corpus))-r[1-9][0-9]*$ ]] \
+[[ "$CORRIDA" =~ ^(nodo-(con-corpus|ing-inversa)-(low|high)|plan-(a|b|q)-(con-corpus|sin-corpus))-r[1-9][0-9]*$ ]] \
   || { echo "id de corrida inválido: '$CORRIDA'" >&2; exit 1; }
 [ -x "$PYTHON" ] || { echo "no existe el intérprete $PYTHON (PYTHON=… para otro)" >&2; exit 1; }
 

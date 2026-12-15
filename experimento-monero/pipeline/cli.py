@@ -59,6 +59,11 @@ def config_opencode(corrida: nucleo.Corrida) -> dict:
             "codemode": False,
             "command": nucleo.comando_servidor_rag(corrida),
         }}}
+    if c.config_provider is not None:
+        # Familias con un endpoint propio (q = basalt/qwen4): el bloque `provider` de la
+        # config apunta al proveedor integrado (`openai`) a ese baseURL; la API key viaja
+        # acá y no hace falta credencial importada.
+        config["provider"] = {c.proveedor: c.config_provider}
     return config
 
 

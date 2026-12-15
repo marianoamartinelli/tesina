@@ -42,6 +42,10 @@ RAIZ = Path(__file__).resolve().parent
 DIR_RAG_HOST = RAIZ / "rag"
 ARCHIVO_ENV = RAIZ / "contenedores" / ".env"     # CLAUDE_CODE_OAUTH_TOKEN; sólo familia a
 FAMILIAS_CON_ENV_FILE = ("a",)
+# Familias cuyo proveedor no requiere credencial importada: q (basalt/qwen4) lleva la
+# API key en el bloque `provider` de opencode.json (medido el 2026-12-15: opencode 2.4.1
+# responde sin `auth import` ni auth.json). No se monta `credenciales-q.json`.
+FAMILIAS_SIN_CREDENCIAL = ("q",)
 
 DIR_REPO = "/repo"
 DIR_LOGS = "/logs"
@@ -144,7 +148,8 @@ def montajes(corrida) -> list[Montaje]:
         ms += [Montaje(corrida.ruta_config_rag, CONFIG_RAG, ro=True),
                Montaje(DIR_RAG_HOST, DIR_RAG, ro=True),
                Montaje(corrida.rag_config.ruta_corpus, DIR_CORPUS, ro=True)]
-    ms.append(Montaje(ruta_credencial(corrida.celda.familia), CREDENCIAL_CONTENEDOR, ro=True))
+    if corrida.celda.familia not in FAMILIAS_SIN_CREDENCIAL:
+        ms.append(Montaje(ruta_credencial(corrida.celda.familia), CREDENCIAL_CONTENEDOR, ro=True))
     return ms
 
 
@@ -246,14 +251,16 @@ def problemas_entorno(corrida, ejecutar: Ejecutor = _ejecutar) -> list[str]:
         problemas.append(f"no existe la imagen {img}")
     if corrida.celda.familia in FAMILIAS_CON_ENV_FILE and not ARCHIVO_ENV.is_file():
         problemas.append(f"no existe {ARCHIVO_ENV} (credenciales por --env-file)")
-    # Sólo stat: el archivo tiene secretos y no se lee.
-    credencial = ruta_credencial(corrida.celda.familia)
-    if not credencial.is_file():
-        problemas.append(f"no existe la credencial de opencode {credencial} "
-                         f"(`opencode auth export` en el host; TESINA_CREDENCIALES_OPENCODE)")
-    elif credencial.stat().st_mode & 0o777 != 0o600:
-        problemas.append(f"{credencial} tiene permisos "
-                         f"{oct(credencial.stat().st_mode & 0o777)}; se exige 0o600")
+    # Sólo stat: el archivo tiene secretos y no se lee. Las familias sin credencial
+    # (q) no lo montan: su API key va en opencode.json.
+    if corrida.celda.familia not in FAMILIAS_SIN_CREDENCIAL:
+        credencial = ruta_credencial(corrida.celda.familia)
+        if not credencial.is_file():
+            problemas.append(f"no existe la credencial de opencode {credencial} "
+                             f"(`opencode auth export` en el host; TESINA_CREDENCIALES_OPENCODE)")
+        elif credencial.stat().st_mode & 0o777 != 0o600:
+            problemas.append(f"{credencial} tiene permisos "
+                             f"{oct(credencial.stat().st_mode & 0o777)}; se exige 0o600")
     return problemas
 
 
@@ -293,8 +300,11 @@ def info_entorno(corrida, ejecutar: Ejecutor = _ejecutar) -> dict:
 def descripcion_verificacion(corrida) -> str:
     nodo = (f"{p2p(corrida)} con alias {corrida.exp.alias_nodo_referencia}"
             if corrida.celda.nodo_referencia else f"{p2p(corrida)} inexistente")
+    credencial = (f"; credencial {ruta_credencial(corrida.celda.familia)} con permisos 0600"
+                  if corrida.celda.familia not in FAMILIAS_SIN_CREDENCIAL
+                  else "; sin credencial montada (API key en opencode.json)")
     return (f"red {red(corrida)} interna; {proxy(corrida)} con alias {HOST_PROXY}; {nodo}; "
             f"{nombre_agente(corrida)} y opencode-datos/ inexistentes; imagen "
             f"{imagen(corrida.celda.tag_imagen)}"
             + (f"; {ARCHIVO_ENV.name}" if corrida.celda.familia in FAMILIAS_CON_ENV_FILE else "")
-            + f"; credencial {ruta_credencial(corrida.celda.familia)} con permisos 0600")
+            + credencial)

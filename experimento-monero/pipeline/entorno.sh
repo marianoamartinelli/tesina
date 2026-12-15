@@ -7,7 +7,7 @@
 #   entorno.sh <corrida> --destruir   borra lo que levantó (los registros quedan)
 #
 #   <corrida>  <celda>-r<N>: nodo-{con-corpus,ing-inversa}-{low,high}-r<N> o
-#              plan-{a,b}-{con-corpus,sin-corpus}-r<N>, N ≥ 1
+#              plan-{a,b,q}-{con-corpus,sin-corpus}-r<N>, N ≥ 1
 #
 # Variables:
 #   MONERO_REF_P2P       (celdas nodo, obligatoria) host:puerto P2P del nodo de
@@ -52,10 +52,16 @@ uso() { sed -n '2,41p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-1}
 [ $# -ge 1 ] && [ $# -le 2 ] || uso
 CORRIDA="$1"; ARG="${2:-}"
 [ -z "$ARG" ] || [ "$ARG" = "--destruir" ] || uso
-FORMATO='^(nodo-(con-corpus|ing-inversa)-(low|high)|plan-(a|b)-(con-corpus|sin-corpus))-r[1-9][0-9]*$'
+FORMATO='^(nodo-(con-corpus|ing-inversa)-(low|high)|plan-(a|b|q)-(con-corpus|sin-corpus))-r[1-9][0-9]*$'
 [[ "$CORRIDA" =~ $FORMATO ]] || { echo "corrida inválida: '$CORRIDA'" >&2; uso; }
 TIPO="${CORRIDA%%-*}"
-if [ "$TIPO" = "nodo" ]; then FAMILIA=a; else FAMILIA="${BASH_REMATCH[4]}"; fi
+# La familia de una celda `plan` sale del id; la de `nodo` la fija la config (sus ids no
+# llevan familia: el experimento debe declarar exactamente una).
+if [ "$TIPO" = "plan" ]; then
+  FAMILIA="$(sed -E 's/^plan-([^-]+)-.*/\1/' <<<"$CORRIDA")"
+else
+  FAMILIA=""
+fi
 
 RED="red-gen-$CORRIDA"
 PROXY="proxy-gen-$CORRIDA"
@@ -87,16 +93,26 @@ if [ "$ARG" = "--destruir" ]; then
 fi
 
 # --- configuración ------------------------------------------------------------
-CONF="$("$PYTHON" - "$CONFIG" "$FAMILIA" <<'EOF'
+CONF="$("$PYTHON" - "$CONFIG" "$CORRIDA" "$TIPO" "$FAMILIA" <<'EOF'
 import sys
 try:
     import yaml
 except ImportError:
     sys.exit(f"{sys.executable} no tiene PyYAML: usar el .venv del repo o PYTHON=<intérprete con yaml>")
-ruta, familia = sys.argv[1], sys.argv[2]
+ruta, corrida, tipo, familia = sys.argv[1:5]
 with open(ruta, encoding="utf-8") as f:
     c = yaml.safe_load(f) or {}
 red = c.get("red") or {}
+exps = c.get("experimentos") or {}
+fams_tipo = [str(f) for f in ((exps.get(tipo) or {}).get("familias") or [])]
+if not familia:
+    if len(fams_tipo) != 1:
+        sys.exit(f"{ruta}: experimentos.{tipo}.familias debe declarar exactamente una "
+                 f"familia (los ids de celda {tipo} no la llevan): {fams_tipo}")
+    familia = fams_tipo[0]
+elif familia not in fams_tipo:
+    sys.exit(f"{ruta}: la familia '{familia}' no está en experimentos.{tipo}.familias "
+             f"({fams_tipo})")
 hosts = [str(h).strip() for h in (red.get("hosts_permitidos") or {}).get(familia) or []]
 if not hosts:
     sys.exit(f"{ruta}: red.hosts_permitidos.{familia} vacío o ausente")
@@ -109,6 +125,7 @@ print(int(red.get("puerto_proxy") or 3128))
 print(",".join(hosts))
 print(nodo.get("alias") or "nodo-referencia")
 print(int(nodo.get("puerto") or 18080))
+print(familia)
 EOF
 )"
 TAG="${TAG_IMAGEN:-$(sed -n 1p <<<"$CONF")}"
@@ -116,6 +133,7 @@ PUERTO_PROXY="$(sed -n 2p <<<"$CONF")"
 HOSTS="$(sed -n 3p <<<"$CONF")"
 ALIAS_NODO="$(sed -n 4p <<<"$CONF")"
 PUERTO_NODO="$(sed -n 5p <<<"$CONF")"
+FAMILIA="$(sed -n 6p <<<"$CONF")"
 HOST_DIRECTO="${HOSTS%%,*}"
 [ -n "$TAG" ] || { echo "$CONFIG: falta imagen.tag" >&2; exit 1; }
 

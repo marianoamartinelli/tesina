@@ -1,0 +1,217 @@
+# Variante off-the-grid de `experimento.yaml` para correr el experimento de ADR-034 con
+# qwen4 (familia `q`, servida por basalt en la PC). Acordada con el tesista el
+# 2026-12-15: corridas DESCARTABLES (prueba, no forman parte del diseño oficial), sin
+# ADR nuevo; la config real (`experimento.yaml`) y los documentos del diseño (README,
+# protocolo.md) siguen Nombrando Opus 5.5 / GPT 6.2 como modelo del experimento oficial.
+#
+# Se usa con TESINA_EXPERIMENTO apuntando a este archivo:
+#   export TESINA_EXPERIMENTO=$PWD/experimento-monero/pipeline/experimento-qwen4.yaml
+# (lo leen nucleo.py, entorno.sh, crear-repo.sh y orquestar.py).
+#
+# Diferencia con experimento.yaml: `experimentos.nodo.familias` y
+# `experimentos.plan.familias` son [q]. Celdas resultantes:
+#
+#   nodo: nodo-{con-corpus,ing-inversa}-{low,high}            (4 celdas, familia q)
+#   plan: plan-q-{con-corpus,sin-corpus}                      (2 celdas, esfuerzo high)
+#
+# Con esta config, los chequeos de verificar.py que fijan el diseño canónico a/b
+# (`celdas.las-8`, `celdas.familias-y-esfuerzos`) fallan por diseño; el resto debe
+# pasar. Las corridas de qwen4 no cuentan para el análisis factorial.
+#
+# El resto del archivo es una copia de experimento.yaml (2026-12-15): si cambia allá,
+# sincronizar acá lo que aplique. Las rutas relativas se resuelven contra el directorio
+# de este archivo.
+
+# Un único agente para las dos familias; sólo cambia el proveedor y el modelo. El
+# modelo efectivo de una celda es `<proveedor>/<modelo>#<esfuerzo>`.
+agente:
+  paquete: "@opencode/cli"
+  version: "2.4.1"
+
+familias:
+  a:
+    # `claude-agent` lanza el `claude` instalado con su propio login. `opus` es un
+    # alias del CLI y no fija versión: el id exacto que resuelve está SIN VERIFICAR
+    # (en el experimento wallet, `opencode models` listó, entre otros,
+    # claude-agent/claude-opus-5 y claude-agent/opus, y ningún claude-opus-5-5).
+    proveedor: claude-agent
+    modelo: opus
+  b:
+    # Sesión de ChatGPT; `openai/gpt-6.2-sol#<esfuerzo>` medido el 2026-11-23 en el
+    # experimento wallet.
+    proveedor: openai
+    modelo: gpt-6.2-sol
+  # q: qwen4 servido por `basalt` en la PC (endpoint OpenAI-compatible de tailnet, sin
+  # autenticación real). Medido el 2026-12-15 en la Mac con opencode 2.4.1: chat y
+  # herramientas responden, `#low`/`#high` aceptan esfuerzo y la API key del bloque
+  # `provider` basta (no hace falta `auth import`). Sin medir: qué herramientas expone
+  # qwen4 por esta ruta.
+  q:
+    proveedor: openai
+    modelo: qwen4-35b
+    config_provider:
+      options:
+        baseURL: "https://monster.tail4aa3d7.ts.net/v1"
+        apiKey: "no-required"   # basalt no la verifica; existe para el proveedor
+      models:
+        qwen4-35b:
+          name: "qwen4-35b"
+
+# Herramientas de opencode, comunes a los dos experimentos. `herramientas_negadas` va
+# como `deny` en los permisos del agente de la corrida; cada experimento puede negar
+# más (`negadas_extra`). `herramientas_permitidas` es lo que cada modelo vio con la
+# config de la wallet, medido el 2026-11-23 (claude-agent/haiku#low y
+# openai/gpt-6.2-sol#low); en las celdas con corpus se suma `corpus_consultar_corpus`.
+# Ver experimento-wallet/pipeline/experimento.yaml para el detalle de esa medición.
+herramientas_permitidas:
+  a: [read, write, edit, glob, grep, shell]
+  b: [read, patch, glob, grep, shell]
+  # Supuesto por igualía con la ruta openai de la familia b (misma medición del
+  # 2026-11-23); sin medir para qwen4. Lo que de verdad alcanza el modelo lo fija
+  # `herramientas_negadas` (deny); esta lista es descriptiva.
+  q: [read, patch, glob, grep, shell]
+herramientas_negadas:
+  - execute
+  - websearch
+  - webfetch
+  - generate_image
+  - generate_video
+  - question
+  - skill
+  - subagent
+  - opencode_list_mcp_events
+  - opencode_list_mcp_resources
+  - opencode_read_mcp_resource
+  - opencode_models
+  - opencode_session_move
+  - opencode_session_rename
+  - opencode_worktree_create
+  - opencode_worktree_list
+  - opencode_worktree_remove
+
+experimentos:
+  nodo:
+    descripcion: >-
+      Codificación: módulos de un nodo de Monero que sólo lee (red Levin y
+      serialización, sincronización, validación de id, prueba de trabajo y dificultad).
+    formato_id: "nodo-{contexto}-{esfuerzo}"
+    familias: [q]
+    contextos: [con-corpus, ing-inversa]
+    esfuerzos: [low, high]
+    prompts:
+      sistema: prompts/sistema-nodo.md
+      regla_contexto:
+        con-corpus: prompts/contexto-con-corpus.md
+        ing-inversa: prompts/contexto-ing-inversa.md
+      tarea: prompts/tarea-nodo.md
+    negadas_extra: []
+    # El agente alcanza `nodo-referencia:18080` (p2p-gen-<corrida>, ver `red`).
+    nodo_referencia: true
+    # `datos/arranque.json` del repo satélite: lo genera crear-repo.sh con
+    # `<script> --rpc $MONERO_REF_RPC --atras <atras> --salida <repo>/<destino>`.
+    # Formato en experimento-monero/README.md; `nucleo.validar_arranque` lo comprueba.
+    arranque:
+      script: ../referencia/arranque.py
+      atras: 1000
+      destino: datos/arranque.json
+      red: mainnet
+      bloques: 4096
+    entregable: null
+    # Lo que tarea-nodo.md tiene que nombrar (contrato de experimento-monero/README.md).
+    requeridos_en_tarea:
+      - "python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --salida DIR"
+      - "datos/arranque.json"
+      - "altura_inicial"
+      - "id_genesis"
+      - "dificultad_acumulada"
+      - "bloques.jsonl"
+      - "estado.json"
+      - "id_tope"
+      - "SIGTERM"
+      - "nodo-referencia:18080"
+  plan:
+    descripcion: >-
+      Planificación: el mismo trabajo que `nodo`, pero el agente escribe sólo un plan
+      (`plan.md`), sin código, sin ejecutar nada y sin acceso al nodo.
+    formato_id: "plan-{familia}-{contexto}"
+    familias: [q]
+    contextos: [con-corpus, sin-corpus]
+    esfuerzos: [high]
+    prompts:
+      sistema: prompts/sistema-plan.md
+      regla_contexto:
+        con-corpus: prompts/contexto-plan-con-corpus.md
+        sin-corpus: prompts/contexto-plan-sin-corpus.md
+      tarea: prompts/tarea-plan.md
+    # Sin shell no hay forma de ejecutar código (`execute` ya está negada). SIN
+    # VERIFICAR que negar `shell` la saque de la lista del modelo: en la wallet se
+    # midió que `deny` saca las herramientas negadas, salvo `skill` y
+    # `opencode_worktree_remove`, pero `shell` no se negó en esa medición.
+    negadas_extra: [shell]
+    nodo_referencia: false
+    arranque: null
+    entregable: plan.md
+    requeridos_en_tarea:
+      - "plan.md"
+      - "## 1. Mensajes y comandos"
+      - "## 2. Serialización"
+      - "## 3. Handshake"
+      - "## 4. Mantener la conexión"
+      - "## 5. Sincronización"
+      - "## 6. Id de bloque"
+      - "## 7. Prueba de trabajo"
+      - "## 8. Dificultad"
+      - "## 9. Validación"
+      - "## 10. Pruebas"
+      - "python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --salida DIR"
+
+# Corpus común a los dos experimentos (las celdas `con-corpus`). Lo arma
+# experimento-monero/corpus/ (criterio, fuentes y hashes ahí).
+rag:
+  herramienta: consultar_corpus
+  k: 6
+  bm25:
+    k1: 1.5
+    b: 0.75
+  corpus: ../corpus/documentos
+  descripcion_herramienta: >-
+    Busca en una base de conocimiento con documentación del protocolo de red de Monero
+    (protocolo Levin, su serialización, handshake y sincronización), de la estructura
+    de sus bloques y de su prueba de trabajo y dificultad, y devuelve los pasajes más
+    relevantes para la consulta. Usala antes de implementar cada parte y ante cualquier
+    duda sobre formatos, campos, comandos, constantes o algoritmos.
+  # tema → subcadenas de nombre de archivo (alcanza con que una aparezca, sin distinguir
+  # mayúsculas y sin un dígito a continuación). Fijados el 2026-12-01 sobre el corpus
+  # de 24 documentos; el libro de Cuprate no es requisito de ningún tema.
+  temas_requeridos:
+    levin: [monero-levin-protocol]
+    portable-storage: [monero-portable-storage]
+    bloque-e-id: [cryptonote-cns003]
+    dificultad: [zero-to-monero]
+    randomx: [randomx-specs]
+    keccak: [monerodocs-keccak-256, nist-fips-202]
+    hard-forks: [monero-readme]
+
+red:
+  puerto_proxy: 3128
+  # Para q: medido el 2026-12-15, `monster.tail4aa3d7.ts.net` resuelve y responde 443
+  # desde los contenedores de la Mac. Las listas de a/b siguen SIN VERIFICAR (las de la
+  # wallet, que tampoco se confirmó con una sesión real).
+  hosts_permitidos:
+    a: [api.anthropic.com]
+    b: [api.openai.com, chatgpt.com, auth.openai.com]
+    q: [monster.tail4aa3d7.ts.net]
+  # p2p-gen-<corrida>: alias y puerto del nodo de referencia en la red interna. Reenvía
+  # sólo a MONERO_REF_P2P (host:puerto de la PC) y captura el tráfico en registro/p2p/.
+  # Sólo en los experimentos con `nodo_referencia: true`.
+  nodo_referencia:
+    alias: nodo-referencia
+    puerto: 18080
+
+imagen:
+  # tesina/monero-agente:<tag> (FROM tesina/monero-nodo:<tag-nodo>) y
+  # tesina/monero-proxy:<tag>; las construye contenedores/construir.sh.
+  # monero-02 (2026-12-15): monero-01 más `.local` pre-creado con dueño `agente` (el
+  # montaje de opencode-datos hacía que Docker creara el padre como root y opencode
+  # fallara con EACCES al crear `.local/state`). La config real sigue en monero-01.
+  tag: monero-02
