@@ -1,0 +1,112 @@
+{
+ "alturas": [
+  3827512,
+  3828512
+ ],
+ "evaluadas": 1001,
+ "dificultad_min_max": [
+  725703272775,
+  790379114261
+ ],
+ "variantes": {
+  "monero": {
+   "no_coinciden": 0,
+   "primeras": []
+  },
+  "objetivo_60": {
+   "no_coinciden": 1001,
+   "primeras": [
+    3827512,
+    3827513,
+    3827514,
+    3827515,
+    3827516
+   ]
+  },
+  "objetivo_240": {
+   "no_coinciden": 1001,
+   "primeras": [
+    3827512,
+    3827513,
+    3827514,
+    3827515,
+    3827516
+   ]
+  },
+  "ventana_735_sin_retraso": {
+   "no_coinciden": 1001,
+   "primeras": [
+    3827512,
+    3827513,
+    3827514,
+    3827515,
+    3827516
+   ]
+  },
+  "sin_retraso": {
+   "no_coinciden": 1001,
+   "primeras": [
+    3827512,
+    3827513,
+    3827514,
+    3827515,
+    3827516
+   ]
+  },
+  "retraso_10": {
+   "no_coinciden": 1001,
+   "primeras": [
+    3827512,
+    3827513,
+    3827514,
+    3827515,
+    3827516
+   ]
+  },
+  "sin_corte": {
+   "no_coinciden": 1001,
+   "primeras": [
+    3827512,
+    3827513,
+    3827514,
+    3827515,
+    3827516
+   ]
+  },
+  "corte_30": {
+   "no_coinciden": 1001,
+   "primeras": [
+    3827512,
+    3827513,
+    3827514,
+    3827515,
+    3827516
+   ]
+  },
+  "sin_ordenar_timestamps": {
+   "no_coinciden": 23,
+   "primeras": [
+    3827527,
+    3827528,
+    3827582,
+    3827583,
+    3827584
+   ]
+  },
+  "con_genesis": {
+   "no_coinciden": 0,
+   "primeras": []
+  },
+  "redondeo_abajo": {
+   "no_coinciden": 999,
+   "primeras": [
+    3827512,
+    3827513,
+    3827514,
+    3827515,
+    3827516
+   ]
+  }
+ },
+ "acumulada_distinta_de_anterior_mas_dificultad": 0
+}

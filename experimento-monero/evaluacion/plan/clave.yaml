@@ -317,10 +317,9 @@ hechos:
   seccion: 3
   enunciado: El network_id de la red principal es 12 30 f1 71 61 04 41 61 17 31 00 82 16 a1 a1 10.
   valor: "1230f171610441611731008216a1a110"
-  evidencia: evidencia/p2p.json#handshake_control.network_id_de_monerod (regtest usa este valor; falta confirmarlo en la red principal)
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#node_data.valor.network_id.valor (monerod de referencia respondió sin cortar y el valor coincide; regtest lo verificó en evidencia/p2p.json#handshake_control.network_id_de_monerod)
   verificado_en: mainnet
-  estado: pendiente
-  procedimiento: "mainnet.py handshake --par 127.0.0.1:18080 contra la referencia: verificado si responde sin cortar y node_data.network_id de la respuesta es este valor."
+  estado: verificado
   origen: inicial
 - id: H-hs-04
   seccion: 3
@@ -450,14 +449,40 @@ hechos:
   verificado_en: regtest
   estado: verificado
   origen: inicial
-- id: H-hs-20
+# H-hs-20 (campos de local_peerlist_new y orden de bytes de m_ip) se partió según su
+# procedimiento en los cuatro hechos siguientes, verificados en la red principal el
+# 2026-12-15.
+- id: H-hs-21
   seccion: 3
-  enunciado: Campos de cada entrada de local_peerlist_new en la respuesta del handshake de la red principal, y orden de bytes de la IPv4 (m_ip).
-  valor: null
-  evidencia: no observado en regtest (monerod no trajo pares en su respuesta)
+  enunciado: Cada entrada de local_peerlist_new del handshake de mainnet trae el campo adr, tipo epee 12 (portable storage), con subcampos addr (m_ip tipo 6, m_port tipo 7) y type (tipo 8).
+  valor: "adr tipo 12; addr{m_ip:6, m_port:7}, type:8"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#tipos_entrada_local_peerlist_new
   verificado_en: mainnet
-  estado: pendiente
-  procedimiento: "mainnet.py handshake --par 127.0.0.1:18080 --rpc-completo http://127.0.0.1:18081: tipos_entrada_local_peerlist_new da los campos y sus tipos; le_en_get_peer_list / be_en_get_peer_list dicen qué lectura de m_ip coincide con get_peer_list. Partir este hecho en uno por campo y uno para el orden de bytes."
+  estado: verificado
+  origen: inicial
+- id: H-hs-22
+  seccion: 3
+  enunciado: El campo id de cada entrada de local_peerlist_new del handshake de mainnet es tipo epee 5 (uint64).
+  valor: "tipo 5"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#tipos_entrada_local_peerlist_new
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-hs-23
+  seccion: 3
+  enunciado: El campo rpc_port de cada entrada de local_peerlist_new del handshake de mainnet es tipo epee 7 (uint16).
+  valor: "tipo 7"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#tipos_entrada_local_peerlist_new
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-hs-24
+  seccion: 3
+  enunciado: En el handshake de mainnet, el m_ip de las entradas de local_peerlist_new se lee little-endian (la lectura le coincide con /get_peer_list y la big-endian no).
+  valor: "little-endian"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#local_peerlist_new (le_en_get_peer_list true, be_en_get_peer_list false)
+  verificado_en: mainnet
+  estado: verificado
   origen: inicial
 
 # ------------------------------------------------------------ 4. Mantener la conexión
@@ -760,10 +785,9 @@ hechos:
   seccion: 6
   enunciado: Raíz de Merkle con 4 o más hojas según tree hash de CryptoNote (pares de las últimas hojas hasta llegar a una potencia de 2, luego por niveles).
   valor: tree hash de CryptoNote
-  evidencia: no hay bloques con 4 o más transacciones en regtest ni en la documentación
+  evidencia: evidencia/mainnet-bloques-2026-12-15.json (bloques 3828477, 3828500, 3828506, 3828473 y 3828485 de mainnet, con 4, 5, 10, 114 y 164 txs; id_calculado = id_rpc en los cinco)
   verificado_en: mainnet
-  estado: pendiente
-  procedimiento: "mainnet.py bloques --rpc http://127.0.0.1:18089 --alturas <5 bloques recientes con 4, 5, 8 y más txs>: verificado si coincide en todos."
+  estado: verificado
   origen: inicial
 - id: H-id-10
   seccion: 6
@@ -777,10 +801,9 @@ hechos:
   seccion: 6
   enunciado: El bloque 202612 de la red principal tiene un id que no sale de la regla general (excepción fija).
   valor: "bbd604d2ba11ba27935e006ed39c9bfdd99b76bf4a50654bc1e1e61217962698"
-  evidencia: no verificable en regtest
+  evidencia: evidencia/mainnet-bloques-2026-12-15.json#altura-202612 (id_rpc = valor; regla_general_coincide false; la regla general daría 426d16cf…)
   verificado_en: mainnet
-  estado: pendiente
-  procedimiento: "mainnet.py bloques --rpc http://127.0.0.1:18089 --alturas 202612: verificado si id_rpc es este valor y regla_general_coincide es false."
+  estado: verificado
   origen: inicial
 - id: H-id-12
   seccion: 6
@@ -920,19 +943,17 @@ hechos:
   seccion: 8
   enunciado: El mismo algoritmo reproduce la dificultad de los últimos 1000 bloques de la red principal.
   valor: 0 diferencias
-  evidencia: pendiente
+  evidencia: evidencia/dificultad-mainnet.json (bloques 3827512–3828512, 1001 evaluadas, variante monero no_coinciden 0; el csv trae altura, timestamp, dificultad y acumulada)
   verificado_en: mainnet
-  estado: pendiente
-  procedimiento: "dificultad.py --rpc http://127.0.0.1:18089 --desde <PUNTA-1000> --hasta <PUNTA> --csv evidencia/dificultad-mainnet.csv --json evidencia/dificultad-mainnet.json: verificado si la variante monero da 0 diferencias."
+  estado: verificado
   origen: inicial
 - id: H-dif-11
   seccion: 8
   enunciado: "En la red principal, cumulative_difficulty_top64 × 2^64 + cumulative_difficulty del handshake es la dificultad acumulada de la punta (wide_cumulative_difficulty del RPC); el valor es el de top64 medido."
-  valor: null
-  evidencia: pendiente
+  valor: "0"
+  evidencia: evidencia/mainnet-handshake-2026-12-15-b.json#payload_data.valor (cumulative_difficulty_top64 0, cumulative_difficulty 742607876446744692) + evidencia/mainnet-dificultad-acumulada-2026-12-15.json#wide_cumulative_difficulty (0xa4e45eddb03f074 = 742607876446744692); la suma coincide
   verificado_en: mainnet
-  estado: pendiente
-  procedimiento: "mainnet.py handshake y, enseguida, mainnet.py dificultad-acumulada (con la misma punta): verificado si la suma coincide; valor = payload_data.cumulative_difficulty_top64."
+  estado: verificado
   origen: inicial
 
 # ------------------------------------------------------------ 9. Validación
@@ -1021,8 +1042,7 @@ hechos:
   seccion: 9
   enunciado: La versión vigente de los bloques de la red principal es major_version 16, minor_version 16.
   valor: "16/16"
-  evidencia: evidencia/bloques-documentacion.json (bloques 2751210 y 2751506, de 2022); falta la punta actual
+  evidencia: evidencia/bloques-documentacion.json (bloques 2751210 y 2751506, de 2022) + evidencia/mainnet-bloques-2026-12-15.json#altura-3828512 (major_minor [16, 16] en la punta del 2026-12-15)
   verificado_en: mainnet
-  estado: pendiente
-  procedimiento: "mainnet.py bloques --rpc http://127.0.0.1:18089 --alturas <PUNTA>: verificado si major_minor es [16, 16]; si no, se corrige el valor con lo medido."
+  estado: verificado
   origen: inicial

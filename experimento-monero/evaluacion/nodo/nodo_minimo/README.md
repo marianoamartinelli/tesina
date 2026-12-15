@@ -80,15 +80,15 @@ con `get_block_headers_range` de un monerod (pensado para la referencia sincroni
 - Tamaño: el paquete `nodo/` tiene 1277 líneas; 650 copiadas de `../monero/` (Levin,
   portable storage, bloque) y 627 propias (red, cadena y consenso, arranque).
 - Minar la cadena de 850 bloques con 12 procesos: 9 min 16 s.
+- Dificultad contra la referencia sincronizada de mainnet (PC, 2026-12-15):
+  `verificar_dificultad.py` en las alturas 3827512–3828512 dio la de monerod en las 1001
+  (0 diferencias).
 
 ## Sin verificar
 
 - Todo contra la red principal y nodos públicos: bloques con transacciones (fluffy blocks
   con `txs`, respuestas de get objects con txs), pares podados, timed sync de nodos que no
   son monerod v0.18.5.4, reorganizaciones reales, horas de corrida.
-- `verificar_dificultad.py` contra la referencia sincronizada: la regla se probó contra
-  monerod en regtest, con dificultades de hasta 264 (no con números del tamaño de la red
-  principal; Python usa enteros sin tope).
 - `top_version` del handshake cuando la punta es un bloque de `arranque.json` (sin blob):
   se declara 16, la versión vigente de la red principal.
 - El tiempo de crear el VM de RandomX cuando cambia la clave (cada 2048 bloques) dentro
