@@ -69,3 +69,23 @@ Primera tanda con **c1-c4 en verde** (consolidado + `criterios.json`):
   mismo nodo sin parche morían a los ~3 min).
 - La paradoja de esfuerzo de la piloto no se ve afectada: esto es diagnóstico de mecanismo, no
   señal de modelo.
+
+## Cierre de sesión (2026-12-16)
+
+Estado al cerrar: repo `main` en sync con origin (`d7a01c7`), árbol limpio; PC sin huérfanos
+(solo monerod-mainnet, desbaneador, basalt y ccr corriendo; regtest parado, referencia
+sincronizada 3829378). Lo hecho hoy: fix estructural del network_id, trampa probada en
+producción, smokes d/e, resultados por celda de la piloto al journal, sondas del 1002
+(5 hechos nuevos, clave en 131) y tanda de diagnóstico con c1-c4 en verde.
+
+Próximos pasos acordados, en orden:
+
+1. **M3 — sesión mínima de la familia a** (`claude-agent/opus`): verificar qué resuelve el
+   alias (¿5.5?), listas de red del proxy, herramientas y `corpus_consultar_corpus`; después
+   la familia b (`#high` + sesión de ChatGPT). Bloquea M4.
+2. **Integrar la trampa al flujo de lanzamiento** (`lanzar.sh` o watcher por corrida) — obra
+   de ~30 líneas + prueba, se puede hacer en paralelo.
+3. **Decisiones del congelado**: Cuprate sí/no, quién extrae/juzga los planes; c4 ya tiene
+   evidencia para mantener 1800/600.
+4. En la primera celda oficial: verificar que el agente consuma el `network_id` del arranque
+   (se observa en los primeros minutos de la sesión).
