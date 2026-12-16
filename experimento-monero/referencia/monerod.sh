@@ -34,12 +34,13 @@
 #   DIFICULTAD_FIJA        sólo regtest: --fixed-difficulty (default 1; 0 = sin fijar). Sin
 #                          fijar, generateblocks se traba: medido el 2026-12-01 en la Mac,
 #                          5 bloques en más de 3 min, con la dificultad ya en 1756920.
-#   IPS_DESBANEAR          IPs o redes CIDR separadas por espacio (desbaneador arrancar)
+#   IPS_DESBANEAR          IPs o redes CIDR separadas por espacio que el desbaneador
+#                          levanta (default: 100.64.0.0/10 tailnet y 172.16.0.0/12 docker)
 #   REGISTRO_MONEROD       directorio del registro del desbaneador
 #                          (default ~/monero-referencia/registro)
 set -euo pipefail
 
-uso() { sed -n '2,40p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
+uso() { sed -n '2,41p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
 
 REGTEST=0
 if [ "${1:-}" = "--regtest" ]; then REGTEST=1; shift; fi
@@ -137,7 +138,9 @@ parar() {
 desbaneador() {
   case "${1:-}" in
     arrancar)
-      [ -n "${IPS_DESBANEAR:-}" ] || { echo "falta IPS_DESBANEAR (p. ej. '192.168.1.0/24')" >&2; exit 1; }
+      # Default: toda la tailnet (la IP de la Mac cambia) y los subredes docker (el
+      # impostor lleva ahí IPs baneadas por monerod cuando un nodo manda handshakes malos).
+      IPS_DESBANEAR="${IPS_DESBANEAR:-100.64.0.0/10 172.16.0.0/12}"
       corriendo "$NOMBRE" || { echo "$NOMBRE no está corriendo" >&2; exit 1; }
       existe "$DESBANEADOR" && docker rm -f "$DESBANEADOR" >/dev/null
       mkdir -p "$REGISTRO"
