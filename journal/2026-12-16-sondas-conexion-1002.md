@@ -64,8 +64,8 @@ consistente con H-ka-04/05.
 
 ## Pendientes
 
-- (Opcional) Tanda de diagnóstico con el nodo de low-r2 parcheado a mano (responder 1002 +
-  `admin=True` + aceptar código 1) para ver si la conexión aguanta 30+ min y c4 resulta viable;
-  nunca cuenta como resultado del experimento.
+- Tanda de diagnóstico con el nodo de low-r2 parcheada: **hecha** — ver
+  `2026-12-16-diagnostico-nodo-parcheado.md` (c1-c4 en verde; el esquema oficial de
+  c4 1800/600 es viable).
 - Sesión mínima del agente por familia oficial (M3) y decisiones del congelado (c4, Cuprate,
   extractora/jueza de planes) siguen abiertos.
