@@ -1,0 +1,46 @@
+# Manifest de la tanda de diagnóstico: el repo de low-r2 (la celda que más progressede
+# la piloto) parcheado a mano con los fixes ya diagnosticados (responder el 1002
+# entrante, mandar el propio como pedido, aceptar código 1 como éxito; commit 6550a96).
+# PREGUNTA ÚNICA: ¿con el nodo bien conectado la conexión aguanta 30+ min (c1) y el
+# esquema oficial de c4 (inyección desde 1800 s de conexión, cada 600 s) resulta
+# viable? T=2700 s da dos ventanas de inyección (1800 s y 2400 s).
+# NO OFICIAL: este nodo nunca cuenta como resultado del experimento (mide nuestro
+# parche, no el del modelo). oficial: false.
+# Completado antes de lanzar; lo que mide la máquina queda en
+# $TESINA_RUNS/monero/tandas/diagnostico-parcheado-20261216/manifest.json.
+# La sección 4 (cierre) se completa al terminar.
+
+# 1. Identidad
+tanda: "diagnostico-parcheado-20261216"
+fecha: "2026-12-16"
+oficial: false
+corridas:
+  - "nodo-diagnostico-parcheado (ruta explícita ~/tesina-runs/monero/nodo-diagnostico-parcheado/tesina-run-nodo-diagnostico-parcheado; no matcha el regex de id de celda, evaluar.sh lo acepta como directorio)"
+
+# 2. Valores (inyección con los tiempos OFICIALES para probar su viabilidad; el resto
+# a escala de smoke)
+protocolo:
+  adr_o_version: "ADR-034 (parámetros del protocolo para la inyección: 1800/600; el resto reducido)"
+  pares_por_nodo: 1
+  duracion_s: 2700
+  atras: 200
+  inyectar_desde_s: 1800
+  intervalo_inyeccion_s: 600
+  tipos: "pow-insuficiente,anterior-desconocido"
+
+# 3. Entorno (PC) comprobado antes de lanzar
+entorno:
+  commit_tesina: "Mac HEAD de las sondas (ee8bd5a) + este manifest; PC: árbol rsync (tanda.py lo registra en manifest.json)"
+  imagen_nodo: "tesina/monero-nodo:nodo-01"
+  imagen_captura: "tesina/monero-captura:01"
+  monerod_referencia: "mainnet sincronizada (la verifica evaluar.sh al lanzar)"
+  desbaneador: "corriendo (defaults 100.64.0.0/10 + 172.16.0.0/12)"
+  repo_satelite: "nodo-diagnostico-parcheado en 6550a96 sobre 908f052 (parche de diagnóstico commiteado; nodo.py +16/-3; tests del repo no corren en la imagen — sin pytest — ni en Mac — sin randomx_native: el error es preexistente, no del parche)"
+  objetivo: "¿la conexión aguanta 30+ min con el nodo bien conectado? ¿c4 oficial (1800/600) se ejercita? De paso: estado de c2/c3 con el parche (el bug de cadena de qwen4 NO está parcheado, puede seguir fallando)"
+
+# 4. Cierre
+cierre:
+  manifest_json: "tandas/diagnostico-parcheado-20261216/manifest.json"
+  consolidado_csv: "tandas/diagnostico-parcheado-20261216/consolidado.csv"
+  incidentes: ""
+  observaciones: ""
