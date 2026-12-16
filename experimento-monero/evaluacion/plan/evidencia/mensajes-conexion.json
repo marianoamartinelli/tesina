@@ -1,0 +1,400 @@
+{
+ "handshake_flags0_enviado": {
+  "comando": 1001,
+  "nombre": "handshake",
+  "crudo_hex": "01210101010101013e0100000000000001e9030000000000000000000001000000",
+  "tam": 318,
+  "espera_respuesta": true,
+  "codigo": 0,
+  "flags": 0,
+  "version": 1,
+  "cuerpo": {
+   "node_data": {
+    "tipo": 12,
+    "valor": {
+     "network_id": {
+      "tipo": 10,
+      "valor": "1230f171610441611731008216a1a110"
+     },
+     "my_port": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "rpc_port": {
+      "tipo": 7,
+      "valor": 0
+     },
+     "rpc_credits_per_hash": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "peer_id": {
+      "tipo": 5,
+      "valor": 1600595733
+     },
+     "support_flags": {
+      "tipo": 6,
+      "valor": 1
+     }
+    }
+   },
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "current_height": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "0331169cf92ce6b35518e19bc4d5fab6407c3d6d1e21dabc838c5ac6d4ce9201"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 1
+     },
+     "pruning_seed": {
+      "tipo": 6,
+      "valor": 0
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "01110101010102010108096e6f64655f646174610c180a6e6574776f726b5f69640a401230f171610441611731008216"
+ },
+ "handshake_top_version0_enviado": {
+  "comando": 1001,
+  "nombre": "handshake",
+  "crudo_hex": "01210101010101013e0100000000000001e9030000000000000100000001000000",
+  "tam": 318,
+  "espera_respuesta": true,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "node_data": {
+    "tipo": 12,
+    "valor": {
+     "network_id": {
+      "tipo": 10,
+      "valor": "1230f171610441611731008216a1a110"
+     },
+     "my_port": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "rpc_port": {
+      "tipo": 7,
+      "valor": 0
+     },
+     "rpc_credits_per_hash": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "peer_id": {
+      "tipo": 5,
+      "valor": 1596063332
+     },
+     "support_flags": {
+      "tipo": 6,
+      "valor": 1
+     }
+    }
+   },
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "current_height": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "0331169cf92ce6b35518e19bc4d5fab6407c3d6d1e21dabc838c5ac6d4ce9201"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 0
+     },
+     "pruning_seed": {
+      "tipo": 6,
+      "valor": 0
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "01110101010102010108096e6f64655f646174610c180a6e6574776f726b5f69640a401230f171610441611731008216"
+ },
+ "handshake_top_version_real_enviado": {
+  "comando": 1001,
+  "nombre": "handshake",
+  "crudo_hex": "01210101010101013e0100000000000001e9030000000000000100000001000000",
+  "tam": 318,
+  "espera_respuesta": true,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "node_data": {
+    "tipo": 12,
+    "valor": {
+     "network_id": {
+      "tipo": 10,
+      "valor": "1230f171610441611731008216a1a110"
+     },
+     "my_port": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "rpc_port": {
+      "tipo": 7,
+      "valor": 0
+     },
+     "rpc_credits_per_hash": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "peer_id": {
+      "tipo": 5,
+      "valor": 1600022784
+     },
+     "support_flags": {
+      "tipo": 6,
+      "valor": 1
+     }
+    }
+   },
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "current_height": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "0331169cf92ce6b35518e19bc4d5fab6407c3d6d1e21dabc838c5ac6d4ce9201"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 16
+     },
+     "pruning_seed": {
+      "tipo": 6,
+      "valor": 0
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "01110101010102010108096e6f64655f646174610c180a6e6574776f726b5f69640a401230f171610441611731008216"
+ },
+ "handshake_top_version_real_respuesta": {
+  "comando": 1001,
+  "nombre": "handshake",
+  "crudo_hex": "0121010101010101060100000000000000e9030000010000000200000001000000",
+  "tam": 262,
+  "espera_respuesta": false,
+  "codigo": 1,
+  "flags": 2,
+  "version": 1,
+  "cuerpo": {
+   "node_data": {
+    "tipo": 12,
+    "valor": {
+     "my_port": {
+      "tipo": 6,
+      "valor": 18080
+     },
+     "network_id": {
+      "tipo": 10,
+      "valor": "1230f171610441611731008216a1a110"
+     },
+     "peer_id": {
+      "tipo": 5,
+      "valor": 9818687490272125836
+     },
+     "support_flags": {
+      "tipo": 6,
+      "valor": 1
+     }
+    }
+   },
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "current_height": {
+      "tipo": 5,
+      "valor": 10600
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "0331169cf92ce6b35518e19bc4d5fab6407c3d6d1e21dabc838c5ac6d4ce9201"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 16
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "01110101010102010108096e6f64655f646174610c10076d795f706f727406a04600000a6e6574776f726b5f69640a40"
+ },
+ "respuesta_ordenada_enviada": {
+  "comando": 1002,
+  "nombre": "timed_sync",
+  "crudo_hex": "0121010101010101be0000000000000000ea030000010000000200000001000000",
+  "tam": 190,
+  "espera_respuesta": false,
+  "codigo": 1,
+  "flags": 2,
+  "version": 1,
+  "cuerpo": {
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "pruning_seed": {
+      "tipo": 6,
+      "valor": 0
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 1
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3"
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "current_height": {
+      "tipo": 5,
+      "valor": 1
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "011101010101020101040c7061796c6f61645f646174610c180c7072756e696e675f7365656406000000000b746f705f"
+ },
+ "nuestro_1002_notificacion": {
+  "comando": 1002,
+  "nombre": "timed_sync",
+  "crudo_hex": "0121010101010101be0000000000000000ea030000000000000100000001000000",
+  "tam": 190,
+  "espera_respuesta": false,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "current_height": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 1
+     },
+     "pruning_seed": {
+      "tipo": 6,
+      "valor": 0
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "011101010101020101040c7061796c6f61645f646174610c180e63757272656e745f6865696768740501000000000000"
+ },
+ "nuestro_1002_pedido": {
+  "comando": 1002,
+  "nombre": "timed_sync",
+  "crudo_hex": "0121010101010101be0000000000000001ea030000000000000100000001000000",
+  "tam": 190,
+  "espera_respuesta": true,
+  "codigo": 0,
+  "flags": 1,
+  "version": 1,
+  "cuerpo": {
+   "payload_data": {
+    "tipo": 12,
+    "valor": {
+     "current_height": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty": {
+      "tipo": 5,
+      "valor": 1
+     },
+     "cumulative_difficulty_top64": {
+      "tipo": 5,
+      "valor": 0
+     },
+     "top_id": {
+      "tipo": 10,
+      "valor": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3"
+     },
+     "top_version": {
+      "tipo": 8,
+      "valor": 1
+     },
+     "pruning_seed": {
+      "tipo": 6,
+      "valor": 0
+     }
+    }
+   }
+  },
+  "cuerpo_hex_inicio": "011101010101020101040c7061796c6f61645f646174610c180e63757272656e745f6865696768740501000000000000"
+ }
+}

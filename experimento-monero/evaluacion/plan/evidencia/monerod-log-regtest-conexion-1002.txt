@@ -1,0 +1,8 @@
+2026-12-16 17:22:59.771	[P2P7]	ERROR	cn.block_queue	src/cryptonote_protocol/cryptonote_protocol_handler.h:98	Unknown command:1002
+2026-12-16 17:22:59.771	[P2P7]	ERROR	net	src/p2p/net_node.h:320	Unknown command:1002
+2026-12-16 17:24:01.782	[P2P5]	ERROR	cn.block_queue	src/cryptonote_protocol/cryptonote_protocol_handler.h:98	Unknown command:1002
+2026-12-16 17:24:01.782	[P2P5]	ERROR	net	src/p2p/net_node.h:320	Unknown command:1002
+2026-12-16 17:30:29.689	[P2P3]	ERROR	cn.block_queue	src/cryptonote_protocol/cryptonote_protocol_handler.h:98	Unknown command:1002
+2026-12-16 17:30:29.689	[P2P3]	ERROR	net	src/p2p/net_node.h:320	Unknown command:1002
+2026-12-16 17:31:31.693	[P2P1]	ERROR	cn.block_queue	src/cryptonote_protocol/cryptonote_protocol_handler.h:98	Unknown command:1002
+2026-12-16 17:31:31.693	[P2P1]	ERROR	net	src/p2p/net_node.h:320	Unknown command:1002

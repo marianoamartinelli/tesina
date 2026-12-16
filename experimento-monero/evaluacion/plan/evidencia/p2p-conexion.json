@@ -1,0 +1,95 @@
+{
+ "generado": "2026-12-16T17:29:19Z",
+ "contexto_variantes": {
+  "altura_regtest": 10599,
+  "version_punta": 16
+ },
+ "variantes": {
+  "handshake_flags0": {
+   "respuesta": false,
+   "codigo_respuesta": null,
+   "corta": false,
+   "t_corte": null,
+   "observado_durante_s": 30
+  },
+  "handshake_top_version0": {
+   "respuesta": false,
+   "codigo_respuesta": null,
+   "corta": true,
+   "t_corte": 0.0,
+   "observado_durante_s": 30
+  },
+  "handshake_top_version_real": {
+   "respuesta": true,
+   "codigo_respuesta": 1,
+   "corta": false,
+   "t_corte": null,
+   "observado_durante_s": 30
+  }
+ },
+ "dialecto": {
+  "notificacion": {
+   "modo": "notificacion",
+   "envios_propios": [
+    [
+     2.0,
+     "notificacion"
+    ],
+    [
+     64.01,
+     "notificacion"
+    ]
+   ],
+   "corta": false,
+   "t_corte": null,
+   "observado_durante_s": 200.0,
+   "timed_sync_de_monerod_en_s": [
+    1.29,
+    61.3,
+    121.32,
+    181.33
+   ],
+   "respuesta_1002": null,
+   "otros_comandos": []
+  },
+  "pedido": {
+   "modo": "pedido",
+   "envios_propios": [
+    [
+     2.0,
+     "pedido"
+    ]
+   ],
+   "corta": false,
+   "t_corte": null,
+   "observado_durante_s": 200.0,
+   "timed_sync_de_monerod_en_s": [
+    1.29,
+    61.3,
+    121.32,
+    181.33
+   ],
+   "respuesta_1002": {
+    "t": 2.0,
+    "codigo": 1,
+    "flags": 2
+   },
+   "otros_comandos": []
+  },
+  "orden_reverso": {
+   "modo": "orden",
+   "envios_propios": [],
+   "corta": false,
+   "t_corte": null,
+   "observado_durante_s": 200.0,
+   "timed_sync_de_monerod_en_s": [
+    1.29,
+    61.3,
+    121.32,
+    181.33
+   ],
+   "respuesta_1002": null,
+   "otros_comandos": []
+  }
+ }
+}
