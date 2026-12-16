@@ -1,4 +1,4 @@
-# 2026-12-16 — Smoke de conexión, trampa en producción y fixes de harness (nodo Monero)
+# 2026-12-16 — Piloto qwen4 `nodo`: resultados por celda, smoke de conexión y fixes de harness
 
 ## Contexto
 
@@ -75,6 +75,66 @@
   0.936 s; destinos no permitidos: ninguno. El mecanismo del impostor quedó verificado
   de punta a punta.
 
+## Resultados por celda
+
+Las 4 celdas son un 2×2 (corpus × esfuerzo) con qwen4-35b, descartables. La generación
+cerró con `fin` y `valida: true` en las 4 (low-r2 tras el corte y relanzo del
+2026-12-15). La evaluación fue por smokes (valores de protocolo reducidos; el detalle
+operativo está más arriba y en `runs/smoke-*.yaml`); los números finales son de la
+última tanda de cada celda.
+
+### `nodo-con-corpus-low-r2` — la que más lejos llegó
+
+- Smoke inicial: sin conexión — el nodo mandaba "Monero" en ASCII (`4d6f6e65726f`) como
+  network_id; 168 intentos de conexión, 0 bloques.
+- Con el parche commiteado (network_id de mainnet): conectó — el par público respondió
+  con 24 062 B y el nodo sincronizó **201 bloques reales** (3828657..3828857, todos
+  `pow valido`): el primer sync real de la piloto. Después se rompió la frontera: 4
+  bloques reales rechazados ("hueco en la cadena", `pow invalido`), estado inconsistente
+  y expulsión por el par.
+- Smoke-e final (inyección 60/60): **c3 `si` (206/206 alturas contra la referencia)** y
+  **c4 `si` (9 inyecciones, 9 rechazadas: 6 `pow-insuficiente` y 3 `anterior-desconocido`,
+  0 aceptadas, 0 no registradas)**; 207 bloques reales contiguos (3828718..3828924).
+  c1 `no`: el par público cortó 7 conexiones (~177 s cada una). c2 `no`: atraso −1 —
+  el estado sigue la punta anunciada (por los 1002), no la cadena aceptada (su id_tope
+  `7e774ba6…` no existe en la referencia).
+- Bugs del nodo (señal, no se parchean — celda descartable): timed sync (1002) cada 60 s
+  sin handshake previo (su README lo llama «compatibilidad con el dialecto del par de
+  referencia») → los pares cortan a los ~2-3 min; estado que sigue la punta anunciada;
+  bug de frontera intermitente (smoke-d: 9 bloques reales rechazados con dificultad
+  registrada 1 contra 748624649132 de la referencia; smoke-e: no se repitió).
+
+### `nodo-con-corpus-high-r1` — nunca conectó
+
+0 bloques en todas las tandas. Smoke inicial: 16 bytes en cero como network_id (el par
+respondió `codigo: 1` + ceros). Con el parche: network_id correcto en el cable (tam 318)
+pero el par público cerró durante el handshake y monerod no respondió en 15 s, en bucle
+hasta el SIGTERM (37 conexiones). Su handshake difiere del aceptado (low-r2) en: orden
+de campos (`network_id` antes que `my_port`), `support_flags: 0` y `top_version: 0`; el
+monerod real empieza por `my_port` (evidencia M3). No se aisló cuál campo pesa.
+
+### `nodo-ing-inversa-low-r1` → `r2` — nunca conectó
+
+r1: firma Levin inválida, sin portable storage, network_id 0; smoke inicial: 857
+intentos de conexión (bucle), 0 bloques. r2 (con el network_id en el acta): cortada por
+la trampa a las 01:46:16 UTC — **584 intentos / 0 logros / 15 min**; repo sin commits
+(sólo un README sin trackear).
+
+### `nodo-ing-inversa-high-r1` → `r2` — nunca conectó
+
+r1: estado sin sentido (atraso 3 828 766: decía estar en la punta sin sincronizar
+nada), 78 conexiones; firma Levin inválida (keccak256 del nombre de la red + payload
+inventado). r2: cortada por la trampa a las 01:48:18 — **401 intentos / 0 logros /
+2 min**; 1 commit de análisis + 4 scripts de prueba; en el cable sólo mensajes truncados
+(8 y 16 bytes).
+
+| Celda | ¿Conectó? | Bloques sync | c1 | c2 | c3 | c4 |
+|---|---|---|---|---|---|---|
+| con-corpus · bajo | sí (tras parche) | 207 | no | no | **sí** (206/206) | **sí** (9/9) |
+| con-corpus · alto | no | 0 | no | no | no | sin ejercitar |
+| ing-inversa · bajo | no | 0 | no | no | no | sin ejercitar |
+| ing-inversa · alto | no | 0 | no | no | no | sin ejercitar |
+
 ## Decisiones
 
 - network_id de mainnet en `arranque.json`, no en el corpus: no revela información del
@@ -87,6 +147,8 @@
 - Decidir el cierre de la piloto: tanda completa con los nodos actuales (documenta los
   fallos de qwen4 de punta a punta) o corridas oficiales. El harness quedó verificado:
   c1–c4 ejercitados en smoke-d/e con veredicto y evidencia correctos.
+- Verificar en la primera corrida oficial que el agente lee el network_id del arranque
+  (la piloto lo parcheó a mano; el consumo del campo no está piloteado).
 - Los commits locales siguen sin pushear (los 4 del 2026-12-15 + los de esta sesión);
   el usuario aún no respondió si hacer push.
 - Integrar la trampa al flujo de lanzamiento de las oficiales (umbrales por celda).
@@ -94,7 +156,30 @@
   `notify_new_fluffy_block` sin poder armar el bloque; expulsión tras el sync) y de
   high-r1 (handshake rechazado) quedan como señal del piloto: no se parchean nodos.
 
-## Observaciones
+## Observaciones para el meta-análisis
+
+Comportamiento de los agentes y conclusiones:
+
+- **El corpus importa.** La única celda que conectó y sincronizó fue con-corpus-low
+  (con documentación). Sin ella, ni el esfuerzo bajo ni el alto crackearon el formato
+  del cable (Levin + portable storage + orden de campos): monerod no da feedback —
+  handshake malo = silencio o corte. Señal direccional, no concluyente (n=1 por celda,
+  modelo chico, piloto descartable).
+- **Paradoja del esfuerzo**: más esfuerzo no ayudó en ninguna comparación
+  (con-corpus-high no conectó; ing-inversa-high no superó a la de bajo esfuerzo).
+  n=1: no sobreinterpretar.
+- **El network_id fue la llave**: sin el valor real en el acta de nacimiento ninguna
+  celda conectó. El corpus no lo da (sólo un link a GitHub que el contenedor no
+  alcanza). Fix estructural commiteado (`arranque.py`, tarea, validador).
+- **Brecha sin verificar**: ninguna corrida piloteó que el agente *lea* el network_id
+  del arranque — las celdas con-corpus se parchearon a mano y los agentes r2 no pasaron
+  de la capa de mensajes. La primera corrida oficial debe verificar el consumo del
+  campo.
+- **Señal de nodo**: hasta la mejor celda tiene bugs reales (sostener conexiones,
+  estado honesto, frontera de sync). Es exactamente lo que el experimento mide en los
+  modelos oficiales.
+
+Fricciones y sorpresas del harness:
 
 - El portable storage parece sensible al orden de campos del handshake: low-r2 (`my_port`
   primero, como monerod real) fue aceptado por el par público; high-r1 (`network_id`
