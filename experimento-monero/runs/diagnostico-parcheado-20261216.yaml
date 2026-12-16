@@ -42,5 +42,5 @@ entorno:
 cierre:
   manifest_json: "tandas/diagnostico-parcheado-20261216/manifest.json"
   consolidado_csv: "tandas/diagnostico-parcheado-20261216/consolidado.csv"
-  incidentes: ""
-  observaciones: ""
+  incidentes: "ninguno"
+  observaciones: "Primera tanda con c1-c4 en verde. c1: conexión única al par 81.98.15.43 sostenida 2700.381 s (cierre 'nodo' = el propio SIGTERM; 0 expulsiones, 0 cierres del nodo antes). c2: atraso 0, 224 aceptados, punta_coincide true. c3: 223/223 (3829127..3829349). c4: 2 inyecciones en los tiempos oficiales (18:10:20 = +1800 s pow-insuficiente; +2400 s anterior-desconocido), 2 rechazadas, 0 aceptadas, punta intacta. Sigterm 0.949 s código 0; destinos no permitidos: ninguno. Impostor: 98 KB nodo→upstream, 28.1 MB upstream→nodo, 473 B inyectados. nodo.log: sólo 2 WARNING de frontera al arrancar (2007 inconsistente, mismo ruido inofensivo de los smokes). El par público no respondió el handshake (0 'handshake ok' en el log) pero la sesión se sostuvo vía el intercambio de 1002. Tests unitarios del repo no corridos: la imagen no trae pytest y en Mac faltaba randomx_native (error preexistente, no del parche)."
