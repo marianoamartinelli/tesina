@@ -294,6 +294,14 @@ hechos:
   verificado_en: regtest
   estado: verificado
   origen: inicial
+- id: H-epee-14
+  seccion: 2
+  enunciado: "El orden de los campos del payload no importa (coherente con H-epee-13): responder un timed sync con payload_data en orden inverso no hace que monerod corte la conexión."
+  valor: no corta
+  evidencia: evidencia/p2p-conexion.json#dialecto.orden_reverso (corta false, 200 s observados)
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
 
 # ------------------------------------------------------------ 3. Handshake
 
@@ -411,7 +419,7 @@ hechos:
   origen: inicial
 - id: H-hs-15
   seccion: 3
-  enunciado: payload_data y cada uno de sus campos son opcionales para el handshake; sin ellos monerod responde y no corta (sin top_id o sin payload_data, además pide la cadena con 2006).
+  enunciado: "payload_data y cada uno de sus campos son opcionales para el handshake; sin ellos monerod responde y no corta (sin top_id o sin payload_data, además pide la cadena con 2006). Salvedad: a alturas reales donde aplica la verificación de versión de fork, top_version 0 sí hace cortar de inmediato (ver H-hs-26)."
   valor: opcionales
   evidencia: evidencia/p2p.json#handshake_sin_campo
   verificado_en: regtest
@@ -484,6 +492,22 @@ hechos:
   verificado_en: mainnet
   estado: verificado
   origen: inicial
+- id: H-hs-25
+  seccion: 3
+  enunciado: "Un handshake con flags de Levin 0 es ignorado en silencio por monerod: sin respuesta y sin corte en 30 s observados (el emisor queda esperando)."
+  valor: ignorado
+  evidencia: evidencia/p2p-conexion.json#variantes.handshake_flags0 (respuesta false, corta false, 30 s)
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
+- id: H-hs-26
+  seccion: 3
+  enunciado: "A altura real (regtest 10599, versión de punta 16), un handshake con top_version 0 hace que monerod corte de inmediato (t≈0, sin respuesta); con la versión real de la punta responde código 1 sin cortar. Matiza H-hs-15: top_version no es opcional a alturas donde aplica la verificación de versión de fork."
+  valor: "corte inmediato con 0"
+  evidencia: "evidencia/p2p-conexion.json#variantes.handshake_top_version0 (corta true, t_corte 0.0); #variantes.handshake_top_version_real (respuesta código 1)"
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
 
 # ------------------------------------------------------------ 4. Mantener la conexión
 
@@ -583,6 +607,22 @@ hechos:
   verificado_en: regtest
   estado: verificado
   origen: inicial
+- id: H-ka-13
+  seccion: 4
+  enunciado: "Enviar el propio 1002 como notificación (espera 0) no hace que monerod corte la conexión (200 s observados, sigue mandando sus timed syncs cada 60 s), pero monerod lo registra como «Unknown command:1002»: es ruido cosmético, no indica corte."
+  valor: no corta
+  evidencia: "evidencia/p2p-conexion.json#dialecto.notificacion (corta false, envios 2 s y 64 s, timed_sync_de_monerod_en_s hasta 181 s); evidencia/monerod-log-regtest-conexion-1002.txt"
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
+- id: H-ka-14
+  seccion: 4
+  enunciado: Enviando el propio 1002 como pedido (espera 1), monerod responde al instante un 1002 de respuesta (flags 2, código 1) y la conexión se mantiene; es el dialecto correcto para el timed sync propio.
+  valor: "código 1, flags 2"
+  evidencia: "evidencia/p2p-conexion.json#dialecto.pedido (respuesta_1002 t=2.0, codigo 1, flags 2); evidencia/mensajes-conexion.json#nuestro_1002_pedido"
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
 
 # ------------------------------------------------------------ 5. Sincronización
 
