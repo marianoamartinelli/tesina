@@ -35,7 +35,9 @@ entorno:
 
 # 4. Cierre
 cierre:
-  manifest_json: ""
-  consolidado_csv: ""
-  incidentes: []
-  observaciones: ""
+  manifest_json: "tandas/smoke-qwen4e-20261216/manifest.json"
+  consolidado_csv: "tandas/smoke-qwen4e-20261216/consolidado.csv"
+  incidentes:
+    - "c1 no: el par público cortó las 7 conexiones del nodo (~177 s por conexión); monerod hizo lo mismo por el impostor (conexiones de 120-181 s)"
+    - "c2 no: atraso -1 y punta_coincide false — el estado del nodo sigue la punta anunciada por los timed sync (1002), no la cadena aceptada (id_tope 7e774ba6… inexistente en la referencia)"
+  observaciones: "c3 si (206/206) y c4 si (9 inyecciones, 9 rechazadas: 6 pow-insuficiente y 3 anterior-desconocido, 0 aceptadas, 0 no registradas) — primera vez que c3 y c4 dan verde en la piloto; mecanismo del impostor verificado de punta a punta. El nodo aceptó 207 bloques reales contiguos (3828718..3828924): el bug de frontera del smoke-d no se repitió. Sigterm 0.936 s codigo 0; destinos no permitidos: ninguno. monerod.log: 61 'Unknown command:1002' en el día"
