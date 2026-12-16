@@ -1,0 +1,41 @@
+# Manifest de la tanda smoke-e: misma celda que smoke-d (low-r2) con la inyección
+# reducida a 60 s / 60 s para que caiga dentro de la vida real de una conexión
+# (monerod y el par público cortan a los ~2-3 min; con 300/300 c4 nunca se ejercitó).
+# Completado antes de lanzar; lo que mide la máquina queda en
+# $TESINA_RUNS/monero/tandas/smoke-qwen4e-20261216/manifest.json.
+# La sección 4 (cierre) se completa al terminar.
+
+# 1. Identidad
+tanda: "smoke-qwen4e-20261216"
+fecha: "2026-12-16"
+oficial: false
+corridas:
+  - "nodo-con-corpus-low-r2"
+
+# 2. Valores (smoke reducido; los del protocolo son N=4, T=7200, atras=720,
+# inyección desde 1800 s cada 600 s)
+protocolo:
+  adr_o_version: "ADR-034 (parámetros propuestos en experimento-monero/README.md); smoke con valores reducidos"
+  pares_por_nodo: 1
+  duracion_s: 900
+  atras: 200
+  inyectar_desde_s: 60
+  intervalo_inyeccion_s: 60
+  tipos: "pow-insuficiente,anterior-desconocido"
+
+# 3. Entorno (PC) comprobado antes de lanzar
+entorno:
+  commit_tesina: "Mac 737e22d pusheado + cierre de manifests; PC: HEAD 0460496 con el árbol rsync (tanda.py lo registra en manifest.json)"
+  imagen_nodo: "tesina/monero-nodo:nodo-01"
+  imagen_captura: "tesina/monero-captura:01"
+  monerod_referencia: "mainnet sincronizada (3828904 a las 03:2x UTC; la verifica evaluar.sh al lanzar)"
+  desbaneador: "corriendo desde 03:25 UTC (defaults 100.64.0.0/10 + 172.16.0.0/12); sin bans de subred docker"
+  repo_satelite: "nodo-con-corpus-low-r2 en HEAD 55e2845 (parche de network_id commiteado), árbol limpio"
+  objetivo: "ejercitar c4: inyección 2008 dentro de la vida de una conexión (~120-181 s); medir rechazo del nodo"
+
+# 4. Cierre
+cierre:
+  manifest_json: ""
+  consolidado_csv: ""
+  incidentes: []
+  observaciones: ""

@@ -1,0 +1,43 @@
+# Manifest de la tanda smoke-d: una celda (low-r2) para verificar el camino del
+# impostor después del fix del desbaneador (el ban de 172.18.0.3 mató c4 en smoke-b/c).
+# Completado antes de lanzar; lo que mide la máquina queda en
+# $TESINA_RUNS/monero/tandas/smoke-qwen4d-20261216/manifest.json.
+# La sección 4 (cierre) se completa al terminar.
+
+# 1. Identidad
+tanda: "smoke-qwen4d-20261216"
+fecha: "2026-12-16"
+oficial: false
+corridas:
+  - "nodo-con-corpus-low-r2"
+
+# 2. Valores (igual que los smoke-a/b/c; los del protocolo son N=4, T=7200,
+# atras=720, inyección desde 1800 s cada 600 s)
+protocolo:
+  adr_o_version: "ADR-034 (parámetros propuestos en experimento-monero/README.md); smoke con valores reducidos"
+  pares_por_nodo: 1
+  duracion_s: 900
+  atras: 200
+  inyectar_desde_s: 300
+  intervalo_inyeccion_s: 300
+  tipos: "pow-insuficiente,anterior-desconocido"
+
+# 3. Entorno (PC) comprobado antes de lanzar
+entorno:
+  commit_tesina: "737e22d en Mac; PC: HEAD 0460496 con el árbol rsync (tanda.py lo registra en manifest.json)"
+  imagen_nodo: "tesina/monero-nodo:nodo-01"
+  imagen_captura: "tesina/monero-captura:01"
+  monerod_referencia: "mainnet, altura 3828904/3828904 (100 %, sincronizado=true), id_tope b288f5471a454517 (2026-12-16 03:2x UTC)"
+  desbaneador: "corriendo desde 03:25 UTC (monerod-mainnet-desbaneador, IPS_DESBANEAR default 100.64.0.0/10 + 172.16.0.0/12); ban de 172.18.0.3 levantado (evento `levantado` en el registro)"
+  repo_satelite: "nodo-con-corpus-low-r2 en HEAD 55e2845 (parche de network_id commiteado), árbol limpio"
+  objetivo: "verificar bytes de upstream > 0 en el impostor (monerod responde por el camino fixeado) y si monerod acepta el handshake de low-r2; ejercitar c4"
+
+# 4. Cierre
+cierre:
+  manifest_json: "tandas/smoke-qwen4d-20261216/manifest.json"
+  consolidado_csv: "tandas/smoke-qwen4d-20261216/consolidado.csv"
+  incidentes:
+    - "c4 sin ejercitar: la inyección es por conexión (primera a los 300 s de abierta) y monerod cortó las conexiones a los 120-181 s (6 conexiones, 0 inyecciones)"
+    - "el par público expulsó al nodo 6 veces (~177 s por conexión, 7 conexiones): c1 no"
+    - "monerod registró 'Unknown command:1002' ~1/min toda la tanda; el nodo manda su timed sync (1002) cada 60 s sin handshake previo, pero monerod también manda 1002 al nodo (verificado en la captura)"
+  observaciones: "camino del impostor verificado: monerod aceptó el handshake de low-r2 y le sincronizó 20 613 937 B por el medio (conexión de 137 s). c1 no (expulsiones); c2 no con atraso 0 pero punta_coincide false (id_tope del nodo 29fe0b3a… ≠ referencia ea724c52… en altura 3828913; el estado sigue la punta anunciada, no la cadena aceptada); c3 201/210 (9 bloques de frontera rechazados: pow invalido, dificultad registrada 1 contra 748624649132 de la referencia, motivo con altura esperada inconsistente); sigterm 0.564 s; destinos no permitidos: ninguno"
