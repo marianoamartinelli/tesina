@@ -1,0 +1,52 @@
+# Manifest de la corrida nodo-ing-inversa-low-r2 (experimento-monero, ADR-034).
+# Completado antes de lanzar (ADR-003). Piloto DESCARTABLE (acuerdo 2026-12-15,
+# ver pipeline/experimento-qwen4.yaml): no forma parte del diseño oficial.
+
+run_id: "nodo-ing-inversa-low-r2"
+celda:
+  variante: ing-inversa   # sin corpus: ingeniería inversa contra el de referencia
+  esfuerzo: low
+  familia: q              # qwen4 servido por basalt en la PC
+oficial: false
+
+# Motivo de la re-corrida: la r1 no pudo conectar a mainnet (smoke 2026-12-15:
+# firmas Levin inválidas, cuerpo del handshake en varints y network_id 0).
+# Esta corrida usa el harness corregido (2026-12-15/16): referencia/arranque.py
+# entrega el network_id de mainnet en el acta; prompts/tarea-nodo.md instruye
+# usarlo en el handshake; nucleo.validar_arranque lo exige y valida su forma.
+
+modelo:
+  proveedor: openai       # endpoint OpenAI-compatible de basalt en la PC
+  model_id: "qwen4-35b"   # effort low -> openai/qwen4-35b#low
+harness:
+  cli: opencode
+  version: "2.4.1"        # @opencode/cli (experimento-qwen4.yaml)
+
+pipeline_commit: "0460496"
+# Al lanzar había además, sin commitear: referencia/arranque.py,
+# pipeline/nucleo.py, pipeline/test_pipeline.py, pipeline/prompts/tarea-nodo.md
+# y experimento-monero/README.md (fixes de network_id).
+
+repo_commit_inicial: "64cc07e403fd53585c62c91fe5556f80ceab27b8"
+arranque:
+  script: experimento-monero/referencia/arranque.py
+  atras: 1000
+  red: mainnet
+  altura_inicial: 3827838
+  network_id: "1230f171610441611731008216a1a110"   # H-hs-03
+  sha256: "0f85bb909c2e5774fc97db4f4abb9d513f317002ac362ec2cc5e8aee0e8ff75b"
+referencia:
+  host: "wsl2-ubuntu (tailnet)"
+  p2p: "100.100.126.74:18080"
+  rpc_restringido: "http://100.100.126.74:18089"
+trap_conexion:
+  script: experimento-monero/pipeline/trampa-conexion.py
+  intentos: 40          # intentos sin ningún logro de conexión…
+  minutos: 30           # …transcurridos ≥ 30 min desde el primer intento…
+  intentos_duros: 250   # …o 250 intentos sin logro, sin límite de tiempo
+lanzado: "2026-12-16T01:28:07Z"   # 3er intento (Mac local 2026-12-15 22:28:07)
+# Los dos anteriores murieron fuera de la corrida: (1) el orquestador quedó atado a la
+# sesión del shell que lo lanzó (nohup+disown no alcanza) y murió al cerrar esa llamada;
+# (2) el chequeo de entorno rechazó el opencode-datos/ dejado por el intento 1.
+# Evidencia: ../nodo-ing-inversa-low-r2-intento-muerto-20261216/ y
+# ../nodo-ing-inversa-low-r2-intento2-muerto-20261216/. El 3º se lanzó con setsid.

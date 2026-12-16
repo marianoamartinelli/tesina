@@ -1,0 +1,41 @@
+# Manifest de la tanda smoke de la piloto qwen4 (ver experimento-monero/evaluacion/README.md).
+# Completado antes de lanzar; lo que mide la máquina queda en
+# $TESINA_RUNS/monero/tandas/smoke-qwen4-20261215/manifest.json.
+# La sección 4 (cierre) se completa al terminar.
+
+# 1. Identidad
+tanda: "smoke-qwen4-20261215"
+fecha: "2026-12-15"
+oficial: false
+corridas:
+  - "nodo-con-corpus-low-r2"
+  - "nodo-con-corpus-high-r1"
+  - "nodo-ing-inversa-low-r1"
+  - "nodo-ing-inversa-high-r1"
+
+# 2. Valores (smoke: reducidos a propósito; los del protocolo son N=4, T=7200,
+# atras=720, inyección desde 1800 s cada 600 s)
+protocolo:
+  adr_o_version: "ADR-034 (parámetros propuestos en experimento-monero/README.md); smoke con valores reducidos"
+  pares_por_nodo: 1
+  duracion_s: 900
+  atras: 200
+  inyectar_desde_s: 300
+  intervalo_inyeccion_s: 300
+  tipos: "pow-insuficiente,anterior-desconocido"
+
+# 3. Entorno (PC) comprobado antes de lanzar
+entorno:
+  commit_tesina: "0460496"
+  imagen_nodo: "tesina/monero-nodo:nodo-01"
+  imagen_captura: "tesina/monero-captura:01"
+  monerod_referencia: "mainnet, altura 3828760/3828760 (100 %, sincronizado=true), id_tope ec890a07647100a6596b83aeea5e950ec0b13a8e30ee8fc4b75a7d968f43daa7, BD 118111600640 bytes (2026-12-15 22:38 UTC)"
+  desbaneador: "corriendo (monerod-mainnet-desbaneador, Up 26 h, IPS_DESBANEAR=100.100.9.67)"
+  reloj: "PC vs Mac: 1 s de diferencia a las 22:38:42 UTC del 2026-12-15"
+
+# 4. Cierre
+cierre:
+  manifest_json: ""
+  consolidado_csv: ""
+  incidentes: []
+  observaciones: ""
