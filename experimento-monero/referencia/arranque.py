@@ -31,6 +31,12 @@ from rpcmonero import ErrorRPC, json_rpc  # noqa: E402
 VENTANA = 4096
 LOTE = 1000  # RESTRICTED_BLOCK_HEADER_RANGE de monerod
 
+# network_id de cada red, tal cual viaja en el handshake P2P (hex minúsculas). El valor
+# de mainnet está verificado leyendo el handshake de un nodo real (hecho H-hs-03 de
+# evaluacion/plan/clave.yaml). El RPC restringido no expone el network_id, así que se
+# toma de esta tabla; para una red sin valor verificado se aborta en vez de adivinar.
+NETWORK_IDS = {"mainnet": "1230f171610441611731008216a1a110"}
+
 
 class ErrorArranque(RuntimeError):
     pass
@@ -99,8 +105,14 @@ def construir(rpc, atras=None, altura_inicial=None, permitir_menos=False, avisar
     sig = json_rpc(rpc, "get_block_header_by_height", {"height": altura_inicial})["block_header"]
     if bloques and sig["prev_hash"] != bloques[-1]["id"]:
         raise ErrorArranque("la cadena cambió mientras se leía (reorganización); reintentar")
+    red = info.get("nettype")
+    network_id = NETWORK_IDS.get(red)
+    if network_id is None:
+        raise ErrorArranque(
+            f"no hay network_id verificado para la red {red!r}; sólo se conoce mainnet")
     return {
-        "red": info.get("nettype"),
+        "red": red,
+        "network_id": network_id,
         "id_genesis": genesis,
         "altura_inicial": altura_inicial,
         "bloques": bloques,
@@ -109,7 +121,7 @@ def construir(rpc, atras=None, altura_inicial=None, permitir_menos=False, avisar
 
 def serializar(arranque):
     """JSON con un bloque por línea; mismo texto para la misma entrada."""
-    cab = json.dumps({k: arranque[k] for k in ("red", "id_genesis", "altura_inicial")})
+    cab = json.dumps({k: arranque[k] for k in ("red", "network_id", "id_genesis", "altura_inicial")})
     lineas = ",\n".join(json.dumps(b) for b in arranque["bloques"])
     return cab[:-1] + ', "bloques": [\n' + lineas + "\n]}\n"
 
