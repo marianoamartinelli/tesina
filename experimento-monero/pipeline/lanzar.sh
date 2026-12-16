@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Lanza una corrida del experimento de nodo Monero desacoplada de la terminal.
 #
-# Arranca `orquestar.py <corrida>` con `nohup`, stdin cerrado y fuera del control del
-# proceso que lo invoca; stdout/stderr van a `registro/orquestador-<corrida>-<ts>.out` y
-# el PID al `.pid` vecino. Motivo (H4-02, piloto-02): la sesión de Claude Code que operaba
-# la corrida mató a los orquestadores lanzados como procesos en segundo plano suyos.
+# Arranca `orquestar.py <corrida>` con `setsid` (sesión propia), stdin cerrado; stdout/
+# stderr van a `registro/orquestador-<corrida>-<ts>.out` y el PID al `.pid` vecino.
+# Motivo (H4-02, piloto-02): la sesión que operaba la corrida mató a los orquestadores
+# en segundo plano; nohup+disown no alcanzó (2026-12-16) y una sesión nueva sí sobrevive.
 #
 # Uso:
 #   experimento-monero/pipeline/lanzar.sh <corrida> [--repo <repo-satelite>]
@@ -56,9 +56,19 @@ PIDFILE="$LOGS/orquestador-$CORRIDA-$TS.pid"
 } > "$SALIDA"
 
 cd "$AQUI"
-nohup "$PYTHON" "$AQUI/orquestar.py" "$CORRIDA" --repo "$REPO" >> "$SALIDA" 2>&1 < /dev/null &
+# setsid en vez de solo nohup+disown: la limpieza de procesos de la sesión que lanza mató
+# orquestadores así (2026-12-16, dos intentos muertos de las r2); sesión propia sobrevive.
+setsid "$PYTHON" "$AQUI/orquestar.py" "$CORRIDA" --repo "$REPO" >> "$SALIDA" 2>&1 < /dev/null &
 PID=$!
 disown "$PID" 2>/dev/null || true
+sleep 0.5
+if ! kill -0 "$PID" 2>/dev/null; then
+  # setsid bifurca cuando el lanzador es líder de grupo: $! es el padre efímero; se relee
+  # el pid real. Si tampoco hay orquestador, el lanzador falló: el motivo está en $SALIDA.
+  REAL="$(pgrep -f "orquestar.py $CORRIDA" | head -n 1)" || true
+  [ -n "$REAL" ] || { echo "el orquestador murió al lanzarse; ver $SALIDA" >&2; exit 1; }
+  PID="$REAL"
+fi
 echo "$PID" > "$PIDFILE"
 
 echo "orquestador lanzado: pid $PID (corrida $CORRIDA)"
