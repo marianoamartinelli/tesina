@@ -64,6 +64,16 @@
   handshake previo — su README lo llama «compatibilidad con el dialecto del par de
   referencia» — y monerod registró `Unknown command:1002` ~1/min en toda la tanda,
   aunque monerod mismo también manda 1002 al nodo (verificado en la captura).
+- **Smoke-e (misma celda, inyección 60/60): c3 y c4 en verde — primera vez en la
+  piloto.** Con la inyección a los 60 s de abierta la conexión, cayó dentro de la vida
+  real de cada conexión (~2-3 min): 9 inyecciones, 9 rechazadas por el nodo (6
+  `pow-insuficiente`, 3 `anterior-desconocido`), 0 aceptadas, 0 no registradas (c4
+  `si`). c3 `si`: 206/206 alturas contra la referencia; el nodo aceptó 207 bloques
+  reales contiguos (3828718..3828924) y el bug de frontera del smoke-d no se repitió.
+  c1 `no` (el par público cortó las 7 conexiones, ~177 s) y c2 `no` (atraso −1: el
+  estado sigue la punta anunciada por los 1002, no la cadena aceptada). Sigterm
+  0.936 s; destinos no permitidos: ninguno. El mecanismo del impostor quedó verificado
+  de punta a punta.
 
 ## Decisiones
 
@@ -74,9 +84,9 @@
 
 ## Pendientes
 
-- Smoke-e en curso (misma celda, inyección 60/60 para que la inyección caiga dentro de la
-  vida de una conexión): verificar c4. Después decidir: tanda completa o corridas
-  oficiales.
+- Decidir el cierre de la piloto: tanda completa con los nodos actuales (documenta los
+  fallos de qwen4 de punta a punta) o corridas oficiales. El harness quedó verificado:
+  c1–c4 ejercitados en smoke-d/e con veredicto y evidencia correctos.
 - Los commits locales siguen sin pushear (los 4 del 2026-12-15 + los de esta sesión);
   el usuario aún no respondió si hacer push.
 - Integrar la trampa al flujo de lanzamiento de las oficiales (umbrales por celda).
@@ -96,3 +106,9 @@
   conexiones 30+ min. Si el patrón de cortes a los ~2-3 min persiste con los modelos
   oficiales, hay que rediseñar los parámetros de inyección: es un problema del nodo
   evaluado, no del harness.
+- El corpus (`monero-levin-protocol.md`) da los números de comando (1001 Handshake,
+  1002 Timed Sync, 1003 Ping…) pero no fija el orden de campos de los payloads: el nodo
+  manda su 1002 con `current_height` primero y monerod le manda a él con
+  `cumulative_difficulty` primero. Por qué los pares cortan las conexiones del nodo a los
+  ~2-3 min (y monerod registra `Unknown command:1002` ~1/min) quedó sin aislar; los
+  hechos están en los registros de smoke-d/e.
