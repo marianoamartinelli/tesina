@@ -41,6 +41,7 @@ segundo: conservalo mientras la clave no cambie.
 ```json
 {
   "red": "mainnet",
+  "network_id": "<hex>",
   "id_genesis": "<hex 64>",
   "altura_inicial": 3500000,
   "bloques": [
@@ -50,7 +51,9 @@ segundo: conservalo mientras la clave no cambie.
 }
 ```
 
-`bloques` trae, en orden, los 4096 bloques anteriores a `altura_inicial`: son la cadena
+`network_id` es el identificador de la red a la que pertenece el nodo: es el valor que hay
+que poner en el campo `network_id` del handshake P2P (en los bytes que correspondan, no la
+cadena tal cual). `bloques` trae, en orden, los 4096 bloques anteriores a `altura_inicial`: son la cadena
 de confianza desde la que el nodo descarga y valida. `id_genesis` es el id del bloque
 de altura 0. Los ids van en hexadecimal en minúsculas y `dificultad_acumulada`, como
 entero decimal en un string. El archivo que se use en la evaluación tiene el mismo

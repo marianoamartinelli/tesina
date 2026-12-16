@@ -69,8 +69,8 @@ GENERADOR_FALSO = textwrap.dedent("""
     bloques = [{"altura": h, "id": f"{h:064x}", "timestamp": 1764000000 + 120 * h,
                 "dificultad_acumulada": str(1000 * h)} for h in range(inicial - 4096, inicial)]
     with open(a.salida, "w") as f:
-        json.dump({"red": "mainnet", "id_genesis": "ab" * 32, "altura_inicial": inicial,
-                   "bloques": bloques}, f)
+        json.dump({"red": "mainnet", "network_id": "cd" * 16, "id_genesis": "ab" * 32,
+                   "altura_inicial": inicial, "bloques": bloques}, f)
 """)
 
 
@@ -78,7 +78,8 @@ def arranque_valido(ruta: Path, inicial: int = 3499000) -> Path:
     bloques = [{"altura": h, "id": f"{h:064x}", "timestamp": 1764000000 + h,
                 "dificultad_acumulada": str(h)} for h in range(inicial - 4096, inicial)]
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_text(json.dumps({"red": "mainnet", "id_genesis": "ab" * 32,
+    ruta.write_text(json.dumps({"red": "mainnet", "network_id": "cd" * 16,
+                                "id_genesis": "ab" * 32,
                                 "altura_inicial": inicial, "bloques": bloques}))
     return ruta
 
@@ -422,6 +423,7 @@ def test_validar_arranque(exp, tmp_path):
                           (lambda d: d["bloques"][7].update(altura=0), "bloques[7]"),
                           (lambda d: d["bloques"][0].update(id="AB" * 32), "bloques[0]"),
                           (lambda d: d.update(id_genesis="x"), "id_genesis"),
+                          (lambda d: d.update(network_id="Monero"), "network_id"),
                           (lambda d: d.pop("red"), "exactamente")):
         copia = json.loads(json.dumps(datos))
         cambio(copia)

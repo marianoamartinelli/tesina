@@ -88,6 +88,7 @@ python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --sali
 ```json
 {
   "red": "mainnet",
+  "network_id": "<hex>",
   "id_genesis": "<hex 64>",
   "altura_inicial": 3500000,
   "bloques": [
@@ -97,7 +98,9 @@ python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --sali
 }
 ```
 
-`bloques` trae las 4096 alturas anteriores a `altura_inicial`, en orden: son la cadena
+`network_id` es el identificador de la red (el que va en el campo `network_id` del handshake
+P2P); lo toma `arranque.py` de una tabla de valores verificados, porque el RPC restringido no
+lo expone. `bloques` trae las 4096 alturas anteriores a `altura_inicial`, en orden: son la cadena
 de confianza desde la que el nodo descarga y valida. En desarrollo, `altura_inicial` =
 punta − 1000 al crear el repo; en la evaluación, punta − 720.
 

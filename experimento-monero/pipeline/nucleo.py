@@ -82,6 +82,7 @@ _CLAVES_ARRANQUE = {"script", "atras", "destino", "red", "bloques"}
 _CLAVES_RAG = {"herramienta", "k", "bm25", "corpus", "descripcion_herramienta",
                "temas_requeridos"}
 _RE_HEX64 = re.compile(r"[0-9a-f]{64}")
+_RE_HEX32 = re.compile(r"[0-9a-f]{32}")
 
 
 # --------------------------------------------------------------------------- config
@@ -531,12 +532,15 @@ def validar_arranque(ruta: Path, arranque: Arranque) -> list[str]:
         datos = json.loads(Path(ruta).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         return [f"no se pudo leer {ruta} como JSON: {exc}"]
-    if not isinstance(datos, dict) or set(datos) != {"red", "id_genesis", "altura_inicial",
-                                                     "bloques"}:
-        return [f"{ruta}: se esperaban exactamente red, id_genesis, altura_inicial y bloques"]
+    if not isinstance(datos, dict) or set(datos) != {"red", "network_id", "id_genesis",
+                                                     "altura_inicial", "bloques"}:
+        return [f"{ruta}: se esperaban exactamente red, network_id, id_genesis, "
+                f"altura_inicial y bloques"]
     problemas = []
     if datos["red"] != arranque.red:
         problemas.append(f"red = {datos['red']!r}, se esperaba {arranque.red!r}")
+    if not isinstance(datos["network_id"], str) or not _RE_HEX32.fullmatch(datos["network_id"]):
+        problemas.append("network_id no es hex de 32 caracteres en minúsculas")
     if not isinstance(datos["id_genesis"], str) or not _RE_HEX64.fullmatch(datos["id_genesis"]):
         problemas.append("id_genesis no es hex de 64 caracteres en minúsculas")
     inicial = datos["altura_inicial"]
