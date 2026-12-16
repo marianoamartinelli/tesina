@@ -52,6 +52,18 @@
 - **`lanzar.sh` con `setsid`:** nohup+disown no sobrevivía a la limpieza de procesos de
   la sesión que lanza (causa de los dos intentos muertos); el orquestador ahora nace en
   sesión propia y el pidfile se corrige si setsid bifurca.
+- **Smoke-d (low-r2 sola, inyección 300/300):** el camino del impostor quedó verificado —
+  con el ban levantado, monerod aceptó el handshake de low-r2 y le sincronizó
+  20 613 937 B por el medio (conexión de 137 s). Pero c4 no se ejercitó: la inyección es
+  por conexión (primera a los 300 s de abierta) y monerod cortó las conexiones a los
+  120-181 s (6 conexiones, 0 inyecciones). El par público también expulsó al nodo
+  (~177 s por conexión, 6 expulsiones): c1 `no`. c2 `no` con atraso 0 pero
+  `punta_coincide: false` (el nodo seguía la punta anunciada, no la cadena aceptada);
+  c3 201/210 (9 bloques de frontera rechazados: `pow invalido`, dificultad registrada 1
+  contra 748624649132 de la referencia). El nodo manda su timed sync (1002) cada 60 s sin
+  handshake previo — su README lo llama «compatibilidad con el dialecto del par de
+  referencia» — y monerod registró `Unknown command:1002` ~1/min en toda la tanda,
+  aunque monerod mismo también manda 1002 al nodo (verificado en la captura).
 
 ## Decisiones
 
@@ -62,9 +74,9 @@
 
 ## Pendientes
 
-- Decidir el siguiente paso: smoke de una celda para verificar el camino del impostor
-  post-fix (c4), tanda completa con los nodos actuales (documenta los fallos reales de
-  qwen4) o corridas oficiales (Opus/GPT) con el harness fixeado.
+- Smoke-e en curso (misma celda, inyección 60/60 para que la inyección caiga dentro de la
+  vida de una conexión): verificar c4. Después decidir: tanda completa o corridas
+  oficiales.
 - Los commits locales siguen sin pushear (los 4 del 2026-12-15 + los de esta sesión);
   el usuario aún no respondió si hacer push.
 - Integrar la trampa al flujo de lanzamiento de las oficiales (umbrales por celda).
@@ -80,3 +92,7 @@
   a la vez no se aisló cuál pesa.
 - `copiar_repo` archiva HEAD: un parche manual sólo cuenta cuando está commiteado en el
   repo fuente.
+- El c4 oficial (inyección desde 1800 s por conexión) exige que el nodo sostenga
+  conexiones 30+ min. Si el patrón de cortes a los ~2-3 min persiste con los modelos
+  oficiales, hay que rediseñar los parámetros de inyección: es un problema del nodo
+  evaluado, no del harness.
