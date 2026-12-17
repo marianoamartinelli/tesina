@@ -66,6 +66,9 @@ Releases revisadas según la ventana temporal del protocolo: la última es v0.18
 (recomendada, correcciones de bugs; la referencia sigue en la v0.18.5.4 pinada del
 experimento), sin actualización de red anunciada; FCMP++ apunta a la semana 17 de 2027.
 
+**Cierre versionado.** Todo lo de esta sesión quedó commiteado por área y pusheado a
+`origin/main`; la PC hizo pull: Mac y PC sincronizadas, árboles limpios.
+
 ## Decisiones
 
 - Las cuatro decisiones de protocolo de arriba (ADR-037), más el orden de lanzamiento de
