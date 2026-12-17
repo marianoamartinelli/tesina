@@ -13,7 +13,7 @@ descartable.
 
 - Agente: opencode 2.4.1; Claude Code 2.1.322 (lo lanza el proveedor `claude-agent`).
 - Imágenes: `tesina/monero-agente:monero-01`, `tesina/monero-nodo:nodo-01`,
-  `tesina/monerod:v0.18.5.4`, `tesina/monero-captura:01`. Cada corrida registra sus
+  `tesina/monerod:v0.18.5.4`, `tesina/monero-captura:02`. Cada corrida registra sus
   digests.
 - RandomX: `openssl-encrypt-randomx` 1.0.0 (módulo `randomx_native`), que envuelve
   tevador/RandomX v1.1.10.
@@ -49,6 +49,7 @@ Las 4 implementaciones de una repetición se evalúan juntas, en una tanda en la
 | `altura_inicial` | punta de referencia − 720 al preparar la tanda |
 | K | de `altura_inicial` a punta de referencia a los T − 1 |
 | Impostor | un par más por nodo; primera inyección a los 1800 s de la conexión, después cada 600 s, alternando `pow-insuficiente` y `anterior-desconocido` |
+| Muestreo RPC (M) | 10 alturas de K, equiespaciadas; en cada una, todas sus transacciones no coinbase (tope 20 por bloque) |
 
 Criterios, por nodo:
 
@@ -61,6 +62,23 @@ Criterios, por nodo:
    válida y la dificultad de referencia.
 4. **Rechazo de bloques inválidos.** Ningún bloque inyectado por el impostor queda
    aceptado ni llega a ser la punta.
+5. **RPC.** El harness consulta el `--rpc` del nodo y el RPC restringido de la
+   referencia en la misma ráfaga, cubriendo la lista fija de endpoints del contrato
+   (`README.md`): `get_info`, `/get_height`, `get_block_header_by_height`,
+   `get_block_header_by_hash`, `get_block` y `/get_transactions`. Para cada altura de
+   M (por altura y por hash): cabeceras y bloques iguales a la referencia en todos los
+   campos, menos los que el contrato declara (campos fijos; `missed_tx` siempre
+   presente) y los que dependen de la punta: `depth` y `confirmations` se validan
+   contra la punta del propio nodo (la de `estado.json`, a lo sumo 1 bloque detrás de
+   la de referencia según el criterio 2) y `height` (punta + 1) con esa misma
+   tolerancia. `json` se compara parseado, clave por clave. Transacciones: por cada
+   hash de M, `/get_transactions` devuelve los mismos `tx_hash`, `block_height`,
+   `block_timestamp`, `as_hex` (byte a byte), `prunable_hash`, `double_spend_seen`,
+   `in_pool` y `missed_tx` vacío (la referencia omite la clave cuando está vacía).
+   Comparar `json`, `tx_hashes`, `as_hex` y `prunable_hash` es lo que mide el parseo
+   de transacciones. Se registra además el comportamiento de error del contrato:
+   altura menor a `altura_inicial` con el mensaje fijo, hash desconocido con el
+   envelope de código −5 y método desconocido con −32601.
 
 Además se registra si el nodo termina con código 0 en 10 s o menos tras SIGTERM y si se
 conectó a destinos que no recibió como `--par`.
