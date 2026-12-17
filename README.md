@@ -19,9 +19,11 @@ inversa, con dos niveles de esfuerzo; más un experimento sólo de planificació
 modelo × corpus/ingeniería inversa × esfuerzo bajo/alto) evaluadas en paralelo contra la
 red principal, y un 2×2 de planificación sin código. Arranca la redacción de la tesina.
 Harness listo y probado en regtest en [`experimento-monero/`](experimento-monero/README.md)
-(hito M1), nodo de referencia sincronizado con la red principal (M2, 2026-12-15) y
-verificación en red principal completa (M3, 2026-12-17: una sesión revisada por familia);
-lo próximo es la corrida de prueba y el protocolo congelado (M4).
+(hito M1), nodo de referencia sincronizado con la red principal (M2, 2026-12-15),
+verificación en red principal completa (M3, 2026-12-17: una sesión revisada por familia) y
+protocolo congelado (M4, 2026-12-17: una repetición por celda, sin tope, clave de planes
+congelada); lo próximo son las corridas oficiales (M5: 4 de codificación + 4 de
+planificación).
 
 **Reenfoque (2026-11-23, ADR-033).** La pregunta del 2×2 sobre el exchange completo se da
 por respondida con las pilotos; sus corridas oficiales (H7) y su evaluación (H8) no se

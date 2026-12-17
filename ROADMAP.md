@@ -26,8 +26,10 @@ protocolo en [`experimento-monero/protocolo.md`](experimento-monero/protocolo.md
   `a`, código, mainnet, código 0) y `plan-b-con-corpus-r1` (familia `b`, planificación,
   código 0), ambas revisadas; cifras y salvedades en
   [`journal/2026-12-17-b-nodo-minimo-al-contrato.md`](journal/2026-12-17-b-nodo-minimo-al-contrato.md).)*
-- [ ] **M4 — Corrida de prueba y protocolo congelado.** Descartable; fija repeticiones y
-  tope por sesión.
+- [x] **M4 — Corrida de prueba y protocolo congelado.** Descartable; fija repeticiones y
+  tope por sesión. *(2026-12-17: la corrida de prueba fue el piloto qwen4 (14-15/12) más
+  las verificaciones M3 (17/12); decisiones del tesista y congelados en el ADR-037 y en
+  [`journal/2026-12-17-c-cierre-m4-y-listo-m5.md`](journal/2026-12-17-c-cierre-m4-y-listo-m5.md).)*
 - [ ] **M5 — Corridas oficiales.** 4 celdas de codificación en paralelo y 4 de
   planificación, antes de cualquier actualización de red.
 - [ ] **M6 — Evaluación y análisis.**

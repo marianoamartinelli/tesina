@@ -1,8 +1,8 @@
-# Protocolo del experimento nodo Monero — borrador v0
+# Protocolo del experimento nodo Monero — v1 (congelado)
 
-**Estado: borrador (2026-12-01).** Se congela, con los puntos abiertos cerrados, antes
-de la primera corrida oficial. La corrida de prueba se hace con este borrador y es
-descartable.
+**Estado: congelado (2026-12-17).** Los cinco puntos abiertos se cerraron el 2026-12-17 con
+las decisiones del tesista (ADR-037). La corrida de prueba se hizo con este borrador (el
+piloto qwen4 del 14 y 15 de diciembre y las verificaciones M3 del 17) y es descartable.
 
 ## Celdas y versiones
 
@@ -94,12 +94,12 @@ conectó a destinos que no recibió como `--par`.
 5. Métricas por plan: precisión (verdaderas / con clave) y cobertura de la clave, por
    sección y total, con las afirmaciones marcadas `(supuesto)` aparte.
 
-## Abierto
+## Puntos que estaban abiertos — cerrados el 2026-12-17 (ADR-037)
 
-| Punto | Se cierra con |
+| Punto | Decisión (2026-12-17) |
 |---|---|
-| Repeticiones por celda | El costo y la duración que mida la corrida de prueba |
-| Tope de duración o de costo por sesión | La corrida de prueba; hoy el orquestador no corta por tiempo |
-| Quién extrae y quién juzga las afirmaciones de los planes | Decisión del tesista |
-| Hechos de la clave que sólo existen en la red principal | Verificarlos con el nodo de referencia sincronizado |
-| Libro de Cuprate en el corpus | Decisión del tesista: es documentación de un nodo alternativo, sin código |
+| Repeticiones por celda | **Una por celda: 8 corridas** (ids `-r1`). Referencia de la corrida de prueba: piloto qwen4, 1 h 51 m – 4 h 32 m por celda nodo (4 sesiones compartidas en la PC); con familias oficiales, `nodo-con-corpus-low` (opus#low) 28 min aislado y `plan-b-con-corpus` (gpt-6.2-sol#high) 9 min 40 s. El opus#high nodo no está medido; se acepta con el peor caso del piloto como referencia. |
+| Tope de duración o de costo por sesión | **Sin tope.** El orquestador no corta por tiempo (no cambia); el monitoreo es externo (watcher desligado + chequeos de eventos). Precedente del piloto: la corrida estancada se corta y se relanza como intento nuevo (`low-r1` → `low-r2`), con el corte conservado como testimonio. |
+| Quién extrae y quién juzga las afirmaciones de los planes | **fx extrae y juzga; el tesista revisa.** fx anonimiza (`plan-1..4`), aplica `extraer.md` y juzga contra la clave congelada; las afirmaciones sin clave se verifican contra el nodo de referencia y se propone su adición a la clave con evidencia. El tesista revisa el resultado antes de las métricas. |
+| Hechos de la clave que sólo existen en la red principal | **Cerrado:** los 142 hechos de `evaluacion/plan/clave.yaml` están `verificado` (21 en mainnet contra el nodo de referencia, 117 en regtest, 4 de documentación+regtest). La clave quedó congelada el 2026-12-17. |
+| Libro de Cuprate en el corpus | **Se queda** (24 documentos; hashes de `corpus/manifest.md` sin cambios). Se acepta el riesgo ya anotado: es documentación de un nodo alternativo (Cuprate), sin código. |
