@@ -32,6 +32,7 @@ import shutil
 import sqlite3
 import string
 import subprocess
+import tempfile
 import time
 from dataclasses import asdict, dataclass, is_dataclass
 from pathlib import Path
@@ -826,33 +827,79 @@ CLAVES_KV_SECRETAS = ("chatgpt", "token", "auth", "secret", "password", "credent
 
 
 def guardar_base_opencode(origen: Path, destino: Path) -> dict[str, Any]:
-    """Copia `origen` (opencode.db) a `destino` con la API de backup de sqlite3 y borra de
-    la copia las filas con secretos antes de cerrarla, con VACUUM."""
+    """Sana y conserva la base de sesiones `origen` (opencode.db) en `destino`.
+
+    Copia primero el archivo fuente y sus auxiliares `-wal`/`-shm` (si existen) a un
+    directorio temporal y trabaja sobre la copia en lectura/escritura, de modo que ningún
+    estado razonable de la fuente (WAL con conexión viva, permisos del montaje) impida
+    abrirla. Borra de la copia las filas con secretos, hace VACUUM y escribe el resultado
+    en `destino`."""
     destino.parent.mkdir(parents=True, exist_ok=True)
-    fuente = sqlite3.connect(f"file:{origen}?mode=ro", uri=True)
-    copia = sqlite3.connect(destino)
-    try:
-        fuente.backup(copia)
-        tablas = {n for (n,) in copia.execute(
-            "select name from sqlite_master where type='table'")}
-        vaciadas = {}
-        for tabla in TABLAS_CON_SECRETOS:
-            if tabla in tablas:
-                vaciadas[tabla] = copia.execute(f'delete from "{tabla}"').rowcount
-        if "kv" in tablas:
-            condicion = " or ".join("lower(key) like ?" for _ in CLAVES_KV_SECRETAS)
-            vaciadas["kv"] = copia.execute(f"delete from kv where {condicion}",
-                                           [f"%{c}%" for c in CLAVES_KV_SECRETAS]).rowcount
-        copia.commit()
-        copia.execute("vacuum")
-    finally:
-        fuente.close()
-        copia.close()
+    with tempfile.TemporaryDirectory(prefix="opencode-base-") as directorio:
+        temp = Path(directorio)
+        for sufijo in ("", "-wal", "-shm"):
+            archivo = origen.with_name(origen.name + sufijo)
+            if archivo.is_file():
+                shutil.copy2(archivo, temp / archivo.name)
+        copia = sqlite3.connect(temp / origen.name)
+        try:
+            tablas = {n for (n,) in copia.execute(
+                "select name from sqlite_master where type='table'")}
+            vaciadas = {}
+            for tabla in TABLAS_CON_SECRETOS:
+                if tabla in tablas:
+                    vaciadas[tabla] = copia.execute(f'delete from "{tabla}"').rowcount
+            if "kv" in tablas:
+                condicion = " or ".join("lower(key) like ?" for _ in CLAVES_KV_SECRETAS)
+                vaciadas["kv"] = copia.execute(f"delete from kv where {condicion}",
+                                               [f"%{c}%" for c in CLAVES_KV_SECRETAS]).rowcount
+            copia.commit()
+            copia.execute("vacuum")
+            copia.commit()
+        finally:
+            copia.close()
+        # Al cerrar, sqlite checkpoint-ea el WAL de la copia: el archivo principal basta.
+        shutil.copy2(temp / origen.name, destino)
     return {"base": str(destino), "filas_borradas": vaciadas}
 
 
+def _diagnostico_opencode_datos(dir_datos: Path) -> str:
+    """Estado del directorio fuente (listado + stat/accesos por archivo) para registrarlo
+    cuando la copia falla. Nunca lanza: cada lectura se protege."""
+    def seguro(fn: Callable[[], Any], predeterminado: Any = None) -> Any:
+        try:
+            return fn()
+        except OSError:
+            return predeterminado
+
+    try:
+        nombres = sorted(os.listdir(dir_datos))
+        listado = ", ".join(nombres) if nombres else "(vacío)"
+    except OSError as exc:
+        nombres, listado = [], f"(listdir falló: {exc!r})"
+    partes = [f"listdir={listado}"]
+    for nombre in nombres or [f"opencode.db{s}" for s in ("", "-wal", "-shm")]:
+        ruta = dir_datos / nombre
+        st = seguro(lambda: os.stat(ruta))
+        accesos = "".join(s for s, modo in (("r", os.R_OK), ("w", os.W_OK))
+                          if seguro(lambda: os.access(ruta, modo), False))
+        if st is None:
+            partes.append(f"{nombre}=stat-error accesos:{accesos or 'ninguno'}")
+        else:
+            partes.append(f"{nombre}=modo:{oct(st.st_mode)} uid:{st.st_uid} "
+                          f"bytes:{st.st_size} accesos:{accesos or 'ninguno'}")
+    st_dir = seguro(lambda: os.stat(dir_datos))
+    if st_dir is not None:
+        accesos_dir = "".join(s for s, modo in (("r", os.R_OK), ("w", os.W_OK), ("x", os.X_OK))
+                              if seguro(lambda: os.access(dir_datos, modo), False))
+        partes.append(f"dir=modo:{oct(st_dir.st_mode)} uid:{st_dir.st_uid} "
+                      f"accesos:{accesos_dir or 'ninguno'}")
+    return " | ".join(partes)
+
+
 def cerrar_datos_opencode(corrida: Corrida) -> dict[str, Any]:
-    """Guarda la base sin credenciales en `registro/` y borra `opencode-datos/`. No lanza."""
+    """Guarda la base sin credenciales en `registro/` y borra `opencode-datos/`. No lanza:
+    cualquier fallo de la copia se registra con un diagnóstico del directorio fuente."""
     resultado: dict[str, Any] = {}
     base = corrida.dir_opencode / "opencode.db"
     try:
@@ -860,9 +907,10 @@ def cerrar_datos_opencode(corrida: Corrida) -> dict[str, Any]:
             resultado.update(guardar_base_opencode(base, corrida.ruta_base_opencode))
         else:
             resultado["base"] = f"no existe {base}"
-    except sqlite3.Error as exc:
+    except Exception as exc:  # ningún fallo de la copia llega al orquestador
         corrida.ruta_base_opencode.unlink(missing_ok=True)
-        resultado["base"] = f"error ({exc!r}); no se guardó copia"
+        resultado["base"] = (f"error ({exc!r}); no se guardó copia; "
+                             f"diagnóstico: {_diagnostico_opencode_datos(corrida.dir_opencode)}")
     shutil.rmtree(corrida.dir_opencode, ignore_errors=True)
     resultado["opencode_datos_borrado"] = not corrida.dir_opencode.exists()
     return resultado

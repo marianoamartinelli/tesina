@@ -499,17 +499,21 @@ def test_repo_plan(exp, tmp_path):
 
 # ------------------------------------------------------- base de sesiones de opencode
 
+def _sembrar_secretos(db):
+    db.execute("create table credential (id text, value text)")
+    db.execute("create table account (id text, access_token text)")
+    db.execute("create table kv (key text, value text)")
+    db.execute("create table session_v2 (id text, parent_id text, tokens_reasoning int)")
+    db.execute("insert into credential values ('c', 'SECRETO')")
+    db.execute("insert into account values ('a', 'SECRETO')")
+    db.executemany("insert into kv values (?, ?)",
+                   [("plugin:x:chatgpt-agent-host-id", "SECRETO"), ("models", "ok")])
+    db.execute("insert into session_v2 values ('s1', null, 7)")
+
+
 def _base_con_secretos(ruta):
     with sqlite3.connect(ruta) as db:
-        db.execute("create table credential (id text, value text)")
-        db.execute("create table account (id text, access_token text)")
-        db.execute("create table kv (key text, value text)")
-        db.execute("create table session_v2 (id text, parent_id text, tokens_reasoning int)")
-        db.execute("insert into credential values ('c', 'SECRETO')")
-        db.execute("insert into account values ('a', 'SECRETO')")
-        db.executemany("insert into kv values (?, ?)",
-                       [("plugin:x:chatgpt-agent-host-id", "SECRETO"), ("models", "ok")])
-        db.execute("insert into session_v2 values ('s1', null, 7)")
+        _sembrar_secretos(db)
 
 
 def test_guardar_base_sin_credenciales(tmp_path):
@@ -522,6 +526,60 @@ def test_guardar_base_sin_credenciales(tmp_path):
         assert db.execute("select tokens_reasoning from session_v2").fetchall() == [(7,)]
     assert b"SECRETO" not in destino.read_bytes()
     assert resultado["filas_borradas"] == {"credential": 1, "account": 1, "kv": 1}
+
+
+def test_guardar_base_wal_con_conexion_viva(tmp_path):
+    """La fuente en modo WAL con -wal/-shm dejados por una conexión viva: la copia se
+    produce igual (se copian los archivos fuente y se sana la copia en un temporal)."""
+    origen, destino = tmp_path / "opencode.db", tmp_path / "registro" / "opencode.db"
+    db = sqlite3.connect(origen)
+    assert db.execute("pragma journal_mode=wal").fetchone() == ("wal",)
+    _sembrar_secretos(db)
+    db.commit()
+    assert (tmp_path / "opencode.db-wal").exists()
+    resultado = nucleo.guardar_base_opencode(origen, destino)
+    db.close()
+    assert resultado["filas_borradas"] == {"credential": 1, "account": 1, "kv": 1}
+    with sqlite3.connect(destino) as copia:
+        assert copia.execute("select count(*) from credential").fetchone() == (0,)
+        assert copia.execute("select key from kv").fetchall() == [("models",)]
+    assert b"SECRETO" not in destino.read_bytes()
+
+
+def test_cerrar_datos_opencode_caso_normal(exp, tmp_path):
+    corrida = _corrida(exp, tmp_path, "nodo-con-corpus-low-r1")
+    corrida.dir_opencode.mkdir(parents=True)
+    _base_con_secretos(corrida.dir_opencode / "opencode.db")
+    resultado = nucleo.cerrar_datos_opencode(corrida)
+    assert resultado["base"] == str(corrida.ruta_base_opencode)
+    assert resultado["filas_borradas"] == {"credential": 1, "account": 1, "kv": 1}
+    assert resultado["opencode_datos_borrado"] is True
+    assert not corrida.dir_opencode.exists()
+    assert b"SECRETO" not in corrida.ruta_base_opencode.read_bytes()
+
+
+def test_cerrar_datos_opencode_sin_base(exp, tmp_path):
+    corrida = _corrida(exp, tmp_path, "nodo-con-corpus-low-r1")
+    resultado = nucleo.cerrar_datos_opencode(corrida)
+    assert resultado["base"] == f"no existe {corrida.dir_opencode / 'opencode.db'}"
+    assert "filas_borradas" not in resultado
+    assert resultado["opencode_datos_borrado"] is True
+
+
+def test_cerrar_datos_opencode_fallo_registra_diagnostico(exp, tmp_path):
+    """Una fuente ilegible/corrupta no rompe al llamador: el evento registra el error con
+    el estado del directorio fuente (listado + stat/accesos)."""
+    corrida = _corrida(exp, tmp_path, "nodo-con-corpus-low-r1")
+    corrida.dir_opencode.mkdir(parents=True)
+    (corrida.dir_opencode / "opencode.db").write_bytes(b"esto no es una base sqlite")
+    resultado = nucleo.cerrar_datos_opencode(corrida)
+    assert resultado["base"].startswith("error (")
+    assert "no se guardó copia" in resultado["base"]
+    assert "diagnóstico" in resultado["base"]
+    assert "opencode.db" in resultado["base"]  # el listado del directorio fuente
+    assert resultado["opencode_datos_borrado"] is True
+    assert not corrida.dir_opencode.exists()
+    assert not corrida.ruta_base_opencode.exists()
 
 
 # ------------------------------------------------------ bucle con agente simulado
