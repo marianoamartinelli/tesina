@@ -20,9 +20,12 @@ protocolo en [`experimento-monero/protocolo.md`](experimento-monero/protocolo.md
   alcanzables desde la Mac. *(2026-12-15: mainnet sincronizada desde el 2026-12-14
   19:56 UTC hasta ~09:49 UTC del 15 (~13 h 53 min); cifras y observaciones en
   [`journal/2026-12-15-cierre-m2-nodo-sincronizado.md`](journal/2026-12-15-cierre-m2-nodo-sincronizado.md).)*
-- [ ] **M3 — Verificación en red principal.** `arranque.json` real, dificultad del nodo
+- [x] **M3 — Verificación en red principal.** `arranque.json` real, dificultad del nodo
   mínimo contra la referencia, hechos pendientes de la clave de planes, una sesión mínima
-  del agente en su contenedor por familia.
+  del agente en su contenedor por familia. *(2026-12-17: `nodo-con-corpus-low-r3` (familia
+  `a`, código, mainnet, código 0) y `plan-b-con-corpus-r1` (familia `b`, planificación,
+  código 0), ambas revisadas; cifras y salvedades en
+  [`journal/2026-12-17-b-nodo-minimo-al-contrato.md`](journal/2026-12-17-b-nodo-minimo-al-contrato.md).)*
 - [ ] **M4 — Corrida de prueba y protocolo congelado.** Descartable; fija repeticiones y
   tope por sesión.
 - [ ] **M5 — Corridas oficiales.** 4 celdas de codificación en paralelo y 4 de

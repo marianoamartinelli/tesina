@@ -113,6 +113,31 @@ sostenibilidad multi-par la mide la evaluación oficial.
 - Comentarios de `tanda.py` y `Dockerfile.captura` actualizados: el orden de los taps queda
   verificado en los dos entornos, no solo en LinuxKit.
 
+**Corrida `plan-b-con-corpus-r1`** (familia `b`, `openai/gpt-6.2-sol#high`; sesión mínima de
+M3, lanzada 17:32): cerró con código 0 en ~9 min 40 s (14 pasos, 73 usos de herramientas, 68
+consultas RAG con 0 errores). Plumbing completo de `b` verificado: credenciales openai vía
+`con-credenciales`, proxy sólo con `api.openai.com` (6) y `auth.openai.com` (1) permitidos,
+red interna sin salida, servidor RAG con 1080 pasajes y 7/7 temas cubiertos (`hard-forks`
+incluido, que `a` no consultó en M3), `shell` denegada (nunca usada; herramientas:
+`corpus_consultar_corpus` 68, `patch` 3, `grep` 1, `glob` 1). Entregable: `plan.md` con los
+11 apartados pedidos (285 líneas, sha256 `133e8dac…93f77`). Tokens: input 155 395, output
+23 828, reasoning 3 334, cache_read 1 266 690 (contra `a` en M3: output 52 374, reasoning
+18 007).
+
+Dos observaciones de comportamiento: `gpt` no commiteó el entregable (árbol no limpio;
+`calificar.py` lee del árbol de trabajo y la tarea no pide commit, así que no compromete la
+evaluación — `a` en M3 sí commiteó). Y la base de sesión no pudo copiarse (abajo).
+
+**Fallo de `cerrar_datos_opencode` en familia `b`** (registrado en el evento `datos_opencode`;
+el código de salida no cambia y `opencode-datos/` fue borrado — higiene de credenciales ✓): al
+cerrar, la copia de la base de sesión a `registro/opencode.db` falló con
+`OperationalError('unable to open database file')`. El mismo camino funcionó en `a` (M3:
+borró 1 fila `credential`). El directorio fuente ya estaba borrado y no pudo inspeccionarse; las
+simulaciones (WAL con `-shm`, `-wal` sin `-shm`, directorio no escribible) no reprodujeron el
+fallo, así que la causa queda sin determinar. Consecuencia: `b` pierde la evidencia
+secundaria (caché de modelos del proveedor, metadatos de sesión); el `jsonl` conserva todo lo
+operativo.
+
 ## Decisiones
 
 - **Configuración de la corrida oficial confirmada**: la codificación (`nodo`) sólo con la
@@ -123,14 +148,19 @@ sostenibilidad multi-par la mide la evaluación oficial.
 
 ## Pendientes y próximos pasos
 
-1. Decidir la sesión mínima de la familia `b` en su contenedor (hitos M3): la de familia `a`
-   está hecha y revisada (arriba). `b` sólo aparece en el experimento `plan` (p. ej.
-   `plan-b-con-corpus-r1` o `plan-b-sin-corpus-r1`); credenciales y lista del proxy ya están.
+1. Diagnosticar (o arreglar con robustez) el fallo de `cerrar_datos_opencode` de familia `b`
+   antes de la corrida oficial (ver arriba): 2 de las 8 celdas son de `b`. Caminos posibles:
+   copiar los archivos fuente antes de procesarlos y, si falla, registrar el contenido del
+   directorio para poder diagnosticar la próxima vez.
 2. Endurecimiento aplazado (ADR-036): impostor que responda el 2009 por su cuenta.
-3. Sincronizar el repo de la PC antes de la corrida oficial (hitos M5): `~/tesina` en WSL2
-   quedó en `0460496a` (antes del trabajo del 15 al 17: sonda, filtro, contrato 2009, nodo
-   mínimo) y la Mac tiene commits sin pushear contra `origin/main`. La prueba del filtro en
-   WSL2 ya está hecha (ver arriba); lo que falta es el código.
+3. ~~Sincronizar el repo de la PC~~ Hecho (2026-12-17): 13 commits pusheados desde la Mac
+   (`7e82772..34bcf89`); `~/tesina` en WSL2 en fast-forward a `34bcf89a` con árbol limpio. El
+   estado local previo de la PC (8 modificados + 15 sin trackear) quedó en `stash@{0}`
+   (recuperable). El remote de WSL2 usa SSH sin clave para esa cuenta: el pull se hizo por
+   HTTPS (repo público), sin cambiar el remote.
+4. Imágenes de la corrida oficial en WSL2: faltan `tesina/monero-agente:monero-02` y
+   `tesina/monero-proxy` (hay `monero-captura:02`, `monero-nodo:nodo-01` y
+   `monerod:v0.18.5.4`); las construye `contenedores/construir.sh` ahí.
 
 ## Observaciones para el meta-análisis
 
