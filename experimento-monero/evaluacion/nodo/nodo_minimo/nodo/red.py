@@ -6,14 +6,17 @@ from __future__ import annotations
 
 import asyncio
 import secrets
+import struct
 import time
 
 from . import epee, levin
 from .epee import u8, u16, u32, u64
 
 HANDSHAKE, TIMED_SYNC, PING, SUPPORT_FLAGS = 1001, 1002, 1003, 1007
+NEW_BLOCK = 2001
 REQUEST_GET_OBJECTS, RESPONSE_GET_OBJECTS = 2003, 2004
 REQUEST_CHAIN, RESPONSE_CHAIN_ENTRY, NEW_FLUFFY_BLOCK = 2006, 2007, 2008
+REQUEST_FLUFFY_MISSING_TX = 2009
 # Regtest (fakechain) usa el network_id de la red principal.
 NETWORK_ID_MAINNET = bytes.fromhex("1230f171610441611731008216a1a110")
 FLAG_FLUFFY = 1
@@ -117,7 +120,7 @@ class Par:
                 await self.enviar(levin.respuesta(SUPPORT_FLAGS, epee.codificar({"support_flags": u32(FLAG_FLUFFY)})))
         elif m.comando in (RESPONSE_CHAIN_ENTRY, RESPONSE_GET_OBJECTS):
             await self._respuestas.put((m.comando, cuerpo))
-        elif m.comando == NEW_FLUFFY_BLOCK:
+        elif m.comando in (NEW_FLUFFY_BLOCK, NEW_BLOCK):
             altura = cuerpo.get("current_blockchain_height")
             if isinstance(altura, int):
                 self.altura = max(self.altura, altura)
@@ -159,3 +162,16 @@ class Par:
             {"blocks": b"".join(ids), "prune": False})))
         r = await self.esperar(RESPONSE_GET_OBJECTS, 120)
         return [e["block"] for e in r.get("blocks") or [] if isinstance(e, dict) and "block" in e]
+
+    async def pedir_cuerpos(self, id_bloque: bytes, altura_cadena: int,
+                            indices: list[int]) -> None:
+        """NOTIFY_REQUEST_FLUFFY_MISSING_TX: los cuerpos de las `indices` tx (índices
+        dentro de los tx_hashes del bloque) que la sincronización por cadena no trajo.
+        La respuesta es un 2008 con el bloque y las tx; si el par no tiene alguna,
+        corta la conexión. `missing_tx_indices` viaja como un string: los u64 índices
+        concatenados en little-endian (`serialize_stl_container_pod_val_as_blob` de epee)."""
+        indices_blob = b"".join(struct.pack("<Q", i) for i in indices)
+        await self.enviar(levin.notificacion(REQUEST_FLUFFY_MISSING_TX, epee.codificar(
+            {"block_hash": bytes(id_bloque),
+             "current_blockchain_height": epee.u64(altura_cadena),
+             "missing_tx_indices": indices_blob})))

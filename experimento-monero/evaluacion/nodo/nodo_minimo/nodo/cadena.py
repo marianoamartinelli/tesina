@@ -117,6 +117,7 @@ class Cadena:
         self.con_linea: set[bytes] = set()
         self.vencidos: set[bytes] = set()     # rechazados sólo por anterior desconocido
         self.ms_validacion: list[float] = []
+        self.parsed: dict[bytes, bloque.Bloque] = {}   # todo bloque evaluado, para el RPC
 
     # ------------------------------------------------------------ consultas
 
@@ -204,6 +205,7 @@ class Cadena:
         bid = b.id()
         if not self.falta(bid):
             return "repetido"
+        self.parsed[bid] = b
         padre = self.info.get(b.prev_id)
         if padre is None:
             self.huerfanos[bid] = (b, time.monotonic() if ahora is None else ahora)

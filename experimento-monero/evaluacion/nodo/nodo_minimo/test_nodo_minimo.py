@@ -194,7 +194,8 @@ def test_sigterm_sin_pares(tmp_path):
     arr.write_text(json.dumps(arranque_sintetico()))
     salida = tmp_path / "salida"
     p = subprocess.Popen([sys.executable, "-m", "nodo", "--arranque", str(arr), "--par", "127.0.0.1:1",
-                          "--salida", str(salida)], cwd=AQUI, stderr=subprocess.PIPE)
+                          "--rpc", "127.0.0.1:0", "--salida", str(salida)], cwd=AQUI,
+                         stderr=subprocess.PIPE)
     time.sleep(2)
     t0 = time.monotonic()
     p.send_signal(signal.SIGTERM)
@@ -307,7 +308,8 @@ def test_regtest_sincroniza_y_sigue(cadena_fija, tmp_path):
     (tmp_path / "salida").mkdir()
     t0 = time.monotonic()
     docker_nodo("nodomin-nodo", ["-m", "nodo", "--arranque", "/datos/arranque.json", "--par", "10.48.87.10:18080",
-                                 "--salida", "/datos/salida", "--dificultad-fija", "1"], tmp_path)
+                                 "--rpc", "0.0.0.0:18089", "--salida", "/datos/salida",
+                                 "--dificultad-fija", "1"], tmp_path)
     try:
         assert esperar(lambda: (leer_estado(tmp_path / "salida") or {}).get("altura") == punta, 240), \
             subprocess.run(["docker", "logs", "nodomin-nodo"], capture_output=True, text=True).stderr[-3000:]
@@ -366,7 +368,8 @@ def test_impostor_rechazado(cadena_fija, tmp_path):
     try:
         time.sleep(1)
         docker_nodo("nodomin-nodo", ["-m", "nodo", "--arranque", "/datos/arranque.json", "--par", f"{ip}:18080",
-                                     "--salida", "/datos/salida", "--dificultad-fija", str(10**12)], tmp_path)
+                                     "--rpc", "0.0.0.0:18089", "--salida", "/datos/salida",
+                                     "--dificultad-fija", str(10**12)], tmp_path)
         registro = tmp_path / "registro" / "impostor.jsonl"
 
         def inyecciones():
@@ -435,7 +438,7 @@ def test_real_nodo_sin_dificultad_fija(cadena_real, tmp_path):
     punta = regtest.json_rpc(rpc, "get_last_block_header")["block_header"]["height"]
     (tmp_path / "salida").mkdir()
     docker_nodo("nodomin-nodo", ["-m", "nodo", "--arranque", "/datos/arranque.json", "--par", "10.48.87.20:18080",
-                                 "--salida", "/datos/salida"], tmp_path)
+                                 "--rpc", "0.0.0.0:18089", "--salida", "/datos/salida"], tmp_path)
     try:
         assert esperar(lambda: (leer_estado(tmp_path / "salida") or {}).get("altura") == punta, 120)
         ref = ids_referencia(rpc, arr["altura_inicial"], punta)
