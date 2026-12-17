@@ -17,9 +17,11 @@ agente:
 familias:
   a:
     # `claude-agent` lanza el `claude` instalado con su propio login. `opus` es un
-    # alias del CLI y no fija versión: el id exacto que resuelve está SIN VERIFICAR
-    # (en el experimento wallet, `opencode models` listó, entre otros,
-    # claude-agent/claude-opus-5 y claude-agent/opus, y ningún claude-opus-5-5).
+    # alias que no fija versión: en la corrida nodo-con-corpus-low-r3 (2026-12-17)
+    # resolvió a `claude-opus-5-5` (caché de modelos del proveedor, tabla `kv` de
+    # `registro/opencode.db`; lo gestiona el proveedor, así que cada corrida conviene
+    # verificarlo ahí). En el experimento wallet (2026-11-23) el listado incluía
+    # claude-opus-5 y opus, y todavía no claude-opus-5-5.
     proveedor: claude-agent
     modelo: opus
   b:
