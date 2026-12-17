@@ -155,7 +155,8 @@ def reglas_filtro_entrada(fuentes):
     El filtro va en INPUT y no en OUTPUT porque el tap de tcpdump en recepción está antes
     de netfilter y el de transmisión después: así el nodo no recibe nada de afuera
     (la delegación a un RPC ajeno no puede completar el handshake) pero los intentos sí
-    quedan en la captura en ambas direcciones (verificado en LinuxKit y WSL2-pendiente).
+    quedan en la captura en ambas direcciones (verificado en LinuxKit y en WSL2 el
+    2026-12-17, con `prueba/prueba_filtro_red.sh`).
     Un filtro en OUTPUT habría prevenido igual pero borrado el registro: los paquetes
     descartados nunca llegan al tap de transmisión.
 

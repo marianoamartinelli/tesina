@@ -9,7 +9,7 @@
 # nodo solo recibe de sus pares, el impostor y loopback. El filtro va en INPUT y no en
 # OUTPUT porque el tap de recepción de tcpdump está antes de netfilter y el de
 # transmisión después: los intentos fuera de rango se previenen y se registran a la vez
-# (verificado empíricamente en LinuxKit; en WSL2 conviene la misma prueba).
+# (verificado empíricamente en LinuxKit y en WSL2 el 2026-12-17; prueba/prueba_filtro_red.sh).
 #
 # Build (multiarch; en la PC alcanza con linux/amd64):
 #   docker buildx build -f Dockerfile.captura --platform linux/amd64,linux/arm64 \
