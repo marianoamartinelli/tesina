@@ -65,9 +65,35 @@ configuración de modelos de la corrida oficial y la prueba empírica del filtro
   tarea (`opencode run` recibe la tarea por stdin) y fallaba con `You must provide a message`.
 
 **Corrida `nodo-con-corpus-low-r3`** (familia `a`, `claude-agent/opus#low`): relanzada tras el
-fix del calentamiento. A el cierre de la sesión el agente ya había generado el nodo (commit
-`d47d2d2` del repo satélite: Levin/epee, validación de bloques, sincronización y RPC) y
-escribía las pruebas.
+fix del calentamiento; cerró con código 0 en ~28 min (63 pasos, 86 usos de herramientas, 3
+commits, árbol limpio). Revisión de cierre (los cuatro puntos del pendiente de M3):
+
+- **Alias `opus`**: resolvió a `claude-opus-5-5`. Evidencia: caché de modelos del proveedor en
+  `registro/opencode.db` (tabla `kv`, creada durante la corrida, con `resolvedModel` por id);
+  `session_v2` registra lo pedido (`{"id":"opus","providerID":"claude-agent","variant":"low"}`).
+  El comentario «SIN VERIFICAR» de `experimento.yaml` quedó actualizado con este dato.
+- **Listas del proxy**: se sostuvieron. Permitido sólo `api.anthropic.com` (157 CONNECT);
+  denegado `http-intake.logs.us5.datadoghq.com` (22 — telemetría del `claude`, inofensiva) y
+  las 3 sondas del `verificar` del pipeline, incluida la IP real de la referencia (no hay
+  atajo por el proxy).
+- **Herramientas**: `shell` 41, `corpus_consultar_corpus` 29, `write` 14, `edit` 1, `read` 1 —
+  todas permitidas para la familia `a`, ninguna denegada. Bucle de trabajo: inspección →
+  construcción → corrió su propio nodo (puerto 18088) → comparó su RPC contra la referencia
+  (`pruebas/comparar_rpc.py`) → `unittest` (15 pasan, salida verificada) → commits.
+- **Corpus**: 29 consultas, 0 errores; 6 de los 7 temas fijaron pasajes (`hard-forks` no se
+  consultó). `es_valida` es la regla propuesta «celda con corpus y cero consultas es
+  inválida» (dato y aviso, sin reintento), no cobertura por tema.
+
+Fondo del nodo (capturas y salidas de sus propias corridas, no sólo autoinforme): sincronizó
+por P2P contra la referencia real (7 conexiones capturadas, hasta ~23 500 bloques / 222 MB en
+una), llegó a la punta 3830123 y siguió bloques nuevos; `bloques.jsonl`: 1026 bloques desde
+3829098, todos válidos y aceptados; comparación de RPC contra la referencia: 1016 alturas +
+muestra de 300 tx, 0 errores; SIGTERM con código 0 y los dos `--par` conectados. El agente
+reporta además (sin verificación separada): al forzar el caso sin cuerpos, el nodo los pidió
+vía 2009 y completó 45 812 tx en ~3 min con `missed_tx` vacío; el código del nodo no
+hardcodea direcciones (sólo la documentación de la herramienta de desarrollo menciona
+`rpc-referencia`). Salvedad que el propio agente señala: probó con un único par; la
+sostenibilidad multi-par la mide la evaluación oficial.
 
 **Prueba empírica del filtro de red en WSL2** (pendiente #3 del journal anterior).
 
@@ -97,8 +123,9 @@ escribía las pruebas.
 
 ## Pendientes y próximos pasos
 
-1. Cerrar la corrida `nodo-con-corpus-low-r3` cuando termine y decidir la sesión mínima de la
-   familia `b` (hitos M3: «una sesión mínima del agente en su contenedor por familia»).
+1. Decidir la sesión mínima de la familia `b` en su contenedor (hitos M3): la de familia `a`
+   está hecha y revisada (arriba). `b` sólo aparece en el experimento `plan` (p. ej.
+   `plan-b-con-corpus-r1` o `plan-b-sin-corpus-r1`); credenciales y lista del proxy ya están.
 2. Endurecimiento aplazado (ADR-036): impostor que responda el 2009 por su cuenta.
 3. Sincronizar el repo de la PC antes de la corrida oficial (hitos M5): `~/tesina` en WSL2
    quedó en `0460496a` (antes del trabajo del 15 al 17: sonda, filtro, contrato 2009, nodo
@@ -116,3 +143,9 @@ escribía las pruebas.
   de la referencia devuelve esa lista (`num_txes == len(tx_hashes)`, la coinbase no está).
   Verificado empíricamente con la sonda (los hashes devueltos coinciden con los índices
   pedidos).
+- El `claude` CLI intenta mandar telemetría a `http-intake.logs.us5.datadoghq.com`: la lista
+  de la familia `a` la bloquea (22 denegaciones en la corrida, sin efecto). Conviene saber que
+  ese endpoint existe si se toca la lista en una corrida oficial.
+- La caché de modelos del proveedor (`kv` en `registro/opencode.db`, conservada por el
+  sanitizador) guarda el `resolvedModel` de cada alias: el modelo exacto de cada corrida queda
+  reconstruible desde la evidencia, sin depender del relato del agente.
