@@ -5,7 +5,7 @@
 # Toda la evidencia de regtest sale de verificacion/verificar.sh (monerod v0.18.5.4,
 # corrida del 2026-12-01 en la Mac). Los hechos `pendiente` se cierran en la PC con su
 # `procedimiento` antes de congelar.
-congelada: null
+congelada: 2026-12-17
 monerod: v0.18.5.4
 hechos:
 
