@@ -26,12 +26,13 @@ eso el quinto punto («hechos que sólo existen en la red principal») queda cer
 - Nodo de referencia sincronizado: altura 3 830 159 → 3 830 162 en ~5 min,
   `sincronizado: true`, 100 %, en la punta de la red principal. Raro a anotar: el RPC
   restringido reporta `salientes: 0, entrantes: 0` (la sync está clara de todos modos).
-- `~/tesina/.venv` creado (Python 3.14.4) con pytest 9.2.0 + PyYAML 6.0.5 (las únicas
-  deps de terceros de los tests). Resultados en la PC: `evaluacion` 150 pasan / 5 saltan;
-  `pipeline/test_pipeline.py` 52 pasan / 1 salta (en `c77e976`, antes del fix de la db);
-  `nodo/test_regtest.py` 2 pasan (tras hacer pull de `python:3.13-slim-trixie`, que
-  faltaba). Los 3 saltos de `test_nodo_minimo` piden `NODO_MINIMO_LARGO=1` (opcional,
-  ~10 min).
+- `~/tesina/.venv` creado (Python 3.14.4) con pytest 9.2.0, PyYAML 6.0.5 y mcp 1.28.1
+  (ésta fijada a la versión de la Mac: la última de PyPI cambió el API que usa
+  `rag/servidor_mcp.py` y su test falló). Resultados en la PC: `evaluacion` 150 pasan /
+  5 saltan; `nodo/test_regtest.py` 2 pasan (tras hacer pull de `python:3.13-slim-trixie`,
+  que faltaba); los 3 saltos de `test_nodo_minimo` piden `NODO_MINIMO_LARGO=1` (opcional,
+  ~10 min). `pipeline/test_pipeline.py` dio 52 pasan / 1 salta en `c77e976` (el salto era
+  `mcp`, ausente) y 57/57 tras el pull del fix de la db y fijar `mcp`: paridad con la Mac.
 - Imágenes de evaluación presentes (`monero-nodo:nodo-01`, `monero-captura:02`,
   `monerod:v0.18.5.4`); 670 G libres en disco.
 - Procedimiento de la tanda confirmado contra `evaluacion/README.md`: manifiesto desde
