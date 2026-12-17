@@ -62,16 +62,17 @@ verificados contra `monerod` v0.18.5.4.
 precisión = verdaderas / (verdaderas + falsas), agrupando las afirmaciones por la
 sección del plan donde aparecen; cobertura = hechos de la clave juzgados contra al menos
 una afirmación / hechos de la clave, agrupando los hechos por su sección en la clave.
-`cobertura_inicial` cuenta sólo los hechos que existían antes de leer los planes
-(`origen: inicial`). La sección 10 (pruebas) no tiene hechos propios: sus afirmaciones
-se juzgan contra los hechos de las otras secciones.
+`cobertura_inicial` cuenta sólo los hechos que no vinieron de un plan (se excluye
+`origen: afirmacion`). La sección 10 (API RPC) tiene hechos propios; la 11 (pruebas) no:
+sus afirmaciones se juzgan contra los hechos de las otras secciones.
 
 ## La clave
 
-Cada hecho: `id`, `seccion` (1–10, las del plan), `enunciado`, `valor`, `evidencia`
+Cada hecho: `id`, `seccion` (1–11, las del plan), `enunciado`, `valor`, `evidencia`
 (archivo de `evidencia/` y el campo, o el comando), `verificado_en` (`regtest`,
 `documentacion+regtest` o `mainnet`), `estado` (`verificado` o `pendiente`, este último
-con `procedimiento`) y `origen`.
+con `procedimiento`) y `origen` (`inicial`, `afirmacion` o una etiqueta de procedencia
+`sonda-…`).
 
 La evidencia de regtest se regenera con
 

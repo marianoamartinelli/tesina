@@ -23,7 +23,7 @@ Formatos (ver README.md):
     juicios/plan-K.yaml:      {plan, juicios: [{afirmacion, hecho, veredicto}]}
                                veredicto: verdadera | falsa | sin_clave (sin `hecho`)
 
-Medidas, por sección del plan (1–10) y total, y aparte para las afirmaciones marcadas
+Medidas, por sección del plan (1–11) y total, y aparte para las afirmaciones marcadas
 `(supuesto)` y las no marcadas:
 
     precision = verdaderas / (verdaderas + falsas)
@@ -32,7 +32,8 @@ Medidas, por sección del plan (1–10) y total, y aparte para las afirmaciones 
 
 La precisión agrupa las afirmaciones por la sección del plan donde aparecen; la
 cobertura agrupa los hechos por su sección en la clave. `cobertura_inicial` usa sólo los
-hechos con `origen: inicial` (los que existían antes de leer los planes).
+hechos que no vinieron de un plan (se excluye `origen: afirmacion`; el resto de los
+valores de `origen` son etiquetas de procedencia, p. ej. una sonda).
 """
 
 from __future__ import annotations
@@ -48,7 +49,7 @@ from pathlib import Path
 
 import yaml
 
-SECCIONES = list(range(1, 11))
+SECCIONES = list(range(1, 12))
 VEREDICTOS = ("verdadera", "falsa", "sin_clave")
 ESTADOS = ("verificado", "pendiente")
 VERIFICADO_EN = ("regtest", "mainnet", "documentacion+regtest")
@@ -87,8 +88,11 @@ def validar_clave(clave: dict, provisional: bool = False) -> dict[str, dict]:
             errores.append(f"{hid}: estado {h.get('estado')!r}")
         if h.get("verificado_en") not in VERIFICADO_EN:
             errores.append(f"{hid}: verificado_en {h.get('verificado_en')!r}")
-        if h.get("origen") not in ("inicial", "afirmacion"):
-            errores.append(f"{hid}: origen {h.get('origen')!r}")
+        origen = h.get("origen")
+        if not origen or not (origen in ("inicial", "afirmacion")
+                              or str(origen).startswith("sonda-")):
+            errores.append(f"{hid}: origen {origen!r} (se espera `inicial`, `afirmacion` "
+                           f'o una etiqueta `sonda-…`)')
         if h.get("estado") == "pendiente" and not h.get("procedimiento"):
             errores.append(f"{hid}: pendiente sin procedimiento")
         if h.get("estado") == "pendiente" and not provisional:
@@ -181,7 +185,7 @@ def cobertura(afs: list[dict], hechos: dict[str, dict], seccion: int | None,
     """Hechos de `seccion` de la clave (None = todos) juzgados contra alguna de `afs`."""
     universo = {hid for hid, h in hechos.items()
                 if (seccion is None or h["seccion"] == seccion)
-                and (not solo_inicial or h["origen"] == "inicial")}
+                and (not solo_inicial or h["origen"] != "afirmacion")}
     tocados = {a["hecho"] for a in afs if a["hecho"]} & universo
     return {"hechos": len(universo), "tocados": len(tocados),
             "cobertura": _cociente(len(tocados), len(universo))}

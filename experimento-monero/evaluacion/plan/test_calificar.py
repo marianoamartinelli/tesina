@@ -54,7 +54,9 @@ def test_plan_de_juguete(tmp_path):
     s5 = _fila(filas, "plan-1", "5")
     assert (s5["afirmaciones"], s5["precision"], s5["cobertura"]) == (0, None, 0.0)
     s10 = _fila(filas, "plan-1", "10")
-    assert (s10["sin_clave"], s10["hechos"], s10["cobertura"]) == (1, 0, None)
+    assert (s10["afirmaciones"], s10["precision"], s10["cobertura"]) == (0, None, None)
+    s11 = _fila(filas, "plan-1", "11")
+    assert (s11["sin_clave"], s11["hechos"], s11["cobertura"]) == (1, 0, None)
     det = json.loads((tmp_path / "plan-1.json").read_text())
     assert [x["id"] for x in det["sin_clave"]] == ["A-007"]
     assert {x["hecho"] for x in det["falsas"]} == {"T-hs-01", "T-pow-01"}
@@ -69,7 +71,7 @@ def test_csv_consolidado_y_mapeo(tmp_path):
     _calificar(tmp_path / "salida", mapeo_ruta=mapeo)
     with open(tmp_path / "salida" / "calificacion.csv") as f:
         filas = list(csv.DictReader(f))
-    assert len(filas) == 2 * 11
+    assert len(filas) == 2 * 12
     assert {f["celda"] for f in filas if f["plan"] == "plan-1"} == {"plan-b-sin-corpus"}
     with open(tmp_path / "salida" / "sin-clave.csv") as f:
         assert [r["id"] for r in csv.DictReader(f)] == ["A-007"]

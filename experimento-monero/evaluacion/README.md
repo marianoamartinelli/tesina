@@ -12,9 +12,10 @@ de los planes va en `plan/`, aparte.
 |---|---|
 | `evaluar.sh` | Una tanda completa en la PC: chequeos, `tanda.py preparar` y `tanda.py correr` |
 | `tanda.py` | `preparar` (manifest, arranque, pares, copias), `correr` (contenedores, snapshots, SIGTERM, recolección), `criterios` |
-| `criterios.py` | Los 4 criterios y el contrato, sólo leyendo los archivos de la tanda; `criterios.json` y `consolidado.csv` |
+| `criterios.py` | Los 5 criterios y el contrato, sólo leyendo los archivos de la tanda; `criterios.json` y `consolidado.csv` |
 | `pcap.py` | Flujos TCP/UDP de un pcap clásico, con quién abrió y quién cerró primero (biblioteca estándar) |
-| `Dockerfile.captura` | `tesina/monero-captura:01`: Alpine + tcpdump, multiarch |
+| `sonda_rpc.py` | Ráfaga del criterio 5 contra el `--rpc` del nodo y el RPC restringido de la referencia; datos crudos en `rpc-sonda.json` |
+| `Dockerfile.captura` | `tesina/monero-captura:02`: Alpine + tcpdump + iptables (filtro de salida del netns), multiarch |
 | `impostor.py`, `monero/`, `decodificar_captura.py` | Intermediario que inyecta bloques inválidos, librería del protocolo y decodificador de capturas (documentados en su docstring) |
 | `prueba/` | Mini red regtest, nodo falso, sustituto del impostor y pcaps sintéticos, sólo para probar el harness |
 | `test_pcap.py`, `test_criterios.py`, `test_tanda.py` | Sin Docker |

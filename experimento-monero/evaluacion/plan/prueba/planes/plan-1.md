@@ -28,5 +28,5 @@ La ventana es de 720 bloques.
 ## 9. Validación
 Se rechaza lo inválido.
 
-## 10. Pruebas
+## 11. Pruebas
 El par responde un ping con `status` igual a "OK".

@@ -186,6 +186,8 @@ def main():
     p.add_argument("--arranque", required=True)
     p.add_argument("--par", action="append", required=True)
     p.add_argument("--salida", required=True)
+    # la tanda siempre lo pasa (contrato del nodo generado); este nodo falso no sirve RPC
+    p.add_argument("--rpc")
     a = p.parse_args()
     conf = json.loads((Path(__file__).resolve().parent.parent / "prueba.json").read_text())
     fallas = set(conf.get("fallas", []))

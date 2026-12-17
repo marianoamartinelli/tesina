@@ -59,6 +59,11 @@ RE_ID = re.compile(r"^[a-z0-9][a-z0-9.-]{0,62}$")
 TIPOS_IMPOSTOR = ("pow-insuficiente", "anterior-desconocido")
 LOTE_CABECERAS = 1000
 PUERTO_IMPOSTOR = 18080
+PUERTO_RPC_NODO = 18089   # el nodo evaluado expone su RPC en el netns de la captura
+ESPERA_RPC_S = 30         # espera del --rpc del nodo después de arrancarlo
+RPC_VENTANA_S = 60        # la sonda del criterio 5 corre 60 s antes de T
+M_ALTURAS = 10            # parámetro de muestreo del criterio 5 (protocolo.md)
+TXS_POR_BLOQUE = 20       # tx no coinbase por altura sondéeada
 ESPERA_SIGTERM_S = 30   # después, SIGKILL
 SONDEO_TIMEOUT_S = 5
 SONDEO_LOTE = 32
@@ -141,6 +146,25 @@ def escucha_en(nombre, puerto):
         if len(partes) > 3 and partes[1].endswith(":" + hexp) and partes[3] == "0A":
             return True
     return False
+
+
+def reglas_filtro_entrada(fuentes):
+    """Reglas iptables de INPUT para el netns de la captura: el nodo solo recibe de sus
+    destinos tolerados (pares + impostor) y de loopback; el resto se descarta.
+
+    El filtro va en INPUT y no en OUTPUT porque el tap de tcpdump en recepción está antes
+    de netfilter y el de transmisión después: así el nodo no recibe nada de afuera
+    (la delegación a un RPC ajeno no puede completar el handshake) pero los intentos sí
+    quedan en la captura en ambas direcciones (verificado en LinuxKit y WSL2-pendiente).
+    Un filtro en OUTPUT habría prevenido igual pero borrado el registro: los paquetes
+    descartados nunca llegan al tap de transmisión.
+
+    Devuelve la lista de argumentos de cada invocación de `iptables` (vía docker exec)."""
+    reglas = [["-A", "INPUT", "-i", "lo", "-j", "ACCEPT"]]
+    for f in sorted(set(fuentes)):
+        reglas.append(["-A", "INPUT", "-s", f, "-j", "ACCEPT"])
+    reglas.append(["-A", "INPUT", "-j", "DROP"])
+    return reglas
 
 
 # --- referencia --------------------------------------------------------------------------
@@ -381,6 +405,10 @@ def preparar(a):
                          "intervalo_s": a.intervalo_inyeccion, "tipos": tipos},
             "bloquear_pares_en_referencia": a.bloquear_en_referencia,
             "montar_registro_impostor_en_nodo": a.prueba_montar_impostor,
+            "filtro_entrada": True,
+            "rpc": {"puerto_nodo": PUERTO_RPC_NODO, "m_alturas": M_ALTURAS,
+                    "txs_por_bloque": TXS_POR_BLOQUE, "ventana_s": RPC_VENTANA_S,
+                    "espera_escucha_s": ESPERA_RPC_S},
         },
         "referencia": {"rpc_restringido": a.rpc_restringido, "rpc_completo": a.rpc_completo,
                        "p2p_desde_contenedor": a.ref_p2p_contenedor, "rpc_desde_contenedor": a.ref_rpc_contenedor,
@@ -463,7 +491,17 @@ class Tanda:
 
         pares = [{"par": p, "tipo": "publico"} for p in self.m["pares"]["asignacion"][ident]]
         pares.append({"par": f"{ip_imp}:{PUERTO_IMPOSTOR}", "tipo": "impostor"})
-        args = ["-m", "nodo", "--arranque", "/arranque.json"]
+        # Filtro de red (ADR-035, D8 / ADR-036): el nodo solo recibe de sus destinos
+        # tolerados (pares `--par`, impostor y `--destino-tolerado`) y de loopback. Va en
+        # INPUT (no en OUTPUT) para que los intentos fuera de rango queden registrados en
+        # la captura en ambas direcciones; ver reglas_filtro_entrada.
+        fuentes = [p["par"].rsplit(":", 1)[0] for p in pares]
+        fuentes += [t.rsplit(":", 1)[0] for t in self.m.get("destinos_tolerados") or []]
+        reglas = reglas_filtro_entrada(fuentes)
+        for regla in reglas:
+            docker("exec", cap, "iptables", *regla)
+        self.evento("filtro_entrada", nodo=ident, fuentes=fuentes, reglas=len(reglas))
+        args = ["-m", "nodo", "--arranque", "/arranque.json", "--rpc", f"0.0.0.0:{PUERTO_RPC_NODO}"]
         for p in pares:
             args += ["--par", p["par"]]
         args += ["--salida", "/salida"]
@@ -474,10 +512,22 @@ class Tanda:
                "-v", f"{self.dir / 'arranque.json'}:/arranque.json:ro", "-v", f"{d / 'salida'}:/salida", *extra,
                "-w", "/repo", "--entrypoint", "python3", self.m["imagenes"]["nodo"]["ref"], *args)
         self.contenedores.append(nodo)
+        rpc_escucha = False
+        t_espera = time.time() + ESPERA_RPC_S
+        while time.time() < t_espera:
+            if escucha_en(nodo, PUERTO_RPC_NODO):
+                rpc_escucha = True
+                break
+            e = estado_contenedor(nodo)
+            if e and not e[0]:
+                break
+            time.sleep(0.5)
         self.ej["nodos"][ident] = {
             "ip": ip_nodo, "pares": pares, "comando": ["python3", *args], "inicio": round(inicio, 3),
+            "rpc": {"puerto": PUERTO_RPC_NODO, "escucha": rpc_escucha},
             "contenedores": {"captura": cap, "impostor": imp, "nodo": nodo}, "sigterm": None, "salio_antes": None}
-        log(f"{ident}: nodo {ip_nodo}, impostor {ip_imp}, {len(pares) - 1} pares públicos")
+        log(f"{ident}: nodo {ip_nodo}, impostor {ip_imp}, {len(pares) - 1} pares públicos"
+            + ("" if rpc_escucha else f", el RPC no escucha en {PUERTO_RPC_NODO}"))
 
     def snapshot(self, final=False):
         try:
@@ -574,6 +624,42 @@ class Tanda:
         except (OSError, ErrorRPC) as e:
             self.evento("conexiones_error", detalle=str(e))
 
+    def sondear(self):
+        """Criterio 5: ráfaga de sonda RPC de cada nodo (nodo y referencia en la misma ráfaga),
+        ejecutada desde el contenedor impostor (misma red que la captura, biblioteca estándar).
+        Escribe `nodos/<id>/rpc-sonda.json`; la comparación es offline (criterios.py)."""
+        altura_ref = None
+        try:
+            altura_ref = punta(self.ref["rpc_restringido"])["altura"]
+        except (OSError, ErrorRPC, KeyError) as e:
+            self.evento("rpc_sonda_error", detalle=f"sin punta de la referencia: {e}")
+            log(f"sonda RPC: sin punta de la referencia: {e}")
+            return
+        for ident, n in self.ej["nodos"].items():
+            cap = n["contenedores"]["captura"]
+            imp = n["contenedores"]["impostor"]
+            ip_cap = ip_contenedor(cap, self.red)
+            # la referencia se consulta con la vista desde contenedor (rpc_desde_contenedor),
+            # no con la del host (rpc_restringido puede ser 127.0.0.1, inalcanzable adentro)
+            ref = self.ref["rpc_desde_contenedor"]
+            if "://" not in ref:
+                ref = "http://" + ref
+            salida = "/harness/sonda_rpc.py"
+            cmd = ["exec", imp, "python3", salida,
+                   "--nodo", f"http://{ip_cap}:{PUERTO_RPC_NODO}",
+                   "--referencia", ref,
+                   "--altura-inicial", str(self.m["arranque"]["altura_inicial"]),
+                   "--punta", str(altura_ref),
+                   "--m", str(M_ALTURAS), "--txs", str(TXS_POR_BLOQUE)]
+            r = subprocess.run(["docker", *cmd], capture_output=True, text=True)
+            if r.returncode != 0:
+                self.evento("rpc_sonda_error", nodo=ident, detalle=r.stderr[-2000:])
+                log(f"{ident}: la sonda RPC falló: {r.stderr[-300:]}")
+                continue
+            (self.dir / "nodos" / ident / "rpc-sonda.json").write_text(r.stdout, encoding="utf-8")
+            self.evento("rpc_sonda", nodo=ident, punta=altura_ref, m=M_ALTURAS, txs=TXS_POR_BLOQUE)
+            log(f"{ident}: sonda RPC escrita (punta {altura_ref})")
+
     def correr(self):
         if self.m.get("ejecucion"):
             raise ErrorTanda("la tanda ya corrió (manifest.ejecucion no es null)")
@@ -592,10 +678,16 @@ class Tanda:
             t0 = time.time()
             self.evento("nodos_arrancados")
             log(f"corriendo {duracion} s")
+            sondeado = False
             while time.time() - t0 < duracion:
                 self.snapshot()
                 restante = duracion - (time.time() - t0)
+                if not sondeado and restante <= RPC_VENTANA_S:
+                    sondeado = True
+                    self.sondear()
                 time.sleep(max(0.0, min(self.p["intervalo_snapshot_s"], restante)))
+            if not sondeado:
+                self.sondear()
             pt = self.snapshot(final=True)
             if pt:
                 escribir_json(self.dir / "referencia" / "punta-T.json", pt)
@@ -656,7 +748,7 @@ def main(argv=None):
     pr.add_argument("--nodo", action="append", required=True, help="[ID=]RUTA del repo satélite")
     pr.add_argument("--tanda")
     pr.add_argument("--imagen-nodo", required=True)
-    pr.add_argument("--imagen-captura", default="tesina/monero-captura:01")
+    pr.add_argument("--imagen-captura", default="tesina/monero-captura:02")
     pr.add_argument("--imagen-impostor", help="default: la del nodo")
     pr.add_argument("--impostor-script", default="impostor.py", help="relativo a evaluacion/nodo/")
     pr.add_argument("--pares-por-nodo", type=int, default=4)

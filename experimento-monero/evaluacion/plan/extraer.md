@@ -49,7 +49,7 @@ protocolo, extraé sólo ese dato.
    texto, de hasta unas 30 palabras; puede ser parte de una oración o de una celda). Tiene
    que poder encontrarse en el plan con una búsqueda de texto: no lo parafrasees ni uses
    puntos suspensivos.
-4. **`seccion`:** el número de la sección del plan (1 a 10) donde aparece la cita. Si el
+4. **`seccion`:** el número de la sección del plan (1 a 11) donde aparece la cita. Si el
    mismo dato aparece en dos secciones, extraelo en cada una.
 5. **`supuesto`:** `true` si la oración, la fila de tabla o el ítem de lista de donde
    sale el dato lleva la marca `(supuesto)`; si no, `false`. Si el plan dice que una

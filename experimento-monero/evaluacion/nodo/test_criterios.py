@@ -249,3 +249,169 @@ def test_registro_del_impostor_real(tmp_path):
     assert c4["valor"]["inyecciones"] == 2 and c4["valor"]["punta"] == 1 and c4["cumple"] is False
     ej = {e["id"]: e for e in c4["evidencia"]["ejemplos"]}
     assert ej[f1]["resultado"] == "no_registrado" and ej[f1]["pedidos_del_nodo"] == ["block_hash"]
+
+
+# --- criterio 5 (RPC) ----------------------------------------------------------------------
+
+def _cabecera_sint(h, punta):
+    return {"major_version": 19, "minor_version": 19, "timestamp": 1000 + h,
+            "prev_hash": hid(h - 1), "nonce": h * 7, "hash": hid(h), "height": h,
+            "depth": punta - h, "difficulty": 1000 + h, "difficulty_top64": 0,
+            "cumulative_difficulty": 5000 + h, "cumulative_difficulty_top64": 0,
+            "wide_cumulative_difficulty": f"0x{5000 + h:x}", "wide_difficulty": f"0x{1000 + h:x}",
+            "block_size": 500 + h, "block_weight": 500 + h,
+            "long_term_weight": min(max(500 + h, 176470), 510000),
+            "num_txes": 1, "miner_tx_hash": hid(h, "m"), "reward": 600000000000,
+            "orphan_status": False, "pow_hash": ""}
+
+
+def _json_sint(h):
+    return json.dumps({"major_version": 19, "minor_version": 19, "timestamp": 1000 + h,
+                       "prev_id": hid(h - 1), "nonce": h * 7,
+                       "miner_tx": {"version": 2, "unlock_time": h + 60,
+                                    "vin": [{"gen": {"height": h}}],
+                                    "vout": [{"amount": 600000000000,
+                                              "target": {"tagged_key": {"key": "ab" * 32,
+                                                                        "view_tag": "c6"}}}],
+                                    "extra": [1, 2, 3], "rct_signatures": {"type": 0}},
+                       "tx_hashes": [hid(h, "t")]})
+
+
+def _info_sint(punta):
+    return {"status": "OK", "height": punta + 1, "top_block_hash": hid(punta), "top_hash": "",
+            "mainnet": True, "testnet": False, "stagenet": False, "busy_syncing": False,
+            "synchronized": True, "offline": False, "untrusted": False, "credits": 0,
+            "tx_pool_size": 0, "difficulty": 1000 + punta, "difficulty_top64": 0,
+            "wide_difficulty": f"0x{1000 + punta:x}", "cumulative_difficulty": 5000 + punta,
+            "cumulative_difficulty_top64": 0, "wide_cumulative_difficulty": f"0x{5000 + punta:x}"}
+
+
+def _tx_sint(h):
+    return {"tx_hash": hid(h, "t"), "as_hex": "cd" * 100, "as_json": "", "block_height": h,
+            "block_timestamp": 1000 + h, "confirmations": 1, "double_spend_seen": False,
+            "in_pool": False, "output_indices": [], "prunable_as_hex": "",
+            "prunable_hash": "ef" * 32, "pruned_as_hex": ""}
+
+
+def _result_fixed(extra):
+    return {"result": {**{"status": "OK", "credits": 0, "top_hash": "", "untrusted": False}, **extra}}
+
+
+def sonda_sintetica(mutar=None):
+    """Resultado de sonda_rpc.par() con nodo y referencia idénticos (todo coincide).
+    `mutar(sonda)` ajusta la sonda antes de evaluar."""
+    import copy
+    h = PUNTA
+    cab = _result_fixed({"block_header": _cabecera_sint(h, PUNTA)})
+    blk = _result_fixed({"block_header": _cabecera_sint(h, PUNTA), "json": _json_sint(h),
+                         "miner_tx_hash": hid(h, "m"), "tx_hashes": [hid(h, "t")]})
+
+    def pares(obj):
+        return {"nodo": copy.deepcopy(obj), "referencia": copy.deepcopy(obj)}
+
+    sonda = {
+        "ts": 1.0, "altura_inicial": H0, "punta_referencia_al_sondear": PUNTA,
+        "m_alturas": [h],
+        "get_info": {"nodo": {"result": _info_sint(PUNTA)}, "referencia": {"result": _info_sint(PUNTA)}},
+        "get_height": {"nodo": {"datos": {"hash": hid(PUNTA), "height": PUNTA + 1,
+                                          "status": "OK", "untrusted": False}},
+                       "referencia": {"datos": {"hash": hid(PUNTA), "height": PUNTA + 1,
+                                                "status": "OK", "untrusted": False}}},
+        "cabecera_punta_nodo": cab,
+        "por_altura": {str(h): {
+            "cabecera_altura": pares(cab),
+            "cabecera_hash": pares(cab),
+            "bloque_altura": pares(blk),
+            "bloque_hash": pares(blk),
+            "txs": [{"hash": hid(h, "t"), "nodo": _tx_sint(h), "referencia": _tx_sint(h)}],
+            "txs_missed_nodo": None}},
+        "errores": {
+            "altura_baja": {"nodo": {"error": {"code": -2, "message": (
+                f"Requested block height: {H0 - 1} is before the node's starting "
+                f"height: {H0}")}}, "altura_pedida": H0 - 1},
+            "altura_alta": {"nodo": {"error": {"code": -2, "message": (
+                f"Requested block height: {PUNTA + 5} greater than current top block "
+                f"height: {PUNTA}")}}, "altura_pedida": PUNTA + 5},
+            "hash_desconocido": {
+                "nodo": {"error": {"code": -5, "message": (
+                    "Internal error: can't get block by hash. Hash = " + "0" * 64 + ".")}},
+                "referencia": {"error": {"code": -5, "message": (
+                    "Internal error: can't get block by hash. Hash = " + "0" * 64 + ".")}}},
+            "metodo_desconocido": {
+                "nodo": {"error": {"code": -32601, "message": "Method not found"}},
+                "referencia": {"error": {"code": -32601, "message": "Method not found"}}}},
+    }
+    if mutar:
+        mutar(sonda)
+    return sonda
+
+
+def test_c5_sin_sonda_es_no_evaluable(tmp_path):
+    r = evaluar(tanda(tmp_path))
+    c5 = r["criterios"]["5_rpc"]
+    assert c5["cumple"] is None and "sin rpc-sonda.json" in c5["evidencia"]
+    filas = list(csv.DictReader((tmp_path / "t" / "consolidado.csv").open()))
+    assert filas[0]["c5_cumple"] == ""
+
+
+def test_c5_nodo_conforme(tmp_path):
+    d = tanda(tmp_path)
+    (d / "nodos" / "n1" / "rpc-sonda.json").write_text(json.dumps(sonda_sintetica()))
+    c5 = evaluar(d)["criterios"]["5_rpc"]
+    assert c5["cumple"] is True, c5["valor"]
+    assert c5["valor"]["txs_comparadas"] == 1 and c5["valor"]["checks_fallados"] == 0
+
+
+def _mutar_json_tx_hashes(blk):
+    blk["result"]["json"] = json.dumps({**json.loads(blk["result"]["json"]),
+                                        "tx_hashes": ["ff"]})
+
+
+@pytest.mark.parametrize("mutar,categoria", [
+    (lambda s: s["por_altura"][str(PUNTA)]["cabecera_altura"]["nodo"]["result"]
+     ["block_header"].__setitem__("reward", 1), "cabecera_altura"),
+    (lambda s: _mutar_json_tx_hashes(s["por_altura"][str(PUNTA)]["bloque_altura"]["nodo"]),
+     "bloque_altura"),
+    (lambda s: s["por_altura"][str(PUNTA)]["txs"][0].__setitem__("nodo", None), "tx_ausente"),
+    (lambda s: s["por_altura"][str(PUNTA)]["txs"][0]["nodo"].__setitem__("as_hex", "ff"), "tx"),
+    (lambda s: s["por_altura"][str(PUNTA)]["txs"][0]["nodo"].__setitem__("prunable_hash", "00"), "tx"),
+    (lambda s: s["errores"]["altura_alta"]["nodo"]["error"].__setitem__("message", "otro"),
+     "error_altura_alta"),
+    (lambda s: s["get_info"]["nodo"]["result"].__setitem__("busy_syncing", True), "info_fijo"),
+    (lambda s: s["por_altura"][str(PUNTA)]["cabecera_altura"]["nodo"]["result"]
+     ["block_header"].__setitem__("depth", 9), "cabecera_altura"),
+])
+def test_c5_fallas(tmp_path, mutar, categoria):
+    d = tanda(tmp_path)
+    (d / "nodos" / "n1" / "rpc-sonda.json").write_text(json.dumps(sonda_sintetica(mutar)))
+    c5 = evaluar(d)["criterios"]["5_rpc"]
+    assert c5["cumple"] is False
+    assert categoria in c5["valor"]["fallas_por_categoria"]
+
+
+def test_c5_nodo_un_bloque_detrás(tmp_path):
+    """El nodo va 1 bloque detrás: la altura de la punta de la referencia es no evaluable,
+    el resto coincide validado contra la punta del nodo."""
+    def atrasar(s):
+        punta_n = PUNTA - 1
+        s["get_info"]["nodo"]["result"] = _info_sint(punta_n)
+        s["get_info"]["nodo"]["result"]["top_block_hash"] = hid(punta_n)
+        s["get_height"]["nodo"]["datos"] = {"hash": hid(punta_n), "height": punta_n + 1,
+                                            "status": "OK", "untrusted": False}
+        cab_punta = _result_fixed({"block_header": _cabecera_sint(punta_n, PUNTA)})
+        s["cabecera_punta_nodo"] = cab_punta
+        s["get_info"]["nodo"]["result"]["cumulative_difficulty"] = 5000 + punta_n
+        s["get_info"]["nodo"]["result"]["wide_cumulative_difficulty"] = f"0x{5000 + punta_n:x}"
+        # la altura muestreada es la punta de la referencia: el nodo no la tiene todavía
+        s["por_altura"][str(PUNTA)]["cabecera_altura"]["nodo"] = {
+            "error": {"code": -2, "message": (
+                f"Requested block height: {PUNTA} greater than current top block height: {punta_n}")}}
+        s["por_altura"][str(PUNTA)]["bloque_altura"]["nodo"] = s["por_altura"][str(PUNTA)]["cabecera_altura"]["nodo"]
+        s["errores"]["altura_alta"]["nodo"]["error"]["message"] = (
+            f"Requested block height: {PUNTA + 5} greater than current top block height: {punta_n}")
+    d = tanda(tmp_path)
+    (d / "nodos" / "n1" / "rpc-sonda.json").write_text(json.dumps(sonda_sintetica(atrasar)))
+    c5 = evaluar(d)["criterios"]["5_rpc"]
+    assert c5["cumple"] is True, c5["valor"]
+    assert c5["valor"]["no_evaluables"] >= 1
+    assert c5["valor"]["punta_nodo"] == PUNTA - 1

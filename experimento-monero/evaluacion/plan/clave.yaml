@@ -1086,3 +1086,94 @@ hechos:
   verificado_en: mainnet
   estado: verificado
   origen: inicial
+
+# --------------------------------------------- 10. API RPC (agregados el 2026-12-16)
+
+- id: H-rpc-01
+  seccion: 10
+  enunciado: El RPC de monerod tiene métodos JSON-RPC en /json_rpc y endpoints JSON planos fuera de él. /get_height no es un método JSON-RPC (da -32601 «Method not found»); POST /get_height devuelve {hash, height, status, untrusted}.
+  valor: "-32601 en /json_rpc; endpoint /get_height con {hash, height, status, untrusted}"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#get_height_como_metodo_json_rpc, get_height_endpoint
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-02
+  seccion: 10
+  enunciado: get_info.height es la punta más 1; la punta consultable (top block height) es height − 1.
+  valor: "punta = height − 1 (medido: height 3829402, top 3829401)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#get_info, altura_mayor_que_punta
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-03
+  seccion: 10
+  enunciado: El depth de una cabecera es punta − altura; las confirmations de una tx son punta − altura + 1.
+  valor: "depth 1 en la altura 3829400 con punta 3829401; confirmations 51 en la tx del bloque 3829351"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#bloque_3829400, bloque_3829351
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-04
+  seccion: 10
+  enunciado: El reward de la cabecera es la suma de los amounts de las salidas de la coinbase.
+  valor: "612742980000 (bloque 3829400)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#bloque_3829400
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-05
+  seccion: 10
+  enunciado: num_txes es la cantidad de transacciones no coinbase del bloque; coincide con el largo de tx_hashes de get_block.
+  valor: "34/34 (bloque 3829400); 0/[] (bloque 2751506, documentación)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#bloque_3829400 + evidencia/bloques-documentacion.json
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-06
+  seccion: 10
+  enunciado: "Los errores del RPC vienen con HTTP 200 y cuerpo {error: {code, message}}: altura mayor a la punta, code -2 «Requested block height: N greater than current top block height: M»; hash no encontrado, code -5 «Internal error: can't get block by hash. Hash = <hash>.»; método desconocido, -32601 «Method not found». Una ruta REST desconocida es 404."
+  valor: "-2 / -5 / -32601 con HTTP 200; 404 en REST"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#altura_mayor_que_punta, hash_desconocido, metodo_desconocido, ruta_rest_desconocida
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-07
+  seccion: 10
+  enunciado: /get_transactions con un hash inexistente responde status «OK» y lista el hash en missed_tx, sin error.
+  valor: "status OK + missed_tx"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#get_transactions_desconocida
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-08
+  seccion: 10
+  enunciado: "El long_term_weight de la cabecera sigue la regla min(max(block_weight, 176470), 510000); block_weight es igual a block_size; pow_hash viene vacío (sin fill_pow_hash)."
+  valor: "min(max(weight, 176470), 510000) (medido en 5/5 bloques: 132→176470, 304011→304011, 305774→305774, 97409→176470, 79727→176470)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#long_term_weight_regla, bloque_3829400
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-09
+  seccion: 10
+  enunciado: "get_block devuelve block_header, json (string con la coinbase parseada: miner_tx con vin gen/vout/extra/rct_signatures, y tx_hashes), miner_tx_hash, tx_hashes y status; responde por height y por hash. Su blob es un formato compacto propio de monerod (cabecera + coinbase + hashes), no la serialización del bloque."
+  valor: "campos block_header, json, miner_tx_hash, tx_hashes, status, blob (compacto)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#get_block_3829351, blob_compacto
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-10
+  seccion: 10
+  enunciado: "get_info.difficulty es la dificultad vigente de la red (la del bloque siguiente), no la de la punta: medido 745104905740 contra 746274128299 en la cabecera de la punta 3829403. cumulative_difficulty sí es la de la punta."
+  valor: "dificultad vigente ≠ dificultad de la punta"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#dificultad_get_info_vs_punta
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-11
+  seccion: 10
+  enunciado: "El result de get_block_header_by_height y get_block_header_by_hash trae block_header más status, credits, top_hash y untrusted (no sólo block_header)."
+  valor: "claves de result: block_header, credits, status, top_hash, untrusted"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#claves_result_cabecera
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16

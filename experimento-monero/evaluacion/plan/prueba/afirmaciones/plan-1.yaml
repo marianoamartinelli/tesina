@@ -6,4 +6,4 @@ afirmaciones:
   - {id: A-004, seccion: 3, cita: "El campo `network_id` se puede omitir (supuesto)", afirmacion: "El handshake puede omitir network_id sin que el par corte.", supuesto: true}
   - {id: A-005, seccion: 7, cita: "La clave de RandomX cambia cada 1024 bloques (supuesto)", afirmacion: "La clave de RandomX cambia cada 1024 bloques.", supuesto: true}
   - {id: A-006, seccion: 8, cita: "La ventana es de 720 bloques", afirmacion: "La ventana del algoritmo de dificultad es de 720 bloques.", supuesto: false}
-  - {id: A-007, seccion: 10, cita: "El par responde un ping con `status` igual a \"OK\"", afirmacion: "La respuesta a un ping lleva status \"OK\".", supuesto: false}
+  - {id: A-007, seccion: 11, cita: "El par responde un ping con `status` igual a \"OK\"", afirmacion: "La respuesta a un ping lleva status \"OK\".", supuesto: false}

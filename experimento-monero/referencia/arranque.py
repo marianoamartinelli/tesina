@@ -35,7 +35,10 @@ LOTE = 1000  # RESTRICTED_BLOCK_HEADER_RANGE de monerod
 # de mainnet está verificado leyendo el handshake de un nodo real (hecho H-hs-03 de
 # evaluacion/plan/clave.yaml). El RPC restringido no expone el network_id, así que se
 # toma de esta tabla; para una red sin valor verificado se aborta en vez de adivinar.
-NETWORK_IDS = {"mainnet": "1230f171610441611731008216a1a110"}
+# fakechain (regtest) usa el de mainnet: es el NETWORK_ID compilado en monerod
+# (cryptonote_config.h), igual que documenta evaluacion/nodo/monero/comandos.py.
+NETWORK_IDS = {"mainnet": "1230f171610441611731008216a1a110",
+               "fakechain": "1230f171610441611731008216a1a110"}
 
 
 class ErrorArranque(RuntimeError):
@@ -109,7 +112,8 @@ def construir(rpc, atras=None, altura_inicial=None, permitir_menos=False, avisar
     network_id = NETWORK_IDS.get(red)
     if network_id is None:
         raise ErrorArranque(
-            f"no hay network_id verificado para la red {red!r}; sólo se conoce mainnet")
+            f"no hay network_id verificado para la red {red!r}; "
+            f"la tabla NETWORK_IDS de arranque.py sólo tiene {sorted(NETWORK_IDS)}")
     return {
         "red": red,
         "network_id": network_id,

@@ -1,0 +1,120 @@
+{
+  "_fuente": "RPC restringido del nodo de referencia de la PC (monerod v0.18.5.4, red principal), http://100.100.126.74:18089, medido el 2026-12-16 desde la Mac con curl. Comandos: POST /json_rpc y POST /<ruta> con JSON.",
+  "metodo_desconocido": {
+    "pedido": "metodo_inexistente vía /json_rpc",
+    "respuesta": {"error": {"code": -32601, "message": "Method not found"}},
+    "http": 200
+  },
+  "get_height_como_metodo_json_rpc": {
+    "pedido": "get_height vía /json_rpc",
+    "respuesta": {"error": {"code": -32601, "message": "Method not found"}},
+    "http": 200
+  },
+  "send_raw_transaction": {
+    "pedido": "send_raw_transaction vía /json_rpc (tx_as_hex inválida)",
+    "respuesta": {"error": {"code": -32601, "message": "Method not found"}},
+    "http": 200,
+    "nota": "El RPC restringido no sirve métodos de retransmisión."
+  },
+  "get_height_endpoint": {
+    "pedido": "POST /get_height {}",
+    "respuesta": {"hash": "8fa3a90a55366d7e0342a9655a68241c01c9aab584401be37d269b83b3b1a75b", "height": 3829402, "status": "OK", "untrusted": false},
+    "http": 200
+  },
+  "get_info": {
+    "pedido": "get_info vía /json_rpc",
+    "height": 3829402,
+    "top_block_hash": "8fa3a90a55366d7e0342a9655a68241c01c9aab584401be37d269b83b3b1a75b",
+    "nota": "height = punta + 1: el error de get_block_header_by_height sobre la misma punta dice 'current top block height: 3829401'."
+  },
+  "altura_mayor_que_punta": {
+    "pedido": "get_block_header_by_height height=999999999",
+    "respuesta": {"error": {"code": -2, "message": "Requested block height: 999999999 greater than current top block height: 3829401"}},
+    "http": 200
+  },
+  "hash_desconocido": {
+    "pedido": "get_block_header_by_hash hash=ab*32",
+    "respuesta": {"error": {"code": -5, "message": "Internal error: can't get block by hash. Hash = abababababababababababababababababababababababababababababababab."}},
+    "http": 200
+  },
+  "ruta_rest_desconocida": {
+    "pedido": "POST /ruta_inexistente {}",
+    "http": 404
+  },
+  "bloque_3829400": {
+    "depth": 1,
+    "punta_en_la_medicion": 3829401,
+    "long_term_weight": 176470,
+    "reward_header": 612742980000,
+    "suma_coinbase_vout": 612742980000,
+    "reward_igual_a_suma_coinbase": true,
+    "block_size": 69040,
+    "block_weight": 69040,
+    "num_txes": 34,
+    "len_tx_hashes": 34,
+    "nota": "reward = suma de los amount de las salidas de la coinbase; num_txes = cantidad de tx no coinbase = len(tx_hashes)."
+  },
+  "bloque_3829351": {
+    "hash": "76714abc55e38305e785d5ae06106b38088888833234f734aca35564f3b14631",
+    "len_tx_hashes": 8,
+    "depth": 50,
+    "tx_primera_hash": "aa205c56b62550419d01eefafd88e6d6a28a603d7798de40dd31dcd76960fdd8",
+    "confirmations_de_esa_tx": 51,
+    "nota": "punta 3829401 en la medición: depth = 3829401 - 3829351 = 50; confirmations = 3829401 - 3829351 + 1 = 51."
+  },
+  "get_transactions_desconocida": {
+    "pedido": "POST /get_transactions {txs_hashes: [cd*32]}",
+    "respuesta": {"credits": 0, "missed_tx": ["cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"], "status": "OK", "top_hash": "", "untrusted": false},
+    "http": 200
+  },
+  "get_transactions_real": {
+    "pedido": "POST /get_transactions {txs_hashes: [aa205c56…], decode_as_json: true}",
+    "campos_entrada_tx": ["as_hex", "as_json", "block_height", "block_timestamp", "confirmations", "double_spend_seen", "in_pool", "output_indices", "prunable_as_hex", "prunable_hash", "pruned_as_hex", "tx_hash"],
+    "claves_as_json": ["extra", "rct_signatures", "rctsig_prunable", "unlock_time", "version", "vin", "vout"],
+    "http": 200
+  },
+  "get_block_3829351": {
+    "pedido": "get_block por height y por hash (ambos responden)",
+    "campos_result": ["blob", "block_header", "credits", "json", "miner_tx_hash", "status", "top_hash", "tx_hashes", "untrusted"],
+    "claves_json": ["major_version", "minor_version", "timestamp", "prev_id", "nonce", "miner_tx", "tx_hashes"],
+    "claves_miner_tx": ["version", "unlock_time", "vin", "vout", "extra", "rct_signatures"],
+    "blob_bytes": 406,
+    "block_size": 13744,
+    "nota": "El blob NO es la serialización del bloque (406 bytes frente a un block_size de 13744): es un formato compacto propio de monerod (cabecera + coinbase + lista de hashes), sin documentación del formato."
+  },
+  "blob_compacto": {
+    "pedido": "get_block de un bloque de 8 tx (3829351) y descomposición del blob",
+    "blob_bytes": 406,
+    "block_size": 13744,
+    "nota": "Medido el 2026-12-16 (segunda ronda): el blob es mucho más chico que el bloque; en otros bloques la relación es similar (3292 frente a 69040 en 3829400). No es podado: es el formato propio del blob de monerod."
+  },
+  "long_term_weight_regla": {
+    "pedido": "get_block_header_by_height en 5 alturas (3829350..3829390, de a 10)",
+    "muestras": [
+      {"altura": 3829390, "block_weight": 132, "long_term_weight": 176470},
+      {"altura": 3829380, "block_weight": 304011, "long_term_weight": 304011},
+      {"altura": 3829370, "block_weight": 305774, "long_term_weight": 305774},
+      {"altura": 3829360, "block_weight": 97409, "long_term_weight": 176470},
+      {"altura": 3829350, "block_weight": 79727, "long_term_weight": 176470}
+    ],
+    "regla": "min(max(block_weight, 176470), 510000); acierta 5/5 (revisor externo: 701/701 en los últimos 701 bloques; un 176470 fijo falla en ~24%)"
+  },
+  "dificultad_get_info_vs_punta": {
+    "pedido": "get_info y get_block_header_by_height de la punta (3829403) en la misma ráfaga",
+    "get_info_difficulty": 745104905740,
+    "header_difficulty": 746274128299,
+    "nota": "get_info.difficulty es la dificultad vigente (la del bloque siguiente), no la de la punta."
+  },
+  "claves_result_cabecera": {
+    "pedido": "get_block_header_by_height height=3829400, claves completas",
+    "claves_result": ["block_header", "credits", "status", "top_hash", "untrusted"],
+    "claves_block_header": ["block_size", "block_weight", "cumulative_difficulty", "cumulative_difficulty_top64", "depth", "difficulty", "difficulty_top64", "hash", "height", "long_term_weight", "major_version", "miner_tx_hash", "minor_version", "nonce", "num_txes", "orphan_status", "pow_hash", "prev_hash", "reward", "timestamp", "wide_cumulative_difficulty", "wide_difficulty"]
+  },
+  "get_transactions_as_hex": {
+    "pedido": "POST /get_transactions de la primera tx no coinbase del bloque 3829351",
+    "as_hex_bytes": 1534,
+    "prunable_hash": "7d1f7783bcb66362… (no vacío)",
+    "output_indices": [170294958, 170294959],
+    "nota": "as_hex no vacío en las 40 tx no coinbase de la ventana muestreada por el revisor externo; prunable_hash no vacío y calculable de la transacción. sólo output_indices necesita estado global."
+  }
+}

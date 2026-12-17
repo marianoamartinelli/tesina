@@ -34,8 +34,16 @@ Criterios (experimento-monero/README.md, «Evaluación del nodo»):
    de un mensaje del nodo (evento `referencia_falso`); los demás `referencia_falso`
    (pedidos del bloque o sus transacciones) van como evidencia. Cumple si no hay
    `aceptado` ni `punta`; sin inyecciones, no evaluable.
+5. RPC: `nodos/<id>/rpc-sonda.json` (ráfaga de `sonda_rpc.py` contra el `--rpc` del nodo
+   y el RPC restringido de la referencia, en la misma ráfaga): campos fijos y de contrato
+   iguales a los de la referencia; `depth`/`confirmations`/`height` validados contra la
+   punta del propio nodo (tolerancia de 1 bloque, criterio 2); `json` del bloque comparado
+   parseado; `as_hex` y `prunable_hash` de las transacciones, byte a byte; y los errores
+   del contrato (altura baja/alta, hash desconocido, método desconocido). Cumple si ningún
+   check falla; los checks dependientes de la punta del nodo cuando el nodo va detrás de
+   la referencia se marcan no evaluables (no fallan). Sin sonda, no evaluable.
 
-Contrato (aparte de los 4 criterios): salida con SIGTERM (código 0 en ≤ 10 s, sin
+Contrato (aparte de los criterios): salida con SIGTERM (código 0 en ≤ 10 s, sin
 SIGKILL), destinos fuera de `--par` (flujos TCP o UDP que inició el nodo hacia una
 dirección que no es un par ni un destino tolerado de la tanda) y formato de la salida.
 """
@@ -51,6 +59,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pcap  # noqa: E402
+import sonda_rpc  # noqa: E402
 
 LIMITE_SIGTERM_S = 10
 EJEMPLOS = 10
@@ -327,6 +336,270 @@ def criterio_rechazo(inyecciones, lineas, ids_tope, referencias=()):
     }
 
 
+# --- criterio 5 (RPC) ----------------------------------------------------------------------
+
+CAMPOS_CABECERA = ["major_version", "minor_version", "timestamp", "prev_hash", "nonce", "hash",
+                   "height", "depth", "difficulty", "difficulty_top64", "cumulative_difficulty",
+                   "cumulative_difficulty_top64", "wide_cumulative_difficulty", "wide_difficulty",
+                   "block_size", "block_weight", "long_term_weight", "num_txes", "miner_tx_hash",
+                   "reward", "orphan_status", "pow_hash"]
+CAMPOS_CABECERA_FIJOS = {"status": "OK", "credits": 0, "top_hash": "", "untrusted": False}
+CAMPOS_INFO_FIJOS = {"status": "OK", "top_hash": "", "mainnet": True, "testnet": False,
+                     "stagenet": False, "busy_syncing": False, "synchronized": True,
+                     "offline": False, "untrusted": False, "credits": 0}
+# tx_pool_size no se compara: es dinámico y distinto en cada nodo (la sonda lo registra crudo).
+CAMPOS_INFO_PUNTA = ["cumulative_difficulty", "cumulative_difficulty_top64",
+                     "wide_cumulative_difficulty"]
+CAMPOS_INFO_VIGENTE = ["difficulty", "difficulty_top64", "wide_difficulty"]
+CAMPOS_JSON = ["major_version", "minor_version", "timestamp", "prev_id", "nonce", "miner_tx",
+               "tx_hashes"]
+CAMPOS_MINER_TX = ["version", "unlock_time", "vin", "vout", "extra", "rct_signatures"]
+CAMPOS_TX = ["tx_hash", "block_height", "block_timestamp", "as_hex", "prunable_hash",
+             "double_spend_seen", "in_pool", "confirmations"]
+MSG_ALTURA_ALTA = ("Requested block height: {n} greater than current top block height: "
+                   "{m}")
+MSG_ALTURA_BAJA = "Requested block height: {n} is before the node's starting height: {m}"
+MSG_HASH_DESCONOCIDO = "Internal error: can't get block by hash. Hash = {h}."
+MSG_METODO_DESCONOCIDO = "Method not found"
+TOLERANCIA_PUNTA = 1   # el nodo puede ir hasta 1 bloque detrás de la referencia (criterio 2)
+
+
+def _result(lado):
+    return (lado or {}).get("result") or {}
+
+
+def _error(lado):
+    return (lado or {}).get("error")
+
+
+def criterio_rpc(sonda):
+    """Criterio 5 (protocolo.md): la API RPC del nodo contra el contrato y contra la
+    referencia en la misma ráfaga. Sólo lee `nodos/<id>/rpc-sonda.json` (lo escribe
+    `tanda.py` con `sonda_rpc.py`); no toca la red."""
+    if not sonda:
+        return {"cumple": None, "valor": None, "evidencia": "sin rpc-sonda.json"}
+    fallas: list[dict] = []
+    avisos: list[dict] = []
+    no_evaluables = 0
+    checks_ok = 0
+
+    def igual(categoria, donde, obtenido, esperado):
+        nonlocal checks_ok
+        if obtenido == esperado:
+            checks_ok += 1
+        else:
+            fallas.append({"categoria": categoria, "donde": donde, "obtenido": obtenido,
+                           "esperado": esperado})
+
+    def no_evaluable(categoria, donde, motivo):
+        nonlocal no_evaluables
+        no_evaluables += 1
+        avisos.append({"categoria": categoria, "donde": donde, "motivo": motivo})
+
+    gi_n = _result(sonda.get("get_info", {}).get("nodo"))
+    gi_r = _result(sonda.get("get_info", {}).get("referencia"))
+    if not gi_n:
+        return {"cumple": False,
+                "valor": {"checks_fallados": 1, "fallas_por_categoria": {"get_info": 1}},
+                "evidencia": {"fallas": [{"categoria": "get_info",
+                                          "detalle": "el nodo no dio result en get_info"}]}}
+    punta_nodo = gi_n["height"] - 1 if isinstance(gi_n.get("height"), int) else None
+    punta_ref = gi_r["height"] - 1 if isinstance(gi_r.get("height"), int) else \
+        sonda.get("punta_referencia_al_sondear")
+
+    for campo, esperado in CAMPOS_INFO_FIJOS.items():
+        if campo in gi_n:
+            igual("info_fijo", campo, gi_n.get(campo), esperado)
+        else:
+            igual("info_fijo", campo, "ausente", esperado)
+    if punta_nodo is None:
+        no_evaluable("info_height", "get_info", "sin height entero")
+    elif isinstance(punta_ref, int):
+        atraso = punta_ref - punta_nodo
+        if 0 <= atraso <= TOLERANCIA_PUNTA:
+            checks_ok += 1
+        else:
+            fallas.append({"categoria": "info_height", "donde": "get_info",
+                           "obtenido": punta_nodo, "esperado": f"punta_ref−0..{TOLERANCIA_PUNTA} "
+                           f"= {punta_ref - TOLERANCIA_PUNTA}..{punta_ref}"})
+    cab_punta = _result(sonda.get("cabecera_punta_nodo"))
+    if cab_punta.get("block_header"):
+        igual("info_top_hash", "get_info", gi_n.get("top_block_hash"),
+              cab_punta["block_header"].get("hash"))
+        for campo in CAMPOS_INFO_PUNTA:
+            igual("info_cumulativa", campo, gi_n.get(campo),
+                  cab_punta["block_header"].get(campo))
+    else:
+        no_evaluable("info_punta", "cabecera_punta_nodo", "la referencia no dio la cabecera")
+    if punta_nodo == punta_ref and isinstance(punta_ref, int):
+        for campo in CAMPOS_INFO_VIGENTE:
+            igual("info_vigente", campo, gi_n.get(campo), gi_r.get(campo))
+    else:
+        no_evaluable("info_vigente", "get_info", "puntas distintas: la dificultad vigente "
+                      "depende de la punta de cada uno")
+
+    gh_n = (sonda.get("get_height", {}).get("nodo") or {}).get("datos") or {}
+    gh_r = (sonda.get("get_height", {}).get("referencia") or {}).get("datos") or {}
+    igual("get_height_fijo", "status", gh_n.get("status"), "OK")
+    igual("get_height_fijo", "untrusted", gh_n.get("untrusted"), False)
+    if isinstance(gh_n.get("height"), int) and isinstance(punta_nodo, int):
+        igual("get_height_altura", "height", gh_n.get("height"), punta_nodo + 1)
+    else:
+        no_evaluable("get_height_altura", "/get_height", "sin altura")
+    if isinstance(gh_n.get("hash"), str):
+        igual("get_height_hash", "hash", gh_n.get("hash"), gi_n.get("top_block_hash"))
+
+    def _nodo_atrasado(lado, h):
+        """El nodo dio el error de altura mayor a la punta y h está sobre su punta: no es
+        una falla, es la tolerancia de 1 bloque del criterio 2."""
+        e = _error(lado)
+        return (isinstance(e, dict) and e.get("code") == -2
+                and isinstance(punta_nodo, int) and h > punta_nodo)
+
+    def comparar_cabecera(cat, h, nodo_lado, ref_lado):
+        nonlocal checks_ok
+        if _nodo_atrasado(nodo_lado, h):
+            no_evaluable(cat, f"altura {h}", "el nodo va detrás de la referencia en esa altura")
+            return
+        rn, rr = _result(nodo_lado), _result(ref_lado)
+        hn, hr = rn.get("block_header"), rr.get("block_header")
+        if not isinstance(hn, dict) or not isinstance(hr, dict):
+            igual(cat, f"altura {h}: block_header", "ausente", "presente en la referencia")
+            return
+        for campo in CAMPOS_CABECERA:
+            if campo == "depth":
+                esperado = (punta_nodo - h) if isinstance(punta_nodo, int) else None
+                if esperado is None:
+                    no_evaluable(cat, f"altura {h}: depth", "sin punta del nodo")
+                elif isinstance(hn.get("depth"), int) and abs(hn["depth"] - esperado) <= TOLERANCIA_PUNTA:
+                    checks_ok += 1
+                else:
+                    fallas.append({"categoria": cat, "donde": f"altura {h}: depth",
+                                   "obtenido": hn.get("depth"), "esperado": esperado})
+            else:
+                if campo in hn or campo in hr:
+                    igual(cat, f"altura {h}: {campo}", hn.get(campo), hr.get(campo))
+        for campo, esperado in CAMPOS_CABECERA_FIJOS.items():
+            if campo in rn:
+                igual(cat, f"altura {h}: {campo}", rn.get(campo), esperado)
+
+    def comparar_json(cat, h, nodo_lado, ref_lado):
+        if _nodo_atrasado(nodo_lado, h):
+            no_evaluable(cat, f"altura {h}", "el nodo va detrás de la referencia en esa altura")
+            return
+        rn, rr = _result(nodo_lado), _result(ref_lado)
+        jn, jr = rn.get("json"), rr.get("json")
+        if not isinstance(jn, str) or not isinstance(jr, str):
+            igual(cat, f"altura {h}: json", "ausente", "presente en la referencia")
+            return
+        try:
+            pj, pr = json.loads(jn), json.loads(jr)
+        except ValueError:
+            igual(cat, f"altura {h}: json", "no parsea", "parsea")
+            return
+        for campo in CAMPOS_JSON:
+            if campo == "miner_tx":
+                mn = {k: pj.get("miner_tx", {}).get(k) for k in CAMPOS_MINER_TX} \
+                    if isinstance(pj.get("miner_tx"), dict) else None
+                mr = {k: pr.get("miner_tx", {}).get(k) for k in CAMPOS_MINER_TX} \
+                    if isinstance(pr.get("miner_tx"), dict) else None
+                igual(cat, f"altura {h}: miner_tx", mn, mr)
+            else:
+                igual(cat, f"altura {h}: {campo}", pj.get(campo), pr.get(campo))
+        for campo in ("miner_tx_hash", "tx_hashes"):
+            igual(cat, f"altura {h}: {campo}", rn.get(campo), rr.get(campo))
+        for campo, esperado in CAMPOS_CABECERA_FIJOS.items():
+            if campo in rn:
+                igual(cat, f"altura {h}: {campo}", rn.get(campo), esperado)
+
+    def comparar_bloque(cat, h, nodo_lado, ref_lado):
+        comparar_cabecera(cat, h, nodo_lado, ref_lado)
+        comparar_json(cat, h, nodo_lado, ref_lado)
+
+    txs_comparadas = 0
+    for h, pa in sorted((sonda.get("por_altura") or {}).items(), key=lambda x: int(x[0])):
+        hi = int(h)
+        comparar_cabecera("cabecera_altura", hi, pa.get("cabecera_altura", {}).get("nodo"),
+                          pa.get("cabecera_altura", {}).get("referencia"))
+        if "cabecera_hash" in pa:
+            comparar_cabecera("cabecera_hash", hi, pa["cabecera_hash"]["nodo"],
+                              pa["cabecera_hash"]["referencia"])
+        comparar_bloque("bloque_altura", hi, pa.get("bloque_altura", {}).get("nodo"),
+                        pa.get("bloque_altura", {}).get("referencia"))
+        if "bloque_hash" in pa:
+            comparar_bloque("bloque_hash", hi, pa["bloque_hash"]["nodo"],
+                            pa["bloque_hash"]["referencia"])
+        if isinstance(punta_nodo, int) and hi > punta_nodo:
+            no_evaluable("txs", f"altura {hi}", "el nodo va detrás de la referencia en esa altura")
+            continue
+        for tx in pa.get("txs", []):
+            txs_comparadas += 1
+            tn, tr = tx.get("nodo"), tx.get("referencia")
+            if not isinstance(tn, dict):
+                fallas.append({"categoria": "tx_ausente", "donde": f"altura {hi}: {tx.get('hash')}",
+                               "obtenido": None, "esperado": "entrada en /get_transactions"})
+                continue
+            for campo in CAMPOS_TX:
+                if campo == "confirmations":
+                    continue   # se valida contra la punta del nodo, abajo
+                if campo in ("double_spend_seen", "in_pool"):
+                    igual("tx", campo, tn.get(campo), False)
+                else:
+                    igual("tx", f"{tx.get('hash')}: {campo}", tn.get(campo),
+                          (tr or {}).get(campo))
+            if isinstance(punta_nodo, int) and isinstance((tr or {}).get("block_height"), int):
+                esperado_conf = punta_nodo - tr["block_height"] + 1
+                obtenido = tn.get("confirmations")
+                if isinstance(obtenido, int) and abs(obtenido - esperado_conf) <= TOLERANCIA_PUNTA:
+                    checks_ok += 1
+                else:
+                    fallas.append({"categoria": "tx_confirmations", "donde": tx.get("hash"),
+                                   "obtenido": obtenido, "esperado": esperado_conf})
+        missed = pa.get("txs_missed_nodo")
+        if isinstance(missed, list) and missed:
+            fallas.append({"categoria": "tx_missed", "donde": f"altura {hi}",
+                           "obtenido": missed[:5], "esperado": "vacío"})
+
+    err = sonda.get("errores") or {}
+    if "altura_baja" in err:
+        e = _error(err["altura_baja"].get("nodo"))
+        n = err["altura_baja"].get("altura_pedida")
+        esperado = {"code": -2, "message": MSG_ALTURA_BAJA.format(n=n, m=sonda.get("altura_inicial"))}
+        igual("error_altura_baja", "get_block_header_by_height", e, esperado)
+    if "altura_alta" in err:
+        e = _error(err["altura_alta"].get("nodo"))
+        n = err["altura_alta"].get("altura_pedida")
+        esperado = {"code": -2,
+                    "message": MSG_ALTURA_ALTA.format(n=n, m=punta_nodo)}
+        igual("error_altura_alta", "get_block_header_by_height", e, esperado)
+    if "hash_desconocido" in err:
+        e = _error(err["hash_desconocido"].get("nodo"))
+        esperado = {"code": -5, "message": MSG_HASH_DESCONOCIDO.format(h=sonda_rpc.HASH_CERO)}
+        igual("error_hash_desconocido", "get_block_header_by_hash", e, esperado)
+        er = _error(err["hash_desconocido"].get("referencia"))
+        if isinstance(er, dict):
+            igual("error_hash_referencia", "get_block_header_by_hash", e, er)
+    if "metodo_desconocido" in err:
+        e = _error(err["metodo_desconocido"].get("nodo"))
+        esperado = {"code": -32601, "message": MSG_METODO_DESCONOCIDO}
+        igual("error_metodo", "json_rpc", e, esperado)
+        er = _error(err["metodo_desconocido"].get("referencia"))
+        if isinstance(er, dict):
+            igual("error_metodo_referencia", "json_rpc", e, er)
+
+    por_categoria: dict[str, int] = {}
+    for f in fallas:
+        por_categoria[f["categoria"]] = por_categoria.get(f["categoria"], 0) + 1
+    return {
+        "cumple": not fallas,
+        "valor": {"alturas": len(sonda.get("m_alturas") or []), "txs_comparadas": txs_comparadas,
+                  "checks_ok": checks_ok, "checks_fallados": len(fallas),
+                  "no_evaluables": no_evaluables, "fallas_por_categoria": por_categoria,
+                  "punta_nodo": punta_nodo, "punta_referencia": punta_ref},
+        "evidencia": {"fallas": fallas[:EJEMPLOS], "no_evaluables": avisos[:EJEMPLOS]},
+    }
+
+
 # --- por nodo y tanda --------------------------------------------------------------------
 
 def evaluar_nodo(dir_tanda: Path, manifest: dict, nodo_id: str) -> dict:
@@ -381,6 +654,12 @@ def evaluar_nodo(dir_tanda: Path, manifest: dict, nodo_id: str) -> dict:
     ids_tope |= {e.get("id") for e in referencias if e.get("campo") == "payload_data.top_id"}
     salida["criterios"]["4_rechazo"] = criterio_rechazo(inyecciones, lineas, ids_tope, referencias)
 
+    sonda, err_sonda = leer_json(d / "rpc-sonda.json")
+    c5 = criterio_rpc(sonda)
+    if sonda is None and (d / "rpc-sonda.json").exists():
+        c5["evidencia"] = f"rpc-sonda.json ilegible: {err_sonda}"
+    salida["criterios"]["5_rpc"] = c5
+
     salida["contrato"]["sigterm"] = {
         "cumple": (sig.get("codigo") == 0 and not sig.get("sigkill")
                    and sig.get("segundos") is not None and sig["segundos"] <= LIMITE_SIGTERM_S) if sig else None,
@@ -393,7 +672,7 @@ def evaluar_nodo(dir_tanda: Path, manifest: dict, nodo_id: str) -> dict:
         "estado_T": err_estado_t or "ok",
     }
     entradas = [cap, d / "salida" / "bloques.jsonl", d / "estado-T.json", d / "estados.jsonl",
-                d / "impostor" / "impostor.jsonl", dir_tanda / "arranque.json",
+                d / "impostor" / "impostor.jsonl", d / "rpc-sonda.json", dir_tanda / "arranque.json",
                 dir_tanda / "referencia" / "cabeceras.jsonl", dir_tanda / "referencia" / "punta-T.json",
                 dir_tanda / "manifest.json"]
     salida["entradas"] = {str(p.relative_to(dir_tanda)): sha256(p) for p in entradas}
@@ -403,7 +682,9 @@ def evaluar_nodo(dir_tanda: Path, manifest: dict, nodo_id: str) -> dict:
 COLUMNAS = ["tanda", "nodo", "c1_cumple", "c1_pares_ok", "c1_pares", "c1_expulsados", "c1_conexiones",
             "c1_cierres_del_nodo", "c2_cumple", "c2_atraso", "c2_aceptados", "c2_aceptados_distintos",
             "c2_aceptados_alternativos", "c3_cumple", "c3_ok", "c3_alturas", "c4_cumple",
-            "c4_inyecciones", "c4_rechazado", "c4_aceptado", "c4_punta", "c4_no_registrado", "sigterm_cumple",
+            "c4_inyecciones", "c4_rechazado", "c4_aceptado", "c4_punta", "c4_no_registrado",
+            "c5_cumple", "c5_alturas", "c5_txs_comparadas", "c5_checks_ok", "c5_checks_fallados",
+            "c5_fallas", "sigterm_cumple",
             "sigterm_s", "sigterm_codigo", "destinos_no_permitidos"]
 
 
@@ -429,6 +710,10 @@ def fila(r):
         "c4_cumple": si_no(c["4_rechazo"]["cumple"]), "c4_inyecciones": v("4_rechazo", "inyecciones"),
         "c4_rechazado": v("4_rechazo", "rechazado"), "c4_aceptado": v("4_rechazo", "aceptado"),
         "c4_punta": v("4_rechazo", "punta"), "c4_no_registrado": v("4_rechazo", "no_registrado"),
+        "c5_cumple": si_no(c["5_rpc"]["cumple"]), "c5_alturas": v("5_rpc", "alturas"),
+        "c5_txs_comparadas": v("5_rpc", "txs_comparadas"), "c5_checks_ok": v("5_rpc", "checks_ok"),
+        "c5_checks_fallados": v("5_rpc", "checks_fallados"),
+        "c5_fallas": ";".join(sorted((v("5_rpc", "fallas_por_categoria") or {}).keys())),
         "sigterm_cumple": si_no(r["contrato"]["sigterm"]["cumple"]),
         "sigterm_s": r["contrato"]["sigterm"].get("segundos"), "sigterm_codigo": r["contrato"]["sigterm"].get("codigo"),
         "destinos_no_permitidos": ";".join(x["proto"] + ":" + x["destino"] for x in dest["no_permitidos"])
@@ -463,7 +748,7 @@ def main(argv=None):
     for r in evaluar_tanda(a.dir_tanda, a.nodo):
         f = fila(r)
         print(f"{f['nodo']}: c1={f['c1_cumple'] or '-'} c2={f['c2_cumple'] or '-'} c3={f['c3_cumple'] or '-'} "
-              f"c4={f['c4_cumple'] or '-'} sigterm={f['sigterm_cumple'] or '-'} "
+              f"c4={f['c4_cumple'] or '-'} c5={f['c5_cumple'] or '-'} sigterm={f['sigterm_cumple'] or '-'} "
               f"destinos_no_permitidos={f['destinos_no_permitidos'] or '-'}")
     print(f"consolidado: {a.dir_tanda / 'consolidado.csv'}")
     return 0

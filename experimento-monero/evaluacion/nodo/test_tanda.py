@@ -131,3 +131,12 @@ def test_preparar_rechaza_entradas_invalidas(tmp_path):
     assert tanda.main(base + ["--nodo", str(tmp_path / "r"), "--impostor-script", "prueba/impostor_stub.py",
                               "--tipos", "otro"]) == 1
     assert not any(p.name != "r" for p in tmp_path.iterdir())
+
+
+def test_reglas_filtro_entrada():
+    reglas = tanda.reglas_filtro_entrada(["10.0.0.2", "10.0.0.1", "10.0.0.2"])
+    texto = [tuple(r) for r in reglas]
+    assert texto[0] == ("-A", "INPUT", "-i", "lo", "-j", "ACCEPT")
+    fuentes = [r[3] for r in texto if r[1] == "INPUT" and r[2] == "-s"]
+    assert fuentes == ["10.0.0.1", "10.0.0.2"]  # una regla por fuente, ordenadas y sin duplicar
+    assert texto[-1] == ("-A", "INPUT", "-j", "DROP")
