@@ -1,7 +1,7 @@
 # ADR-036 — Filtro de red en la evaluación y cuerpos de transacciones vía 2009
 
-- **Estado:** **Propuesto** (pendiente de ratificación del tesista; implementado en el
-  harness a la espera)
+- **Estado:** **Aceptado** (ratificado por el tesista el 2026-12-17; implementado en el
+  harness)
 - **Fecha:** 2026-12-17
 - **Enmienda:** ADR-035 §3 (la mitigación del egreso, que había quedado en
   «detectada por captura con política pendiente», pasa a ser la Decisión 1 de este ADR).
