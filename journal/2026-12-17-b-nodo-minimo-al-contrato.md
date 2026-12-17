@@ -158,9 +158,15 @@ operativo.
    estado local previo de la PC (8 modificados + 15 sin trackear) quedó en `stash@{0}`
    (recuperable). El remote de WSL2 usa SSH sin clave para esa cuenta: el pull se hizo por
    HTTPS (repo público), sin cambiar el remote.
-4. Imágenes de la corrida oficial en WSL2: faltan `tesina/monero-agente:monero-02` y
-   `tesina/monero-proxy` (hay `monero-captura:02`, `monero-nodo:nodo-01` y
-   `monerod:v0.18.5.4`); las construye `contenedores/construir.sh` ahí.
+4. Preparación de la PC para la evaluación (M5), con la topología correcta del protocolo:
+   las corridas de codificación se lanzan **desde la Mac** («Corridas de codificación» #2:
+   las 4 celdas a la vez, cada una con su repo satélite y su red de desarrollo) y se
+   evalúan «en una tanda en la PC». La Mac ya tiene todo lo suyo (imágenes
+   `monero-agente:monero-02` y `monero-proxy:monero-02`, credenciales en
+   `~/.local/share/tesina-opencode2/`); la PC tiene lo de evaluación (`monero-nodo:nodo-01`,
+   `monero-captura:02`, nodo de referencia) pero le falta un entorno Python con pytest para
+   el harness. Las imágenes de agente/proxy no hacen falta en la PC. (Corrección: una
+   versión anterior de esta lista suponía que la oficial se lanza en WSL2.)
 
 ## Observaciones para el meta-análisis
 
