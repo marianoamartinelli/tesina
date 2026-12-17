@@ -12,7 +12,7 @@ descartable.
 | Planificación | `plan-{a,b}-{con-corpus,sin-corpus}` | a = `claude-agent/opus`, b = `openai/gpt-6.2-sol` | `high` |
 
 - Agente: opencode 2.4.1; Claude Code 2.1.322 (lo lanza el proveedor `claude-agent`).
-- Imágenes: `tesina/monero-agente:monero-01`, `tesina/monero-nodo:nodo-01`,
+- Imágenes: `tesina/monero-agente:monero-02`, `tesina/monero-nodo:nodo-01`,
   `tesina/monerod:v0.18.5.4`, `tesina/monero-captura:02`. Cada corrida registra sus
   digests.
 - RandomX: `openssl-encrypt-randomx` 1.0.0 (módulo `randomx_native`), que envuelve

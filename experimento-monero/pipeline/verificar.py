@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cli  # noqa: E402
+import contenedor  # noqa: E402
 import nucleo  # noqa: E402
 from rag import indice  # noqa: E402
 
@@ -277,8 +278,15 @@ def chequear_opencode(exp: nucleo.Experimento, corridas: list[nucleo.Corrida]) -
         i = cmd.index("con-credenciales") if "con-credenciales" in cmd else -1
         agente = cmd[i:] if i >= 0 else []
         esfuerzo = "high" if c.tipo == "plan" else c.esfuerzo
-        esperado = PREFIJO_COMANDO + [f"{exp.familias[c.familia]['proveedor']}/"
-                                      f"{exp.familias[c.familia]['modelo']}#{esfuerzo}"]
+        modelo = (f"{exp.familias[c.familia]['proveedor']}/"
+                  f"{exp.familias[c.familia]['modelo']}#{esfuerzo}")
+        if c.familia in contenedor.FAMILIAS_CON_ENV_FILE:
+            # la familia a pasa por el calentamiento de claude-agent antes del agente
+            esperado = (["con-credenciales", "sh", "-c",
+                         contenedor.CALENTAMIENTO_CLAUDE_AGENT, "calentamiento"]
+                        + PREFIJO_COMANDO[1:] + [modelo])
+        else:
+            esperado = PREFIJO_COMANDO + [modelo]
         if agente != esperado:
             fallas.append(f"{c.id}: comando {agente}")
         config = cli.config_opencode(corrida)
@@ -310,7 +318,8 @@ def chequear_opencode(exp: nucleo.Experimento, corridas: list[nucleo.Corrida]) -
     return [
         Resultado("opencode.comando-modelo-esfuerzo-y-config", not fallas, "; ".join(fallas) or
                   "8 celdas: con-credenciales opencode run --standalone --format json "
-                  "--archived --auto -m <proveedor>/<modelo>#<esfuerzo>; update disable, "
+                  "--archived --auto -m <proveedor>/<modelo>#<esfuerzo> (la familia a, "
+                  "antes del agente, el calentamiento de claude-agent); update disable, "
                   f"websearch false, instructions /config/sistema.md, {len(NEGADAS)} "
                   "herramientas negadas (+ shell en plan)"),
         Resultado("opencode.plan-sin-shell-nodo-con-shell", not shell_fallas,

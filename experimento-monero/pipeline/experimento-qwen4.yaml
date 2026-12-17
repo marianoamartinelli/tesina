@@ -227,5 +227,6 @@ imagen:
   # tesina/monero-proxy:<tag>; las construye contenedores/construir.sh.
   # monero-02 (2026-12-15): monero-01 más `.local` pre-creado con dueño `agente` (el
   # montaje de opencode-datos hacía que Docker creara el padre como root y opencode
-  # fallara con EACCES al crear `.local/state`). La config real sigue en monero-01.
+  # fallara con EACCES al crear `.local/state`). La config real subió a monero-02 el
+  # 2026-12-17.
   tag: monero-02

@@ -178,9 +178,29 @@ def preparar_montajes(corrida) -> None:
     corrida.dir_registro.mkdir(parents=True, exist_ok=True)
 
 
+# Calentamiento del proveedor claude-agent (familia a, medido el 2026-12-17): en datos
+# frescos `opencode models` no enumera claude-agent hasta que el `claude` corrió una
+# vez (crea su estado local) y pasan unos segundos más; sin eso la sesión muere con
+# `provider.no-route`. La llamada mínima (haiku) y la espera son tolerantes a falla:
+# si el calentamiento no funciona, la sesión falla después y eso queda en el registro.
+CALENTAMIENTO_CLAUDE_AGENT = r"""
+for M in haiku opus; do
+  timeout 90 claude -p "Responde exactamente OK y nada mas" --model "$M" </dev/null >/dev/null 2>&1 && break
+done
+i=0
+while [ "$i" -lt 6 ]; do
+  opencode models </dev/null 2>/dev/null | grep -q '^claude-agent/opus' && break
+  i=$((i + 1))
+  sleep 5
+done
+exec "$@"
+"""
+
+
 def envolver(comando_agente: list[str], corrida) -> list[str]:
     """`docker run --rm -i …`: `-i` porque la tarea va por stdin. El entrypoint de la
-    imagen es `opencode`: se anula y el comando arranca con `con-credenciales`."""
+    imagen es `opencode`: se anula y el comando arranca con `con-credenciales`. La
+    familia a pasa por el calentamiento de `claude-agent` antes del agente."""
     flags = [RUNTIME, "run", "--rm", "-i", "--name", nombre_agente(corrida), "-w", DIR_REPO]
     if corrida.celda.familia in FAMILIAS_CON_ENV_FILE:
         flags += ["--env-file", str(ARCHIVO_ENV)]
@@ -190,6 +210,9 @@ def envolver(comando_agente: list[str], corrida) -> list[str]:
     for clave, valor in entorno(corrida).items():
         flags += ["-e", f"{clave}={valor}"]
     flags += ["--entrypoint", "", imagen(corrida.celda.tag_imagen)]
+    if corrida.celda.familia in FAMILIAS_CON_ENV_FILE:
+        return (flags + [PREFIJO_CREDENCIALES, "sh", "-c", CALENTAMIENTO_CLAUDE_AGENT,
+                         "calentamiento"] + comando_agente)
     return flags + [PREFIJO_CREDENCIALES] + comando_agente
 
 

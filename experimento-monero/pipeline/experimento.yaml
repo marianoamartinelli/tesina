@@ -214,4 +214,9 @@ red:
 imagen:
   # tesina/monero-agente:<tag> (FROM tesina/monero-nodo:<tag-nodo>) y
   # tesina/monero-proxy:<tag>; las construye contenedores/construir.sh.
-  tag: monero-01
+  # monero-02 (subido desde monero-01 el 2026-12-17): `.local` pre-creado con dueño
+  # `agente`; sin el fix, el montaje de opencode-datos hacía que Docker creara el padre
+  # como root y opencode fallara con EACCES al crear `.local/state` (medido el
+  # 2026-12-15; ver experimento-qwen4.yaml). El no_proxy con `rpc-referencia` lo sobrees-
+  # crebe el orquestador en ambos casos; el Dockerfile ya lo incluye (próximo rebuild).
+  tag: monero-02

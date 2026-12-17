@@ -239,14 +239,19 @@ def test_marcador_sin_completar_bloquea_la_celda(tmp_path):
 # ----------------------------------------------------------- comando y config
 
 def test_comando_opencode(exp, tmp_path):
-    for id_, modelo in (("nodo-con-corpus-high-r1", "claude-agent/opus#high"),
-                        ("plan-b-sin-corpus-r1", "openai/gpt-6.2-sol#high")):
-        cmd = cli.construir_comando(_corrida(exp, tmp_path, id_))
+    for id_, modelo, familia in (("nodo-con-corpus-high-r1", "claude-agent/opus#high", "a"),
+                                 ("plan-b-sin-corpus-r1", "openai/gpt-6.2-sol#high", "b")):
+        corrida = _corrida(exp, tmp_path, id_)
+        cmd = cli.construir_comando(corrida)
         i = cmd.index("con-credenciales")
-        assert cmd[i:] == ["con-credenciales", "opencode", "run", "--standalone", "--format",
-                           "json", "--archived", "--auto", "-m", modelo]
+        # la familia a pasa por el calentamiento de claude-agent antes del agente
+        prefijo = (["con-credenciales", "sh", "-c", contenedor.CALENTAMIENTO_CLAUDE_AGENT,
+                   "calentamiento"] if familia == "a" else ["con-credenciales"])
+        assert cmd[i:i + len(prefijo)] == prefijo
+        assert cmd[i + len(prefijo):] == ["opencode", "run", "--standalone", "--format",
+                                          "json", "--archived", "--auto", "-m", modelo]
         assert verificar._valor(cmd, "--entrypoint") == [""]
-        assert cmd[i - 1] == "tesina/monero-agente:monero-01"
+        assert cmd[i - 1] == f"tesina/monero-agente:{corrida.celda.tag_imagen}"
 
 
 def test_config_opencode_con_corpus(exp, tmp_path):
