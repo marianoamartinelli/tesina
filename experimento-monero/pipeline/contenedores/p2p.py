@@ -2,12 +2,21 @@
 """Reenvío TCP fijo con captura: lo que entra por `PUERTO_ESCUCHA` va a
 `DESTINO_HOST:DESTINO_PUERTO`, y cada byte de cada sentido queda registrado.
 
-Es `nodo-referencia:18080` en la red interna de una corrida de codificación: el agente
-alcanza el puerto P2P del nodo de referencia sólo a través de este proceso, que no puede
-reenviar a ningún otro destino. Basado en `experimento-wallet/pipeline/contenedores/
-puente.py`, más la captura.
+Es el proceso de reenvío del nodo de referencia en la red interna de una corrida de
+codificación: el agente lo alcanza sólo a través de este proceso, que no puede reenviar a
+ningún otro destino. Corre dos veces por corrida (`entorno.sh`), una por destino:
 
-Captura, en `DIR_CAPTURA` (en la corrida, `registro/p2p/`, fuera de lo que ve el agente):
+- `p2p-gen-<corrida>`, alias `nodo-referencia:18080` → `MONERO_REF_P2P`, captura en
+  `registro/p2p/`;
+- `rpc-gen-<corrida>`, alias `rpc-referencia:18089` → `MONERO_REF_RPC`, captura en
+  `registro/rpc/` (el RPC del nodo de referencia, para que el agente pueda consultar la
+  API que debe imitar su propio nodo).
+
+La etiqueta de los mensajes (`ETIQUETA`, default `p2p`) distingue los dos en el stderr.
+Basado en `experimento-wallet/pipeline/contenedores/puente.py`, más la captura.
+
+Captura, en `DIR_CAPTURA` (en la corrida, `registro/p2p/` o `registro/rpc/`, fuera de lo
+que ve el agente):
 
 - `conexion-<NNNNNN>.jsonl`, un archivo por conexión aceptada, una línea JSON por
   evento, en el orden en que ocurren, con flush inmediato:
@@ -37,7 +46,8 @@ pisa archivos.
 
 Variables de entorno: DESTINO_HOST (obligatoria), DESTINO_PUERTO (default 18080),
 PUERTO_ESCUCHA (default 18080; 0 = uno libre), HOST_ESCUCHA (default 0.0.0.0),
-DIR_CAPTURA (obligatoria). Sólo biblioteca estándar.
+DIR_CAPTURA (obligatoria), ETIQUETA (default `p2p`; etiqueta de los mensajes). Sólo
+biblioteca estándar.
 """
 
 from __future__ import annotations
@@ -54,6 +64,7 @@ from pathlib import Path
 
 TAM_BLOQUE = 65536
 TIMEOUT_CONEXION_DESTINO_S = 10
+ETIQUETA = os.environ.get("ETIQUETA", "p2p")
 
 
 def ahora() -> str:
@@ -110,7 +121,7 @@ class Reenvio:
             except (OSError, asyncio.TimeoutError) as error:
                 resumen["cierre"] = "error_destino"
                 resumen["detalle"] = f"{type(error).__name__}: {error}"
-                print(f"p2p: sin conexión a {self.destino}: {error!r}", file=sys.stderr)
+                print(f"{ETIQUETA}: sin conexión a {self.destino}: {error!r}", file=sys.stderr)
                 return
             primero: list[tuple[str, str | None]] = []
             await asyncio.gather(
@@ -170,7 +181,7 @@ async def principal() -> None:
     escucha = f"{host_escucha}:{servidor.sockets[0].getsockname()[1]}"
     reenvio.indice.escribir({"evento": "inicio", "ts": ahora(), "escucha": escucha,
                              "destino": reenvio.destino})
-    print(f"p2p: {escucha} -> {reenvio.destino}, captura en {directorio}",
+    print(f"{ETIQUETA}: {escucha} -> {reenvio.destino}, captura en {directorio}",
           file=sys.stderr, flush=True)
     parar = asyncio.Event()
     for senal in (signal.SIGTERM, signal.SIGINT):

@@ -12,7 +12,7 @@ Layout de una corrida (`$TESINA_RUNS/monero/<corrida>/`):
     tesina-run-<corrida>/   repo satélite → /repo (rw)
     montado/                → /logs (rw): sólo el `-rag.jsonl` del servidor MCP
     registro/               no se monta: JSONL del orquestador, stderr, configs,
-                            opencode.db sin credenciales, proxy.jsonl, p2p/
+                            opencode.db sin credenciales, proxy.jsonl, p2p/, rpc/
     opencode-datos/         → $XDG_DATA_HOME/opencode (rw) durante la sesión; se borra
                             al terminar, después de copiar la base a registro/
 
@@ -146,6 +146,8 @@ class Experimento:
     hosts_permitidos: dict[str, tuple[str, ...]]
     alias_nodo_referencia: str
     puerto_nodo_referencia: int
+    alias_rpc: str
+    puerto_rpc: int
     tag_imagen: str
 
 
@@ -241,6 +243,11 @@ class Corrida:
     def dir_p2p(self) -> Path:
         """Captura de p2p-gen-<corrida> (la escribe ese contenedor)."""
         return self.dir_registro / "p2p"
+
+    @property
+    def dir_rpc(self) -> Path:
+        """Captura de rpc-gen-<corrida> (la escribe ese contenedor)."""
+        return self.dir_registro / "rpc"
 
 
 def _exigir(condicion: bool, mensaje: str) -> None:
@@ -367,8 +374,8 @@ def cargar_experimento(ruta: str | Path = RUTA_EXPERIMENTO) -> Experimento:
             "red debe tener puerto_proxy, hosts_permitidos y nodo_referencia")
     _exigir(sorted(red["hosts_permitidos"]) == list(FAMILIAS_VALIDAS),
             "red.hosts_permitidos debe tener una lista por familia")
-    _exigir(set(red["nodo_referencia"]) == {"alias", "puerto"},
-            "red.nodo_referencia debe tener alias y puerto")
+    _exigir(set(red["nodo_referencia"]) == {"alias", "puerto", "alias_rpc", "puerto_rpc"},
+            "red.nodo_referencia debe tener alias, puerto, alias_rpc y puerto_rpc")
 
     return Experimento(
         raiz=raiz,
@@ -393,6 +400,8 @@ def cargar_experimento(ruta: str | Path = RUTA_EXPERIMENTO) -> Experimento:
         hosts_permitidos={f: tuple(h) for f, h in red["hosts_permitidos"].items()},
         alias_nodo_referencia=str(red["nodo_referencia"]["alias"]),
         puerto_nodo_referencia=int(red["nodo_referencia"]["puerto"]),
+        alias_rpc=str(red["nodo_referencia"]["alias_rpc"]),
+        puerto_rpc=int(red["nodo_referencia"]["puerto_rpc"]),
         tag_imagen=str(datos["imagen"]["tag"]),
     )
 
@@ -774,12 +783,9 @@ def aviso_rag_sin_uso(corrida: Corrida, consultas_stream: int | None,
             f"por la regla propuesta sería inválida (valida: false en {corrida.ruta_log})")
 
 
-def resumen_p2p(corrida: Corrida) -> dict[str, Any] | None:
-    """Conexiones capturadas por p2p-gen según `registro/p2p/indice.jsonl`, por cómo
-    terminaron. `None` en celdas sin nodo de referencia."""
-    if not corrida.celda.nodo_referencia:
-        return None
-    indice = corrida.dir_p2p / "indice.jsonl"
+def _resumen_captura(corrida: Corrida, dir_captura: Path) -> dict[str, Any]:
+    """Conexiones capturadas según `dir_captura/indice.jsonl`, por cómo terminaron."""
+    indice = dir_captura / "indice.jsonl"
     resumen: dict[str, Any] = {"indice": str(indice), "conexiones": 0, "por_cierre": {}}
     if not indice.is_file():
         return resumen
@@ -794,6 +800,21 @@ def resumen_p2p(corrida: Corrida) -> dict[str, Any] | None:
                 cierre = str(entrada.get("cierre"))
                 resumen["por_cierre"][cierre] = resumen["por_cierre"].get(cierre, 0) + 1
     return resumen
+
+
+def resumen_p2p(corrida: Corrida) -> dict[str, Any] | None:
+    """Conexiones capturadas por p2p-gen según `registro/p2p/indice.jsonl`.
+    `None` en celdas sin nodo de referencia."""
+    if not corrida.celda.nodo_referencia:
+        return None
+    return _resumen_captura(corrida, corrida.dir_p2p)
+
+
+def resumen_rpc(corrida: Corrida) -> dict[str, Any] | None:
+    """Ídem para rpc-gen según `registro/rpc/indice.jsonl`."""
+    if not corrida.celda.nodo_referencia:
+        return None
+    return _resumen_captura(corrida, corrida.dir_rpc)
 
 
 # --------------------------------------------------------- base de sesiones de opencode
@@ -991,9 +1012,9 @@ def metadata_corrida(corrida: Corrida, version_agente: str, comando: list[str],
 
 
 def resultado_final(corrida: Corrida) -> dict[str, Any]:
-    """Lo que la sesión dejó: estado del repo, el entregable del plan y la captura p2p."""
+    """Lo que la sesión dejó: estado del repo, el entregable del plan y las capturas."""
     final: dict[str, Any] = {"repo_git_final": estado_git(corrida.ruta_repo),
-                             "p2p": resumen_p2p(corrida)}
+                             "p2p": resumen_p2p(corrida), "rpc": resumen_rpc(corrida)}
     if corrida.celda.entregable is not None:
         ruta = corrida.ruta_repo / corrida.celda.entregable
         final["entregable"] = {"ruta": corrida.celda.entregable, "existe": ruta.is_file(),
@@ -1119,7 +1140,9 @@ def resumen_dry_run(corrida: Corrida, version_agente: str, comando: list[str],
         f"  herramientas negadas: {', '.join(c.herramientas_negadas)}",
         f"  nodo de referencia: "
         + (f"{corrida.exp.alias_nodo_referencia}:{corrida.exp.puerto_nodo_referencia} "
-           f"(p2p-gen-{corrida.id}, captura en {corrida.dir_p2p})"
+           f"(p2p-gen-{corrida.id}, captura en {corrida.dir_p2p}); "
+           f"{corrida.exp.alias_rpc}:{corrida.exp.puerto_rpc} "
+           f"(rpc-gen-{corrida.id}, captura en {corrida.dir_rpc})"
            if c.nodo_referencia else "no"),
     ]
     if c.arranque is not None:

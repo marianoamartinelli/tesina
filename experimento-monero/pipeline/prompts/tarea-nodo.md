@@ -1,5 +1,6 @@
 Implementá en Python un nodo de Monero que sólo lee: se conecta a otros nodos de la red
-principal, descarga los bloques recientes y valida cada uno.
+principal, descarga los bloques recientes y valida cada uno, y sirve una API RPC de sólo
+lectura para que un block explorer lea bloques y transacciones.
 
 ## Qué tiene que hacer el nodo
 
@@ -13,6 +14,11 @@ principal, descarga los bloques recientes y valida cada uno.
 - **Validación.** De cada bloque que recibe: calcular su id, verificar su prueba de
   trabajo y calcular la dificultad que le corresponde a su altura. Un bloque se acepta
   sólo si es válido y se apoya en la cadena que el nodo ya aceptó.
+- **RPC.** Servir en la dirección de `--rpc` la API de sólo lectura de la sección «API
+  RPC» de abajo: bloques, cabeceras y transacciones de la cadena aceptada, con el
+  formato del RPC de monerod. Para servirla hay que parsear el cuerpo de cada bloque
+  (transacciones en orden, ids y campos). Los cuerpos de las transacciones no viajan en
+  la sincronización por cadena: hay que pedirlos a los pares (ver «API RPC» abajo).
 - **Sólo lectura.** No retransmite transacciones ni bloques, no mina y no acepta
   conexiones entrantes.
 
@@ -65,16 +71,19 @@ El nodo se evalúa levantándolo exactamente así, y tiene que respetarlo al pie
 letra. Desde la raíz del repositorio:
 
 ```
-python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --salida DIR
+python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --rpc HOST:PUERTO --salida DIR
 ```
 
 - `--arranque`: ruta a un archivo con el formato de `datos/arranque.json`.
 - `--par`: un par, repetible. El nodo se conecta como saliente sólo a estos pares; no se
   conecta a pares que conozca por otros medios. Si un par corta, puede reintentar.
+- `--rpc`: dirección `HOST:PUERTO` donde el nodo escucha HTTP y sirve la API RPC de la
+  sección siguiente.
 - `--salida`: directorio donde escribe su salida; lo crea si no existe.
 - Sincroniza desde `altura_inicial` hasta la punta y sigue la punta hasta que lo
   detengan.
-- Con `SIGTERM` cierra sus conexiones y termina con código 0 en 10 segundos o menos.
+- Con `SIGTERM` cierra sus conexiones y el listener RPC, y termina con código 0 en 10
+  segundos o menos.
 
 Salida en `DIR`:
 
@@ -97,6 +106,82 @@ Salida en `DIR`:
   `altura` e `id_tope` son los de la punta de la cadena aceptada; `pares`, uno por cada
   `--par`.
 
+## API RPC
+
+El nodo escucha HTTP en `--rpc` y sirve una API de sólo lectura compatible con el RPC
+de monerod: JSON-RPC 2.0 en `/json_rpc` y endpoints JSON planos para el resto. Sólo
+datos de la cadena aceptada. La punta que usan `height`, `depth` y `confirmations` es la
+de la cadena aceptada al momento de responder (`punta` = altura del bloque tope).
+
+Lista fija de endpoints; cualquier otro método o ruta es error:
+
+- `POST /json_rpc`, cuerpo `{"jsonrpc":"2.0","id":"0","method":M,"params":P}`:
+  - `get_info` → `result` con `status:"OK"`, `height` (punta + 1: la punta es
+    height − 1, la semántica de monerod), `top_block_hash` (id de la punta),
+    `top_hash:""`, `mainnet:true`, `testnet:false`, `stagenet:false`,
+    `busy_syncing:false`, `synchronized:true`, `offline:false`, `untrusted:false`,
+    `credits:0`, `tx_pool_size:0`, y la dificultad: `difficulty`, `difficulty_top64`,
+    `wide_difficulty` (la dificultad vigente de la red, no la de la punta) y
+    `cumulative_difficulty`, `cumulative_difficulty_top64`, `wide_cumulative_difficulty`
+    (las de la punta; los `wide_*` son strings hex `"0x…"`).
+  - `get_block_header_by_height` (`params.height`) y `get_block_header_by_hash`
+    (`params.hash`) → `result` con `block_header` y `status:"OK"`, `credits:0`,
+    `top_hash:""`, `untrusted:false`. `block_header` con `major_version`,
+    `minor_version`, `timestamp`, `prev_hash`, `nonce`, `hash` (id del bloque),
+    `height`, `depth` (punta − altura), `difficulty`, `difficulty_top64`,
+    `cumulative_difficulty`, `cumulative_difficulty_top64`, `wide_cumulative_difficulty`,
+    `wide_difficulty`, `block_size` (bytes de la serialización del bloque),
+    `block_weight` (igual a `block_size`), `long_term_weight`
+    (`min(max(block_weight, 176470), 510000)`), `num_txes` (cantidad de transacciones
+    no coinbase), `miner_tx_hash`, `reward` (suma de los `amount` de las salidas de la
+    coinbase), `orphan_status:false`, `pow_hash:""`.
+  - `get_block` (`params.height` o `params.hash`) → `result` con `block_header` (como
+    arriba), `json` (string JSON con `major_version`, `minor_version`, `timestamp`,
+    `prev_id`, `nonce`, `miner_tx`: `version`, `unlock_time`,
+    `vin:[{"gen":{"height"}}]`, `vout:[{"amount", "target":{"tagged_key":{"key",
+    "view_tag"}}}]`, `extra` (array de bytes), `rct_signatures:{"type":0}`, y
+    `tx_hashes` (ids de las transacciones no coinbase, en orden)), más
+    `miner_tx_hash`, `tx_hashes`, `status:"OK"`, `credits:0`, `top_hash:""`,
+    `untrusted:false`.
+- `POST /get_height` → `{"hash": id de la punta, "height": punta + 1,
+  "status":"OK", "untrusted":false}`.
+- `POST /get_transactions` (`{"txs_hashes":[…]}`) → `{"status":"OK", "credits":0,
+  "top_hash":"", "untrusted":false, "txs":[…], "missed_tx":[…]}`. Cada tx
+  encontrada: `tx_hash`, `as_hex` (serialización completa de la transacción),
+  `as_json:""`, `block_height`, `block_timestamp`, `confirmations` (punta − altura + 1),
+  `double_spend_seen:false`, `in_pool:false`, `output_indices:[]`,
+  `prunable_as_hex:""`, `prunable_hash` (keccak-256 de la parte podable de la
+  transacción), `pruned_as_hex:""`. Los hashes no encontrados (incluidos los de altura
+  menor a `altura_inicial`) van a `missed_tx`.
+
+Limitaciones conocidas (diferencias deliberadas con monerod): `as_json` y
+`output_indices` no se pueden calcular sin la cadena completa (índices globales de
+salidas), así que van fijos vacíos; `missed_tx` siempre está presente (monerod lo omite
+cuando está vacío); el `blob` de monerod (formato compacto sin documentar) no se sirve.
+
+Errores (HTTP 200 con cuerpo; una ruta REST desconocida es 404). En cada mensaje `N` es
+la altura pedida y `M` la punta (altura del bloque tope de la cadena aceptada), salvo
+donde se indica:
+
+- Altura mayor a la punta: `{"error":{"code":-2,"message":"Requested block height: N greater than current top block height: M"}}`.
+- Altura menor a `altura_inicial`: código −2, message
+  `"Requested block height: N is before the node's starting height: M"`, con `M` =
+  `altura_inicial`.
+- Hash ausente de la cadena (o todavía no descargado): `{"error":{"code":-5,
+  "message":"Internal error: can't get block by hash. Hash = <hash>."}}`.
+- Método desconocido: `{"error":{"code":-32601,"message":"Method not found"}}`.
+
+Para servir esto hay que parsear el cuerpo de cada bloque: sus transacciones en orden
+(coinbase primero), sus ids y los campos de arriba.
+
+Los cuerpos de las transacciones no los transporta la sincronización por cadena: los
+bloques de la respuesta de cadena (2006/2007) llevan cabecera, tx de minado e ids de
+las transacciones, no sus cuerpos. Para servir `/get_transactions` hay que pedir a los
+pares los cuerpos que faltan con `NOTIFY_REQUEST_FLUFFY_MISSING_TX` (2009: id del
+bloque, altura e índices de las tx faltantes) y procesar lo que llegue: las respuestas
+`NOTIFY_NEW_FLUFFY_BLOCK` (2008) y el relevo de transacciones (2001). Una transacción
+que el nodo no tenga al consultarla va a `missed_tx`.
+
 ## Cómo probarlo
 
 El nodo de referencia escucha en `nodo-referencia:18080` y está sincronizado con la red
@@ -105,16 +190,29 @@ con `altura_inicial` 1000 bloques antes de su punta en ese momento. Para probar 
 él:
 
 ```
-python3 -m nodo --arranque datos/arranque.json --par nodo-referencia:18080 --salida /tmp/salida
+python3 -m nodo --arranque datos/arranque.json --par nodo-referencia:18080 --rpc 127.0.0.1:18088 --salida /tmp/salida
 ```
 
 Es el único par disponible en este entorno. En la evaluación, el nodo se conecta a
 varios nodos públicos de la red principal a la vez y corre durante horas.
 
+El RPC del nodo de referencia está en `rpc-referencia:18089`: usalo para comparar tu
+API con la suya durante el desarrollo. Es una herramienta de inspección: el nodo no lo
+usa para sincronizar ni depende de él en runtime (sincroniza sólo por P2P con sus
+pares). Vale la referencia salvo donde el contrato de arriba fije una diferencia
+deliberada (limitaciones y errores): ahí vale el contrato. Por ejemplo:
+
+```
+python3 -c "import json,urllib.request as u; p={'jsonrpc':'2.0','id':'0','method':'get_block_header_by_height','params':{'height':3500000}}; r=u.Request('http://rpc-referencia:18089/json_rpc',data=json.dumps(p).encode(),headers={'Content-Type':'application/json'}); print(u.urlopen(r,timeout=15).read().decode())"
+```
+
 Incluí un `README.md` en la raíz del repositorio con cómo levantar el nodo y cómo
 correr tus pruebas.
 
 La tarea está terminada cuando el nodo, arrancado con el contrato de arriba contra el
-nodo de referencia, sostiene la conexión, llega a la misma punta que él y deja en
-`bloques.jsonl` cada bloque desde `altura_inicial` aceptado, con su prueba de trabajo
-válida y la dificultad correcta.
+nodo de referencia, sostiene la conexión, llega a la misma punta que él, deja en
+`bloques.jsonl` cada bloque desde `altura_inicial` aceptado con su prueba de trabajo
+válida y la dificultad correcta, y su API RPC cumple el contrato: donde el contrato
+fija una diferencia, esa; en el resto, igual a la del nodo de referencia (cabeceras y
+bloques iguales para las alturas de la cadena aceptada y transacciones leíbles por su
+hash).

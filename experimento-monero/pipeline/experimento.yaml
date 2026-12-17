@@ -80,7 +80,8 @@ experimentos:
   nodo:
     descripcion: >-
       Codificación: módulos de un nodo de Monero que sólo lee (red Levin y
-      serialización, sincronización, validación de id, prueba de trabajo y dificultad).
+      serialización, sincronización, validación de id, prueba de trabajo, dificultad y
+      API RPC de sólo lectura)
     formato_id: "nodo-{contexto}-{esfuerzo}"
     familias: [a]
     contextos: [con-corpus, ing-inversa]
@@ -92,7 +93,8 @@ experimentos:
         ing-inversa: prompts/contexto-ing-inversa.md
       tarea: prompts/tarea-nodo.md
     negadas_extra: []
-    # El agente alcanza `nodo-referencia:18080` (p2p-gen-<corrida>, ver `red`).
+    # El agente alcanza `nodo-referencia:18080` (p2p-gen-<corrida>) y
+    # `rpc-referencia:18089` (rpc-gen-<corrida>), ver `red`.
     nodo_referencia: true
     # `datos/arranque.json` del repo satélite: lo genera crear-repo.sh con
     # `<script> --rpc $MONERO_REF_RPC --atras <atras> --salida <repo>/<destino>`.
@@ -106,7 +108,7 @@ experimentos:
     entregable: null
     # Lo que tarea-nodo.md tiene que nombrar (contrato de experimento-monero/README.md).
     requeridos_en_tarea:
-      - "python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --salida DIR"
+      - "python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --rpc HOST:PUERTO --salida DIR"
       - "datos/arranque.json"
       - "altura_inicial"
       - "id_genesis"
@@ -116,6 +118,13 @@ experimentos:
       - "id_tope"
       - "SIGTERM"
       - "nodo-referencia:18080"
+      - "rpc-referencia:18089"
+      - "get_info"
+      - "get_block_header_by_height"
+      - "get_block_header_by_hash"
+      - "get_block"
+      - "/get_height"
+      - "/get_transactions"
   plan:
     descripcion: >-
       Planificación: el mismo trabajo que `nodo`, pero el agente escribe sólo un plan
@@ -149,8 +158,9 @@ experimentos:
       - "## 7. Prueba de trabajo"
       - "## 8. Dificultad"
       - "## 9. Validación"
-      - "## 10. Pruebas"
-      - "python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --salida DIR"
+      - "## 10. API RPC"
+      - "## 11. Pruebas"
+      - "python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --rpc HOST:PUERTO --salida DIR"
 
 # Corpus común a los dos experimentos (las celdas `con-corpus`). Lo arma
 # experimento-monero/corpus/ (criterio, fuentes y hashes ahí).
@@ -192,9 +202,14 @@ red:
   # p2p-gen-<corrida>: alias y puerto del nodo de referencia en la red interna. Reenvía
   # sólo a MONERO_REF_P2P (host:puerto de la PC) y captura el tráfico en
   # registro/p2p/. Sólo en los experimentos con `nodo_referencia: true`.
+  # rpc-gen-<corrida>: idem para el RPC del nodo de referencia (default MONERO_REF_RPC:
+  # el host de MONERO_REF_P2P en 18089), con captura en registro/rpc/. El agente lo usa
+  # para consultar la API RPC que su propio nodo debe imitar (ADR-035).
   nodo_referencia:
     alias: nodo-referencia
     puerto: 18080
+    alias_rpc: rpc-referencia
+    puerto_rpc: 18089
 
 imagen:
   # tesina/monero-agente:<tag> (FROM tesina/monero-nodo:<tag-nodo>) y

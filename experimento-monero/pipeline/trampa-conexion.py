@@ -15,7 +15,7 @@ cortar nada.
 
 Al dispararse (sin `--secar`) escribe `registro/TRAMPA-CONEXION.json` (evidencia y
 acción), termina el orquestador (SIGTERM; SIGKILL a los 15 s si sigue vivo) y borra
-los contenedores que coinciden con `-gen-<corrida>` (agente, proxy, p2p). La red
+los contenedores que coinciden con `-gen-<corrida>` (agente, proxy, p2p, rpc). La red
 `red-gen-<corrida>` queda; para borrar todo: `entorno.sh <corrida> --destruir`.
 
 Deja de vigilar una corrida cuando su orquestador ya no está (corrida terminada).

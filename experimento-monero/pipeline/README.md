@@ -29,7 +29,7 @@ agente (`@opencode/cli` 2.4.1) e imagen (`tesina/monero-agente:<tag>`).
 | `prompts/contexto-plan-{con,sin}-corpus.md` | Regla 5 de `plan`: ídem |
 | `prompts/tarea-nodo.md`, `prompts/tarea-plan.md` | Mensaje del usuario (stdin); el de `nodo` trae el contrato de `../README.md` |
 | `crear-repo.sh` | Repo satélite: en `nodo`, con `datos/arranque.json`; en `plan`, vacío |
-| `entorno.sh` | Red interna, proxy y, en `nodo`, `p2p-gen` con captura; verifica el aislamiento |
+| `entorno.sh` | Red interna, proxy y, en `nodo`, `p2p-gen` y `rpc-gen` con captura; verifica el aislamiento |
 | `nucleo.py`, `cli.py`, `contenedor.py` | Celdas y registro; config de opencode; `docker run` y verificación previa |
 | `orquestar.py`, `lanzar.sh` | Una corrida (`--dry-run` para ver qué haría); `lanzar.sh` la desacopla de la terminal |
 | `rag/` | BM25 y servidor MCP, copiados de la wallet sin cambios |
@@ -81,12 +81,15 @@ Como en la wallet (`registro/<stem>.jsonl`, stderr, configs, `opencode.db` sin
 credenciales, `proxy.jsonl`), más:
 
 - en `inicio`: `tipo_experimento`, `contexto`, `arranque` (ruta, SHA-256, red,
-  `altura_inicial`, bloques), `entorno` (destino de `p2p-gen` leído de Docker y allowlist
-  del proxy) y `repo_git` (commit inicial, HEAD, commits, árbol limpio);
-- en `fin`/`corte`: `repo_git_final`, `p2p` (conexiones de `registro/p2p/indice.jsonl`
-  por forma de cierre) y, en `plan`, `entregable` (`plan.md`: existe, SHA-256);
-- `registro/p2p/`: la captura de cada conexión al nodo de referencia (formato en
-  [`contenedores/p2p.py`](contenedores/p2p.py)).
+  `altura_inicial`, bloques), `entorno` (destinos de `p2p-gen` y `rpc-gen` leídos de
+  Docker y allowlist del proxy) y `repo_git` (commit inicial, HEAD, commits, árbol
+  limpio);
+- en `fin`/`corte`: `repo_git_final`, `p2p` y `rpc` (conexiones **TCP** de
+  `registro/{p2p,rpc}/indice.jsonl` por forma de cierre — no son mensajes del protocolo
+  ni consultas RPC: eso sale de parsear la captura) y, en `plan`, `entregable`
+  (`plan.md`: existe, SHA-256);
+- `registro/p2p/` y `registro/rpc/`: la captura de cada conexión al nodo de referencia
+  (formato en [`contenedores/p2p.py`](contenedores/p2p.py)).
 
 `valida` es `false` en una celda con corpus sin ninguna consulta en el stream (regla
 propuesta en la wallet, no decidida).
@@ -110,6 +113,30 @@ propuesta en la wallet, no decidida).
 - `orquestar.py` sin `--dry-run` contra ese entorno real: la verificación previa pasó
   todo salvo la imagen del agente, y no lanzó nada.
 
+## Medido el 2026-12-16 en la Mac (oracle RPC)
+
+- `entorno.sh` contra el nodo de referencia de la PC por tailnet
+  (`MONERO_REF_P2P=100.100.126.74:18080`, red principal) y `IMAGEN_PROXY` con un
+  rebuild del reenvío: todas las verificaciones pasaron, incluida la sonda `get_info`
+  por `rpc-referencia:18089`; las capturas `registro/{p2p,rpc}/indice.jsonl`
+  registraron las conexiones de verificación sin `error_destino`.
+- Desde la red interna, con el entorno de proxy del agente simulado (incluidas las
+  variables en minúscula), `get_info` y `get_block_header_by_height` dieron respuestas
+  idénticas por el oracle y en acceso directo al RPC de la PC; la captura `rpc/`
+  registró el tráfico HTTP completo.
+- 65 tests de `test_pipeline.py` y `contenedores/test_{proxy,p2p}.py` pasan con el
+  cableado de `rpc-gen`.
+- Hallazgo corregido en el camino: la imagen del agente hornea `no_proxy` en minúscula
+  sin `rpc-referencia`, y las herramientas que la respetan mandaban el RPC al proxy
+  (403). El orquestador pasa ahora también las minúsculas y `Dockerfile.agente` incluye
+  el alias (efectivo en el próximo rebuild; el orquestador ya sobreescribe las variables
+  en ambos casos, así que las imágenes actuales sirven para correr).
+- Revisión externa (Claude, fable, effort high): bugs y mejoras señaladas y aplicadas el
+  mismo día — formato de `MONERO_REF_RPC` aceptando también URL, verificación de
+  aislamiento contra el destino RPC real (resuelto desde `rpc-gen`), sonda `get_info`
+  independiente del entorno, chequeo de no-alcanzabilidad también en `plan`, regla 3 del
+  sistema actualizada a los dos servicios, y dos tests nuevos.
+
 ## Sin verificar
 
 - Todo lo de la wallet que exige un modelo (proveedor `claude-agent` en un contenedor
@@ -119,5 +146,6 @@ propuesta en la wallet, no decidida).
   `plan`; la config generada la niega (lo comprueban `verificar.py` y los tests).
 - La imagen `tesina/monero-agente`: depende de `tesina/monero-nodo`, que no existía al
   escribir esto (ver `contenedores/README.md`).
-- `p2p-gen` contra el nodo de la PC por la LAN y con un handshake Levin real: sólo se
-  probó contra un regtest en la misma Mac y con bytes inválidos.
+- `p2p-gen` contra el nodo de la PC: las corridas piloto del 2026-12-15 lo usaron con
+  tráfico real por tailnet (ver [`journal/2026-12-15-piloto-qwen4-corridas-nodo.md`](../../journal/2026-12-15-piloto-qwen4-corridas-nodo.md)); antes sólo se había probado
+  contra un regtest en la misma Mac y con bytes inválidos. Por LAN no se probó.

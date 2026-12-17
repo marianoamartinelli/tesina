@@ -1,6 +1,8 @@
 # Procesos de red de una corrida, sólo biblioteca estándar (no instala nada):
 #   - `proxy.py`  proxy de allowlist, única salida a internet del agente (entrypoint);
-#   - `p2p.py`    reenvío fijo al puerto P2P del nodo de referencia, con captura
+#   - `p2p.py`    reenvío fijo con captura: lo usa `entorno.sh` dos veces por corrida,
+#                 `p2p-gen` (P2P del nodo de referencia) y `rpc-gen` (RPC del nodo de
+#                 referencia); la etiqueta y el destino van por variables de entorno
 #                 (`--entrypoint python3 … /opt/proxy/p2p.py`).
 #
 # Build (lo hace construir.sh):

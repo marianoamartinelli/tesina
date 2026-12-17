@@ -168,10 +168,18 @@ def test_layout_de_la_corrida(exp, tmp_path):
     assert corrida.dir_montado == base / "montado"
     assert corrida.dir_registro == base / "registro"
     assert corrida.dir_p2p == base / "registro" / "p2p"
+    assert corrida.dir_rpc == base / "registro" / "rpc"
     assert corrida.dir_opencode == base / "opencode-datos"
     assert corrida.ruta_log == base / "registro" / "nodo-ing-inversa-low-r2-t0.jsonl"
     assert nucleo.repo_por_defecto("plan-a-sin-corpus-r1", {"TESINA_RUNS": "/x"}) == Path(
         "/x/monero/plan-a-sin-corpus-r1/tesina-run-plan-a-sin-corpus-r1")
+
+
+def test_resumen_captura_solo_en_celdas_nodo(exp, tmp_path):
+    nodo = _corrida(exp, tmp_path, "nodo-ing-inversa-low-r1")
+    plan = _corrida(exp, tmp_path, "plan-a-sin-corpus-r1")
+    assert isinstance(nucleo.resumen_p2p(nodo), dict) and isinstance(nucleo.resumen_rpc(nodo), dict)
+    assert nucleo.resumen_p2p(plan) is None and nucleo.resumen_rpc(plan) is None
 
 
 def test_formato_id_tiene_que_distinguir_las_celdas(tmp_path):
@@ -179,6 +187,13 @@ def test_formato_id_tiene_que_distinguir_las_celdas(tmp_path):
         d["experimentos"]["nodo"]["formato_id"] = "nodo-{contexto}"
     with pytest.raises(ValueError, match="formato_id tiene que incluir"):
         nucleo.cargar_experimento(yaml_variante(tmp_path, sin_esfuerzo))
+
+
+def test_red_exige_el_alias_rpc(tmp_path):
+    def sin_alias_rpc(d):
+        del d["red"]["nodo_referencia"]["alias_rpc"]
+    with pytest.raises(ValueError, match="alias_rpc"):
+        nucleo.cargar_experimento(yaml_variante(tmp_path, sin_alias_rpc))
 
 
 # ------------------------------------------------------------------------ prompts
@@ -194,10 +209,13 @@ def test_sistema_compuesto_es_sistema_mas_regla(exp):
 def test_tareas_del_contrato(exp):
     nodo = exp.tipos["nodo"].ruta_tarea.read_text()
     plan = exp.tipos["plan"].ruta_tarea.read_text()
-    comando = "python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --salida DIR"
+    comando = ("python3 -m nodo --arranque RUTA --par HOST:PUERTO "
+               "[--par HOST:PUERTO ...] --rpc HOST:PUERTO --salida DIR")
     assert comando in nodo and comando in plan
     assert "nodo-referencia:18080" in nodo and "nodo-referencia" not in plan
+    assert "rpc-referencia:18089" in nodo and "rpc-referencia" not in plan
     assert "import randomx_native" in nodo
+    assert "## 10. API RPC" in plan and "## 11. Pruebas" in plan
     assert not nucleo.PATRON_MARCADOR.search(nodo) and not nucleo.PATRON_MARCADOR.search(plan)
 
 
@@ -285,7 +303,8 @@ def test_docker_run_nodo_con_corpus(exp, tmp_path):
     assert "--add-host" not in cmd and "-p" not in cmd
     env = dict(v.split("=", 1) for v in verificar._valor(cmd, "-e"))
     assert env["HTTPS_PROXY"] == env["HTTP_PROXY"] == "http://proxy:3128"
-    assert env["NO_PROXY"] == "nodo-referencia,localhost,127.0.0.1"
+    assert env["https_proxy"] == env["http_proxy"] == "http://proxy:3128"
+    assert env["NO_PROXY"] == env["no_proxy"] == "nodo-referencia,rpc-referencia,localhost,127.0.0.1"
     assert env["OPENCODE_CONFIG"] == "/config/opencode.json"
     destinos = {d: m for _, d, m in verificar._montajes(cmd)}
     assert destinos == {"/repo": "rw", "/logs": "rw", "/home/agente/.local/share/opencode": "rw",
@@ -319,10 +338,13 @@ def test_traducir_rutas(exp, tmp_path):
 # ----------------------------------------------------------- verificación previa
 
 class _DockerFalso:
-    def __init__(self, red_interna="true", proxy=None, p2p=None, imagen_ok=True,
-                 agente_existe=False, env_p2p="DESTINO_HOST=192.168.1.50\nDESTINO_PUERTO=18080\n"):
+    def __init__(self, red_interna="true", proxy=None, p2p=None, rpc=None, imagen_ok=True,
+                 agente_existe=False,
+                 env_p2p="DESTINO_HOST=192.168.1.50\nDESTINO_PUERTO=18080\n",
+                 env_rpc="DESTINO_HOST=192.168.1.50\nDESTINO_PUERTO=18089\n"):
         self.red_interna, self.imagen_ok, self.agente_existe = red_interna, imagen_ok, agente_existe
-        self.proxy, self.p2p, self.env_p2p = proxy, p2p, env_p2p
+        self.proxy, self.p2p, self.rpc, self.env_p2p, self.env_rpc = (
+            proxy, p2p, rpc, env_p2p, env_rpc)
 
     def __call__(self, argv):
         ok = lambda out="": subprocess.CompletedProcess(argv, 0, out, "")  # noqa: E731
@@ -335,19 +357,25 @@ class _DockerFalso:
         if argv[1:3] == ["container", "inspect"]:
             if nombre.startswith("agente-"):
                 return ok() if self.agente_existe else no
+            if nombre.startswith("rpc-"):
+                return no if self.rpc is None else ok()
             return no if self.p2p is None else ok()
         if "{{range .Config.Env}}{{println .}}{{end}}" in argv:
             if nombre.startswith("p2p-"):
                 return no if self.p2p is None else ok(self.env_p2p)
+            if nombre.startswith("rpc-"):
+                return no if self.rpc is None else ok(self.env_rpc)
             return ok("HOSTS_PERMITIDOS=api.anthropic.com\n")
-        salida = self.p2p if nombre.startswith("p2p-") else self.proxy
+        salida = (self.rpc if nombre.startswith("rpc-")
+                  else self.p2p if nombre.startswith("p2p-") else self.proxy)
         return no if salida is None else ok(salida)
 
 
 def _listo(corrida, con_p2p=True):
     red = f"red-gen-{corrida.id}"
     return dict(proxy=f"true {red}=proxy-gen-x,proxy bridge= \n",
-                p2p=f"true {red}=p2p-gen-x,nodo-referencia bridge= \n" if con_p2p else None)
+                p2p=f"true {red}=p2p-gen-x,nodo-referencia bridge= \n" if con_p2p else None,
+                rpc=f"true {red}=rpc-gen-x,rpc-referencia bridge= \n" if con_p2p else None)
 
 
 @pytest.fixture
@@ -364,16 +392,22 @@ def test_entorno_listo(exp, tmp_path, env_file):
     assert contenedor.problemas_entorno(plan, _DockerFalso(**_listo(plan, con_p2p=False))) == []
 
 
-def test_nodo_exige_p2p_y_plan_lo_prohibe(exp, tmp_path, env_file):
+def test_nodo_exige_p2p_y_rpc_y_plan_lo_prohibe(exp, tmp_path, env_file):
     nodo = _corrida(exp, tmp_path, "nodo-ing-inversa-low-r1")
     plan = _corrida(exp, tmp_path, "plan-a-sin-corpus-r1")
-    sin_p2p = contenedor.problemas_entorno(nodo, _DockerFalso(**_listo(nodo, con_p2p=False)))
-    assert any("no existe el contenedor p2p-gen-nodo-ing-inversa-low-r1" in p for p in sin_p2p)
+    sin = contenedor.problemas_entorno(nodo, _DockerFalso(**_listo(nodo, con_p2p=False)))
+    assert any("no existe el contenedor p2p-gen-nodo-ing-inversa-low-r1" in p for p in sin)
+    assert any("no existe el contenedor rpc-gen-nodo-ing-inversa-low-r1" in p for p in sin)
     sin_alias = contenedor.problemas_entorno(nodo, _DockerFalso(
         proxy=_listo(nodo)["proxy"], p2p=f"true red-gen-{nodo.id}=p2p-gen-x \n"))
     assert any("alias nodo-referencia" in p for p in sin_alias)
-    con_p2p = contenedor.problemas_entorno(plan, _DockerFalso(**_listo(plan)))
-    assert any("existe p2p-gen-plan-a-sin-corpus-r1" in p for p in con_p2p)
+    sin_alias_rpc = contenedor.problemas_entorno(nodo, _DockerFalso(
+        proxy=_listo(nodo)["proxy"], p2p=_listo(nodo)["p2p"],
+        rpc=f"true red-gen-{nodo.id}=rpc-gen-x \n"))
+    assert any("alias rpc-referencia" in p for p in sin_alias_rpc)
+    con = contenedor.problemas_entorno(plan, _DockerFalso(**_listo(plan)))
+    assert any("existe p2p-gen-plan-a-sin-corpus-r1" in p for p in con)
+    assert any("existe rpc-gen-plan-a-sin-corpus-r1" in p for p in con)
 
 
 def test_entorno_con_fallas(exp, tmp_path, env_file):
@@ -406,9 +440,13 @@ def test_info_entorno(exp, tmp_path):
     assert info["nodo_referencia"] == {"contenedor": "p2p-gen-nodo-con-corpus-low-r1",
                                        "alias": "nodo-referencia:18080",
                                        "destino": "192.168.1.50:18080"}
+    assert info["rpc"] == {"contenedor": "rpc-gen-nodo-con-corpus-low-r1",
+                           "alias": "rpc-referencia:18089",
+                           "destino": "192.168.1.50:18089"}
     assert info["proxy"]["hosts_permitidos"] == "api.anthropic.com"
     plan = _corrida(exp, tmp_path, "plan-a-sin-corpus-r1")
-    assert contenedor.info_entorno(plan, _DockerFalso(**_listo(plan, False)))["nodo_referencia"] is None
+    info_plan = contenedor.info_entorno(plan, _DockerFalso(**_listo(plan, False)))
+    assert info_plan["nodo_referencia"] is None and info_plan["rpc"] is None
 
 
 # ------------------------------------------------------------------ repo y arranque
@@ -538,6 +576,9 @@ def test_bucle_nodo_con_corpus(exp, tmp_path, capsys):
     (corrida.dir_p2p / "indice.jsonl").write_text(
         '{"evento": "inicio"}\n{"conexion": 1, "cierre": "destino"}\n'
         '{"conexion": 2, "cierre": "cliente"}\n{"conexion": 3, "cierre": "cliente"}\n')
+    corrida.dir_rpc.mkdir(parents=True)
+    (corrida.dir_rpc / "indice.jsonl").write_text(
+        '{"evento": "inicio"}\n{"conexion": 1, "cierre": "cliente"}\n')
     codigo, eventos, verificados = _correr(corrida, tmp_path, consultas=3, codigo=0)
     assert codigo == 0 and verificados == [corrida]
     tipos = [e["tipo"] for e in eventos]
@@ -562,6 +603,7 @@ def test_bucle_nodo_con_corpus(exp, tmp_path, capsys):
                              "cache_read": 200, "cache_write": 2}
     assert fin["p2p"]["conexiones"] == 3
     assert fin["p2p"]["por_cierre"] == {"destino": 1, "cliente": 2}
+    assert fin["rpc"]["conexiones"] == 1 and fin["rpc"]["por_cierre"] == {"cliente": 1}
     assert "entregable" not in fin
     assert not corrida.dir_opencode.exists()
     assert b"SECRETO" not in corrida.ruta_base_opencode.read_bytes()
@@ -759,7 +801,7 @@ def test_verificar_solo_falla_lo_pendiente():
 
 
 def test_verificar_detecta_adulteraciones(monkeypatch):
-    monkeypatch.setattr(contenedor, "NO_PROXY", "localhost")
+    monkeypatch.setattr(contenedor, "NO_PROXY_BASE", "localhost")
     monkeypatch.setattr(contenedor, "FAMILIAS_CON_ENV_FILE", ("a", "b"))
     monkeypatch.setattr(cli, "comando_opencode",
                         lambda c: ["opencode", "run", "-m", c.celda.modelo_efectivo])

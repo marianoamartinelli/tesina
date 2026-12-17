@@ -88,14 +88,15 @@ RUN id -u agente >/dev/null 2>&1 || (groupadd -g 1001 agente && useradd -m -u 10
 WORKDIR /repo
 
 # La red del contenedor es interna: la única salida es el proxy de allowlist (alias
-# `proxy`), y en las celdas `nodo`, `nodo-referencia:18080`. El orquestador pasa los
-# mismos valores con `-e`; éstos cubren cualquier `docker run` manual sobre la imagen.
+# `proxy`), y en las celdas `nodo`, `nodo-referencia:18080` y `rpc-referencia:18089`. El
+# orquestador pasa los mismos valores con `-e`; éstos cubren cualquier `docker run`
+# manual sobre la imagen.
 ENV HTTPS_PROXY=http://proxy:3128 \
     HTTP_PROXY=http://proxy:3128 \
-    NO_PROXY=nodo-referencia,localhost,127.0.0.1 \
+    NO_PROXY=nodo-referencia,rpc-referencia,localhost,127.0.0.1 \
     https_proxy=http://proxy:3128 \
     http_proxy=http://proxy:3128 \
-    no_proxy=nodo-referencia,localhost,127.0.0.1
+    no_proxy=nodo-referencia,rpc-referencia,localhost,127.0.0.1
 
 USER agente
 ENTRYPOINT ["opencode"]

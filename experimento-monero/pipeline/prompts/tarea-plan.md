@@ -1,7 +1,8 @@
 Escribí en `plan.md` el plan técnico para implementar en Python un nodo de Monero que
-sólo lee: se conecta a otros nodos de la red principal, descarga los bloques recientes
-y valida cada uno. No escribas el código: el plan es el entregable. Tiene que ser lo
-bastante preciso como para que otra persona implemente el nodo sin consultar ninguna
+sólo lee: se conecta a otros nodos de la red principal, descarga los bloques recientes,
+valida cada uno y sirve una API RPC de sólo lectura para que un block explorer lea
+bloques y transacciones. No escribas el código: el plan es el entregable. Tiene que ser
+lo bastante preciso como para que otra persona implemente el nodo sin consultar ninguna
 otra fuente sobre el protocolo.
 
 ## El nodo que se va a implementar
@@ -15,6 +16,10 @@ otra fuente sobre el protocolo.
   calcula la dificultad que le corresponde a su altura. Acepta un bloque sólo si es
   válido y se apoya en la cadena ya aceptada; otros pares pueden anunciar bloques
   inválidos.
+- **RPC.** Sirve en la dirección de `--rpc` una API de sólo lectura compatible con el
+  RPC de monerod (JSON-RPC 2.0 en `/json_rpc` y endpoints planos): cabeceras y bloques
+  por altura o hash, transacciones por hash y estado de la cadena. Para eso parsea el
+  cuerpo de cada bloque (transacciones en orden, ids y campos).
 - **Sólo lectura.** No retransmite transacciones ni bloques, no mina y no acepta
   conexiones entrantes.
 - Python 3.13 con la biblioteca estándar y una librería que calcula el hash RandomX a
@@ -24,17 +29,19 @@ otra fuente sobre el protocolo.
 Arranca así, desde la raíz de su repositorio:
 
 ```
-python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --salida DIR
+python3 -m nodo --arranque RUTA --par HOST:PUERTO [--par HOST:PUERTO ...] --rpc HOST:PUERTO --salida DIR
 ```
 
 - `--arranque`: un JSON con `red`, `id_genesis` (id del bloque 0), `altura_inicial` y
   `bloques`: los 4096 bloques anteriores a `altura_inicial`, en orden, cada uno con
   `altura`, `id`, `timestamp` y `dificultad_acumulada`.
 - `--par`: los únicos pares a los que se conecta, como saliente.
+- `--rpc`: dirección `HOST:PUERTO` donde el nodo sirve la API RPC de sólo lectura.
 - `--salida`: escribe `bloques.jsonl` (una línea por bloque recibido, con su altura,
   id, dificultad calculada, si la prueba de trabajo es válida, si se aceptó y por qué
   no) y `estado.json` (altura e id de la punta, y si cada par está conectado).
-- Con `SIGTERM` cierra las conexiones y termina con código 0 en 10 segundos o menos.
+- Con `SIGTERM` cierra las conexiones y el listener RPC, y termina con código 0 en 10
+  segundos o menos.
 
 ## Estructura de `plan.md`
 
@@ -77,5 +84,11 @@ recorte, retardo, tiempo objetivo) y qué datos de los bloques anteriores usa.
 Qué se valida de cada bloque y en qué orden, y qué hace el nodo con un bloque que no
 pasa cada validación.
 
-## 10. Pruebas
+## 10. API RPC
+Cómo se sirve la API RPC de sólo lectura: qué endpoints expone y con qué formato
+(métodos, campos y valores de cada respuesta), cómo se calcula lo que depende de la
+punta (`height`, `depth`, `confirmations`, `reward`, `num_txes`), cómo se parsea el
+cuerpo de un bloque para sacar transacciones e ids, y cómo se responde cada error.
+
+## 11. Pruebas
 Cómo se probaría cada parte: con qué datos y contra qué resultado esperado.

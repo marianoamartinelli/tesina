@@ -18,15 +18,16 @@ Lo que se monta, y sólo eso:
   `--env-file`; la b no.
 
 `registro/` como directorio no se monta: el JSONL del orquestador, el stderr, la base
-de opencode copiada al final, `proxy.jsonl` y la captura `p2p/` quedan fuera del
-alcance del agente. Tampoco se monta `experimento-monero/evaluacion/` ni
+de opencode copiada al final, `proxy.jsonl` y las capturas `p2p/` y `rpc/` quedan fuera
+del alcance del agente. Tampoco se monta `experimento-monero/evaluacion/` ni
 `experimento-monero/referencia/`.
 
 La red `red-gen-<corrida>` es interna (sin salida): el agente alcanza la API del modelo
-por el proxy `proxy:3128`, que filtra por host, y en las celdas `nodo` el puerto P2P
-del nodo de referencia por `nodo-referencia:18080`, que es `p2p-gen-<corrida>`: reenvía
-sólo a `MONERO_REF_P2P` y captura el tráfico. Red, proxy y p2p-gen los crea
-`entorno.sh`; acá sólo se verifica que estén (y, en `plan`, que p2p-gen no exista).
+por el proxy `proxy:3128`, que filtra por host, y en las celdas `nodo` al nodo de
+referencia: el puerto P2P por `nodo-referencia:18080` (`p2p-gen-<corrida>`, reenvía sólo
+a `MONERO_REF_P2P`) y el RPC por `rpc-referencia:18089` (`rpc-gen-<corrida>`, reenvía
+sólo a `MONERO_REF_RPC`); los dos capturan el tráfico. Red, proxy, p2p-gen y rpc-gen los
+crea `entorno.sh`; acá sólo se verifica que estén (y, en `plan`, que no existan).
 """
 
 from __future__ import annotations
@@ -62,9 +63,10 @@ CREDENCIAL_CONTENEDOR = "/run/credenciales/opencode.json"
 PREFIJO_CREDENCIALES = "con-credenciales"
 
 HOST_PROXY = "proxy"
-# El tráfico al nodo de referencia es TCP directo; ninguna herramienta HTTP debería
-# mandarlo al proxy (que además lo denegaría).
-NO_PROXY = "nodo-referencia,localhost,127.0.0.1"
+# El P2P del nodo de referencia es TCP crudo; el RPC es HTTP, así que las herramientas
+# que respetan `no_proxy` (en mayúscula y en minúscula) necesitan los dos alias: si no,
+# mandan el RPC al proxy, que lo deniega con 403.
+NO_PROXY_BASE = "localhost,127.0.0.1"
 
 XDG = {
     "XDG_CONFIG_HOME": f"{HOME_AGENTE}/.config",
@@ -93,8 +95,18 @@ def proxy(corrida) -> str:
 
 
 def p2p(corrida) -> str:
-    """Reenvío al nodo de referencia con captura (`contenedores/p2p.py`)."""
+    """Reenvío al puerto P2P del nodo de referencia con captura (`contenedores/p2p.py`)."""
     return f"p2p-gen-{corrida.id}"
+
+
+def rpc(corrida) -> str:
+    """Reenvío al RPC del nodo de referencia con captura (el mismo `contenedores/p2p.py`,
+    con otra etiqueta y destino)."""
+    return f"rpc-gen-{corrida.id}"
+
+
+def no_proxy(corrida) -> str:
+    return ",".join([corrida.exp.alias_nodo_referencia, corrida.exp.alias_rpc, NO_PROXY_BASE])
 
 
 def ruta_credencial(familia: str, entorno_host: dict[str, str] | None = None) -> Path:
@@ -124,7 +136,11 @@ def url_proxy(corrida) -> str:
 
 def entorno(corrida) -> dict[str, str]:
     url = url_proxy(corrida)
-    return {"HTTPS_PROXY": url, "HTTP_PROXY": url, "NO_PROXY": NO_PROXY,
+    sin_proxy = no_proxy(corrida)
+    # Las minúsculas también: la imagen del agente las hornea y hay herramientas que las
+    # respetan (y en Python conviven con las mayúsculas); hay que sobreescribirlas.
+    return {"HTTPS_PROXY": url, "HTTP_PROXY": url, "NO_PROXY": sin_proxy,
+            "https_proxy": url, "http_proxy": url, "no_proxy": sin_proxy,
             **XDG, **ENTORNO_OPENCODE}
 
 
@@ -238,9 +254,15 @@ def problemas_entorno(corrida, ejecutar: Ejecutor = _ejecutar) -> list[str]:
                                          ejecutar)
         if problema:
             problemas.append(problema)
-    elif ejecutar([RUNTIME, "container", "inspect", p2p(corrida)]).returncode == 0:
-        problemas.append(f"existe {p2p(corrida)}: las celdas {corrida.celda.tipo} no tienen "
-                         f"nodo de referencia")
+        problema = _verificar_contenedor(rpc(corrida), red_, corrida.exp.alias_rpc, ejecutar)
+        if problema:
+            problemas.append(problema)
+    else:
+        for nombre, que in ((p2p(corrida), "nodo de referencia P2P"),
+                            (rpc(corrida), "nodo de referencia RPC")):
+            if ejecutar([RUNTIME, "container", "inspect", nombre]).returncode == 0:
+                problemas.append(f"existe {nombre}: las celdas {corrida.celda.tipo} no tienen "
+                                 f"{que}")
     if ejecutar([RUNTIME, "container", "inspect", nombre_agente(corrida)]).returncode == 0:
         problemas.append(f"ya existe el contenedor {nombre_agente(corrida)}")
     if corrida.dir_opencode.exists():
@@ -273,8 +295,9 @@ def verificar_entorno(corrida, ejecutar: Ejecutor = _ejecutar) -> None:
 
 
 def info_entorno(corrida, ejecutar: Ejecutor = _ejecutar) -> dict:
-    """Para el evento `inicio`: a qué destino reenvía p2p-gen (de su configuración en
-    Docker) y la allowlist del proxy. `None` en lo que no aplica o no se pudo leer."""
+    """Para el evento `inicio`: a qué destinos reenvían p2p-gen y rpc-gen (de su
+    configuración en Docker) y la allowlist del proxy. `None` en lo que no aplica o no se
+    pudo leer."""
     def variables(nombre: str) -> dict[str, str]:
         salida = ejecutar([RUNTIME, "inspect", "-f",
                            "{{range .Config.Env}}{{println .}}{{end}}", nombre])
@@ -282,24 +305,32 @@ def info_entorno(corrida, ejecutar: Ejecutor = _ejecutar) -> dict:
             return {}
         return dict(l.split("=", 1) for l in salida.stdout.splitlines() if "=" in l)
 
+    def destino(del_: dict[str, str]) -> str | None:
+        return (f"{del_['DESTINO_HOST']}:{del_.get('DESTINO_PUERTO')}"
+                if "DESTINO_HOST" in del_ else None)
+
     del_proxy = variables(proxy(corrida))
     info = {"proxy": {"contenedor": proxy(corrida),
                       "hosts_permitidos": del_proxy.get("HOSTS_PERMITIDOS")},
-            "nodo_referencia": None}
+            "nodo_referencia": None, "rpc": None}
     if corrida.celda.nodo_referencia:
-        del_p2p = variables(p2p(corrida))
-        destino = (f"{del_p2p['DESTINO_HOST']}:{del_p2p.get('DESTINO_PUERTO')}"
-                   if "DESTINO_HOST" in del_p2p else None)
         info["nodo_referencia"] = {
             "contenedor": p2p(corrida),
             "alias": f"{corrida.exp.alias_nodo_referencia}:{corrida.exp.puerto_nodo_referencia}",
-            "destino": destino}
+            "destino": destino(variables(p2p(corrida)))}
+        info["rpc"] = {
+            "contenedor": rpc(corrida),
+            "alias": f"{corrida.exp.alias_rpc}:{corrida.exp.puerto_rpc}",
+            "destino": destino(variables(rpc(corrida)))}
     return info
 
 
 def descripcion_verificacion(corrida) -> str:
-    nodo = (f"{p2p(corrida)} con alias {corrida.exp.alias_nodo_referencia}"
-            if corrida.celda.nodo_referencia else f"{p2p(corrida)} inexistente")
+    if corrida.celda.nodo_referencia:
+        nodo = (f"{p2p(corrida)} con alias {corrida.exp.alias_nodo_referencia} y "
+                f"{rpc(corrida)} con alias {corrida.exp.alias_rpc}")
+    else:
+        nodo = f"{p2p(corrida)} y {rpc(corrida)} inexistentes"
     credencial = (f"; credencial {ruta_credencial(corrida.celda.familia)} con permisos 0600"
                   if corrida.celda.familia not in FAMILIAS_SIN_CREDENCIAL
                   else "; sin credencial montada (API key en opencode.json)")

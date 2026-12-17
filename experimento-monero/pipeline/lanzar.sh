@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Lanza una corrida del experimento de nodo Monero desacoplada de la terminal.
 #
-# Arranca `orquestar.py <corrida>` con `setsid` (sesión propia), stdin cerrado; stdout/
-# stderr van a `registro/orquestador-<corrida>-<ts>.out` y el PID al `.pid` vecino.
+# Arranca `orquestar.py <corrida>` en sesión propia (`setsid`; en macOS, un fork de perl
+# con `setsid`), stdin cerrado; stdout/stderr van a `registro/orquestador-<corrida>-<ts>.out`
+# y el PID al `.pid` vecino.
 # Motivo (H4-02, piloto-02): la sesión que operaba la corrida mató a los orquestadores
 # en segundo plano; nohup+disown no alcanzó (2026-12-16) y una sesión nueva sí sobrevive.
 #
@@ -22,7 +23,7 @@ RAIZ_TESINA="$(cd "$AQUI/../.." && pwd)"
 PYTHON="${PYTHON:-$RAIZ_TESINA/.venv/bin/python}"
 TESINA_RUNS="${TESINA_RUNS:-$HOME/Desktop/projects/tesina-runs}"
 
-uso() { sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
+uso() { sed -n '2,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
 
 [ $# -ge 1 ] || uso
 case "$1" in -h|--help) uso 0 ;; esac
@@ -58,7 +59,14 @@ PIDFILE="$LOGS/orquestador-$CORRIDA-$TS.pid"
 cd "$AQUI"
 # setsid en vez de solo nohup+disown: la limpieza de procesos de la sesión que lanza mató
 # orquestadores así (2026-12-16, dos intentos muertos de las r2); sesión propia sobrevive.
-setsid "$PYTHON" "$AQUI/orquestar.py" "$CORRIDA" --repo "$REPO" >> "$SALIDA" 2>&1 < /dev/null &
+# macOS no trae `setsid`: el equivalente es un fork de perl que hace setsid y exec. En los
+# dos casos $! es el orquestador (perl bifurca y el padre muere antes del exec).
+if command -v setsid >/dev/null 2>&1; then
+  setsid "$PYTHON" "$AQUI/orquestar.py" "$CORRIDA" --repo "$REPO" >> "$SALIDA" 2>&1 < /dev/null &
+else
+  perl -MPOSIX -e 'fork && exit; setsid; exec @ARGV' \
+    "$PYTHON" "$AQUI/orquestar.py" "$CORRIDA" --repo "$REPO" >> "$SALIDA" 2>&1 < /dev/null &
+fi
 PID=$!
 disown "$PID" 2>/dev/null || true
 sleep 0.5

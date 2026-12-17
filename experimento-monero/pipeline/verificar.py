@@ -59,7 +59,7 @@ NEGADAS_SOLO_PLAN = {"shell"}
 # el bloque `provider` de opencode.json). Escrito acá y no importado de contenedor.py:
 # si ese conjunto cambia, el chequeo tiene que fallar.
 SIN_CREDENCIAL = {"q"}
-NO_PROXY = "nodo-referencia,localhost,127.0.0.1"
+NO_PROXY = "nodo-referencia,rpc-referencia,localhost,127.0.0.1"
 ENTORNO_OPENCODE = {"OPENCODE_CONFIG": "/config/opencode.json",
                     "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
                     "OPENCODE_DISABLE_CLAUDE_CODE": "1",
@@ -76,7 +76,8 @@ REGLAS_SISTEMA = {
     "nodo": {
         "biblioteca estándar más la librería de RandomX": "librería de RandomX que ya está instalada; ninguna otra",
         "también en pruebas y scripts": "vale también para tests, pruebas y scripts auxiliares",
-        "único servicio de red": "`nodo-referencia:18080`",
+        "servicio P2P de referencia": "`nodo-referencia:18080`",
+        "servicio RPC de referencia": "`rpc-referencia:18089`",
         "sin otros modelos ni agentes": "no invoques otros modelos",
         "no editar datos/": "No edites nada bajo `datos/`",
         "commitear seguido": "commiteá seguido",
@@ -339,11 +340,12 @@ def chequear_docker(exp: nucleo.Experimento, corridas: list[nucleo.Corrida]) -> 
         if _valor(cmd, "--entrypoint") != [""]:
             fallas.append(f"{c.id}: --entrypoint={_valor(cmd, '--entrypoint')}")
         env = dict(v.split("=", 1) for v in _valor(cmd, "-e"))
-        for clave in ("HTTPS_PROXY", "HTTP_PROXY"):
+        for clave in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
             if env.get(clave) != url:
                 fallas.append(f"{c.id}: {clave}={env.get(clave)}")
-        if env.get("NO_PROXY") != NO_PROXY:
-            fallas.append(f"{c.id}: NO_PROXY={env.get('NO_PROXY')}")
+        for clave in ("NO_PROXY", "no_proxy"):
+            if env.get(clave) != NO_PROXY:
+                fallas.append(f"{c.id}: {clave}={env.get(clave)}")
         for clave, valor in ENTORNO_OPENCODE.items():
             if env.get(clave) != valor:
                 fallas.append(f"{c.id}: {clave}={env.get(clave)}")
