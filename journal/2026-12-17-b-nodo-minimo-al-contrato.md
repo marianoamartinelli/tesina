@@ -1,4 +1,4 @@
-# 2026-12-17 (b) — Nodo mínimo al contrato nuevo y preparación de la corrida oficial
+# 2026-12-17 (b) — Nodo mínimo al contrato nuevo, prueba del filtro en WSL2 y corrida oficial
 
 ## Contexto
 
@@ -7,8 +7,9 @@ ADR-034). Quedaba como pendiente más grande el #2: actualizar el nodo mínimo
 (`evaluacion/nodo/nodo_minimo/`) al contrato nuevo — RPC de sólo lectura (`--rpc`), pedido de
 cuerpos de tx vía 2009 y parseo de tx (`as_hex`, `prunable_hash`) — para que la evaluación
 (harness) mida el criterio 5 y el 2009 contra nodos que sí lo implementan. En paralelo:
-ratificación del ADR-036 por el tesista, credenciales de desarrollo y confirmación de la
-configuración de modelos de la corrida oficial (hitos M3 y M5 del ROADMAP).
+ratificación del ADR-036 por el tesista, credenciales de desarrollo, confirmación de la
+configuración de modelos de la corrida oficial y la prueba empírica del filtro de red en WSL2
+(pendiente #3 de aquel journal); hitos M3 y M5 del ROADMAP.
 
 ## Qué se hizo
 
@@ -68,6 +69,24 @@ fix del calentamiento. A el cierre de la sesión el agente ya había generado el
 `d47d2d2` del repo satélite: Levin/epee, validación de bloques, sincronización y RPC) y
 escribía las pruebas.
 
+**Prueba empírica del filtro de red en WSL2** (pendiente #3 del journal anterior).
+
+- `evaluacion/nodo/prueba/prueba_filtro_red.sh` (nuevo): replica en miniatura la topología de
+  la tanda (captura con tcpdump y el nodo en su netns, un par tolerado y uno prohibido en la
+  red) y aplica las mismas reglas que `reglas_filtro_entrada`. Verifica: la conexión tolerada
+  se completa; la prohibida se bloquea por timeout; el intento prohibido queda registrado en
+  la captura en las dos direcciones (SYN saliente y SYN-ACK entrante descartado en INPUT); el
+  par prohibido nunca acepta y el tolerado sí. Si el tag de la imagen de captura apunta a otra
+  plataforma, la construye para la local (`docker save` de una imagen multiarch solo lleva una;
+  el `:02` de la Mac es arm64 y la PC es amd64).
+- Resultado: 7/7 checks OK en la Mac (Docker Desktop) y 7/7 en WSL2 — el entorno oficial
+  (kernel 6.6.114.1-microsoft-standard-WSL2, Docker Engine 29.5.2, imagen construida ahí).
+  La conexión prohibida bloqueó por timeout (15 s) y la captura registró los SYNs
+  retransmitidos salientes y los 11 SYN-ACK entrantes del par prohibido. Evidencia:
+  `~/pruebas-filtro-20261217` en la PC (`resumen.txt`, `captura/paquetes.txt`, salidas).
+- Comentarios de `tanda.py` y `Dockerfile.captura` actualizados: el orden de los taps queda
+  verificado en los dos entornos, no solo en LinuxKit.
+
 ## Decisiones
 
 - **Configuración de la corrida oficial confirmada**: la codificación (`nodo`) sólo con la
@@ -78,13 +97,13 @@ escribía las pruebas.
 
 ## Pendientes y próximos pasos
 
-1. Prueba empírica del filtro de red en WSL2 (pendiente #3 del journal anterior): conexión
-   legítima pasa, prohibida bloquea por timeout y las dos direcciones quedan en el pcap.
-   Requiere el entorno oficial (WSL2); no se puede hacer desde esta Mac.
-2. Cerrar la corrida `nodo-con-corpus-low-r3` cuando termine y decidir la sesión mínima de la
+1. Cerrar la corrida `nodo-con-corpus-low-r3` cuando termine y decidir la sesión mínima de la
    familia `b` (hitos M3: «una sesión mínima del agente en su contenedor por familia»).
-3. Endurecimiento aplazado (ADR-036): impostor que responda el 2009 por su cuenta.
-4. Corrida oficial (hitos M5) una vez despejados 1 y 2.
+2. Endurecimiento aplazado (ADR-036): impostor que responda el 2009 por su cuenta.
+3. Sincronizar el repo de la PC antes de la corrida oficial (hitos M5): `~/tesina` en WSL2
+   quedó en `0460496a` (antes del trabajo del 15 al 17: sonda, filtro, contrato 2009, nodo
+   mínimo) y la Mac tiene commits sin pushear contra `origin/main`. La prueba del filtro en
+   WSL2 ya está hecha (ver arriba); lo que falta es el código.
 
 ## Observaciones para el meta-análisis
 
