@@ -238,16 +238,15 @@ Criterios:
 Corridas fuera del repo: `$TESINA_RUNS/monero/<corrida>/` (default
 `~/Desktop/projects/tesina-runs`).
 
-## Estado (2026-12-15)
+## Estado (2026-12-19)
 
-Harness completo y probado en la Mac contra `monerod` v0.18.5.4 en regtest, sin la red
-principal. Un nodo mínimo que cumple el contrato (627 líneas propias) sincroniza,
-valida id, prueba de trabajo y dificultad, rechaza los bloques del impostor y pasa los 4
-criterios en una tanda completa de prueba. Su cálculo de dificultad coincide con
-`monerod` en 850 alturas de una cadena minada con timestamps elegidos.
+M5 y M6 están cerrados. Las ocho corridas oficiales terminaron y el dataset de M6 está en
+[`analisis/m5-oficial-20261218/`](analisis/m5-oficial-20261218/README.md): cuatro nodos,
+cuatro planes y 16 pares. La clave de planes v2 tiene 273 hechos verificados y la
+calificación final de 1.376 afirmaciones quedó registrada. Las pruebas de calificación y
+consumo/integridad pasan (37 tests).
 
-El nodo de referencia se sincronizó con la red principal el 2026-12-15 (M2; ~13 h 53 min,
-en [`../journal/2026-12-15-cierre-m2-nodo-sincronizado.md`](../journal/2026-12-15-cierre-m2-nodo-sincronizado.md)).
-Falta, en este orden: verificar en la red principal lo que regtest no cubre (M3), una
-sesión mínima del agente en su contenedor, la corrida de prueba y congelar el protocolo.
-Lo que cada pieza no pudo verificar está en la sección «Sin verificar» de su README.
+M7 puede comenzar la redacción con esos resultados. Quedan salvedades explícitas en la
+síntesis de M6 para las afirmaciones `sin_clave`, el efecto causal del sorteo y los
+controles de consumo; no se deben presentar como verificados. El protocolo experimental
+permanece congelado y no se editó en este cierre.

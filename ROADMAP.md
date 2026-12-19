@@ -30,10 +30,13 @@ protocolo en [`experimento-monero/protocolo.md`](experimento-monero/protocolo.md
   tope por sesión. *(2026-12-17: la corrida de prueba fue el piloto qwen4 (14-15/12) más
   las verificaciones M3 (17/12); decisiones del tesista y congelados en el ADR-037 y en
   [`journal/2026-12-17-c-cierre-m4-y-listo-m5.md`](journal/2026-12-17-c-cierre-m4-y-listo-m5.md).)*
-- [ ] **M5 — Corridas oficiales.** 4 celdas de codificación en paralelo y 4 de
-  planificación, antes de cualquier actualización de red.
-- [ ] **M6 — Evaluación y análisis.**
-- [~] **M7 — Redacción de la tesina.**
+- [x] **M5 — Corridas oficiales.** 4 celdas de codificación en paralelo y 4 de
+  planificación, antes de cualquier actualización de red. *(2026-12-18: ocho corridas
+  válidas; resultados en [`journal/2026-12-18-m5-corridas-oficiales.md`](journal/2026-12-18-m5-corridas-oficiales.md).)*
+- [x] **M6 — Evaluación y análisis.** *(2026-12-19: clave v2 de 273 hechos, calificación
+  final de 1.376 afirmaciones y dataset en [`experimento-monero/analisis/m5-oficial-20261218/`](experimento-monero/analisis/m5-oficial-20261218/README.md); cierre en [`journal/2026-12-19-m6-evaluacion-y-analisis.md`](journal/2026-12-19-m6-evaluacion-y-analisis.md).)*
+- [~] **M7 — Redacción de la tesina.** Lista para comenzar con los resultados de M6;
+  mantener las salvedades de la síntesis de M6 para lo que sigue `sin_clave`.
 
 ## Fase preparatoria (restante)
 
