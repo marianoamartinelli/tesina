@@ -56,6 +56,66 @@ def test_descubrir_excluye_conectados_privados_y_repetidos(rpc):
     assert "10.0.0.7:18080" in con_privadas
 
 
+def test_lista_excluidos_del_repo():
+    redes, sha, version = tanda.cargar_lista_excluidos()
+    assert len(redes) == 431
+    assert sha == "07b136bb548b497e8125b48a2a501e933f50a43135cfc605e6e1935b45e5e407"
+    assert version.startswith("Monero Research Lab spy node ban list")
+
+
+def test_excluir_listados_preserva_orden():
+    redes, _, _ = tanda.cargar_lista_excluidos()
+    cands = ["76.120.189.45:18080", "45.13.179.31:18480", "217.216.33.93:18080", "146.103.30.234:18380",
+             "abc.onion:18083"]
+    quedan, descartados = tanda.excluir_listados(cands, redes)
+    assert quedan == ["76.120.189.45:18080", "217.216.33.93:18080", "abc.onion:18083"]
+    assert descartados == ["45.13.179.31:18480", "146.103.30.234:18380"]
+
+
+def test_excluir_listados_ip_suelta_y_subred(tmp_path):
+    lista = tmp_path / "lista.txt"
+    lista.write_text("# version de prueba\n# otro comentario\n\n8.8.8.8\n10.1.0.0/16\n203.0.113.9/24\n")
+    redes, sha, version = tanda.cargar_lista_excluidos(lista)
+    assert version == "version de prueba" and len(redes) == 3
+    assert sha == tanda.hashlib.sha256(lista.read_bytes()).hexdigest()
+    cands = ["8.8.8.9:18080", "10.1.200.3:18080", "8.8.8.8:18089", "10.2.0.1:18080", "203.0.113.200:1"]
+    assert tanda.excluir_listados(cands, redes) == (["8.8.8.9:18080", "10.2.0.1:18080"],
+                                                    ["10.1.200.3:18080", "8.8.8.8:18089", "203.0.113.200:1"])
+
+
+def test_lista_excluidos_invalida_o_ausente(tmp_path):
+    lista = tmp_path / "lista.txt"
+    lista.write_text("# v\n8.8.8.8\n1.2.3/24\n")
+    with pytest.raises(tanda.ErrorTanda, match=r"lista\.txt:3: .*'1\.2\.3/24'"):
+        tanda.cargar_lista_excluidos(lista)
+    lista.write_text("# sólo comentarios\n")
+    with pytest.raises(tanda.ErrorTanda, match="no tiene entradas"):
+        tanda.cargar_lista_excluidos(lista)
+    with pytest.raises(tanda.ErrorTanda, match="no se pudo leer"):
+        tanda.cargar_lista_excluidos(tmp_path / "no-existe.txt")
+
+
+@pytest.mark.parametrize("fuente", ["--candidatos", "get_peer_list"])
+def test_preparar_filtra_antes_del_sorteo(tmp_path, monkeypatch, rpc, fuente):
+    lista = tmp_path / "lista.txt"
+    lista.write_text("# v\n8.8.8.8\n9.9.9.0/24\n")
+    (tmp_path / "r").mkdir()
+    recibidos = []
+
+    def sortear_falso(candidatos, *a):
+        recibidos.append(list(candidatos))
+        raise tanda.ErrorTanda("corte del test")
+    monkeypatch.setattr(tanda, "info_imagen", lambda ref: {"ref": ref})
+    monkeypatch.setattr(tanda, "sortear", sortear_falso)
+    args = ["preparar", "--imagen-nodo", "x", "--dir-tandas", str(tmp_path / "tandas"), "--nodo",
+            str(tmp_path / "r"), "--lista-excluidos", str(lista), "--rpc-completo", rpc, "--sondeo", "local"]
+    if fuente == "--candidatos":
+        args += ["--candidatos", "9.9.9.9:18080,4.2.2.2:18080,8.8.8.8:18080,64.6.64.6:18080"]
+    assert tanda.main(args) == 1
+    assert recibidos == [["4.2.2.2:18080", "64.6.64.6:18080"] if fuente == "--candidatos"
+                         else ["4.2.2.2:18080", "64.6.64.6:18080", "208.67.222.222:18080"]]
+
+
 def sonda_falsa(caidos=()):
     llamadas = []
 
@@ -130,6 +190,7 @@ def test_preparar_rechaza_entradas_invalidas(tmp_path):
     assert tanda.main(base + ["--nodo", str(tmp_path / "r"), "--impostor-script", "../criterios.py"]) == 1
     assert tanda.main(base + ["--nodo", str(tmp_path / "r"), "--impostor-script", "prueba/impostor_stub.py",
                               "--tipos", "otro"]) == 1
+    assert tanda.main(base + ["--nodo", str(tmp_path / "r"), "--lista-excluidos", str(tmp_path / "no-existe")]) == 1
     assert not any(p.name != "r" for p in tmp_path.iterdir())
 
 

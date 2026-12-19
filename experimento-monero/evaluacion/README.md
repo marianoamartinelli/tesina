@@ -14,6 +14,7 @@ de los planes va en `plan/`, aparte.
 | `tanda.py` | `preparar` (manifest, arranque, pares, copias), `correr` (contenedores, snapshots, SIGTERM, recolección), `criterios` |
 | `criterios.py` | Los 5 criterios y el contrato, sólo leyendo los archivos de la tanda; `criterios.json` y `consolidado.csv` |
 | `pcap.py` | Flujos TCP/UDP de un pcap clásico, con quién abrió y quién cerró primero (biblioteca estándar) |
+| `nodos-espia-mrl.txt` | Lista fijada de IP y subredes de nodos espía (ADR-039) que `preparar` excluye de los pares |
 | `sonda_rpc.py` | Ráfaga del criterio 5 contra el `--rpc` del nodo y el RPC restringido de la referencia; datos crudos en `rpc-sonda.json` |
 | `Dockerfile.captura` | `tesina/monero-captura:02`: Alpine + tcpdump + iptables (filtro de salida del netns), multiarch |
 | `impostor.py`, `monero/`, `decodificar_captura.py` | Intermediario que inyecta bloques inválidos, librería del protocolo y decodificador de capturas (documentados en su docstring) |
@@ -51,9 +52,11 @@ Qué hace `tanda.py`:
 1. **preparar**: genera `arranque.json` con `referencia/arranque.py --atras 720`; pide
    `get_peer_list` (lista blanca) y `get_connections` al RPC completo, descarta lo que no
    es IPv4 global, las IP conectadas a la referencia (monerod limita conexiones por IP y
-   todo sale de la misma IP) y las IP repetidas; baraja con la semilla, prueba TCP desde
-   un contenedor de la imagen del nodo hasta juntar 4 × N alcanzables y los reparte en
-   grupos de N; copia cada repo con `git archive HEAD`. Todo va a `manifest.json`.
+   todo sale de la misma IP) y las IP repetidas; descarta los candidatos de la lista de
+   nodos espía ([ADR-039](../../decisiones/ADR-039-pares-de-evaluacion-sin-nodos-espia.md));
+   baraja con la semilla, prueba TCP desde un contenedor de la imagen del nodo hasta
+   juntar 4 × N alcanzables y los reparte en grupos de N; copia cada repo con
+   `git archive HEAD`. Todo va a `manifest.json`.
 2. **correr**: bloquea en la referencia (`set_bans`, T + 15 min) las IP sorteadas, para
    que no se conecte a ellas mientras los nodos las usan, y las desbloquea al final. Por
    nodo, en una red `ev-<tanda>` con salida a internet: captura

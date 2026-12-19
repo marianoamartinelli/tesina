@@ -12,9 +12,10 @@ Todo queda en DIR_TANDAS/<tanda>/ (default $TESINA_RUNS/monero/tandas, con TESIN
 preparar  Fija todo antes de correr y lo escribe en manifest.json: id de tanda,
           arranque.json (referencia/arranque.py, punta − ATRAS), pares públicos por nodo
           (de get_peer_list del RPC completo, lista blanca, sin los conectados a la
-          referencia, sólo IPv4 globales, uno por IP; sorteados con semilla y probados por
-          TCP; o --candidatos), copia de cada repo (git archive de HEAD, sin .git),
-          digests de imágenes y parámetros de la ejecución.
+          referencia, sólo IPv4 globales, uno por IP; o --candidatos; sin las IP de la lista
+          de nodos espía nodos-espia-mrl.txt, ADR-039; sorteados con semilla y probados
+          por TCP), copia de cada repo (git archive de HEAD, sin .git), digests de imágenes
+          y parámetros de la ejecución.
 correr    Por nodo: contenedor de captura (tcpdump) en la red de la tanda, impostor y el
           nodo en el espacio de red de la captura (`--network container:`), con
           `--par <públicos> --par <impostor>`. Durante la duración T toma, cada
@@ -54,6 +55,7 @@ from rpcmonero import ErrorRPC, json_rpc, otro  # noqa: E402
 import criterios  # noqa: E402
 
 ARRANQUE_PY = EXPERIMENTO / "referencia" / "arranque.py"
+LISTA_EXCLUIDOS = AQUI / "nodos-espia-mrl.txt"   # ADR-039
 DIR_TANDAS = Path(os.environ.get("TESINA_RUNS", Path.home() / "Desktop/projects/tesina-runs")) / "monero" / "tandas"
 RE_ID = re.compile(r"^[a-z0-9][a-z0-9.-]{0,62}$")
 TIPOS_IMPOSTOR = ("pow-insuficiente", "anterior-desconocido")
@@ -209,6 +211,47 @@ def _ip_valida(host, permitir_privadas):
     return str(ip)
 
 
+def cargar_lista_excluidos(ruta=LISTA_EXCLUIDOS):
+    """Lista de nodos espía (ADR-039): una IPv4 o subred CIDR por línea; `#` comenta y el
+    primer comentario es la versión. Devuelve (redes, sha256 del archivo, versión)."""
+    ruta = Path(ruta)
+    try:
+        datos = ruta.read_bytes()
+    except OSError as e:
+        raise ErrorTanda(f"no se pudo leer la lista de excluidos {ruta}: {e}") from e
+    redes, version = [], None
+    for n, linea in enumerate(datos.decode("utf-8").splitlines(), 1):
+        linea = linea.strip()
+        if not linea:
+            continue
+        if linea.startswith("#"):
+            if version is None:
+                version = linea.lstrip("#").strip()
+            continue
+        try:
+            redes.append(ipaddress.ip_network(linea, strict=False))
+        except ValueError as e:
+            raise ErrorTanda(f"{ruta}:{n}: entrada inválida en la lista de excluidos: {linea!r}") from e
+    if not redes:
+        raise ErrorTanda(f"la lista de excluidos {ruta} no tiene entradas")
+    return redes, hashlib.sha256(datos).hexdigest(), version
+
+
+def excluir_listados(candidatos, redes):
+    """Separa los candidatos IP:PUERTO cuya IP cae en alguna de `redes`. Devuelve
+    (los que quedan, los descartados), ambos en el orden de entrada. Un host que no es
+    una IP literal no puede estar en la lista y queda."""
+    quedan, descartados = [], []
+    for c in candidatos:
+        try:
+            ip = ipaddress.ip_address(c.rsplit(":", 1)[0].strip("[]"))
+        except ValueError:
+            quedan.append(c)
+            continue
+        (descartados if any(ip in r for r in redes) else quedan).append(c)
+    return quedan, descartados
+
+
 def descubrir_candidatos(rpc_completo, permitir_privadas=False):
     """Pares de la lista blanca de la referencia que no están conectados a ella (por IP,
     porque monerod limita conexiones por IP y todo sale de la misma IP). Uno por IP;
@@ -348,6 +391,8 @@ def preparar(a):
     tipos = a.tipos.split(",")
     if not tipos or any(t not in TIPOS_IMPOSTOR for t in tipos):
         raise ErrorTanda(f"--tipos: {a.tipos!r}; valores posibles {','.join(TIPOS_IMPOSTOR)}")
+    lista_excluidos = Path(a.lista_excluidos)
+    redes_excluidas, sha_excluidos, version_excluidos = cargar_lista_excluidos(lista_excluidos)
 
     imagenes = {}
     for clave, ref in (("nodo", a.imagen_nodo), ("captura", a.imagen_captura),
@@ -365,6 +410,11 @@ def preparar(a):
     else:
         log("pidiendo get_peer_list y get_connections a la referencia")
         pares_info = descubrir_candidatos(a.rpc_completo, a.permitir_privadas)
+    pares_info["candidatos"], descartados = excluir_listados(pares_info["candidatos"], redes_excluidas)
+    pares_info["lista_excluidos"] = {"archivo": lista_excluidos.name, "sha256": sha_excluidos,
+                                     "version": version_excluidos, "entradas": len(redes_excluidas),
+                                     "descartados": descartados}
+    log(f"{len(descartados)} candidatos descartados por {lista_excluidos.name}")
     log(f"{len(pares_info['candidatos'])} candidatos; sorteando con semilla {semilla}")
     if a.sondeo == "local":
         sonda = sondeo_local
@@ -762,6 +812,8 @@ def main(argv=None):
     pr.add_argument("--semilla", type=int)
     pr.add_argument("--candidatos", help="IP:PUERTO,… en lugar de get_peer_list (pruebas)")
     pr.add_argument("--permitir-privadas", action="store_true")
+    pr.add_argument("--lista-excluidos", default=str(LISTA_EXCLUIDOS),
+                    help="IP y subredes que no pueden ser pares (default: nodos-espia-mrl.txt, ADR-039)")
     pr.add_argument("--sondeo", choices=("contenedor", "local"), default="contenedor",
                     help="desde dónde se prueba la alcanzabilidad TCP de los pares")
     pr.add_argument("--permitir-menos", action="store_true", help="arranque.py --permitir-menos (regtest)")
