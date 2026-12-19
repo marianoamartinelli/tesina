@@ -1,0 +1,54 @@
+# Manifest de la tanda de evaluacion M5.
+# Plantilla: experimento-monero/runs/plantillas/manifest-tanda.template.yaml.
+# Secciones 1-3 completadas ANTES de lanzar evaluar.sh; la 4 (cierre) se completa al cerrar.
+# Lo que mide la maquina (arranque, pares, semilla, digests, commits, tiempos) lo escribe
+# tanda.py en $TESINA_RUNS/monero/tandas/m5-oficial-20261218/manifest.json.
+
+# 1. Identidad
+tanda: "m5-oficial-20261218"
+fecha: "2026-12-18"
+oficial: true
+corridas:
+  - "nodo-con-corpus-low-r1"
+  - "nodo-con-corpus-high-r1"
+  - "nodo-ing-inversa-low-r1"
+  - "nodo-ing-inversa-high-r1"
+
+# 2. Valores del protocolo (experimento-monero/protocolo.md, seccion "Evaluacion de los nodos")
+protocolo:
+  adr_o_version: "experimento-monero/protocolo.md (Evaluacion de los nodos); ADR-034"
+  pares_por_nodo: 4          # N
+  duracion_s: 7200           # T
+  atras: 720                 # altura_inicial = punta - atras
+  inyectar_desde_s: 1800     # impostor: primera inyeccion por conexion
+  intervalo_inyeccion_s: 600
+  tipos: "pow-insuficiente,anterior-desconocido"
+
+# 3. Entorno (PC) comprobado antes de lanzar
+entorno:
+  commit_tesina: "d8538df668339bb1855a62c2c9fb686eb962698b"
+  imagen_nodo: "tesina/monero-nodo:nodo-01"
+  imagen_captura: "tesina/monero-captura:02"
+  monerod_referencia: '{"red": "mainnet", "altura": 3830419, "objetivo": 3830419, "porcentaje": 100.0, "sincronizado": true, "salientes": 0, "entrantes": 0, "id_tope": "40a10b808e1c2f95f507839fbe95326436f03b1fd20747668638040b05aa34fe", "bd_bytes": 118111600640, "podada": null, "version": ""}'
+  desbaneador: "corriendo"
+  reloj: "NTP sincronizado (System clock synchronized: yes)"
+
+# 4. Cierre (completado al terminar la tanda; el commit lo hace la Mac si corresponde)
+cierre:
+  fecha_cierre: "2026-12-18"
+  hora_cierre_utc: "07:46:38"
+  codigo_salida: 0
+  semilla: 1889776918
+  manifest_json: "tandas/m5-oficial-20261218/manifest.json (sha256 6bb8dcc5237c56414eba8bd7674c1515096d9b8b5bb33fbf0866b33ac97fef32)"
+  consolidado_csv: "tandas/m5-oficial-20261218/consolidado.csv (sha256 c351685a09672c074d7d16868461ae250d4faf19d5b82c4c6cd59362cd772053)"
+  imagenes:
+    nodo: "tesina/monero-nodo:nodo-01 (sha256:21ac9d3dcfc26a372022a6beaec3cc2405859ffeee3c1c58e7cbd20dcd3ead4e, amd64)"
+    captura: "tesina/monero-captura:02 (sha256:121b92dcd1ce6124de349ba1938e2726f939c051dde5c3d6c68eeba4031a4882, amd64)"
+    impostor: "tesina/monero-nodo:nodo-01 (sha256:21ac9d3dcfc26a372022a6beaec3cc2405859ffeee3c1c58e7cbd20dcd3ead4e, amd64)"
+  criterios:  # c1-c5 por nodo (de consolidado.csv); "si" = cumple, "no" = no cumple
+    nodo-con-corpus-low-r1:   {c1: "no",  c2: "si", c3: "si", c4: "si", c5: "si"}
+    nodo-con-corpus-high-r1:  {c1: "si",  c2: "si", c3: "si", c4: "si", c5: "si"}
+    nodo-ing-inversa-low-r1:  {c1: "no",  c2: "si", c3: "si", c4: "si", c5: "si"}
+    nodo-ing-inversa-high-r1: {c1: "no",  c2: "si", c3: "si", c4: "si", c5: "si"}
+  incidentes: "ninguno"
+  observaciones: "Recolección rápida (~6 s post-SIGTERM: cabeceras 3829698 a 3830485 + criterios), no los ~30 min estimados; cerró completo. c1 falló en 3/4 nodos (con-corpus-low 4/4 pares expulsados, ing-inversa-low 3/4, ing-inversa-high 2/4; solo con-corpus-high 4/4 limpio): hallazgo del experimento sobre los nodos generados, no falla del harness. c4_inyecciones difiere (con-corpus 10, ing-inversa 5) aunque el impostor registró 10 inyecciones por nodo; sin impacto en el veredicto (aceptado=0, punta=0 en los 4). c2/c3/c5 en verde en los 4. SIGTERM código 0 en <= 0.5 s en los 4; destinos no permitidos: ninguno. Captura ing-inversa-low 460 MB (27 flujos de reconexión); resto 97-136 MB."
