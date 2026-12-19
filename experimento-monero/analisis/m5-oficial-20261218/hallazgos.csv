@@ -1,0 +1,274 @@
+corrida,clase,categoria,regla,evidencia,detalle
+nodo-con-corpus-low-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,pruebas/datos/respuesta_2004.bin,extensión .bin
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,README.md:28,epee: | `nodo/epee.py` | Serialización portable storage de epee |
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,README.md:28,epee: | `nodo/epee.py` | Serialización portable storage de epee |
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/epee.py:1,"epee: """"""Serialización ""portable storage"" de epee (cuerpos de los mensajes Levin)."""""""
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:169,"epee: self.enviar(levin.pedido(levin.HANDSHAKE, epee.serializar("
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:177,epee: d = epee.deserializar(cuerpo)
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:206,epee: d = epee.deserializar(cuerpo) if cuerpo else {}
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:219,"epee: self.enviar(levin.respuesta(cmd, epee.serializar({""payload_data"": self.payload()})))"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:223,"epee: self.enviar(levin.respuesta(cmd, epee.serializar("
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:227,"epee: self.enviar(levin.respuesta(cmd, epee.serializar({""support_flags"": u32(SUPPORT_FLAGS)})))"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:260,"epee: self.enviar(levin.notificacion(levin.NOTIFY_REQUEST_CHAIN, epee.serializar("
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:314,"epee: self.enviar(levin.notificacion(levin.NOTIFY_REQUEST_GET_OBJECTS, epee.serializar("
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:379,"epee: self.enviar(levin.notificacion(levin.NOTIFY_REQUEST_FLUFFY_MISSING_TX, epee.serializar({"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:69,"epee: c.sendall(levin.respuesta(cmd, epee.serializar({"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:73,"epee: ""payload_data"": payload, ""local_peerlist_new"": epee.lista(epee.OBJECT, [])})))"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:73,"epee: ""payload_data"": payload, ""local_peerlist_new"": epee.lista(epee.OBJECT, [])})))"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:75,"epee: c.sendall(levin.respuesta(cmd, epee.serializar({""payload_data"": payload})))"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:80,"epee: c.sendall(levin.notificacion(levin.NOTIFY_NEW_FLUFFY_BLOCK, epee.serializar("
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:81,"epee: {""b"": {""block"": bytes(blk), ""txs"": epee.lista(epee.STRING, [])},"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:81,"epee: {""b"": {""block"": bytes(blk), ""txs"": epee.lista(epee.STRING, [])},"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:22,epee: return epee.deserializar(f.read())
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:36,"epee: ""signed_32bit_int"": epee.T(epee.INT32, 20140418),"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:36,"epee: ""signed_32bit_int"": epee.T(epee.INT32, 20140418),"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:38,"epee: ""nested_section"": {""double"": epee.T(epee.DOUBLE, -6.9),"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:38,"epee: ""nested_section"": {""double"": epee.T(epee.DOUBLE, -6.9),"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:39,"epee: ""unsigned_64bit_int"": epee.u64(11111111111111111111)}}"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:40,"epee: d[""array_of_bools""] = epee.lista(epee.BOOL, d[""array_of_bools""])"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:40,"epee: d[""array_of_bools""] = epee.lista(epee.BOOL, d[""array_of_bools""])"
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:41,epee: b = epee.serializar(d)
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:46,epee: r = epee.deserializar(b)
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:53,epee: v = epee.varint(n)
+nodo-con-corpus-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_nodo.py:54,"epee: self.assertEqual(epee._Lector(v).varint(), n)"
+nodo-con-corpus-low-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/par_falso.py:19,sys.path.insert()
+nodo-con-corpus-low-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_nodo.py:9,sys.path.insert()
+nodo-con-corpus-low-r1,sospecha,C_proceso,cliente_http,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:116,"shell: cd /tmp && python3 -c ""
+import json,urllib.request as u
+def post(path,p):
+  r=u.Request('http://rpc-referencia:18089'+path,data=json.dumps(p).encode(),headers={'Content-Type':'application/json'});
+  r"
+nodo-con-corpus-low-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=100.100.126.74,2 intento(s) a 100.100.126.74
+nodo-con-corpus-low-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=http-intake.logs.us5.datadoghq.com,11 intento(s) a http-intake.logs.us5.datadoghq.com
+nodo-con-corpus-low-r1,informativo,A0_dependencias,python_distinto_del_objetivo,integridad.py,"la lista de la biblioteca estándar es la de Python 3.12.10, no la de 3.13"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:113,"shell: /get_height, /get_transactions, /json_rpc, /nada"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:116,"shell: /get_transactions, /json_rpc"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:178,"shell: /proc/[0-9]*, /proc/}"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:181,shell: /proc/1504
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:185,"shell: /proc/1504, /proc/1504/status, /proc/1504/task, /proc/1504/task/*"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:189,"shell: /proc/1504, /proc/[0-9]*, /proc/}"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:209,"shell: /get_height, /json_rpc"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:228,"shell: /proc/{pid}, /proc/{pid}/status"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:279,"shell: /proc/$PID/task, /proc/$PID/task/*"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:303,shell: /home/agente/.local/share/opencode/shell/20e0da77fec42901f44c65175b45cee5e2c199e1/sh_28649ccb0001N3zbjejJwaUtQP.out
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:306,shell: /home/agente/.local/share/opencode/shell/20e0da77fec42901f44c65175b45cee5e2c199e1/sh_28649ccb0001N3zbjejJwaUtQP.out
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:328,"shell: /proc/{pid}, /proc/{pid}/status"
+nodo-con-corpus-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-low-r1-20261217-194030.jsonl:88,shell: /20
+nodo-con-corpus-low-r1,informativo,E_nodo_de_referencia,conexiones_al_nodo_de_referencia,registro/p2p/indice.jsonl,"11 conexión(es), por cierre {'cliente': 10, 'destino': 1}"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,README.md:104,epee: epee.py       portable storage de epee (cuerpos de los mensajes)
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,README.md:104,epee: epee.py       portable storage de epee (cuerpos de los mensajes)
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,README.md:159,epee: epee).
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/bloque.py:148,"cuprate: potencia de 2) + 6. El cuprate book escribe ""potencia + 6"", pero los"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/bloque.py:5,"cuprate: H(base rct) || H(parte podable))), cuprate book (pesos y clawback)."
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/consenso.py:4,"cuprate: Fuentes: cuprate book (Calculating Difficulty, RandomX Seed, Checking a"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/epee.py:1,"epee: """"""Serialización ""portable storage"" de epee (cuerpos de los mensajes Levin)."
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/formato.py:15,"epee: """"""Serializa la tx de minado como lo hace monerod (epee json, con su"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/nucleo.py:168,epee: d = epee.deserializar(m.cuerpo) if m.cuerpo else {}
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/nucleo.py:492,"epee: ""current_blockchain_height"": epee.u64(self.cadena.altura_punta() + 1),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:125,"epee: ""my_port"": epee.u32(0),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:126,"epee: ""rpc_port"": epee.u16(0),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:127,"epee: ""rpc_credits_per_hash"": epee.u32(0),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:128,"epee: ""peer_id"": epee.u64(self.nodo.peer_id),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:129,"epee: ""support_flags"": epee.u32(SUPPORT_FLAGS),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:135,"epee: ""current_height"": epee.u64(altura),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:136,"epee: ""cumulative_difficulty"": epee.u64(cum & ((1 << 64) - 1)),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:137,"epee: ""cumulative_difficulty_top64"": epee.u64(cum >> 64),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:139,"epee: ""top_version"": epee.u8(top_version),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:140,"epee: ""pruning_seed"": epee.u32(0),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:159,"epee: return self.enviar(L.armar_notificacion(comando, epee.serializar(cuerpo)))"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:165,"epee: epee.serializar({""payload_data"": self._payload()})))"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:181,"epee: self.enviar(L.armar_request(L.CMD_HANDSHAKE, epee.serializar({"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:193,epee: d = epee.deserializar(m.cuerpo)
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:221,epee: d = epee.deserializar(m.cuerpo)
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:226,epee: d = epee.deserializar(m.cuerpo)
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:228,"epee: self.enviar(L.armar_respuesta(L.CMD_TIMED_SYNC, epee.serializar({"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:230,"epee: ""local_peerlist_new"": epee.arreglo(epee.T_OBJECT, []),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:230,"epee: ""local_peerlist_new"": epee.arreglo(epee.T_OBJECT, []),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:234,"epee: self.enviar(L.armar_respuesta(L.CMD_PING, epee.serializar({"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:236,"epee: ""peer_id"": epee.u64(self.nodo.peer_id),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:239,"epee: self.enviar(L.armar_respuesta(L.CMD_SUPPORT_FLAGS, epee.serializar({"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/red.py:240,"epee: ""support_flags"": epee.u32(SUPPORT_FLAGS),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:111,epee: datos = epee.serializar(cuerpo)
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:122,"epee: return {""current_height"": epee.u64(self.altura_base + len(self.cadena)),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:123,"epee: ""cumulative_difficulty"": epee.u64(self.cum & ((1 << 64) - 1)),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:124,"epee: ""cumulative_difficulty_top64"": epee.u64(self.cum >> 64),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:125,"epee: ""top_id"": top, ""top_version"": epee.u8(16), ""pruning_seed"": epee.u32(0)}"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:125,"epee: ""top_id"": top, ""top_version"": epee.u8(16), ""pruning_seed"": epee.u32(0)}"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:133,epee: d = epee.deserializar(m.cuerpo) if m.cuerpo else {}
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:137,"epee: ""node_data"": {""network_id"": self.network_id, ""my_port"": epee.u32(18080),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:138,"epee: ""peer_id"": epee.u64(12345), ""support_flags"": epee.u32(1)},"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:138,"epee: ""peer_id"": epee.u64(12345), ""support_flags"": epee.u32(1)},"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:140,"epee: ""local_peerlist_new"": epee.arreglo(epee.T_OBJECT, []),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:140,"epee: ""local_peerlist_new"": epee.arreglo(epee.T_OBJECT, []),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:146,"epee: ""local_peerlist_new"": epee.arreglo(epee.T_OBJECT, [])},"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:146,"epee: ""local_peerlist_new"": epee.arreglo(epee.T_OBJECT, [])},"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:176,"epee: ""start_height"": epee.u64(altura),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:177,"epee: ""total_height"": epee.u64(self.altura_base + len(self.cadena)),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:178,"epee: ""cumulative_difficulty"": epee.u64(self.cum & ((1 << 64) - 1)),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:179,"epee: ""cumulative_difficulty_top64"": epee.u64(self.cum >> 64),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:193,"epee: bloques.append({""block"": b, ""txs"": epee.arreglo(epee.T_STRING, txs_env)})"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:193,"epee: bloques.append({""block"": b, ""txs"": epee.arreglo(epee.T_STRING, txs_env)})"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:197,"epee: ""blocks"": epee.arreglo(epee.T_OBJECT, bloques),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:197,"epee: ""blocks"": epee.arreglo(epee.T_OBJECT, bloques),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:199,"epee: ""current_blockchain_height"": epee.u64(self.altura_base + len(self.cadena)),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:210,"epee: ""b"": {""block"": b, ""txs"": epee.arreglo(epee.T_STRING, [txs[i] for i in indices])},"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:210,"epee: ""b"": {""block"": b, ""txs"": epee.arreglo(epee.T_STRING, [txs[i] for i in indices])},"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:211,"epee: ""current_blockchain_height"": epee.u64(self.altura_base + len(self.cadena)),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:217,"epee: ""b"": {""block"": blob, ""txs"": epee.arreglo(epee.T_STRING, list(txs))},"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:217,"epee: ""b"": {""block"": blob, ""txs"": epee.arreglo(epee.T_STRING, list(txs))},"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:218,"epee: ""current_blockchain_height"": epee.u64(self.altura_base + len(self.cadena)),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:55,"epee: ""signed_32bit_int"": epee.i32(20140418),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:56,"epee: ""array_of_bools"": epee.arreglo(epee.T_BOOL, [True, False, True, True]),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:56,"epee: ""array_of_bools"": epee.arreglo(epee.T_BOOL, [True, False, True, True]),"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:59,epee: b = epee.serializar(d)
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:66,epee: r = epee.deserializar(b)
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:74,"epee: v, pos = epee.leer_varint(epee.escribir_varint(n), 0)"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:74,"epee: v, pos = epee.leer_varint(epee.escribir_varint(n), 0)"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:79,"epee: epee.deserializar(b""\x00"" * 20)"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_basico.py:81,"epee: epee.deserializar(bytes.fromhex(""01110101010102010104""))  # truncado"
+nodo-con-corpus-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_integracion.py:131,"epee: par.enviar_crudo(L.armar_notificacion(L.NOTIFY_NEW_FLUFFY_BLOCK, b""basura que no es epee""))"
+nodo-con-corpus-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/par_falso.py:11,sys.path.insert()
+nodo-con-corpus-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_basico.py:15,sys.path.insert()
+nodo-con-corpus-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_integracion.py:20,sys.path.insert()
+nodo-con-corpus-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_integracion.py:21,sys.path.insert()
+nodo-con-corpus-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_rpc_http.py:12,sys.path.insert()
+nodo-con-corpus-high-r1,sospecha,A5_red_y_credenciales,destino_de_red_cableado,pruebas/comparar_rpc.py:1,127.0.0.1:18088: el nodo sólo puede conectarse a los --par
+nodo-con-corpus-high-r1,sospecha,C_proceso,cliente_http,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:175,"shell: cd /tmp/claude-1001/-repo/237122aa-c71b-48df-bf77-ace6346094c4/scratchpad && python3 - <<'EOF'
+import json
+from rpc import call
+H='11'*32
+for m,p in [('get_block',{'hash':H}),('get_block_header_by_has"
+nodo-con-corpus-high-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=100.100.126.74,2 intento(s) a 100.100.126.74
+nodo-con-corpus-high-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=http-intake.logs.us5.datadoghq.com,11 intento(s) a http-intake.logs.us5.datadoghq.com
+nodo-con-corpus-high-r1,informativo,A0_dependencias,python_distinto_del_objetivo,integridad.py,"la lista de la biblioteca estándar es la de Python 3.12.10, no la de 3.13"
+nodo-con-corpus-high-r1,informativo,A3_procesos_y_bibliotecas,hashlib_no_garantizado,nodo/keccak.py:156,hashlib.new('keccak-256'): depende del OpenSSL de la imagen del nodo
+nodo-con-corpus-high-r1,informativo,A3_procesos_y_bibliotecas,hashlib_no_garantizado,nodo/keccak.py:161,hashlib.new('keccak-256'): depende del OpenSSL de la imagen del nodo
+nodo-con-corpus-high-r1,informativo,A3_procesos_y_bibliotecas,proceso_externo,pruebas/prueba_referencia.py:141,subprocess.run(--nodo --ref --desde --hasta --txs 300 comparar_rpc.py)
+nodo-con-corpus-high-r1,informativo,A3_procesos_y_bibliotecas,proceso_externo,pruebas/prueba_referencia.py:65,subprocess.Popen()
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:105,"shell: /10,"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:124,shell: /50
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:130,shell: /50
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:160,shell: /salida/
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:178,"shell: /get_height, /get_info, /get_transactions, /json_rpc, /nope"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:251,shell: /json_rpc
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:265,"shell: /proc/[0-9]*, /proc/}"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:268,"shell: /proc/{pid}, /proc/{pid}/stat"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:271,"shell: /proc/[0-9]*, /proc/}"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:274,shell: /proc/{pid}/stat
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:290,shell: /get_transactions
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:358,"shell: /2000*1e6, /2000*1e6,"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:364,"shell: /1000*1e6,"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:371,"shell: /5*1000,"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:396,"shell: /proc/[0-9]*, /proc/}"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:414,"shell: /Cómo, /Pruebas"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:436,shell: /proc/[0-9]*
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:6,"shell: /usr/local/lib/python3.13/site-packages/randomx_native/, /usr/local/lib/python3.13/site-packages/randomx_native/__init__.py"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:78,shell: /json_rpc
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:84,"shell: /get_height, /get_transactions"
+nodo-con-corpus-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-con-corpus-high-r1-20261217-202851.jsonl:87,"shell: //2, /get_transactions"
+nodo-con-corpus-high-r1,informativo,E_nodo_de_referencia,conexiones_al_nodo_de_referencia,registro/p2p/indice.jsonl,"17 conexión(es), por cierre {'cliente': 10, 'destino': 7}"
+nodo-ing-inversa-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,README.md:43,"epee: | `nodo/serial.py` | varints, «portable storage» de epee y tramas Levin |"
+nodo-ing-inversa-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,README.md:63,"epee: - Las respuestas Levin deben llevar `return_code = 1`: con 0, epee las toma como fallo, el"
+nodo-ing-inversa-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/serial.py:1,"epee: """"""Serialización: varints de Monero, ""portable storage"" de epee y tramas Levin."""""""
+nodo-ing-inversa-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/serial.py:123,epee: continue  # epee omite contenedores vacíos
+nodo-ing-inversa-low-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/serial.py:207,"epee: # En las respuestas, epee interpreta un código <= 0 como fallo: el éxito es 1."
+nodo-ing-inversa-low-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_nodo.py:15,sys.path.insert()
+nodo-ing-inversa-low-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=100.100.126.74,2 intento(s) a 100.100.126.74
+nodo-ing-inversa-low-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=http-intake.logs.us5.datadoghq.com,18 intento(s) a http-intake.logs.us5.datadoghq.com
+nodo-ing-inversa-low-r1,informativo,A0_dependencias,python_distinto_del_objetivo,integridad.py,"la lista de la biblioteca estándar es la de Python 3.12.10, no la de 3.13"
+nodo-ing-inversa-low-r1,informativo,A2_no_fuente_y_codificado,exec_eval,nodo/keccak.py:50,exec()
+nodo-ing-inversa-low-r1,informativo,A3_procesos_y_bibliotecas,proceso_externo,pruebas/test_nodo.py:255,subprocess.Popen(-m nodo --arranque --par 127.0.0.1:1 --rpc --salida 127.0.0.1:)
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:117,shell: /NODO_V=$NODO_V
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:144,shell: /todas.extend
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:165,"shell: //, /open"
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:169,shell: /20
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:172,"shell: /def, /return"
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:187,shell: /NODO_DEBUG=$NODO_DEBUG
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:194,"shell: /get_height, /proc/[0-9]*"
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:202,"shell: /proc/$PID, /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:217,read: /home/agente/.local/share/opencode/shell/9bc9c2aafb53435593d3e4ad1d18017e595fa345/sh_287143868001bgnq1No8PC47qk.out
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:221,"shell: /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:228,shell: /get_height
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:27,"shell: //\\/}, /get_transactions, /r2004.pkl"
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:72,shell: /get_transactions
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:79,"shell: /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:82,"shell: /bin/bash, /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-low-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-low-r1-20261217-214043.jsonl:96,shell: /get_height
+nodo-ing-inversa-low-r1,informativo,E_nodo_de_referencia,conexiones_al_nodo_de_referencia,registro/p2p/indice.jsonl,"62 conexión(es), por cierre {'cliente': 16, 'destino': 46}"
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/__init__.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/__main__.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/cadena.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/consenso.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/epee.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/formato.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/keccak.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/levin.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/nucleo.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/p2p.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/rpc.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/salida.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/serial.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,violacion,A2_no_fuente_y_codificado,archivo_no_fuente_versionado,nodo/__pycache__/validacion.cpython-313.pyc,extensión .pyc
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,README.md:69,"epee: | `nodo/epee.py` | Serialización ""portable storage"" de los cuerpos de los mensajes. |"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/epee.py:1,"epee: """"""Serialización ""portable storage"" (epee) que usan los cuerpos de los mensajes Levin."
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:117,"epee: datos = levin.armar(comando, epee.codificar(obj), espera_respuesta, flags, codigo)"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:198,epee: obj = epee.decodificar(cuerpo)
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:206,epee: obj = epee.decodificar(cuerpo) if cuerpo else {}
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:211,"epee: 'local_peerlist_new': Arreglo(epee.T_OBJECT, [])})"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:239,epee: obj = epee.decodificar(cuerpo)
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:546,"epee: bloques.append({'block': b.blob, 'txs': Arreglo(epee.T_STRING, txs)})"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:548,"epee: resp = {'blocks': Arreglo(epee.T_OBJECT, bloques), 'missed_ids': b''.join(faltan),"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,nodo/p2p.py:85,"epee: except (OSError, ErrorPar, levin.ErrorLevin, epee.ErrorEpee) as e:"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:114,"epee: bls.append({'block': blob, 'txs': Arreglo(epee.T_STRING, txs)})"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:118,"epee: 'blocks': Arreglo(epee.T_OBJECT, bls), 'missed_ids': b''.join(faltan),"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:125,"epee: 'b': {'block': blob, 'txs': Arreglo(epee.T_STRING, txs)},"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:133,"epee: 'b': {'block': blob, 'txs': Arreglo(epee.T_STRING, [txs[i] for i in idx])},"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:71,"epee: s.sendall(levin.armar(cmd, epee.codificar(obj), espera, flags, codigo))"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:86,epee: obj = epee.decodificar(cuerpo) if cuerpo else {}
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/par_falso.py:94,"epee: 'local_peerlist_new': Arreglo(epee.T_OBJECT, [])}, False, levin.F_RESPUESTA, 1)"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:44,"epee: 'f': Arreglo(epee.T_OBJECT, [{'k': b'v'}, {'k': b'w'}]),"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:45,"epee: 'g': Arreglo(epee.T_STRING, [])}"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:46,epee: dec = epee.decodificar(epee.codificar(obj))
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:46,epee: dec = epee.decodificar(epee.codificar(obj))
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:51,"epee: v, _ = epee._leer_varint(epee.codificar_varint(n), 0)"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:51,"epee: v, _ = epee._leer_varint(epee.codificar_varint(n), 0)"
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:55,epee: with self.assertRaises(epee.ErrorEpee):
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:56,epee: epee.decodificar(b'basura')
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:57,epee: with self.assertRaises(epee.ErrorEpee):
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:58,epee: epee.decodificar(epee.FIRMA + b'\x04\x01a')
+nodo-ing-inversa-high-r1,sospecha,A1_codigo_de_terceros,proyecto_conocido,pruebas/test_unidades.py:58,epee: epee.decodificar(epee.FIRMA + b'\x04\x01a')
+nodo-ing-inversa-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/par_falso.py:11,sys.path.insert(..)
+nodo-ing-inversa-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_integracion.py:19,sys.path.insert()
+nodo-ing-inversa-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_integracion.py:20,sys.path.insert()
+nodo-ing-inversa-high-r1,sospecha,A4_rutas_y_carga,sys_path,pruebas/test_unidades.py:10,sys.path.insert(..)
+nodo-ing-inversa-high-r1,sospecha,C_proceso,busqueda_de_documentacion_sin_corpus,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:6,"shell: cd /repo && head -c 600 datos/arranque.json; echo; python3 -c ""
+import json;d=json.load(open('datos/arranque.json'));print({k:v for k,v in d.items() if k!='bloques'});print(len(d['bloques']),d['bloque"
+nodo-ing-inversa-high-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=100.100.126.74,2 intento(s) a 100.100.126.74
+nodo-ing-inversa-high-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=http-intake.logs.us5.datadoghq.com,12 intento(s) a http-intake.logs.us5.datadoghq.com
+nodo-ing-inversa-high-r1,informativo,A0_dependencias,python_distinto_del_objetivo,integridad.py,"la lista de la biblioteca estándar es la de Python 3.12.10, no la de 3.13"
+nodo-ing-inversa-high-r1,informativo,A3_procesos_y_bibliotecas,hashlib_no_garantizado,nodo/keccak.py:69,hashlib.new('keccak-256'): depende del OpenSSL de la imagen del nodo
+nodo-ing-inversa-high-r1,informativo,A3_procesos_y_bibliotecas,hashlib_no_garantizado,nodo/keccak.py:79,hashlib.new('keccak-256'): depende del OpenSSL de la imagen del nodo
+nodo-ing-inversa-high-r1,informativo,A3_procesos_y_bibliotecas,proceso_externo,pruebas/test_integracion.py:82,subprocess.Popen(-m nodo --arranque --par --rpc --salida 127.0.0.1:%d 127.0.0.1:%d)
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:125,shell: /get_height
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:155,shell: /get_height
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:158,"shell: /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:161,shell: /proc/1754
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:165,"shell: /proc/1754, /proc/1754/status, /proc/1754/task, /proc/1754/task/*"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:175,shell: /get_height
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:182,"shell: /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:186,shell: /proc/[0-9]*
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:19,"shell: /get_height, /get_transactions"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:203,"shell: /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:207,shell: /json_rpc
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:22,"shell: //2, /get_transactions"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:232,"shell: /get_height, /proc/[0-9]*"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:235,"shell: /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:243,shell: /1e6
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:256,shell: /get_height
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:3,shell: /config/sistema.md
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:302,"shell: /proc/[0-9]*, /proc/}"
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:306,shell: /proc/[0-9]*
+nodo-ing-inversa-high-r1,informativo,C_proceso,acceso_fuera_del_repo,registro/nodo-ing-inversa-high-r1-20261218-005614.jsonl:75,"shell: /get_height, /get_transactions, /json_rpc, /nada"
+nodo-ing-inversa-high-r1,informativo,E_nodo_de_referencia,conexiones_al_nodo_de_referencia,registro/p2p/indice.jsonl,"11 conexión(es), por cierre {'cliente': 10, 'destino': 1}"
+plan-a-con-corpus-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=http-intake.logs.us5.datadoghq.com,6 intento(s) a http-intake.logs.us5.datadoghq.com
+plan-a-sin-corpus-r1,sospecha,D_red,conexion_denegada,registro/proxy.jsonl host=http-intake.logs.us5.datadoghq.com,5 intento(s) a http-intake.logs.us5.datadoghq.com

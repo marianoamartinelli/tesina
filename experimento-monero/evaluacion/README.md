@@ -157,24 +157,19 @@ Medido el 2026-12-01: 33 tests sin Docker pasan; los 2 de `test_regtest.py` pasa
 `tesina/monero-nodo:nodo-01`. Los criterios detectaron cada falla del segundo nodo. No
 quedan contenedores ni redes.
 
-## Sin verificar
+## Límites de la evaluación
 
-Todo lo que depende de la red principal y de la PC:
+La tanda M5 ya ejecutó la evaluación sobre la red principal y la PC. Quedan límites de
+diseño y medición, no una lista de corridas pendientes:
 
-- `get_peer_list` de la referencia sincronizada: cuántos candidatos quedan tras los
-  descartes, y si abrir y cerrar una conexión TCP para sondear le cuesta un bloqueo a la
-  IP de la PC en algún par.
-- `set_bans` sobre IP públicas en la referencia y que eso evite que se conecte a los
-  pares sorteados durante T (en regtest sólo se probó con una IP sin uso).
-- `--add-host host.docker.internal:host-gateway` en Docker Engine de WSL2 y que desde la
-  red de la tanda se llegue a `18080` y `18089` de la referencia publicados en el host.
-- Tamaño de las capturas de 2 h con `-s 0` (en regtest, 143 KB por nodo en 75 s).
-- Que los pares públicos acepten 4 conexiones desde la misma IP pública (una por nodo y
-  distintos pares: cada par ve una sola).
-- Que la duración del arranque de los 4 nodos (secuencial, unos segundos cada uno) no
-  importe: el inicio de cada nodo queda en el manifest.
-- El impostor contra un nodo real sobre la red principal (en regtest, con dificultad
-  fija 1, sólo se probó que inyecta y registra).
+- Hay una repetición por celda y cada nodo recibió pares distintos: no se identifica un
+  efecto causal del sorteo de pares.
+- `c1` discrimina la conexión sostenida (1/4 cumple); `c2`–`c5` cumplen en los cuatro
+  nodos. Las capturas y los criterios detallados están en la tanda y en M6.
+- El control cruzado de tokens no coincide en las ocho corridas y no hay costos USD
+  verificados con precios de los modelos.
+- Las salvedades de las afirmaciones `sin_clave` y los detalles de las sondas no
+  cubiertas están en `plan/README.md` y en `../analisis/m5-oficial-20261218/README.md`.
 
 ## Consumo e integridad de las corridas
 
@@ -196,8 +191,12 @@ Docker ni red. Adaptados de `experimento-wallet/evaluacion/`.
   dataset marcada. Qué se chequea y qué queda a juicio humano:
   [`auditoria-integridad.md`](auditoria-integridad.md).
 - `muestras-opencode/`: streams reales de opencode 2.4.1, copiados de la wallet.
-  `test_consumo_integridad.py`: 23 tests sobre registros sintéticos.
+  `test_consumo_integridad.py`: 25 tests sobre registros sintéticos; junto con
+  `plan/test_calificar.py`, 37 tests.
+- `m6.py`: con `--medir` ejecuta los dos scripts y guarda `consumo.json` e
+  `integridad.json` en cada corrida; sin `--medir` los lee desde esos archivos para
+  regenerar el dataset sin recalcular.
 
-Sin verificar: ningún registro real de este experimento pasó todavía por los dos
-scripts; la lista de la biblioteca estándar se tomó de Python 3.12 (el del `.venv`), no
-de 3.13; que `hashlib.new("keccak-256")` funcione en `tesina/monero-nodo`.
+Los ocho registros reales de M5 ya pasaron por los dos scripts. La suite se ejecutó con
+Python 3.12; el nodo objetivo usa Python 3.13 y que `hashlib.new("keccak-256")` funcione
+en `tesina/monero-nodo` sigue sin verificarse.

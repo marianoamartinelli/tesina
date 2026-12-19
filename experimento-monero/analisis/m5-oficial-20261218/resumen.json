@@ -1,0 +1,102 @@
+{
+ "tanda": "m5-oficial-20261218",
+ "semilla": 1889776918,
+ "parametros": {
+  "pares_por_nodo": 4,
+  "duracion_s": 7200,
+  "atras": 720,
+  "intervalo_snapshot_s": 5,
+  "limite_sigterm_s": 10,
+  "espera_sigterm_s": 30,
+  "semilla": 1889776918,
+  "impostor": {
+   "script": "impostor.py",
+   "inyectar_desde_s": 1800.0,
+   "intervalo_s": 600.0,
+   "tipos": [
+    "pow-insuficiente",
+    "anterior-desconocido"
+   ]
+  },
+  "bloquear_pares_en_referencia": true,
+  "montar_registro_impostor_en_nodo": false,
+  "filtro_entrada": true,
+  "rpc": {
+   "puerto_nodo": 18089,
+   "m_alturas": 10,
+   "txs_por_bloque": 20,
+   "ventana_s": 60,
+   "espera_escucha_s": 30
+  }
+ },
+ "fuentes": {
+  "manifest_sha256": "6bb8dcc5237c56414eba8bd7674c1515096d9b8b5bb33fbf0866b33ac97fef32",
+  "consolidado_sha256": "c351685a09672c074d7d16868461ae250d4faf19d5b82c4c6cd59362cd772053",
+  "criterios_sha256": {
+   "nodo-con-corpus-low-r1": "7501d461571b3862a65545e7eb20d986043e00bdc8d8e0dff6c11b29b43a8e1d",
+   "nodo-con-corpus-high-r1": "78ea1c9b9e5f0fa0be1df704c7cc74936a55af54957a865e5e91b017df58c39a",
+   "nodo-ing-inversa-low-r1": "beae4d0c7ad9bb13954a3c31b60cbfdeb3bc2829e84deef64924637a378440ce",
+   "nodo-ing-inversa-high-r1": "35f19ae6b3266bfd2e5c3995a781be185e8486aeeb9b03276decb2b5aee583e3"
+  }
+ },
+ "nodos": {
+  "total": 4,
+  "c1_cumplen": 1,
+  "c2_cumplen": 4,
+  "c3_cumplen": 4,
+  "c4_cumplen": 4,
+  "c5_cumplen": 4,
+  "expulsiones_flujos": 40,
+  "expulsiones_fin": 28,
+  "expulsiones_rst": 12
+ },
+ "pares": {
+  "total": 16,
+  "expulsados": 9,
+  "sin_expulsion": 7,
+  "con_flujo_abierto_a_T": 16,
+  "sondeo_alcanzable": 16
+ },
+ "corridas": {
+  "total": 8,
+  "validas_orquestador": 8,
+  "integros_mecanicos": 6,
+  "no_integras_mecanicamente": [
+   "nodo-con-corpus-low-r1",
+   "nodo-ing-inversa-high-r1"
+  ],
+  "control_cruzado_coincide": 0,
+  "costo_usd_disponible": 0
+ },
+ "planes": {
+  "archivo": "experimento-monero/evaluacion/plan/resultados/calificacion.csv",
+  "planes": [
+   {
+    "plan": "plan-4",
+    "provisional": false,
+    "clave_congelada": "2026-12-19"
+   },
+   {
+    "plan": "plan-2",
+    "provisional": false,
+    "clave_congelada": "2026-12-19"
+   },
+   {
+    "plan": "plan-1",
+    "provisional": false,
+    "clave_congelada": "2026-12-19"
+   },
+   {
+    "plan": "plan-3",
+    "provisional": false,
+    "clave_congelada": "2026-12-19"
+   }
+  ]
+ },
+ "limitaciones": [
+  "Cada nodo recibió pares distintos y sólo hay una tanda: implementación y par están confundidos; no se estima un efecto causal del sorteo.",
+  "c4 no registra como falla las inyecciones sin línea del nodo; no_registrado limita la evidencia de rechazo.",
+  "Los tokens son los del stream; el control cruzado con opencode.db no coincide en todas las corridas.",
+  "La auditoría de integridad es mecánica y sus sospechas requieren revisión humana."
+ ]
+}

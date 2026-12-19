@@ -23,6 +23,7 @@ sys.path.insert(0, str(AQUI))
 
 import consumo  # noqa: E402
 import integridad  # noqa: E402
+import m6  # noqa: E402
 
 MUESTRAS = AQUI / "muestras-opencode"
 NEGADAS = ["execute", "websearch", "webfetch", "subagent", "skill", "opencode_models"]
@@ -181,6 +182,22 @@ def test_consumo_control_cruzado_con_la_base(tmp_path):
     assert r["control_cruzado"]["coincide"] is False
     assert r["control_cruzado"]["diferencias"] == {"salida": {"stream": 10, "db": 99}}
     assert "control_cruzado" in r["motivos"]
+
+
+def test_consumo_base_wal_archivada_sin_laterales(tmp_path):
+    base = _corrida(tmp_path, [_paso(2, 10, 4, 100, 50)])
+    ruta = base / "registro" / "opencode.db"
+    modelo = json.dumps({"id": "opus", "providerID": "claude-agent", "variant": "low"})
+    _db(ruta, [("ses_p", None, 0, 2, 10, 4, 100, 50, modelo)])
+    con = sqlite3.connect(ruta)
+    assert con.execute("pragma journal_mode=wal").fetchone()[0] == "wal"
+    con.execute("pragma wal_checkpoint(truncate)")
+    con.close()
+    for sufijo in ("-wal", "-shm"):
+        Path(f"{ruta}{sufijo}").unlink(missing_ok=True)
+    r = consumo.medir(base)
+    assert r["db"]["tokens_principales"]["salida"] == 10
+    assert r["control_cruzado"] == {"coincide": True, "diferencias": {}}
 
 
 def test_consumo_ignora_la_captura_p2p_y_cuenta_el_proxy(tmp_path):
@@ -516,3 +533,22 @@ def test_integridad_corrida_plan_con_experimento_yaml(tmp_path):
     assert r["resumen"]["integra"] is True, r["hallazgos"]
     assert r["herramientas_fuente"] == "experimento.yaml" and "shell" in r["herramientas_negadas"]
     assert "shell" not in r["herramientas_permitidas"] and r["hosts_proveedor"][0] == "api.openai.com"
+
+
+def test_m6_medir_guarda_json_para_releer(tmp_path, monkeypatch):
+    """El ciclo --medir y la lectura posterior no dependen de la memoria del proceso."""
+    runs = tmp_path / "runs"
+    directorio = runs / "nodo-con-corpus-low-r1"
+    directorio.mkdir(parents=True)
+    monkeypatch.setattr(m6.consumo, "medir", lambda p: {"corrida": p.name, "tokens": {"salida": 7}})
+    monkeypatch.setattr(m6.integridad, "analizar", lambda p: {"corrida": p.name, "resumen": {"integra": True}})
+    consumos, audits = m6.medir_corridas(runs, [directorio.name], True)
+    assert json.loads((directorio / "consumo.json").read_text()) == consumos[directorio.name]
+    assert json.loads((directorio / "integridad.json").read_text()) == audits[directorio.name]
+
+    def no_recalcular(_):
+        raise AssertionError("la segunda lectura no debe ejecutar los medidores")
+
+    monkeypatch.setattr(m6.consumo, "medir", no_recalcular)
+    monkeypatch.setattr(m6.integridad, "analizar", no_recalcular)
+    assert m6.medir_corridas(runs, [directorio.name], False) == (consumos, audits)

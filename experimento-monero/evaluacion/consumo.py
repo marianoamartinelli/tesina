@@ -312,8 +312,15 @@ def estimar_costo(pasos: list[dict], modelo: str | None, ruta_precios: Path, com
 
 def leer_db(ruta: Path, raices: set[str]) -> dict:
     """Totales de `session_v2` para las sesiones del stream y sus descendientes. Sólo
-    lectura y sólo columnas de tokens."""
-    con = sqlite3.connect(f"file:{ruta}?mode=ro", uri=True)
+    lectura y sólo columnas de tokens.
+
+    Las copias archivadas de opencode pueden quedar en modo WAL sin `opencode.db-wal`
+    ni `opencode.db-shm`; SQLite no las abre en modo lectura salvo que se marque como
+    snapshot inmutable. Si esos archivos existen, se abre normalmente para no ignorar
+    una eventual actualización pendiente."""
+    snapshot = not any(Path(f"{ruta}{sufijo}").exists() for sufijo in ("-wal", "-shm"))
+    modo = "mode=ro&immutable=1" if snapshot else "mode=ro"
+    con = sqlite3.connect(f"file:{ruta}?{modo}", uri=True)
     try:
         filas = con.execute(
             "select id, parent_id, cost, tokens_input, tokens_output, tokens_reasoning, "
