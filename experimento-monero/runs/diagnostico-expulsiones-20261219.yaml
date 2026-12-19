@@ -1,0 +1,77 @@
+# Tanda diagnostica no oficial de expulsiones P2P; no cambia el protocolo congelado de M5.
+# Plantilla: experimento-monero/runs/plantillas/manifest-tanda.template.yaml.
+# Se completa la seccion 4 al cerrar. Los pares se reutilizan de M5 para comparacion.
+
+# 1. Identidad
+tanda: "diagnostico-expulsiones-20261219"
+fecha: "2026-12-19"
+oficial: false
+corridas:
+  - "nodo-con-corpus-low-r1"
+  - "nodo-con-corpus-high-r1"
+  - "nodo-ing-inversa-low-r1"
+  - "nodo-ing-inversa-high-r1"
+
+# 2. Valores de esta pasada diagnostica (no son los valores oficiales de c2-c5)
+protocolo:
+  adr_o_version: "experimento-monero/protocolo.md (M5 congelado); diseno diagnostico documentado en esta tanda"
+  pares_por_nodo: 4
+  duracion_s: 900
+  atras: 720
+  inyectar_desde_s: 300
+  intervalo_inyeccion_s: 300
+  tipos: "pow-insuficiente,anterior-desconocido"
+
+# 3. Entorno comprobado antes de lanzar en el WSL2 de la PC
+entorno:
+  commit_tesina: "d8538df668339bb1855a62c2c9fb686eb962698b"
+  imagen_nodo: "tesina/monero-nodo:nodo-01"
+  imagen_captura: "tesina/monero-captura:02"
+  monerod_referencia: "mainnet sincronizado=true; altura 3831462 al chequeo 2026-12-19T17:14Z; valor exacto en manifest.json"
+  desbaneador: "corriendo"
+  reloj: "NTP sincronizado=yes en timedatectl; adjusted_time del RPC difirio en +69 s del host en el chequeo, sin atribuirlo al reloj"
+
+# Asignacion explicita de M5: la preparacion normal sortea grupos disjuntos; aqui se
+# restaura la asignacion original para poder comparar las expulsiones por par y celda.
+diagnostico:
+  pares_fuente: "m5-oficial-20261218/manifest.json, semilla 1889776918"
+  asignacion_m5:
+    nodo-con-corpus-low-r1:
+      - "45.13.179.31:18480"
+      - "146.103.30.234:18380"
+      - "194.231.215.216:18080"
+      - "45.13.179.105:18080"
+    nodo-con-corpus-high-r1:
+      - "76.120.189.45:18080"
+      - "162.243.37.31:18080"
+      - "159.203.33.241:18080"
+      - "222.252.17.65:18080"
+    nodo-ing-inversa-low-r1:
+      - "146.103.30.228:18082"
+      - "151.241.127.88:18180"
+      - "45.159.144.208:18080"
+      - "217.216.33.93:18080"
+    nodo-ing-inversa-high-r1:
+      - "151.241.127.32:18082"
+      - "45.13.179.55:18280"
+      - "159.89.169.76:18080"
+      - "165.99.131.169:18080"
+  sondeo_previsto: "Preflight desde el WSL: 16/16 TCP alcanzables. Preflight desde el contenedor: 146.103.30.228:18082 y 151.241.127.32:18082 devolvieron ConnectionRefused; se conservan para medir si se reproduce en los nodos."
+  limite: "15 min no permite evaluar la sincronizacion completa de c2/c3; c4 y c5 se ejercitan, pero el veredicto oficial no se deriva de esta pasada."
+
+# 4. Cierre (se completa al terminar la tanda)
+cierre:
+  manifest_json: "/home/martinelli/tesina-runs/monero/tandas/diagnostico-expulsiones-20261219/manifest.json (sha256: f92fc39166d8d3ad1e52ce8486dae244ff3bdfde856d8ae72c5901012f6504a9)"
+  consolidado_csv: "/home/martinelli/tesina-runs/monero/tandas/diagnostico-expulsiones-20261219/consolidado.csv (sha256: 348954c002f9353ac89de0e74dc1ac59984fd08b18b911bc745b357cf1a788c9)"
+  incidentes:
+    - "Preflight desde el contenedor: ConnectionRefused en 146.103.30.228:18082 y 151.241.127.32:18082; se usaron candidatos de respaldo sólo para preparar y se restauró la asignación M5."
+    - "El adjusted_time del RPC difirió +69 s del host en el preflight; las correlaciones de timestamps requieren cautela."
+  observaciones: >-
+    Pasada no oficial de 900 s con harness completo. c1 falló en con-corpus-low (2 expulsiones)
+    e ing-inversa-low (17, todas con 217.216.33.93); las otras dos celdas cumplieron c1 y
+    las cuatro cumplieron c2-c5. Los pcap muestran 19 cierres sin respuesta del par en M5 y
+    21 posteriores al handshake; no hay una causa única. Las sondas de referencia del 19 de
+    diciembre de 2026 recibieron RST de 217.216.33.93 desde el WSL y la Mac, pero permanecieron
+    300 s conectadas a 146.103.30.234:18380 y 151.241.127.32:18082, incluso enviando timed_sync
+    propio cada 60 s. Falta comparar los pedidos de cadena/objetos con una referencia que también
+    sincronice y obtener logs del lado de los pares. No se modificaron protocolo, harness ni repos.

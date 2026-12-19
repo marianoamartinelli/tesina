@@ -1,0 +1,59 @@
+# Manifest de la reevaluación de los nodos de M5 con pares filtrados (protocolo v1.1, ADR-039).
+# Plantilla: experimento-monero/runs/plantillas/manifest-tanda.template.yaml.
+# Secciones 1-3 completadas ANTES de lanzar evaluar.sh; la 4 se completa al cerrar.
+# Lo que mide la máquina lo escribe tanda.py en
+# $TESINA_RUNS/monero/tandas/m5-reevaluacion-20261219/manifest.json.
+
+# 1. Identidad
+tanda: "m5-reevaluacion-20261219"
+fecha: "2026-12-19"
+oficial: true                # mismos repos y parámetros que m5-oficial-20261218; sólo cambia
+                             # el sorteo de pares. No reemplaza a esa tanda: cómo se informa
+                             # en la tesis queda por decidir.
+corridas:
+  - "nodo-con-corpus-low-r1"
+  - "nodo-con-corpus-high-r1"
+  - "nodo-ing-inversa-low-r1"
+  - "nodo-ing-inversa-high-r1"
+
+# 2. Valores del protocolo (experimento-monero/protocolo.md v1.1, «Evaluación de los nodos»)
+protocolo:
+  adr_o_version: "experimento-monero/protocolo.md v1.1; ADR-034 y ADR-039"
+  pares_por_nodo: 4
+  duracion_s: 7200
+  atras: 720
+  inyectar_desde_s: 1800
+  intervalo_inyeccion_s: 600
+  tipos: "pow-insuficiente,anterior-desconocido"
+
+# 3. Entorno (PC) comprobado antes de lanzar, 2026-12-19 19:32 UTC
+entorno:
+  commit_tesina: "c801f57487ca7be0d2c19455b7980927b9615bcd"
+  repos_nodos: "los commits de M5: a18ea50 (con-corpus-low), 0aae88a (con-corpus-high), 0822c97 (ing-inversa-low), 5c0eed8 (ing-inversa-high); árboles limpios"
+  imagen_nodo: "tesina/monero-nodo:nodo-01"
+  imagen_captura: "tesina/monero-captura:02"
+  lista_excluidos: "nodos-espia-mrl.txt, 431 entradas, sha256 07b136bb548b497e8125b48a2a501e933f50a43135cfc605e6e1935b45e5e407"
+  monerod_referencia: '{"red": "mainnet", "altura": 3831540, "objetivo": 3831540, "porcentaje": 100.0, "sincronizado": true, "salientes": 0, "entrantes": 0, "id_tope": "978b3f1e33487a2343da2c74624376a8249a51a4d5012c308aefc23a4e9c3221", "bd_bytes": 118111600640, "podada": null, "version": ""}'
+  bloqueos_referencia: "0 (get_bans)"
+  desbaneador: "corriendo"
+  reloj: "NTP sincronizado (System clock synchronized: yes)"
+  ventana_temporal: "última release v0.18.5.5 (2026-12-07), sin actualización de red; referencia en v0.18.5.4"
+  otros: "en la PC corre además el servidor de modelos basalt-mistral5; 6 GiB de memoria disponibles"
+
+# 4. Cierre
+cierre:
+  inicio_utc: "2026-12-19T19:32:30Z"
+  fin_utc: "2026-12-19T21:32:37Z"
+  codigo_salida: 0
+  semilla: 1085067626
+  filtro: "985 candidatos, 183 descartados por la lista, quedan 802; los 16 pares asignados están fuera de la lista"
+  manifest_json: "sha256 2cc1388c186a44012e8ed2014fc07eec99362c78d37aca1876fe1f2b91504455"
+  consolidado_csv: "sha256 d23233b65ea48b8c8314d3a64b71606cda7d6dbd3c1b3f888f88552595cb8ee7"
+  resultados:
+    nodo-con-corpus-low-r1: "c1 sí (4/4 pares, 0 expulsiones), c2–c5 sí, SIGTERM sí"
+    nodo-con-corpus-high-r1: "c1 sí (4/4, 0 expulsiones), c2–c5 sí, SIGTERM sí"
+    nodo-ing-inversa-low-r1: "c1 sí (4/4, 0 expulsiones), c2–c5 sí, SIGTERM sí"
+    nodo-ing-inversa-high-r1: "c1 no (3/4; 37 expulsiones, todas de 119.18.26.73:18080), c2–c5 sí, SIGTERM sí"
+  incidentes:
+    - "119.18.26.73:18080 (asignado a ing-inversa-high, fuera de la lista) deja de escuchar unos 30 s cada ~195 s y vuelve con otro peer_id: 37 RST tras 115–179 s de conexión y 108 conexiones rechazadas. Una sonda TCP desde la PC después de la tanda, sin nodos conectados, vio el mismo ciclo (rechazado/abierto a los 0, 20, 175, 205, 370 y 400 s)."
+  observaciones: "Ningún par envió pedidos de cadena a los nodos con corpus. con-corpus-low cerró y reabrió una vez sus cuatro conexiones (~1750 s). Análisis en journal/2026-12-19-g-causa-expulsiones.md."

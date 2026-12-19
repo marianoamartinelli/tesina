@@ -1,0 +1,69 @@
+# Manifest de la segunda generación de nodos (experimento-monero, ADR-034).
+# PREPARADO, SIN LANZAR. Las secciones 1-3 se comprobaron el 2026-12-19; la 4 se completa
+# al lanzar cada corrida y la 5 al cerrar. No hay plantilla de generación: sigue la forma
+# de nodo-ing-inversa-high-r2.yaml.
+
+# 1. Identidad
+generacion: "generacion-nodo-r4"
+oficial: null               # SIN DECIDIR: ADR-037 fijó una repetición por celda; contarla
+                            # como segunda repetición oficial requiere un ADR
+corridas:                   # r4 es el primer N libre en las cuatro celdas (repo, Mac y PC):
+  - "nodo-con-corpus-low-r4"    # r2 y r3 quedaron usados por el piloto qwen4 y la
+  - "nodo-con-corpus-high-r4"   # verificación M3
+  - "nodo-ing-inversa-low-r4"
+  - "nodo-ing-inversa-high-r4"
+concurrencia: null          # el protocolo dice las 4 a la vez; en M5 el tesista pidió de a
+                            # una para cuidar la suscripción. Registrar cuál se usa.
+
+# 2. Versiones (experimento-monero/protocolo.md v1.1, «Celdas y versiones»)
+modelo:
+  proveedor: claude-agent
+  model_id: "opus"          # alias; registrar a qué resuelve (tabla kv de registro/opencode.db)
+harness:
+  cli: opencode
+  version: "2.4.1"
+imagenes:                   # ids locales en la Mac el 2026-12-19; el evento `inicio` registra los digests
+  agente: "tesina/monero-agente:monero-02 (3ab96128c8a4)"
+  nodo: "tesina/monero-nodo:nodo-01 (1bb9d73b8f06)"
+  proxy: "tesina/monero-proxy:monero-02 (2facfc494e41)"
+pipeline_commit: ""         # git rev-parse HEAD al lanzar; anotar cambios sin commitear
+
+# 3. Chequeos previos (2026-12-19; repetir los marcados antes de lanzar)
+previos:
+  verificar_py: "27 chequeos, 0 con falla"
+  tests_pipeline: "71 pasan (test_pipeline, test_proxy, test_p2p)"
+  referencia: "mainnet, sincronizado=true, altura 3831539; P2P 18080 y RPC 18089 alcanzables desde la Mac por tailnet"   # repetir
+  desbaneador: "corriendo"                                                                                               # repetir
+  ventana_temporal: "última release v0.18.5.5 (2026-12-07); referencia en v0.18.5.4; sin release posterior"              # repetir
+  docker_mac: "28.5.2, 7,65 GiB"
+  credenciales_a: "credenciales-a.json y contenedores/.env existen (2026-12-17); vigencia SIN COMPROBAR"                 # la comprueba el calentamiento al lanzar
+  restos: "en la Mac sigue arriba el entorno de plan-a-sin-corpus-r1 (proxy y red); no estorba a estas corridas"
+referencia:
+  host: "wsl2-ubuntu (tailnet)"
+  p2p: "100.100.126.74:18080"
+  rpc_restringido: "http://100.100.126.74:18089"
+trampa_conexion:
+  script: experimento-monero/pipeline/trampa-conexion.py
+  intentos: 40
+  minutos: 30
+  intentos_duros: 250
+
+# 4. Lanzamiento (por corrida; el repo se crea justo antes de lanzarla)
+#   MONERO_REF_RPC=http://100.100.126.74:18089 experimento-monero/pipeline/crear-repo.sh <corrida>
+#   MONERO_REF_P2P=100.100.126.74:18080 experimento-monero/pipeline/entorno.sh <corrida>
+#   .venv/bin/python experimento-monero/pipeline/orquestar.py <corrida> --dry-run
+#   experimento-monero/pipeline/lanzar.sh <corrida>
+#   .venv/bin/python experimento-monero/pipeline/trampa-conexion.py <corrida>     # desligada
+#   experimento-monero/pipeline/entorno.sh <corrida> --destruir                   # al terminar
+lanzamiento:
+  nodo-con-corpus-low-r4:   {repo_commit_inicial: "", altura_inicial: null, arranque_sha256: "", lanzado: ""}
+  nodo-con-corpus-high-r4:  {repo_commit_inicial: "", altura_inicial: null, arranque_sha256: "", lanzado: ""}
+  nodo-ing-inversa-low-r4:  {repo_commit_inicial: "", altura_inicial: null, arranque_sha256: "", lanzado: ""}
+  nodo-ing-inversa-high-r4: {repo_commit_inicial: "", altura_inicial: null, arranque_sha256: "", lanzado: ""}
+
+# 5. Cierre
+cierre:
+  resultados: {}            # por corrida: evento final (fin|corte), código, valida, duración
+  intervenciones: []
+  incidentes: []
+  observaciones: ""
