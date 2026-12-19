@@ -1,18 +1,24 @@
-# Journal — bitácora del proyecto
+# Cómo dejar el trabajo listo para retomar
 
-Una entrada por sesión de trabajo significativa, en Markdown, con nombre
-`AAAA-MM-DD-tema.md` (si hay más de una sesión el mismo día, sufijo `-b`, `-c`).
+Al cerrar una sesión significativa, incluida la asistencia con IA, escribí una
+entrada en `journal/AAAA-MM-DD-tema.md`. Si hay varias el mismo día, usá
+`AAAA-MM-DD-b-tema.md`, `AAAA-MM-DD-c-tema.md` y así sucesivamente.
 
-Contenido mínimo de cada entrada — usarlo como checklist de cierre, a verificar
-antes de commitear:
+Abrí con un párrafo que permita retomar el trabajo después de una pausa. Explicá
+qué queríamos averiguar, qué comprobamos y qué falta hacer o decidir. Si la entrada
+se empezó durante la sesión, actualizá ese párrafo al cerrar. Si el tema es auxiliar,
+enlazá el último estado del experimento.
 
-- [ ] **Contexto**: en qué hito del [ROADMAP](../ROADMAP.md) se trabajó.
-- [ ] **Qué se hizo / qué cambió** (con referencias a commits, ADRs o archivos).
-- [ ] **Decisiones tomadas** (las estructurales se formalizan además como ADR).
-- [ ] **Pendientes y próximos pasos.**
-- [ ] **Observaciones para el meta-análisis**: fricciones, sorpresas, comportamiento de
-  los agentes, hipótesis que van surgiendo. Esta sección es la materia prima del
-  capítulo de discusión — anotar acá lo que no encaja en ningún otro lado.
+> Queríamos saber si podíamos evaluar todos los planes con la lista inicial de
+> hechos verificados. Pudimos juzgar 562 de 1.376 afirmaciones. Queda revisar
+> la evidencia para evaluar parte de las 814 restantes.
 
-Las sesiones de asistencia con agentes de IA (p. ej. Claude Code sobre este repo)
-también se registran: qué se le pidió, qué produjo, qué hubo que corregir.
+Después dejá la evidencia necesaria para reconstruir lo ocurrido. Usá los apartados
+que ayuden a leer la entrada, sin repetir el párrafo inicial.
+
+- Ubicá el trabajo en el [plan de la tesina](../ROADMAP.md). Enlazá los cambios y
+  resultados por su significado. Dejá acá los identificadores técnicos.
+- Registrá decisiones, alternativas pendientes y próximos pasos. Las decisiones
+  estructurales llevan su propio [registro](../decisiones/README.md).
+- Para el metaanálisis, anotá sorpresas, dificultades e hipótesis. Si participó un
+  asistente, indicá qué se le pidió, qué produjo y qué hubo que corregir.
