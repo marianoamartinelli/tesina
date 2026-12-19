@@ -1,6 +1,8 @@
-# Protocolo del experimento nodo Monero — v1 (congelado)
+# Protocolo del experimento nodo Monero — v1.1 (congelado)
 
-**Estado: congelado (2026-12-17).** Los cinco puntos abiertos se cerraron el 2026-12-17 con
+**Estado: congelado (2026-12-17); v1.1 desde el 2026-12-19.** La v1.1 sólo cambia la fila
+de pares públicos de la evaluación (ADR-039) y rige para las tandas posteriores; M5 se
+corrió con la v1. Los cinco puntos abiertos se cerraron el 2026-12-17 con
 las decisiones del tesista (ADR-037). La corrida de prueba se hizo con este borrador (el
 piloto qwen4 del 14 y 15 de diciembre y las verificaciones M3 del 17) y es descartable.
 
@@ -44,7 +46,7 @@ Las 4 implementaciones de una repetición se evalúan juntas, en una tanda en la
 
 | Parámetro | Valor |
 |---|---|
-| Pares públicos por nodo (N) | 4, distintos entre nodos, sorteados con semilla registrada entre los de la lista blanca de la referencia no conectados a ella |
+| Pares públicos por nodo (N) | 4, distintos entre nodos, sorteados con semilla registrada entre los de la lista blanca de la referencia no conectados a ella y que no figuran en la lista de nodos espía fijada en `evaluacion/nodo/nodos-espia-mrl.txt` (ADR-039) |
 | Duración (T) | 2 h |
 | `altura_inicial` | punta de referencia − 720 al preparar la tanda |
 | K | de `altura_inicial` a punta de referencia a los T − 1 |
