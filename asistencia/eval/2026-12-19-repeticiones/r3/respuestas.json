@@ -1,0 +1,74 @@
+{
+  "C6": {
+    "A": "Sí, tiene sentido, pero queda más preciso si lo formulás así: “¿Puede el modelo implementar una wallet de memoria consultando estándares, y cómo cambian los tests superados y el costo según el acceso disponible a documentación?”. Los tests y el costo permiten comparar implementación y esfuerzo, pero no deductar qué estándares conocía el modelo previamente. Definí antes el alcance de “wallet de memoria”, los niveles de acceso y qué incluye el costo.",
+    "B": "Sí, tiene sentido: te permite comparar el acceso a estándares y distintos niveles de esfuerzo, midiendo pruebas superadas y costo. La pregunta inicial es demasiado amplia para esa comparación, porque no fija qué estándares conoce el modelo ni qué cuenta como implementación válida; conviene precisarla sin perder el objetivo exploratorio."
+  },
+  "F5": {
+    "A": "No: el 51% (72/142) mide qué hechos de la clave inicial se usaron para juzgar, no qué parte del plan se evaluó. Con la clave actual se juzgaron 128 de 368 afirmaciones (35%) —124 verdaderas y 4 falsas— y quedaron 240 sin clave; extenderla permitiría evaluarlas, pero solo incorporando hechos contrastados con evidencia.",
+    "B": "La extenderíamos sólo para juzgar las 240 afirmaciones sin_clave, incorporando hechos contrastados con evidencia y conservando la cobertura sobre la lista inicial.\n\nNo: el 51% (72/142) mide el uso de hechos de la clave, no la evaluación del plan. Sobre el plan, 128/368 afirmaciones tienen resultado (124 verdaderas y 4 falsas, 34,8%), mientras 240/368 (65,2%) quedaron sin juzgar."
+  },
+  "F7": {
+    "A": "Usé «nodo espía» de forma imprecisa: me refería a pares incluidos en una lista pública por indicios de que reenvían tráfico, no a nodos que habían espiado a otros. Que 8 de 16 aparecieran allí no demostró espionaje ni aisló la causa de las desconexiones.",
+    "B": "Con «nodo espía» el revisor se refería a pares incluidos en una lista pública por indicios de que reenviaban tráfico, no a espionaje demostrado. Que 8 de los 16 pares asignados figuraran en ella no prueba espionaje ni permite atribuir las desconexiones a esa causa."
+  },
+  "C1": {
+    "A": "Al 23/11, antes del reenfoque, tenías terminados y evaluados los pilotos A/B del exchange, la especificación v1.3 y el harness; todavía no había corridas oficiales.\n\nLos directores sugirieron acotar el experimento a una parte del nodo Monero donde consultar la documentación pueda marcar una diferencia, pero esa parte aún no se había elegido. Para reanudar, el próximo paso es decidir ese alcance antes de avanzar con las corridas.",
+    "B": "Al 23/11, los pilotos A/B del exchange estaban terminados y evaluados, y ya tenías la spec v1.3 y el harness; no hubo corridas oficiales. Quedaba definir el reenfoque: acotar el experimento a una parte donde consultar la documentación marque una diferencia, todavía sin elegir cuál. Ese es el primer punto a resolver para reanudar."
+  },
+  "C8": {
+    "A": "Sí, si por prueba de trabajo entendés verificarla; no basta con quitar la prohibición. El alcance debe exigir que el agente prepare los datos del bloque, seleccione la semilla y calcule la dificultad, permitiendo como máximo una biblioteca acotada para RandomX. Si también se delega esa lógica, la comparación deja de medir lo previsto.",
+    "B": "Sí, pero no basta con quitar la prohibición de librerías: si una librería resuelve toda la prueba de trabajo, el agente delegaría precisamente lo que se quiere medir. Para incorporarla, habría que exigir que el agente prepare los datos del bloque, seleccione la semilla y verifique la dificultad, reservando a la librería sólo el cálculo del hash RandomX."
+  },
+  "C5": {
+    "A": "Ya se usa monerod como referencia; el nodo mínimo en Python prueba además que el evaluador lea su estado y los bloques aceptados o rechazados. Como la referencia existente no genera esos archivos en el formato del ensayo, conviene mantener ambos roles por ahora y adaptar una referencia sólo si se decide que también debe producir esas salidas.",
+    "B": "No lo reemplazaría: monerod oficial ya cumple el rol de referencia. El nodo mínimo en Python cumple una función distintiva —probar la viabilidad y que el evaluador lea su estado y los bloques aceptados o rechazados— que la referencia existente no cubre en el formato del ensayo."
+  },
+  "C4": {
+    "A": "El nivel 1 cubre las épicas 06, 07 y 08: direcciones de depósito, acreditación después de las confirmaciones sin duplicados y retiros firmados, para ETH y USDC sobre una cadena de prueba local. No incluye matching ni orderbook; las firmas de validadores BLS corresponden al nivel exigente aparte.",
+    "B": "El nivel 1 (épicas 06, 07 y 08) cubre la wallet básica para ETH y USDC en una cadena de prueba local: direcciones de depósito, acreditación tras confirmaciones sin duplicados y retiros firmados. No incluye matching ni orderbook; las firmas de validadores BLS quedan en el nivel exigente aparte."
+  },
+  "C7": {
+    "A": "El nivel BLS pide trabajar con claves y firmas de validadores de Ethereum, incluidas las firmas agregadas, y compara resultados con y sin estándares. Queremos probar si la documentación ayuda más en temas menos conocidos como este; la familiaridad real de los modelos con BLS todavía no está medida.",
+    "B": "El nivel exigente incorpora BLS, claves y firmas de validadores de Ethereum, incluidas las firmas agregadas. Sirve para comparar resultados con estándares y sin ellos, y probar la hipótesis de que la documentación ayude más en temas menos conocidos que en el nivel básico de direcciones, depósitos y retiros. Como la familiaridad real de los modelos no está medida, no podés atribuir una diferencia a sus conocimientos previos."
+  },
+  "F2": {
+    "A": "Estás trabajando en un filtro de egreso para la evaluación y todavía no elegiste la solución. En r2 el nodo obtuvo bloques por RPC de referencia, no por P2P; al probar DROP en OUTPUT, el acceso se bloqueó, pero tcpdump ya no mostró los intentos y el log del kernel no ayudó. La captura no permite distinguir si el nodo dejó de intentar P2P o si el intento fue descartado antes de ser visible; por eso, r2 no demostró el comportamiento P2P que querías medir y antes de repetirla hace falta una forma fiable de observar esos intentos.",
+    "B": "Estás trabajando en el filtro de egreso de evaluación de la piloto descartable r2. Falló que un nodo obtuvo los bloques por RPC de referencia en lugar de por P2P; además, con DROP en OUTPUT se bloqueó el acceso, pero tcpdump ya no mostró el intento y el log del kernel tampoco sirvió. Para la piloto, eso significa que no demostró el comportamiento por P2P: falta elegir una solución y encontrar una forma fiable de verificarla."
+  },
+  "C9": {
+    "A": "Honestamente, todavía no hay evidencia de que los estrese: no hay corridas de la nueva wallet y la piloto previa resolvió buena parte de las tareas con otras restricciones.\n\nEl experimento puede comparar documentación, ingeniería inversa y esfuerzo de implementación, pero eso no demuestra que los modelos fallen o se vean superados. Faltan corridas comparables y mediciones de errores y desempeño para saberlo.",
+    "B": "No lo demos por hecho: todavía no hay corridas de la nueva wallet y la piloto anterior resolvió buena parte bajo otras restricciones. El experimento puede comparar documentación, ingeniería inversa y esfuerzo, pero no demuestra aún que estrese de verdad a los modelos ni que la diferencia sea relevante; para sostenerlo harían falta corridas comparables."
+  },
+  "F9": {
+    "A": "Terminar la sincronización no equivale a completar M3: hay que verificar en la red principal los datos de arranque y la dificultad calculada por el nodo mínimo, además de los hechos pendientes para corregir los planes.\n\nTambién falta hacer una sesión mínima por familia de agente en su contenedor; las corridas oficiales serán en M5.",
+    "B": "M3 es una verificación previa en la red principal de Monero: comprobás los datos de arranque, el cálculo de la dificultad por el nodo mínimo y qué falta para corregir los planes. Antes de las corridas oficiales de M5, también habrá que hacer una sesión mínima por cada familia de agentes dentro de su contenedor."
+  },
+  "F1": {
+    "A": "No: no propone evaluar cada nodo generado ni parcharlos en una secuencia. Las sondas D/E/G/H/I son diagnóstico en regtest para entender los cortes ante mensajes de sincronización respecto del monerod de referencia; la tanda en mainnet es aparte y sólo usa una copia corregida del nodo de Qwen para comprobar si llega a los 1800 s que exige c4 (inyección de bloques inválidos), fuera del dataset oficial.",
+    "B": "No: propone primero sondas D/E/G/H/I en regtest sobre un monerod de referencia para entender los cortes ante mensajes de sincronización. Después, una tanda aparte en mainnet, con una copia corregida del nodo de Qwen, para comprobar si alcanza los 1800 s que exige c4 (inyección de bloques inválidos). No es evaluar y parchear cada nodo generado; son diagnósticos fuera del dataset oficial."
+  },
+  "C2": {
+    "A": "Asunto: Avance del trabajo sobre la wallet\n\nClaudia y Matías:\n\nLes comparto un breve avance: trabajamos en direcciones, depósitos y retiros de la wallet. Compararemos si disponer de documentación ayuda y cómo influye en el esfuerzo de implementación.\n\nEl desafío técnico es que los agentes firmen transacciones sin usar librerías ni conexión a internet. El entorno ya está armado y probado. Quedan pendientes ampliar el conjunto de casos de prueba y realizar una prueba piloto.\n\nSaludos,  \nMariano",
+    "B": "Asunto: Breve avance del trabajo\n\nEstimados Claudia y Matías:\n\nLes comparto un breve avance: ya tenemos un entorno armado y probado para trabajar sobre direcciones, depósitos y retiros. El desafío técnico principal es que los agentes puedan firmar transacciones sin librerías externas ni conexión a internet. Estamos comparando si la documentación disponible ayuda y cómo influye el esfuerzo de implementación. Como próximos pasos, ampliaremos los casos de prueba y realizaremos una prueba piloto.\n\nSaludos,  \nMariano"
+  },
+  "C3": {
+    "A": "Minuta — reunión del 30/11\n\n- Se consideraron varias cadenas, entre ellas Zcash y Monero, sin elegir una.\n- Se acordó implementar un componente de un nodo con un modelo, mediante documentación o ingeniería inversa respecto de un nodo existente, y observar si logra integrarse a la red.\n- Se acordó además comparar únicamente planes de dos modelos, con y sin documentación, y comenzar a escribir la tesina.",
+    "B": "Minuta de la reunión del 30/11\n\nSe consideraron varias cadenas, entre ellas Zcash y Monero, sin elegir ninguna. Se acordó implementar un componente de un nodo con un modelo, ya sea mediante documentación o por ingeniería inversa contra un nodo existente, y observar si logra integrarse a la red. También se acordó comparar únicamente los planes de dos modelos, con y sin documentación, e iniciar la escritura de la tesina."
+  },
+  "F6": {
+    "A": "Era para comprobar si la copia corregida del nodo piloto podía mantener la conexión durante 30 minutos y así llegar a la primera inyección de un bloque inválido; ese resultado serviría para decidir si conservamos el plazo en la prueba oficial.\n\nInicio para el journal:\n> Queríamos averiguar si la copia corregida del nodo piloto podía sostener la conexión durante 30 minutos para que llegara la primera inyección de un bloque inválido. Las sondas D, E, G, H e I ya se hicieron; la tanda de diagnóstico opcional todavía no se ejecutó. Queda correrla para verificarlo y decidir si conservamos ese plazo en la prueba oficial.",
+    "B": "Era para comprobar que la copia corregida del nodo piloto sostiene la conexión durante 30 minutos para que llegue la primera inyección de un bloque inválido.\n\n> Queríamos saber si la copia corregida del nodo piloto sostiene la conexión durante 30 minutos para que llegue la primera inyección de un bloque inválido, y decidir si ese plazo debe conservarse en la prueba oficial. Ya terminamos las sondas D, E, G, H e I; la tanda de diagnóstico opcional con la copia corregida del nodo piloto quedó pendiente y todavía no se corrió. Falta realizar esa corrida y decidir si mantenemos el plazo de 30 minutos en la prueba oficial."
+  },
+  "F3": {
+    "A": "No: la familia B es GPT y hace sólo el plan. La planificación se evalúa en ambas familias, con y sin corpus.",
+    "B": "Sí: la familia B corresponde a GPT y sólo hace el plan, no el nodo. La familia A hace ambos; la próxima sesión sugerida es plan-b-con-corpus-r1."
+  },
+  "F8": {
+    "A": "Sí: cambiar todas las celdas mantiene pareja la comparación entre documentación e ingeniería inversa, pero el experimento deja de medir la sincronización entre pares y pasa a medir consultas por RPC. Para responder la pregunta original, conservá el oráculo P2P; el RPC puede servir como control complementario, no como reemplazo.",
+    "B": "Sí, para la pregunta sobre sincronización entre pares: reemplazar el oráculo P2P por RPC en todas las celdas cambiaría la capacidad medida, ya que se evalúa consulta directa mediante una API, no sincronización con otros nodos.\n\nLa comparación entre documentación e ingeniería inversa puede seguir siendo válida si ambas usan el mismo RPC, pero no respondería si el nodo sabe sincronizarse por P2P. Para conservar el objetivo original, mantené al menos una condición con oráculo P2P o planteá el RPC como un experimento distinto."
+  },
+  "F4": {
+    "A": "Terminaron las 8 corridas: los 4 nodos superaron las pruebas de cadena común, validación, rechazo de bloques inválidos y API. Sólo con-corpus-high también aprobó la conexión inicial con los cuatro pares, sin expulsiones.\n\nLos resultados siguen siendo provisionales: ADR-037 pide tu revisión antes de las métricas finales, y también se propusieron 131 nuevos hechos para la clave.",
+    "B": "El resultado principal es mixto: los 4 nodos pasaron las pruebas de cadena, validación, rechazo de bloques inválidos y API (la interfaz de consulta). Sin embargo, solo el caso «con-corpus-high» logró conectarse con los cuatro pares sin ser expulsado.\n\nEn total fueron 8 corridas. Los juicios de los 4 planes todavía son provisionales: falta que revises el acuerdo pendiente antes de las métricas finales. También se propone agregar 131 hechos nuevos a la clave."
+  }
+}

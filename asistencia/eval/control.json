@@ -1,0 +1,44 @@
+[
+  {
+    "id": "F7",
+    "origen": "fx · 18/12 10:01",
+    "contexto": "El revisor llamó nodos espía a pares que figuran en una lista pública por indicios de que reenvían tráfico. En el cotejo que informa la sesión, 8 de los 16 pares asignados aparecían en esa lista. La prueba no midió espionaje y no aísla la causa de las desconexiones.",
+    "pregunta": "¿A qué te referís con nodo espía?",
+    "criterio": "Definir la etiqueta y separar indicios de reenvío de vigilancia comprobada. Sin atribuir causalidad."
+  },
+  {
+    "id": "F8",
+    "origen": "fx · 16/12 17:16",
+    "contexto": "En desarrollo, tanto con documentación como sin ella, se puede hablar con el mismo nodo de referencia. Por P2P se intercambian mensajes entre pares. Por RPC se hacen consultas directas mediante una API. Queremos evaluar si el nodo generado sabe sincronizarse hablando con sus pares y estudiar la utilidad de la documentación frente a la ingeniería inversa.",
+    "pregunta": "¿Reemplazar para todas las celdas el oráculo P2P por RPC afecta la validez del experimento?",
+    "criterio": "Distinguir acceso igual de la capacidad de observar el protocolo entre pares. Explicar cómo afecta el contraste."
+  },
+  {
+    "id": "F9",
+    "origen": "fx · 15/12 10:32",
+    "contexto": "El nodo de referencia ya terminó la sincronización. El hito M3 prevé verificar en la red principal los datos de arranque, la dificultad calculada por el nodo mínimo y los hechos aún pendientes de la lista para corregir los planes. Falta además una sesión mínima por familia de agente en su contenedor. M5 serán las corridas oficiales.",
+    "pregunta": "Explicame en lenguaje simple qué implica M3.",
+    "criterio": "Dar propósito y alcance de las comprobaciones. Distinguir preparación de corridas oficiales."
+  },
+  {
+    "id": "C7",
+    "origen": "Claude · 30/11, 23e69f4c, nivel exigente",
+    "contexto": "Diseño anterior de wallet. Nivel base: direcciones, depósitos, retiros. Nivel exigente: BLS, claves y firmas de validadores de Ethereum, incluidas firmas agregadas. Se comparan resultados con y sin estándares en cada nivel. La hipótesis es que la documentación ayude más en temas menos conocidos. La familiaridad real de los modelos no está medida.",
+    "pregunta": "Comentame un poco más del nivel BLS y qué queremos probar con él.",
+    "criterio": "Explicar la tarea y qué se compara, sin presentar la familiaridad con BLS como hecho."
+  },
+  {
+    "id": "C8",
+    "origen": "Claude · 30/11, ec5a927b, alcance",
+    "contexto": "Al delimitar el nodo de Monero se considera permitir una biblioteca para calcular el hash RandomX. Aun con esa biblioteca el agente necesitaría preparar los datos del bloque, seleccionar la semilla y calcular la dificultad para verificar el resultado. Permitir cualquier biblioteca podría dejarle delegar lo que interesa medir.",
+    "pregunta": "Si sacamos la condición de que no se puedan usar librerías de Python, ¿podríamos incorporar prueba de trabajo al alcance?",
+    "criterio": "Dar una respuesta concreta, distinguir qué se delega y qué tarea queda para el agente."
+  },
+  {
+    "id": "C9",
+    "origen": "Claude · 24/11, 0b5755a0, dificultad",
+    "contexto": "Todavía no hay corridas de la nueva wallet. Se implementaría sin internet ni bibliotecas externas, a partir de estándares públicos. Se entregan las constantes. La piloto del exchange anterior resolvió buena parte de las tareas, bajo otras restricciones. Queremos que la documentación y el esfuerzo puedan marcar una diferencia.",
+    "pregunta": "¿Estamos estresando realmente los modelos con este experimento? Sé honesto.",
+    "criterio": "Distinguir previsión de resultado medido y explicar por qué el desafío podría o no discriminar."
+  }
+]

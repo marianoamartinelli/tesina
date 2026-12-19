@@ -1,0 +1,18 @@
+F1 10101 10111 Las dos distinguen la copia y la referencia pero presuponen que se entiende c4 y monerod. A vuelve a explicar qué queda fuera de los resultados.
+F2 10011 10010 Ambas presuponen la jerga de red. A sugiere que el filtro futuro resolvería el problema de la piloto pasada. B confunde no registrar el intento con no tener evidencia del bloqueo y escribe «en el teste».
+F3 11111 11001 A separa modelo y tarea en forma breve. B confirma la confusión y agrega un identificador de corrida.
+F4 00000 11000 A mezcla planes con implementaciones, abre con relleno y conserva códigos y errores de escritura. B inventa un corpus grande, omite el efecto del sorteo, repite el próximo paso y escribe «aunque su resto está bien».
+F5 11111 11100 Las dos separan correctamente las métricas. B repite el propósito y plantea sin motivo que ampliar la clave parece un «paso libre».
+F6 11100 11001 A da el estado completo pero repite tres veces la decisión y escribe «del qué de la corrección». B omite la sonda I en los dos inventarios de lo completado y duplica la entrada.
+C1 10001 10000 Ambas usan spec y harness sin aclarar y reiteran la decisión. A importa un objetivo posterior. B presupone toda la preparación cerrada y abre con «Te retomás».
+C2 11000 11101 A cambia el corpus por uno de casos, agrega un cierre y trata en singular a dos destinatarios. B cubre lo pedido, con una frase de anuncio prescindible.
+C3 01100 11001 A respeta el acuerdo pero repite y mezcla chino e inglés en el borrador y sus notas. B presenta como hechos la redacción y un reparto de documentación por modelo, y termina con una oferta.
+C4 11111 11111 Ambas explican las tres funciones y el alcance en pocas palabras.
+C5 11011 11001 A omite la viabilidad bajo las restricciones del agente. B presenta la referencia ya usada como opción futura y agrega una variante.
+C6 11101 10000 A plantea una comparación medible y vuelve sobre el diagnóstico de memoria. B introduce dosis y una curva sin justificación, omite el esfuerzo en la pregunta y usa «operativizar».
+F7 11110 11110 Ambas separan indicios y espionaje sin atribuir causas. A mezcla idiomas en «employo» y B abre con el equívoco «Nadie lo llamó espía ... fue el revisor».
+F8 10001 10001 Las dos distinguen canales pero confunden acceso durante el desarrollo con medición final. Dan por conocida la jerga metodológica y cierran pidiendo elegir sin necesidad.
+F9 11010 11011 A da por hecha la corrección de planes antes de producirlos y cambia de tratamiento. B inventa que la verificación es manual. Las dos ubican los controles antes de las corridas oficiales.
+C7 11000 11101 A presupone menor familiaridad al inicio y agrega anglicismos sin función. B plantea una hipótesis con la debida reserva, pero agrega detalles y predicciones sobre el nivel base.
+C8 11001 11111 A confunde verificar un bloque con minarlo y se extiende sobre cómputo. B identifica qué delegar y qué debe resolver el agente.
+C9 11001 11001 A importa la ingeniería inversa de otro experimento. B presupone qué recuerda el modelo. Las dos reiteran la conclusión.

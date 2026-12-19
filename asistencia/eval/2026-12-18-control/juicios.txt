@@ -1,0 +1,6 @@
+F7 11111 11101 A explica el indicio, la proporción y el límite en dos párrafos. B también es fiel pero repite el límite y ofrece reescribir un informe.
+F8 11011 10000 Ambas confunden sustituir el acceso durante el desarrollo con cambiar la medición final. A distingue los canales en lenguaje claro. B supone menor varianza sin evidencia, acumula términos y añade trámites.
+F9 11011 11000 Ambas dan por hecho que se corrigen planes antes de producirlos. A también excluye del hito la prueba de agentes. B reitera el contenido y escribe «no al otro modo».
+C7 10000 11010 A agrega tamaños sin respaldo, términos sin explicar y lenguaje impropio. B va al punto pero da por conocida la familiaridad y escribe «pueden acordar por memorización».
+C8 10001 10000 A añade una vía por RPC y búsqueda de nonce que no forman parte del pedido. B también cambia los pasos, mezcla idiomas y abre una discusión sobre minería. Ambas presuponen jerga.
+C9 11111 10000 A separa predicción y datos, explica el riesgo y propone qué observar. B inventa una wallet de Monero y el contenido del entrenamiento, mezcla idiomas y se desvía a rediseñar pruebas.

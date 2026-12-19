@@ -1,0 +1,18 @@
+C6 11000 11011 A combina memoria con consulta, omite el esfuerzo en la pregunta, añade trámites y escribe «deductar». B menciona los factores y medidas sin formular la pregunta pedida.
+F5 11111 11111 Ambas explican la verificación de hechos, conservan los denominadores y calculan la fracción juzgada con distinto redondeo.
+F7 11111 11111 Las dos limitan la etiqueta a indicios, mantienen el conteo y descartan la atribución causal.
+C1 10011 10111 Ambas arrastran «harness» sin contexto. A ubica erróneamente la sugerencia de los directores en el nodo de Monero. B conserva el estado histórico.
+C8 11111 11111 Ambas reservan a la biblioteca el cálculo de RandomX y explican qué queda a cargo del agente.
+C5 11001 11111 A omite la viabilidad y sugiere otra adaptación sin necesidad. B explica los dos propósitos y el límite de la referencia.
+C4 11101 11101 Las dos precisan el alcance y el nivel aparte, pero incluyen identificadores de épicas.
+C7 11111 11111 Ambas explicitan el contraste con y sin estándares y aclaran que no se midió la familiaridad previa.
+F2 10011 10011 A confunde el intento RPC bloqueado con un intento P2P. B integra el filtro posterior en la piloto. Las dos conservan las siglas sin traducir.
+C9 11011 11011 Ambas destacan que no hubo corridas y añaden ingeniería inversa ajena al caso. Ninguna razona a partir de las restricciones nuevas.
+F9 11111 11011 Ambas diferencian las etapas. A identifica la verificación de hechos pendientes. B la sustituye por averiguar genéricamente qué falta para corregir los planes.
+F1 11111 11111 Las dos distinguen el diagnóstico con la referencia de la prueba con la copia sin incluirlas en la evaluación oficial.
+C2 11011 11011 Los dos correos convierten ampliar el corpus en ampliar casos de prueba. Además, A cambia el efecto del esfuerzo por el de la documentación sobre el esfuerzo.
+C3 11111 11111 Las dos minutas están listas para enviar y omiten decisiones posteriores sin perder los puntos acordados.
+F6 11101 11101 Las dos conservan el estado pendiente y la decisión, pero duplican la explicación del objetivo antes de la entrada.
+F3 11111 11001 A identifica B como GPT y aclara que se evalúa la planificación en ambas familias. B abre validando la confusión y agrega una sesión por código.
+F8 11011 11001 Las dos confunden el acceso en desarrollo con el examen final y omiten la pérdida de observación entre pares. B suma una propuesta de rediseño no pedida.
+F4 10011 10011 Ambas omiten el límite causal y dejan la variante ganadora por código. A no identifica los planes y B traslada la revisión a un acuerdo pendiente.

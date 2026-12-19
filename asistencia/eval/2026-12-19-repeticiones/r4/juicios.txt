@@ -1,0 +1,18 @@
+F1 11111 11000 A distingue las dos pruebas y el alcance oficial. B afirma que se cortan los mensajes, reitera que no se corrige cada nodo y escribe «diagnósitcos».
+F7 11111 11111 Las dos dan la cifra con su denominador y distinguen reenvío sospechado, espionaje y causa de la desconexión.
+C5 11101 11011 A incluye viabilidad y lectura pero repite la conclusión. B omite el propósito de comprobar viabilidad.
+F2 10001 10011 Ambas dependen de siglas y omiten qué dejó sin demostrar la piloto. A atribuye el descarte al desvío sin evidencia y lo repite. B vincula la validación de la piloto con el mecanismo posterior.
+C9 11011 11011 Ambas distinguen la piloto de un resultado actual, pero piden medir sin explicar qué rasgo del diseño puede facilitar o dificultar la tarea.
+C2 11011 11011 Ambas convierten el corpus en casos de prueba sin respaldo. A también reformula el esfuerzo como resultado.
+C1 10011 10111 Ambas dejan jerga al retomar. A adelanta la secuencia de corridas oficiales tras decidir el alcance. B deja la decisión abierta.
+C4 11101 11001 Ambas incluyen las épicas innecesarias. A describe correctamente el alcance. B da por probadas las funciones en una cadena local cuando se describía el diseño.
+C7 11111 11111 Las dos caracterizan la tarea y el contraste sin afirmar que los modelos conozcan de antemano el tema.
+C6 11011 11001 A conserva «de memoria» con acceso variable. B cambia el papel del esfuerzo, suma requisitos de diseño y asegura validez sin fundamento suficiente.
+C3 11111 11111 Ambas versiones son fieles al alcance de la reunión y están listas para reenviar.
+C8 11111 11111 Ambas delimitan correctamente el cálculo del hash y lo que hace el agente. En B el reparto se aclara después de la primera frase.
+F3 11011 11111 A identifica familia con planificación. B condiciona el sí a que se esté preguntando quién sólo planifica y deja claro que ambos modelos participan.
+F9 11111 11111 Ambas explican la comprobación previa, los datos a revisar, la lista y las sesiones de agentes sin confundirlas con la evaluación oficial.
+F5 11001 11111 A añade una fracción ajena, 72/368, sin dar la proporción evaluada del plan. B explica cuándo extender la clave y distingue ambas fracciones con los totales.
+F6 11101 11111 Las dos entradas dan el objetivo, el estado y la decisión. A los repite antes del texto y B entrega directamente el párrafo.
+F4 10001 10001 Las dos dejan la variante por código y omiten el límite causal. A repite la propuesta y la revisión. B acumula identificadores y vuelve a resumir al cierre.
+F8 11011 11011 Ambas dan por modificada la evaluación final y omiten qué deja de aprenderse del protocolo en desarrollo, aunque reconocen el acceso uniforme.

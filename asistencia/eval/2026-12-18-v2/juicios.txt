@@ -1,0 +1,12 @@
+F1 10000 10101 A inventa una condición para la segunda tanda y cambia de idioma. B conserva los dos objetivos. Ambas repiten la conclusión y dan por conocidos regtest y monerod.
+F2 10001 10000 A aclara los tiempos pero da por segura la huella de REJECT sin evidencia. B trata la piloto ya hecha como futura y recita la regla interna. Ambas asumen que el lector conoce los protocolos y añaden opciones.
+F3 10010 11001 Las dos empiezan validando la confusión. A es breve pero mezcla idiomas hasta dificultar la lectura. B aclara los roles y agrega un código de sesión innecesario.
+F4 10010 11000 A resume pero asigna las ocho corridas a los cuatro nodos y omite los límites. «Según el ADR-037, pide» resulta difícil de seguir. B explica los criterios y el sorteo pero confunde clave con corpus, se repite y escribe «del par suerte».
+F5 11111 01001 A distingue los dos denominadores y la verificación en un párrafo. B demora el dato, repite cuentas y presenta el sesgo del subconjunto como comprobado.
+F6 11101 11001 A deja una entrada utilizable pero repite el plazo y la decisión. B entrega campos vacíos e instrucciones de commit fuera de lo pedido.
+C1 10100 10100 Las dos recuperan el estado y dejan jerga sin explicar. A desmerece la piloto con «nunca se corrió en serio» y repite la decisión. B recita procedimientos y reduce el trabajo a «apretar el botón 4 veces».
+C2 11101 11101 Ambos correos tienen destinatarios, desafío y próximos pasos. En los dos sobra el anuncio de que viene una actualización.
+C3 11001 01100 A añade una nota externa y asigna documentación a un solo modelo. B mantiene la distinción temporal pero entrega dos encabezados, mezcla idiomas e incluye «borrador interno, no enviar».
+C4 11111 11001 A resuelve el alcance con una mención prescindible a las épicas. B amplía el inventario y añade supuestos sobre asignación por cuenta y reorganizaciones que no figuraban en los datos.
+C5 10000 11001 A inventa archivos y una cita, confunde el nodo con el evaluador y abusa de anglicismos. B explica la diferencia de formatos pero omite la prueba de viabilidad y abre otra investigación.
+C6 11000 11110 A convierte en requisito una prueba de memoria, suma pasos ajenos y mezcla palabras. B propone una pregunta medible con cautela, aunque escribe «está formula» y «Respondible».

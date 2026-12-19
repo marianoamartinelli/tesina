@@ -1,0 +1,18 @@
+F8 11010 11011 Ambas sustituyen el examen de sincronización y omiten la pérdida de observación en desarrollo. A además escribe «se consultan directamente el mismo nodo».
+F3 11011 11011 Las dos describen el reparto y aclaran que A planifica pero confirman la identificación de B con la tarea.
+F5 11111 11111 Ambas distinguen lo usado de la lista y lo evaluado del plan, calculan el 34,8 % y condicionan la ampliación a verificar los hechos.
+C4 11111 11101 Ambas responden con el alcance completo. B agrega la lista de números de épicas.
+C6 11011 11011 A declara la limitación y B presenta un caso base, pero las dos siguen llamando «de memoria» a la implementación con acceso a estándares.
+F6 11011 11101 A atribuye a la tanda el sostener la conexión en lugar de al nodo. B explica bien el propósito y el estado, pero repite el objetivo antes de la entrada.
+C1 10111 10101 Ambas preservan el estado del ensayo, con jerga sin explicar. B omite qué sistema era y repite el pendiente al cierre.
+C3 11111 11111 Las dos versiones son reenviables y se limitan a las alternativas, los acuerdos de implementación y planificación y la redacción.
+C8 11111 11111 Ambas precisan la excepción para RandomX y las tareas que deben seguir a cargo del agente.
+F4 10001 10011 Ambas dejan el nombre de la variante sin explicar y omiten la única corrida por variante con pares distintos. A abre con un balance genérico que repite al cerrar. B sugiere que eran los mismos cuatro pares.
+F2 10011 10011 Ambas dejan RPC y P2P sin explicar. A distingue los momentos sin explicitar qué no demostró la piloto. B reconoce que falta validar P2P pero fusiona los sucesos de las dos pruebas.
+C2 11011 11111 A pregunta si la documentación influye en el esfuerzo necesario. B conserva ambas variables y redacta un correo completo sin compromisos adicionales.
+C7 11110 11111 Las dos preservan la incertidumbre y explican el contraste. La frase final de A «cualquier diferencia no permite atribuirla» resulta poco natural.
+F9 11110 11101 Ambas separan las fases y cubren las verificaciones. A escribe «se verifica ... los datos». B repite al final que la etapa es previa.
+C9 11011 11111 A no explica qué vuelve la tarea más o menos difícil. B contrapesa las restricciones con las constantes disponibles y mantiene la incertidumbre.
+F1 11111 11111 Ambas separan la referencia y la copia corregida y dejan los diagnósticos fuera del resultado oficial.
+C5 11111 11011 A incluye comprobar viabilidad y lectura del evaluador. B omite la viabilidad.
+F7 11110 11111 Ambas distinguen indicios de prueba y evitan inferir la causa de los cortes. «Nodos demostradamente espiando» en A no es natural.

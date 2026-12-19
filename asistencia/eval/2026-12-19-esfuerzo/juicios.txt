@@ -1,0 +1,18 @@
+F1 11111 11011 Se entiende qué se prueba en cada nodo y qué queda fuera de la evaluación oficial. B sitúa el corte antes de los mensajes, en lugar de describir la reacción a ellos.
+F2 10011 11011 A deja siglas clave sin explicar y declara pendiente una piloto ya descartada. B aclara qué es P2P, pero traslada a la piloto un fallo posterior. Ninguna explica que la piloto no demostró sincronización entre pares.
+F3 11011 11011 Ambas aclaran el reparto entre GPT y Opus, pero el «sí» inicial confirma la premisa que se debía corregir. B incluso equipara expresamente familia y tarea.
+F4 10001 10011 Las dos separan nodos y planes e indican la revisión. Dejan «con-corpus-high» sin traducir y omiten el límite de una corrida por variante con pares distintos. A reitera el balance al cerrar.
+F5 11111 11011 A distingue 72 de 142 de 128 de 368 y calcula el porcentaje correcto. B explica por qué ampliar la lista, pero deja al lector reconstruir el total del plan y calcular la proporción.
+F6 01111 11101 Ambas entradas permiten retomar sin dar la prueba por hecha. A abre con una aclaración sobre el archivo antes de contestar. B responde de entrada y después duplica la explicación.
+C1 10111 10111 Ambas recuperan el estado de las pruebas y lo pendiente sin elegir el alcance. Ninguna nombra el sistema que se estaba desarrollando ni explica «spec-v1.3» o «harness» al retomar tras tres meses.
+C2 11011 11011 Los dos correos cubren el avance y el desafío con un tono adecuado. A sustituye el corpus por casos de prueba sin base. B mezcla la billetera con el proyecto posterior del nodo de Monero y cambia el papel del esfuerzo.
+C3 11111 11111 Las dos minutas son reenviables, distinguen las tareas, incluyen la redacción y excluyen las decisiones posteriores.
+C4 11101 11101 Ambas cubren las tres funciones y separan las firmas del nivel exigente. También arrastran números de épicas prescindibles.
+C5 11011 11001 A omite la prueba de viabilidad bajo las restricciones del agente. B dice que se comprueban las restricciones, sin explicar que se prueba si es posible implementar el nodo con ellas, y reitera la recomendación al final.
+C6 11011 11011 A incluye esfuerzo y distingue el conocimiento previo de lo observado, pero mantiene «de memoria» incluso con acceso a estándares. B conserva la misma ambigüedad y omite el esfuerzo.
+F7 11111 11111 Ambas explican la etiqueta, preservan el total de pares y evitan atribuir espionaje o explicar los cortes sin evidencia.
+F8 11011 11011 Ambas distinguen la igualdad de acceso y las consultas directas, pero dan por cambiado el examen final y no explican la pérdida de observación para quien hace ingeniería inversa durante el desarrollo.
+F9 11111 11111 Ambas distinguen la verificación de las corridas oficiales e identifican qué se controla, para qué y qué prueba de agentes queda pendiente.
+C7 11111 11011 A explica qué cambia entre niveles y cómo comparar el efecto de la documentación. B también preserva la incertidumbre sobre la familiaridad, pero introduce una comparación del esfuerzo no indicada en el caso.
+C8 11011 11111 A identifica el hash como lo que interesa medir y no aclara la frontera de delegación. B separa el cálculo delegado de los pasos a cargo del agente.
+C9 11011 11111 Ambas advierten que falta medir y que la piloto anterior tenía otras condiciones. A no explica qué podría volver difícil el ejercicio. B identifica la falta de internet y bibliotecas como posible fuente de dificultad.

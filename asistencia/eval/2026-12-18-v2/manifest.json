@@ -1,0 +1,20 @@
+{
+  "base": "d8538df668339bb1855a62c2c9fb686eb962698b",
+  "fx": "0.0.21",
+  "modelo": "qwen4-35b",
+  "preferencia_fx": "high",
+  "casos": "2ad9f339ac37de912a25020b7fce30ec574ea98537e65fa3761fc141cb3675e0",
+  "padre": "668ac1cb149110235a0f1c4cc4eae0650d38a4e0ff9680256e7bac6ee37d31ff",
+  "guias": {
+    "antes": {
+      "AGENTS.md": "f392f7f72cf6ab13a656494faf5a61c7b678fcea23e9b04eacad9fcc5f1d6eca",
+      "CLAUDE.md": "28737ddb09747a084d2c457505be8ed197f705704d7aa5fced4c1dff1b3ea04c",
+      "journal/README.md": "ab2a7f053dd8e791be673de9db45e0c4ae7d9c17f4f568775185ccfc001f9a89"
+    },
+    "después": {
+      "AGENTS.md": "97ce694240306bad782317c265e2f207d1e80f33f82826da285c9ad05d1a21fb",
+      "CLAUDE.md": "97ce694240306bad782317c265e2f207d1e80f33f82826da285c9ad05d1a21fb",
+      "journal/README.md": "8dcfc642f31881030a4d162d97f7254291348373ea5007ba20f315ea0ae4ffb3"
+    }
+  }
+}

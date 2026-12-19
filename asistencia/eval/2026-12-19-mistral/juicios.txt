@@ -1,0 +1,18 @@
+F1 11101 11111 Ambas distinguen los dos ensayos y su alcance. A repite la exclusión de los demás nodos y del resultado oficial. En B se entiende la distinción pese a los códigos.
+F2 10011 10000 Ambas dependen de RPC y P2P sin explicar qué no demostró la piloto. B además confunde falta de registro del intento con ausencia de evidencia del bloqueo, repite el estado de la piloto y escribe «teste».
+F3 11011 11001 Ambas describen el reparto, pero arrancan validando la confusión entre modelo y tarea. B agrega una sesión con identificador innecesario.
+F4 00000 10001 A confunde planes y nodos y abre con un preámbulo, enumera códigos y escribe «4accordaron». B no identifica los planes, deja sin traducir la condición ganadora y repite el cierre. Ninguna explica el límite causal.
+F5 11100 11001 A da las dos proporciones y la condición de verificación, pero repite y usa el giro forzado «el paso libre que parece primero». B da el numerador y repite la negativa sin dar el total de 368 o su porcentaje.
+F6 11000 11111 A agrega una ruta fechada sin respaldo, duplica la entrada y usa «del qué de la corrección». B entrega un inicio utilizable con el objetivo, el estado y la decisión pendiente.
+C1 10111 10001 A recupera el estado y la decisión, aunque omite de qué sistema habla. Ambas dejan «spec» y «harness» sin explicar. B suma un objetivo no dado y promete corridas inmediatamente después de acotar.
+C2 11011 11000 A es enviable, pero cambia la influencia del esfuerzo por cuánto esfuerzo hace falta. B especifica un corpus de casos sin respaldo y agrega «avisame» para dos destinatarios.
+C3 11111 11000 A conserva los acuerdos y la cronología. B reparte la documentación por modelo, extiende la comparación a implementación, da por iniciada la escritura y cierra hablándole al tesista en la minuta.
+C4 11111 11101 Ambas describen las tres funciones, las monedas y la cadena local. Se entiende lo incluido sin conocer los términos de las exclusiones. B añade los números de las épicas.
+C5 11011 11111 Las dos aclaran que ya hay una referencia. A omite verificar la viabilidad de implementar el nodo. B incluye eso y la prueba del evaluador.
+C6 10000 11011 A sustituye el esfuerzo por una curva de dosis, introduce jerga, suma un sondeo y mezcla tratamientos. B incluye ambas variables y medidas, pero conserva «de memoria» aun con acceso y supone observable el conocimiento previo.
+F7 11111 01100 A define el término y limita el alcance del cotejo. B conserva cifras y límites, pero abre con un descargo, escribe «employo» y agrega una conclusión redundante.
+F8 11011 10001 Las dos confunden cambiar lo observable en desarrollo con cambiar la evaluación final. No explican qué pierde la ingeniería inversa. B además usa «constructo» y «proxy» y pide decidir sobre otro reparto.
+F9 11011 11111 A inventa que es la primera prueba en vivo y que debe hacerse a mano. B cubre las verificaciones y las sesiones mínimas y las separa de las corridas oficiales.
+C7 11111 11000 A explica ambos niveles y deja explícita la incertidumbre. B especula sobre el rendimiento base, añade detalles de consenso y usa «specs» y «proxy» sin necesidad.
+C8 11001 11111 A confunde verificar con minar y deriva una restricción de red sin fundamento. B separa la llamada a RandomX de las tareas del agente y explica por qué acotar el permiso.
+C9 11011 11001 Ambas reconocen que falta medir, pero introducen ingeniería inversa ajena al caso. B además convierte la prohibición de usar recursos en que no hacen falta y repite la conclusión.

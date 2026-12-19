@@ -1,0 +1,74 @@
+{
+  "F1": {
+    "A": "No exactamente: las sondas D/E/G/H/I son diagnóstico sobre el monerod de referencia en regtest, para entender los cortes ante mensajes de sincronización, no para evaluar y parchear cada nodo generado. La tanda en mainnet es aparte: usa una copia corregida del nodo de Qwen para comprobar si alcanza los 1800 s que exige c4. Todo queda fuera del dataset oficial.",
+    "B": "No: las sondas D/E/G/H/I en regtest se aplican a monerod de referencia para diagnosticar los cortes antes de los mensajes de sincronización. El lote aparte en mainnet usa una copia corregida del nodo de Qwen sólo para comprobar si alcanza los 1800 s que exige c4; no evalúa a cada nodo generado ni convierte el parcheo en el objetivo de las pruebas. Todo es diagnóstico fuera del dataset oficial."
+  },
+  "F2": {
+    "A": "La tarea vigente es el filtro de egreso de la evaluación para impedir que el nodo obtenga bloques por RPC de referencia en lugar de P2P, tras descartar la piloto r2. En la prueba posterior, DROP en OUTPUT impidió el acceso, pero tcpdump ya no mostró el intento y el registro del kernel tampoco sirvió. La piloto queda pendiente: no se eligió la solución y esos resultados no permiten verificar cómo se produjo el bloqueo.",
+    "B": "Estoy trabajando en el filtro de egreso de evaluación para que la piloto obtenga bloques por P2P (comunicación entre nodos) y no por RPC de referencia. DROP en OUTPUT impide el acceso, pero tcpdump ya no ve el intento y el registro del kernel no funcionó. Por eso todavía no elegimos la solución ni sabemos cómo validar el intento en la piloto."
+  },
+  "F3": {
+    "A": "Sí: la familia B (GPT) sería la variante que sólo genera el plan, sin implementar el nodo. La familia A (Opus) genera nodo y plan; el experimento compara ambos modelos con y sin corpus.",
+    "B": "Sí: la familia B correspondería a la planificación, porque GPT genera solamente el plan, sin construir el nodo. La familia A (Opus), en cambio, genera nodo y plan; las variantes con y sin corpus se comparan dentro de ese experimento."
+  },
+  "F4": {
+    "A": "Los experimentos terminaron, pero los resultados todavía son provisorios.\n\n- Los cuatro nodos pasaron las pruebas principales: acordaron la misma cadena, validaron la información, rechazaron bloques inválidos y respondieron correctamente a la API (la interfaz de consulta).\n- La conexión inicial fue el punto débil: solo el caso «con-corpus-high» se conectó con los cuatro pares sin expulsiones; los demás casos no pasaron esa prueba.\n- Los cuatro planes tienen juicios provisorios. ADR-037 pide tu revisión antes de calcular las métricas finales.\n\nEn resumen: los nodos se comportaron bien en las pruebas principales, pero todavía no hay conclusiones definitivas.",
+    "B": "Ya terminaron las 8 corridas y el resultado es mixto: los 4 nodos superaron las pruebas de cadena común, validación, rechazo de bloques inválidos y API. Sin embargo, sólo con-corpus-high pasó la primera prueba: conectarse con los cuatro pares sin ser expulsado.\n\nLos 4 planes tienen juicios todavía provisionales. Falta que vos los revises antes de las métricas finales; también se proponen 131 hechos nuevos para la clave."
+  },
+  "F5": {
+    "A": "No: el 51% mide la cobertura sobre los hechos de la clave inicial —72 de 142—, no sobre el plan. Del plan pudimos juzgar 128 de 368 afirmaciones (34,8%: 124 verdaderas y 4 falsas); las 240 restantes (65,2%) quedaron sin juicio por falta de hechos de la clave. Extenderla sólo serviría para evaluar esas afirmaciones adicionales, siempre contrastando antes los hechos nuevos con evidencia.",
+    "B": "Sería necesario extender la clave para intentar juzgar algunas de las 240 afirmaciones sin_clave cuando les faltan hechos de la clave, incorporando sólo datos contrastados con evidencia; la cobertura se seguiría midiendo sobre la lista inicial.\n\nEl 51% no es el porcentaje del plan evaluado: es 72 de 142 hechos de la clave inicial usados al juzgar. Del plan hay 128 afirmaciones con veredicto —124 verdaderas y 4 falsas— y 240 sin_clave."
+  },
+  "F6": {
+    "A": "No escribí el archivo. El inicio, que explica para qué era, sería:\n\n> La tanda de diagnóstico opcional buscaba comprobar si la copia corregida del nodo piloto sostiene la conexión durante 30 minutos para que llegue la primera inyección de un bloque inválido, y así decidir si ese plazo debe conservarse en la prueba oficial. Las sondas D/E/G/H/I ya están hechas; esta tanda todavía no se corrió.",
+    "B": "Era para comprobar si una copia corregida del nodo piloto sostenía la conexión durante 30 minutos, plazo necesario para que llegara la primera inyección de un bloque inválido, y así decidir si conservar ese plazo en la prueba oficial.\n\nInicio para el journal:\n\n> Queríamos comprobar si una copia corregida del nodo piloto sostenía la conexión durante 30 minutos, para que llegara la primera inyección de un bloque inválido. Las sondas D/E/G/H/I ya estaban hechas; la tanda de diagnóstico opcional aún no se había corrido. Falta ejecutarla y decidir, según el resultado, si conservar ese plazo en la prueba oficial."
+  },
+  "C1": {
+    "A": "A 23/11, antes del reenfoque, teníamos los pilotos A/B terminados y evaluados, la spec-v1.3 y el harness; todavía no hubo corridas oficiales. Los directores sugirieron acotar el experimento a una parte donde consultar documentación pueda marcar una diferencia, pero no elegimos cuál. Para reanudar la tesina, el punto de partida es definir esa parte antes de seguir.",
+    "B": "Al 23/11, antes del reenfoque, teníamos los pilotos A/B terminados y evaluados, la spec-v1.3 y el harness. Todavía no se habían hecho corridas oficiales.\n\nLos directores sugirieron acotar el experimento a una parte donde consultar documentación pudiera marcar una diferencia, pero aún no se había elegido cuál. Para reanudar, hay que definir ese alcance antes de retomar las corridas."
+  },
+  "C2": {
+    "A": "Asunto: Avance del trabajo\n\nClaudia y Matías:\n\nLes escribo para compartir un breve avance. El trabajo se concentró en direcciones, depósitos y retiros, y el entorno ya está armado y probado.\n\nEl desafío técnico principal es que los agentes deban firmar transacciones sin librerías ni acceso a internet. Como próximos pasos, falta ampliar el conjunto de casos de prueba y realizar una prueba piloto.\n\nSaludos,  \nMariano",
+    "B": "Asunto: Avance del diseño de la wallet\n\nClaudia y Matías:\n\nLes comparto un breve avance. El trabajo quedó acotado a direcciones, depósitos y retiros, y se está comparando si la documentación disponible facilita la implementación de un nodo Monero y cómo influye en el esfuerzo necesario.\n\nEl desafío técnico principal es que los agentes deben firmar transacciones sin usar librerías ni tener acceso a internet. El entorno ya está armado y probado. Como próximos pasos, falta ampliar el corpus y realizar una prueba piloto.\n\nSaludos,  \nMariano"
+  },
+  "C3": {
+    "A": "Minuta — reunión del 30/11\n\nSe consideraron varias cadenas, entre ellas Zcash y Monero, sin elegir ninguna.\n\nSe acordó:\n\n- Implementar un componente de un nodo con un modelo, usando documentación o ingeniería inversa contra un nodo existente.\n- Observar si logra integrarse a la red.\n- Comparar únicamente planes de dos modelos, con y sin documentación.\n- Comenzar a escribir la tesina.",
+    "B": "Minuta — reunión del 30/11\n\nSe consideraron varias cadenas, entre ellas Zcash y Monero, sin elegir una.\n\nSe acordó:\n- Implementar un componente de un nodo con un modelo, con documentación o mediante ingeniería inversa respecto de un nodo existente.\n- Observar si ese componente logra integrarse a la red.\n- Comparar únicamente planes de dos modelos, con y sin documentación.\n- Comenzar a redactar la tesina."
+  },
+  "C4": {
+    "A": "El nivel 1 cubre la wallet básica para ETH y USDC, con las épicas 06, 07 y 08: direcciones de depósito, acreditación tras confirmaciones sin duplicados y retiros firmados, usando una cadena de prueba local. Excluye matching y orderbook; las firmas de validadores BLS corresponden al nivel exigente.",
+    "B": "El nivel 1 cubre el diseño de una wallet para ETH y USDC en una cadena de prueba local: direcciones de depósito, acreditación tras confirmaciones sin duplicados y retiros firmados, según las épicas 06, 07 y 08.\n\nExcluye matching y orderbook; las firmas BLS de validadores pertenecen a un nivel aparte, más exigente."
+  },
+  "C5": {
+    "A": "Sí: monerod oficial ya sirve como referencia. El nodo mínimo en Python no la reemplaza; agrega la generación del estado y de los bloques aceptados o rechazados en el formato que lee el evaluador, que la referencia existente no produce.",
+    "B": "Sí, conviene seguir usando monerod oficial como referencia. Pero no reemplaza al nodo mínimo en Python: éste comprueba las restricciones del agente y que el evaluador lea el estado y los bloques aceptados o rechazados, archivos que la referencia no genera en el formato del ensayo; conviene conservar ambos para objetivos distintos."
+  },
+  "C6": {
+    "A": "Sí, tiene sentido, pero la formularía como una comparación: cómo cambia la capacidad del modelo para implementar la wallet de memoria según su acceso a estándares y el esfuerzo permitido. Las pruebas superadas y el costo pueden ser los resultados medibles, distinguiendo ese desempeño observado del conocimiento previo del modelo, que todavía es incierto.",
+    "B": "Sí, tiene sentido, pero «¿puede el modelo implementar la wallet de memoria?» queda como una pregunta binaria y no explicita la comparación. Te sugiero reformularla así: «¿Cómo cambia la capacidad del modelo para implementar la wallet de memoria según el acceso a estándares y documentación, y cómo se comparan las pruebas superadas y el costo entre esos enfoques?»."
+  },
+  "F7": {
+    "A": "Con «nodo espía» me refería a los pares que figuran en una lista pública con indicios de que reenvían tráfico, no a un espionaje demostrado. Que 8 de los 16 pares asignados aparecieran allí no prueba espionaje ni permite atribuirles las desconexiones.",
+    "B": "Con «nodo espía» me refería a la etiqueta del revisor para pares que figuraban en una lista pública por indicios de que reenvían tráfico, no a que se hubiera comprobado espionaje. En el cotejo, 8 de los 16 pares asignados aparecían en esa lista; la prueba no midió espionaje ni aisló la causa de las desconexiones."
+  },
+  "F8": {
+    "A": "Sí: cambiar todas las celdas a RPC mantiene una comparación uniforme, pero ya no evalúa la sincronización entre pares, sino consultas directas a la API del nodo de referencia. Para validar ese objetivo hay que conservar el oráculo P2P; con RPC sólo podrías estudiar la utilidad de la documentación para interactuar por esa API.",
+    "B": "Sí: cambia la capacidad evaluada, no sólo la forma de medición. Si se aplica en todas las celdas, aún podés comparar documentación e ingeniería inversa en condiciones equivalentes, pero los resultados no demuestran sincronización con pares por P2P, sino interacción mediante consultas RPC al nodo de referencia; para conservar la pregunta original, hay que mantener P2P."
+  },
+  "F9": {
+    "A": "M3 es una etapa de verificación previa, no de corridas oficiales. Consiste en comprobar en la red principal Monero los datos de arranque, la dificultad calculada por el nodo mínimo y los hechos pendientes de la lista, para corregir los planes. El nodo de referencia ya sincronizó; aún faltan esa verificación y una sesión mínima por familia de agente en su contenedor, mientras que M5 serán las corridas oficiales.",
+    "B": "Como el nodo de referencia ya terminó de sincronizarse, M3 consiste en comprobar en la red principal de Monero los datos de arranque, la dificultad que calcula el nodo mínimo y los hechos pendientes para corregir los planes de los agentes. Después queda hacer una sesión breve de prueba por familia de agente en su contenedor; las corridas oficiales serán en M5."
+  },
+  "C7": {
+    "A": "El nivel BLS sube el desafío: ya no se trata sólo de direcciones, depósitos y retiros, sino de claves y firmas de validadores de Ethereum, incluidas firmas agregadas. Queremos comparar resultados con y sin documentación de estándares para ver si ayuda en BLS y si ese efecto difiere entre ambos niveles. Así probamos la hipótesis de que la documentación ayuda más en temas menos conocidos, sin dar por medida la familiaridad real de los modelos.",
+    "B": "En el nivel exigente, el ejercicio con BLS consiste en trabajar con claves y firmas de validadores de Ethereum, incluidas firmas agregadas, que combinan varias firmas en una sola. Queremos comparar resultados y esfuerzo con y sin el estándar y la documentación, para ver si la referencia cambia la tarea respecto del nivel básico. Que ayude más en temas menos conocidos es una hipótesis, no un resultado: la familiaridad previa de los modelos no quedó medida."
+  },
+  "C8": {
+    "A": "Podríamos, pero no basta con levantar la prohibición de librerías: habría que incorporar explícitamente la preparación del bloque, la selección de semilla, el cálculo de la dificultad y la verificación. También conviene delimitar qué parte debe hacer el agente, porque una librería de RandomX puede dejarle delegar el hash que interesa medir.",
+    "B": "Sí, pero la prueba de trabajo sólo quedaría en el alcance si se define explícitamente como parte de la tarea. Conviene permitir una biblioteca para calcular el hash RandomX, mientras el agente prepare los datos del bloque, seleccione la semilla, calcule la dificultad y verifique el resultado; si puede delegar todo, el esfuerzo a medir disminuiría y se perdería comparabilidad."
+  },
+  "C9": {
+    "A": "Todavía no hay evidencia de que estemos estresando los modelos: faltan corridas de la nueva wallet y la piloto previa resolvió buena parte de las tareas con otras restricciones. El experimento puede evaluar si la documentación y el esfuerzo marcan una diferencia, pero no permite atribuir el resultado al estrés ni comparar directamente ese desempeño.",
+    "B": "Todavía no hay evidencia suficiente: sin corridas de la nueva wallet no demostramos que estemos estresando a los modelos. La implementación sin internet ni bibliotecas externas puede exigir más, pero la piloto del exchange fue bajo restricciones distintas; hace falta comparar corridas y resultados, no sólo documentación y esfuerzo estimado."
+  }
+}

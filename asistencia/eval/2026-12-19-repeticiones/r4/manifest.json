@@ -1,0 +1,28 @@
+{
+  "fx": "0.0.21",
+  "guias": {
+    "AGENTS.md": "97ce694240306bad782317c265e2f207d1e80f33f82826da285c9ad05d1a21fb",
+    "CLAUDE.md": "97ce694240306bad782317c265e2f207d1e80f33f82826da285c9ad05d1a21fb",
+    "journal/README.md": "8dcfc642f31881030a4d162d97f7254291348373ea5007ba20f315ea0ae4ffb3"
+  },
+  "padre": "668ac1cb149110235a0f1c4cc4eae0650d38a4e0ff9680256e7bac6ee37d31ff",
+  "casos": {
+    "casos.json": "2ad9f339ac37de912a25020b7fce30ec574ea98537e65fa3761fc141cb3675e0",
+    "control.json": "c277c3128924d0aa8442429802d3d9427612113790b9888f69818f256204022c"
+  },
+  "motor": {
+    "modelo": "mistral5-nano",
+    "archivo": "Mistral-5-Nano-Preview-MXFP4.basalt",
+    "motor": "basalt 0.9.0",
+    "kv": "int8",
+    "parametros_servidor": {
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "min_p": 0.005,
+      "n_predict": -1
+    }
+  },
+  "antes": "high",
+  "después": "xhigh",
+  "medida": "Segundos desde el comienzo de ejecutar hasta recibir el texto final de fx"
+}

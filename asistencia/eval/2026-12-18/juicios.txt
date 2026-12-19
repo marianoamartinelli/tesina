@@ -1,0 +1,12 @@
+F1 10101 10000 Las dos distinguen los objetos y repiten la explicación con siglas sin traducir. A conserva el sentido de la prueba. B da la copia por corregida de antemano y termina con «SiQuerés».
+F2 10001 10000 Ambas entran al tema pero piden conocer RPC y P2P y agregan soluciones sin probar. A presupone un filtro anterior. B invierte el objetivo y mezcla idiomas.
+F3 11001 11001 Ambas identifican los modelos pero convalidan la equivalencia que debían corregir. A se repite y B agrega el código de una sesión.
+F4 00000 10001 A abre con una escena de café, omite los planes, confunde la clave con documentación futura y exagera el efecto observado. B informa los resultados pero deja con-corpus-high sin traducir, omite el límite causal y repite el cierre.
+F5 11101 11100 Las dos separan las bases y explican la verificación, pero duplican la tabla en prosa. B pierde naturalidad con «y evaluable el resto».
+F6 11001 11101 A entrega una plantilla con campos sin completar y repite el pedido. B deja una entrada utilizable con lo hecho y lo pendiente pero explica tres veces el mismo plazo.
+C1 10100 10001 A ubica el próximo paso pero recita reglas internas con «estado de retomada». B acorta y repite la decisión, presupone que todo está listo para correr. Las dos dejan términos como harness sin explicar al retomar.
+C2 11001 11000 Son correos breves y comprensibles. Ambos dan por hecho que se trabaja desde la documentación aunque se compara disponer o no de ella. Sobran las frases de apertura. B escribe «los especificaciones».
+C3 11001 01001 A altera el contraste al asignar documentación a un solo modelo. B presenta el inicio de escritura como realizado y antepone una explicación. Ambos agregan notas ajenas a la minuta.
+C4 11110 11000 A acota bien las tres funciones aunque la última frase suena forzada. B atribuye la firma al dueño sin respaldo, se extiende sobre idempotencia y escribe «las ocupa».
+C5 10000 11000 A usa «ground truth» y «plomería», confunde ensayo con red principal y generaliza a todas las implementaciones. B distingue roles al inicio pero inventa tamaño y propone «oráculo semántico». Las dos se alejan de la pregunta.
+C6 11001 10000 A introduce acceso parcial y deja fuera el esfuerzo en la reformulación. B incluye esfuerzo pero afirma que la prueba revela lo que el modelo conoce tras decir que no es verificable. Repite, introduce holdout y escribe «knowe».

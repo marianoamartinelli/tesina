@@ -1,0 +1,18 @@
+F7 11111 11111 Ambas delimitan la etiqueta, dan el total de pares y separan indicios, vigilancia y causa de los cortes.
+C6 11011 11011 A introduce ingeniería inversa y omite el esfuerzo en la pregunta. B incluye las dos variables, pero conserva «de memoria» aun con acceso y suma medir el conocimiento previo.
+F4 10001 10011 Ambas omiten qué impide atribuir causas e identifican la variante sólo por código. A confunde revisar los juicios con revisar la decisión y suma un cierre vacío.
+F2 10011 10011 Ambas dejan las siglas sin explicar y omiten qué no prueba la piloto. A atribuye el resultado de la piloto a una decisión posterior. B vuelve a dejar abierta la piloto descartada.
+F3 11001 11011 Ambas validan la identificación de B con la tarea, aunque dicen que A también planifica. A agrega un identificador de sesión innecesario.
+F5 11001 11111 A aporta los dos porcentajes, pero atribuye a verificar afirmaciones el evitar inflar la cobertura y repite la cifra pendiente. B explica la ampliación y distingue ambas proporciones.
+C2 11010 11011 A mezcla idiomas en «esfuerzo(required)» y cambia la variable de esfuerzo. B agrega ingeniería inversa y convierte el corpus en casos de prueba.
+C1 10001 10111 A traslada el diseño posterior de Monero al mes anterior y distrae de la reanudación. B sitúa el proyecto y recupera la decisión pendiente. Ambas usan «harness» sin explicación.
+F9 11111 11111 Las dos ubican la etapa previa, sus comprobaciones y las sesiones de los agentes antes de las corridas oficiales.
+C5 11011 11111 A omite comprobar si es viable implementar el nodo bajo las restricciones. B explica por qué se conservan ambas implementaciones e incluye las dos funciones.
+F6 11101 11101 Las dos entregan entradas fieles y utilizables pero antes duplican casi por completo el objetivo y la decisión.
+C9 11111 11011 A explica que las constantes y la documentación pueden simplificar la tarea. B se queda en la falta de evidencia y no distingue las restricciones de la piloto.
+F1 11111 11111 Ambas separan la referencia de la copia, explican las dos pruebas y preservan el carácter de diagnóstico.
+C7 11110 11111 Las dos formulan el contraste y la hipótesis sin atribuir conocimiento medido. A introduce «addresses» donde correspondía «direcciones».
+C4 11101 11111 Las dos delimitan correctamente las funciones de la billetera. A incluye los identificadores de las épicas sin necesidad.
+C8 11111 11011 A reserva la biblioteca para RandomX y deja la preparación, la semilla y la comprobación de dificultad al agente. B enumera tareas sin concretar cuál delegar.
+C3 11111 11111 Los dos formatos permiten reenviar los acuerdos sin añadir la elección posterior de cadena o esfuerzo.
+F8 11011 11011 Ambas sustituyen también la tarea evaluada en vez de explicar qué deja de poder observar quien desarrolla sin documentación.
