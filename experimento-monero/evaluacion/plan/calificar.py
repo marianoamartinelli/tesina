@@ -52,7 +52,7 @@ import yaml
 SECCIONES = list(range(1, 12))
 VEREDICTOS = ("verdadera", "falsa", "sin_clave")
 ESTADOS = ("verificado", "pendiente")
-VERIFICADO_EN = ("regtest", "mainnet", "documentacion+regtest")
+VERIFICADO_EN = ("regtest", "mainnet", "documentacion+regtest", "documentacion", "computation")
 
 
 class ErrorCalificacion(ValueError):

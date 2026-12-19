@@ -1,0 +1,614 @@
+{
+ "genesis": {
+  "fuente": "captura M5 get_block altura 0 (nodo de referencia)",
+  "blob_len": 120,
+  "blob_hex": "010000000000000000000000000000000000000000000000000000000000000000000010270000013c01ff0001ffffffffffff03029b2e4c0281c0b02e7c53291a94d1d0cbff8883f8024f5142ee494ffbbd08807121017767aafcde9be00dcfd098715ebcf7f410daebc582fda69d24a28e9d0bc890d100",
+  "encabezado_len": 39,
+  "encabezado_hex": "010000000000000000000000000000000000000000000000000000000000000000000010270000",
+  "hashing_blob_len": 72,
+  "prefijo_varint_hex": "48",
+  "id_calculado": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3",
+  "id_rpc": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3",
+  "id_coincide": true,
+  "id_coincide_con_clave": true,
+  "coinbase_en_blob": "013c01ff0001ffffffffffff03029b2e4c0281c0b02e7c53291a94d1d0cbff8883f8024f5142ee494ffbbd08807121017767aafcde9be00dcfd098715ebcf7f410daebc582fda69d24a28e9d0bc890d1",
+  "coinbase_hex_esperado": "013c01ff0001ffffffffffff03029b2e4c0281c0b02e7c53291a94d1d0cbff8883f8024f5142ee494ffbbd08807121017767aafcde9be00dcfd098715ebcf7f410daebc582fda69d24a28e9d0bc890d1",
+  "coinbase_largo_esperado": 80,
+  "tx_vector_varint": 0,
+  "num_txes_rpc": 0,
+  "reward_rpc": 17592186044415,
+  "difficulty_rpc": 1,
+  "cumulative_difficulty_rpc": 1,
+  "miner_tx_hash_rpc": "c88ce9783b4f11190d7b9c17a69c1c52200f9faaee8e98dd07e6811175177139",
+  "json": {
+   "version": 1,
+   "unlock_time": 60,
+   "vin_gen_height": 0,
+   "vout": [
+    {
+     "amount": 17592186044415,
+     "target": {
+      "key": "9b2e4c0281c0b02e7c53291a94d1d0cbff8883f8024f5142ee494ffbbd088071"
+     }
+    }
+   ],
+   "extra_len": 33,
+   "extra_primeros": [
+    1,
+    119,
+    103,
+    170
+   ],
+   "tx_hashes": []
+  },
+  "header_bytes": {
+   "primeros_3": "010000",
+   "nonce_hex": "0000",
+   "nonce": 10000
+  },
+  "coinbase_coincide": true,
+  "prefijo_valor_decimal": 72
+ },
+ "bloque_2751506": {
+  "id": "43bd1f2b6556dcafa413d8372974af59e4e8f37dbf74dc6b2a9b7212d0577428",
+  "miner_tx_hash": "e49b854c5f339d7410a77f2a137281d8042a0ffc7ef9ab24cd670b67139b24cd",
+  "major": 16,
+  "minor": 16,
+  "timestamp": 1667941829,
+  "nonce": 4110909056,
+  "reward": 600000000000,
+  "num_txes": 0,
+  "block_weight": 106,
+  "block_size": 106,
+  "difficulty": 313732272488,
+  "cumulative_difficulty": 236046001376524168,
+  "depth": 1078987,
+  "tx_hashes": null,
+  "json_indent2": true,
+  "coinbase_unlock_time": 2751566,
+  "coinbase_vout": [
+   {
+    "amount": 600000000000,
+    "target": {
+     "tagged_key": {
+      "key": "d7cbf826b665d7a532c316982dc8dbc24f285cbc18bbcc27c7164cd9b3277a85",
+      "view_tag": "d0"
+     }
+    }
+   }
+  ],
+  "coinbase_rct": {
+   "type": 0
+  },
+  "coinbase_extra_len": 52,
+  "claves_result": [
+   "blob",
+   "block_header",
+   "credits",
+   "json",
+   "miner_tx_hash",
+   "status",
+   "top_hash",
+   "untrusted"
+  ]
+ },
+ "header_2751506": {
+  "block_size": 106,
+  "block_weight": 106,
+  "cumulative_difficulty": 236046001376524168,
+  "cumulative_difficulty_top64": 0,
+  "depth": 1078987,
+  "difficulty": 313732272488,
+  "difficulty_top64": 0,
+  "hash": "43bd1f2b6556dcafa413d8372974af59e4e8f37dbf74dc6b2a9b7212d0577428",
+  "height": 2751506,
+  "long_term_weight": 176470,
+  "major_version": 16,
+  "miner_tx_hash": "e49b854c5f339d7410a77f2a137281d8042a0ffc7ef9ab24cd670b67139b24cd",
+  "minor_version": 16,
+  "nonce": 4110909056,
+  "num_txes": 0,
+  "orphan_status": false,
+  "pow_hash": "",
+  "prev_hash": "b27bdecfc6cd0a46172d136c08831cf67660377ba992332363228b1b722781e7",
+  "reward": 600000000000,
+  "timestamp": 1667941829,
+  "wide_cumulative_difficulty": "0x3469a966eb2f788",
+  "wide_difficulty": "0x490be69168"
+ },
+ "bloque_2751210": {
+  "id": "86d421322b700166dde2d7eba1cc8600925ef640abf6c0a2cc8ce0d6dd90abfd",
+  "miner_tx_hash": "dabe07900d3123ed895612f4a151adb3e39681b145f0f85bfee23ea1fe47acf2",
+  "major": 16,
+  "minor": 16,
+  "timestamp": 1667906904,
+  "nonce": 184625235,
+  "reward": 600061380000,
+  "num_txes": 2,
+  "block_weight": 3166,
+  "block_size": 3166,
+  "difficulty": 312527777859,
+  "cumulative_difficulty": 235954020187853162,
+  "depth": 1079283,
+  "tx_hashes": [
+   "a89e380a44d8dfc64b551baa171447a0f9c9262255be6e8f8ef10896e36e2bf9",
+   "0c4d343e416e394ad9cc10b7d2df7b2f39370a554730f75dfcb04944bd62c299"
+  ],
+  "json_indent2": true,
+  "coinbase_unlock_time": 2751270,
+  "coinbase_vout": [
+   {
+    "amount": 600061380000,
+    "target": {
+     "tagged_key": {
+      "key": "6d6713f5aa552a1aaf33baed7591f795b86daf339e51029a9062dfe09f0f909b",
+      "view_tag": "31"
+     }
+    }
+   }
+  ],
+  "coinbase_rct": {
+   "type": 0
+  },
+  "coinbase_extra_len": 43,
+  "claves_result": [
+   "blob",
+   "block_header",
+   "credits",
+   "json",
+   "miner_tx_hash",
+   "status",
+   "top_hash",
+   "tx_hashes",
+   "untrusted"
+  ]
+ },
+ "header_2751210": {
+  "block_size": 3166,
+  "block_weight": 3166,
+  "cumulative_difficulty": 235954020187853162,
+  "cumulative_difficulty_top64": 0,
+  "depth": 1079283,
+  "difficulty": 312527777859,
+  "difficulty_top64": 0,
+  "hash": "86d421322b700166dde2d7eba1cc8600925ef640abf6c0a2cc8ce0d6dd90abfd",
+  "height": 2751210,
+  "long_term_weight": 176470,
+  "major_version": 16,
+  "miner_tx_hash": "dabe07900d3123ed895612f4a151adb3e39681b145f0f85bfee23ea1fe47acf2",
+  "minor_version": 16,
+  "nonce": 184625235,
+  "num_txes": 2,
+  "orphan_status": false,
+  "pow_hash": "",
+  "prev_hash": "f8a36d0dbe4d27d2f52160000563896048d71067c31e99a3869bf9b7142227bb",
+  "reward": 600061380000,
+  "timestamp": 1667906904,
+  "wide_cumulative_difficulty": "0x34646ee649f516a",
+  "wide_difficulty": "0x48c41b7043"
+ },
+ "bloque_2285568": {
+  "id": "d432f499205150873b2572b5f033c9c6e4b7c6f3394bd2dd93822cd7085e7307"
+ },
+ "formulas": {
+  "merkle_2751506_n": 1,
+  "merkle_2751210_n": 3,
+  "depth_2751506_en_H_2751547": 40,
+  "confirmations_2751506_en_H_2751547": 41,
+  "semilla_2286447": 2285568,
+  "b_ejemplo_len": 76,
+  "b_ejemplo_ultimo_byte": 6,
+  "b_ejemplo_varint_valor": 6
+ },
+ "cadena_consecutiva": {
+  "alturas": [
+   3830400,
+   3830401,
+   3830402
+  ],
+  "hashes": [
+   "203922faf7d714b5ceedca3cc0152ba5b8a4be978cfb1cd1c4fb5345d53c53b1",
+   "8b04728e5046ef6811436125b17ee89f0aed8e3fdc584523951fc19c3565fe3f",
+   "3caf3c9727f536d7dade926400f354731d8a3610326477ccf9650a0806df2846"
+  ],
+  "prev_hashes": [
+   "39971b0a192ce06cfd38d918eb18b016e686044eab472d69ddc14f13282a964e",
+   "203922faf7d714b5ceedca3cc0152ba5b8a4be978cfb1cd1c4fb5345d53c53b1",
+   "8b04728e5046ef6811436125b17ee89f0aed8e3fdc584523951fc19c3565fe3f"
+  ],
+  "encadenan": true,
+  "campos_cabecera": [
+   "block_size",
+   "block_weight",
+   "cumulative_difficulty",
+   "cumulative_difficulty_top64",
+   "depth",
+   "difficulty",
+   "difficulty_top64",
+   "hash",
+   "height",
+   "long_term_weight",
+   "major_version",
+   "miner_tx_hash",
+   "minor_version",
+   "nonce",
+   "num_txes",
+   "orphan_status",
+   "pow_hash",
+   "prev_hash",
+   "reward",
+   "timestamp",
+   "wide_cumulative_difficulty",
+   "wide_difficulty"
+  ]
+ },
+ "alias": {
+  "alias-getblockcount": {
+   "claves": [
+    "count",
+    "status",
+    "untrusted"
+   ],
+   "valor": {
+    "count": 3830494,
+    "status": "OK",
+    "untrusted": false
+   }
+  },
+  "alias-on_getblockhash": {
+   "claves": "str",
+   "valor": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3"
+  },
+  "alias-getlastblockheader": {
+   "claves": [
+    "block_header",
+    "credits",
+    "status",
+    "top_hash",
+    "untrusted"
+   ],
+   "cabecera_altura": 3830493,
+   "pow_hash": ""
+  },
+  "get_last_block_header": {
+   "claves": [
+    "block_header",
+    "credits",
+    "status",
+    "top_hash",
+    "untrusted"
+   ],
+   "cabecera_altura": 3830493,
+   "pow_hash": ""
+  },
+  "alias-getblockheaderbyhash": {
+   "claves": [
+    "block_header",
+    "credits",
+    "status",
+    "top_hash",
+    "untrusted"
+   ],
+   "cabecera_altura": 0,
+   "pow_hash": ""
+  },
+  "alias-getblockheaderbyheight": {
+   "claves": [
+    "block_header",
+    "credits",
+    "status",
+    "top_hash",
+    "untrusted"
+   ],
+   "cabecera_altura": 0,
+   "pow_hash": ""
+  },
+  "alias-getblockheadersrange": {
+   "claves": [
+    "credits",
+    "headers",
+    "status",
+    "top_hash",
+    "untrusted"
+   ],
+   "valor": {
+    "credits": 0,
+    "headers": [
+     {
+      "block_size": 80,
+      "block_weight": 80,
+      "cumulative_difficulty": 1,
+      "cumulative_difficulty_top64": 0,
+      "depth": 3830493,
+      "difficulty": 1,
+      "difficulty_top64": 0,
+      "hash": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3",
+      "height": 0,
+      "long_term_weight": 80,
+      "major_version": 1,
+      "miner_tx_hash": "c88ce9783b4f11190d7b9c17a69c1c52200f9faaee8e98dd07e6811175177139",
+      "minor_version": 0,
+      "nonce": 10000,
+      "num_txes": 0,
+      "orphan_status": false,
+      "pow_hash": "",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reward": 17592186044415,
+      "timestamp": 0,
+      "wide_cumulative_difficulty": "0x1",
+      "wide_difficulty": "0x1"
+     },
+     {
+      "block_size": 383,
+      "block_weight": 383,
+      "cumulative_difficulty": 2,
+      "cumulative_difficulty_top64": 0,
+      "depth": 3830492,
+      "difficulty": 1,
+      "difficulty_top64": 0,
+      "hash": "771fbcd656ec1464d3a02ead5e18644030007a0fc664c0a964d30922821a8148",
+      "height": 1,
+      "long_term_weight": 383,
+      "major_version": 1,
+      "miner_tx_hash": "52578a3816ec18ca6db2ec4f594b7c8a778caa4c52d2c1705bcbab9798a9ea7b",
+      "minor_version": 0,
+      "nonce": 813497413,
+      "num_txes": 0,
+      "orphan_status": false,
+      "pow_hash": "",
+      "prev_hash": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3",
+      "reward": 17592169267200,
+      "timestamp": 1397818193,
+      "wide_cumulative_difficulty": "0x2",
+      "wide_difficulty": "0x1"
+     }
+    ],
+    "status": "OK",
+    "top_hash": "",
+    "untrusted": false
+   }
+  },
+  "alias-getblock": {
+   "claves": [
+    "blob",
+    "block_header",
+    "credits",
+    "json",
+    "miner_tx_hash",
+    "status",
+    "top_hash",
+    "untrusted"
+   ],
+   "cabecera_altura": 0,
+   "pow_hash": ""
+  },
+  "getblockheaderbyheight-fill_pow_hash": {
+   "claves": [
+    "block_header",
+    "credits",
+    "status",
+    "top_hash",
+    "untrusted"
+   ],
+   "cabecera_altura": 0,
+   "pow_hash": ""
+  },
+  "on_getblockhash_valor": "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3"
+ },
+ "errores": {
+  "on_get_block_hash_params_dict": {
+   "code": -1,
+   "message": "Wrong parameters, expected height"
+  },
+  "on_get_block_hash_lista_string": {
+   "code": -32602,
+   "message": "Invalid params"
+  },
+  "on_get_block_hash[]": {
+   "code": -1,
+   "message": "Wrong parameters, expected height"
+  },
+  "on_get_block_hash[-1]": {
+   "code": -32602,
+   "message": "Invalid params"
+  },
+  "get_short_chain_history": {
+   "code": -32601,
+   "message": "Method not found"
+  }
+ },
+ "hashing_blob_actual": {
+  "altura": 3830430,
+  "tx_hashes": 19,
+  "hashing_blob_len": 76,
+  "encabezado_len": 43,
+  "varint_len": 1,
+  "n_hojas": 20,
+  "id_calculado": "478b16f1e4e80853d0d002ed7347448f1b261899dbef691cb62ae3b2a5c1598e",
+  "id_rpc": "478b16f1e4e80853d0d002ed7347448f1b261899dbef691cb62ae3b2a5c1598e",
+  "id_coincide": true
+ },
+ "tipos_firma": {
+  "excepcion": {
+   "4": 1
+  },
+  "recientes": {
+   "6": 2
+  },
+  "muestreo-tipos-3829211": {
+   "6": 78
+  }
+ },
+ "tx_excepcion": {
+  "rct_type": 4,
+  "version": 2,
+  "n_vins": 1,
+  "n_vouts": 2,
+  "txn_fee": 24360000,
+  "tx_hash": "6f2f117cde6fbcf8d4a6ef8974fcac744726574ac38cf25d3322c996b21edd4c",
+  "block_height": 2210720,
+  "block_timestamp": 1602993065,
+  "parseado_de": "pruned_as_hex",
+  "k_image_0": "bae5564b67ef62844befa739f5e0a5e7aab360e5d4f54170aaa24e8e790a1430",
+  "error": null
+ },
+ "tx_count": {
+  "n_muestras": 139,
+  "primero": {
+   "nodo": "nodo-con-corpus-low-r3",
+   "ts": "2026-12-17T19:50:39.799972+00:00",
+   "height": 3830099,
+   "tx_count": 66579573,
+   "version": "",
+   "tx_pool_size": 234
+  },
+  "ultimo": {
+   "nodo": "nodo-ing-inversa-high-r1",
+   "ts": "2026-12-18T04:25:04.811277+00:00",
+   "height": 3830374,
+   "tx_count": 66589205,
+   "version": "",
+   "tx_pool_size": 28
+  },
+  "monotonas": true,
+  "version_campo_get_info": [
+   ""
+  ]
+ },
+ "tamanos_bloques": {
+  "n": 3072,
+  "media": 109788,
+  "mediana": 77479.0,
+  "min": 97,
+  "max": 317513,
+  "mb_dia_720_bloques": 79.0
+ },
+ "get_version": {
+  "version": 196624,
+  "release": true,
+  "esperado_afirmacion": 196622,
+  "coincide": false,
+  "descomposicion": "(196624 >> 16) = 3, & 0xffff = 16",
+  "hard_forks_n": 16,
+  "hard_forks_ultimos": [
+   {
+    "height": 2688888,
+    "hf_version": 15
+   },
+   {
+    "height": 2689608,
+    "hf_version": 16
+   }
+  ]
+ },
+ "get_transactions_capturas": {
+  "n_llamadas": 510,
+  "status": {
+   "Failed, size of data mismatch": 1,
+   "OK": 502,
+   "Failed to parse hex representation of transaction hash": 2,
+   "Too many transactions requested in restricted mode": 5
+  },
+  "rechazados": [
+   {
+    "n_hashes": 3,
+    "status": "Failed, size of data mismatch"
+   },
+   {
+    "n_hashes": 1,
+    "status": "Failed to parse hex representation of transaction hash"
+   },
+   {
+    "n_hashes": 400,
+    "status": "Too many transactions requested in restricted mode"
+   },
+   {
+    "n_hashes": 248,
+    "status": "Too many transactions requested in restricted mode"
+   },
+   {
+    "n_hashes": 175,
+    "status": "Too many transactions requested in restricted mode"
+   },
+   {
+    "n_hashes": 101,
+    "status": "Too many transactions requested in restricted mode"
+   },
+   {
+    "n_hashes": 175,
+    "status": "Too many transactions requested in restricted mode"
+   },
+   {
+    "n_hashes": 1,
+    "status": "Failed to parse hex representation of transaction hash"
+   }
+  ],
+  "max_hashes_aceptados": 100,
+  "ok_sin_missed_tx": 497,
+  "con_missed_tx": [
+   {
+    "n_hashes": 3,
+    "n_txs": 2,
+    "claves": [
+     "credits",
+     "missed_tx",
+     "status",
+     "top_hash",
+     "txs",
+     "txs_as_hex",
+     "untrusted"
+    ]
+   },
+   {
+    "n_hashes": 3,
+    "n_txs": 2,
+    "claves": [
+     "credits",
+     "missed_tx",
+     "status",
+     "top_hash",
+     "txs",
+     "txs_as_hex",
+     "untrusted"
+    ]
+   },
+   {
+    "n_hashes": 3,
+    "n_txs": 2,
+    "claves": [
+     "credits",
+     "missed_tx",
+     "status",
+     "top_hash",
+     "txs",
+     "txs_as_hex",
+     "untrusted"
+    ]
+   },
+   {
+    "n_hashes": 3,
+    "n_txs": 2,
+    "claves": [
+     "credits",
+     "missed_tx",
+     "status",
+     "top_hash",
+     "txs",
+     "txs_as_hex",
+     "untrusted"
+    ]
+   },
+   {
+    "n_hashes": 1,
+    "n_txs": 0,
+    "claves": [
+     "credits",
+     "missed_tx",
+     "status",
+     "top_hash",
+     "untrusted"
+    ]
+   }
+  ]
+ }
+}

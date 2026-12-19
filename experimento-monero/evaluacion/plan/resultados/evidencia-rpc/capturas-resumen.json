@@ -1,0 +1,334 @@
+{
+ "OTRO:GET /get_height": {
+  "llamadas": 2,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000068.jsonl",
+   "ts": "2026-12-17T23:38:21.281103+00:00",
+   "params": "null",
+   "respuesta": "{\"hash\": \"1f9cf67e7f81bf38188a072c3bc6f1bc001369821c96ed8180c153ab03e9a323\", \"height\": 3830219, \"status\": \"OK\", \"untrusted\": false}"
+  }
+ },
+ "OTRO:GET /json_rpc": {
+  "llamadas": 1,
+  "errores": 1,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000073.jsonl",
+   "ts": "2026-12-17T23:38:21.341481+00:00",
+   "params": "null",
+   "respuesta": "{\"error\": {\"code\": -32600, \"message\": \"Invalid Request\"}, \"id\": 0, \"jsonrpc\": \"2.0\"}"
+  }
+ },
+ "OTRO:GET /nope": {
+  "llamadas": 1,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000066.jsonl",
+   "ts": "2026-12-17T23:38:21.254720+00:00",
+   "params": "null",
+   "respuesta": "{\"_body_head\": \"\"}"
+  }
+ },
+ "REST:/get_height": {
+  "llamadas": 115,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000007.jsonl",
+   "ts": "2026-12-17T23:30:37.248770+00:00",
+   "params": "null",
+   "respuesta": "{\"hash\": \"e7177bd5d1897b4fda413c037b85ee9ef979166302a64484b21a00ed5f54753e\", \"height\": 3830213, \"status\": \"OK\", \"untrusted\": false}"
+  }
+ },
+ "REST:/get_heightx": {
+  "llamadas": 1,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000011.jsonl",
+   "ts": "2026-12-17T19:59:12.866695+00:00",
+   "params": "null",
+   "respuesta": "{\"_body_head\": \"\"}"
+  }
+ },
+ "REST:/get_info": {
+  "llamadas": 1,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000075.jsonl",
+   "ts": "2026-12-17T23:38:21.368160+00:00",
+   "params": "null",
+   "respuesta": "{\"adjusted_time\": 1797550653, \"alt_blocks_count\": 0, \"block_size_limit\": 600000, \"block_size_median\": 300000, \"block_weight_limit\": 600000, \"block_weight_median\": 300000, \"bootstrap_daemon_address\": \"\", \"busy_syncing\": false, \"credits\": 0, \"cumulative_difficulty\": 743850645006246050, \"cumulative_difficulty_top64\": 0, \"database_size\": 118111600640, \"difficulty\": 703282403148, \"difficulty_top64\": 0, \"free_space\": 18446744073709551615, \"grey_peerlist_size\": 0, \"height\": 3830219, \"height_without_bootstrap\": 0, \"incoming_connections_count\": 0, \"mainnet\": true, \"nettype\": \"mainnet\", \"offline\": false, \"outgoing_connections_count\": 0, \"restricted\": true, \"rpc_connections_count\": 0, \"stagenet\": false, \"start_time\": 0, \"status\": \"OK\", \"synchronized\": true, \"target\": 120, \"target_height\": 0, \"testnet\": false, \"top_block_hash\": \"1f9cf67e7f81bf38188a072c3bc6f1bc001369821c96ed8180c153ab03e9a323\", \"top_hash\": \"\", \"tx_count\": 66584724, \"tx_pool_size\": 61, \"untrusted\": false, \"update_available\": false, \"version\": \"\", \"was_bootstrap_ever_used\": false, \"white_peerlist_size\": 0, \"wide_cumulative_difficulty\": \"0xa52b038758ae0a2\", \"wide_difficulty\": \"0xa3bee5d74c\"}"
+  }
+ },
+ "REST:/get_transactions": {
+  "llamadas": 510,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000006.jsonl",
+   "ts": "2026-12-17T23:30:37.203873+00:00",
+   "params": "null",
+   "respuesta": "{\"credits\": 0, \"status\": \"Failed, size of data mismatch\", \"top_hash\": \"\", \"untrusted\": false}"
+  }
+ },
+ "REST:/json_rpc": {
+  "llamadas": 2,
+  "errores": 2,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000065.jsonl",
+   "ts": "2026-12-17T23:38:21.240108+00:00",
+   "params": "null",
+   "respuesta": "{\"error\": {\"code\": -32700, \"message\": \"Parse error\"}, \"id\": 0, \"jsonrpc\": \"2.0\"}"
+  }
+ },
+ "REST:/nada": {
+  "llamadas": 2,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000012.jsonl",
+   "ts": "2026-12-17T22:46:52.837533+00:00",
+   "params": "null",
+   "respuesta": "{\"_body_head\": \"\"}"
+  }
+ },
+ "REST:/nope": {
+  "llamadas": 1,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000067.jsonl",
+   "ts": "2026-12-17T23:38:21.266700+00:00",
+   "params": "null",
+   "respuesta": "{\"_body_head\": \"\"}"
+  }
+ },
+ "foo": {
+  "llamadas": 8,
+  "errores": 8,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000010.jsonl",
+   "ts": "2026-12-17T23:30:37.369331+00:00",
+   "params": "{}",
+   "respuesta": "{\"error\": {\"code\": -32601, \"message\": \"Method not found\"}, \"id\": \"0\", \"jsonrpc\": \"2.0\"}"
+  }
+ },
+ "get_block": {
+  "llamadas": 11452,
+  "errores": 7,
+  "alturas": [
+   0,
+   3829098,
+   3829099,
+   3829100,
+   3829101,
+   3829102,
+   3829103,
+   3829104,
+   3829105,
+   3829106,
+   3829107,
+   3829108,
+   3829109,
+   3829110,
+   3829111,
+   3829112,
+   3829113,
+   3829114,
+   3829115,
+   3829116,
+   3829117,
+   3829118,
+   3829119,
+   3829120,
+   3829121,
+   3829122,
+   3829123,
+   3829124,
+   3829125,
+   3829126,
+   3829127,
+   3829128,
+   3829129,
+   3829130,
+   3829131,
+   3829132,
+   3829133,
+   3829134,
+   3829135,
+   3829136,
+   3829137,
+   3829138,
+   3829139,
+   3829140,
+   3829141,
+   3829142,
+   3829143,
+   3829144,
+   3829145,
+   3829146
+  ],
+  "ejemplo": {
+   "archivo": "conexion-000004.jsonl",
+   "ts": "2026-12-17T23:30:23.997221+00:00",
+   "params": "{\"height\": 3829211}",
+   "respuesta": "{\"id\": \"0\", \"jsonrpc\": \"2.0\", \"result\": {\"blob\": \"1010e9958ad906c5f5c5dfb435321308fae5d0d317884b8357f22808a281c6d1b73b6c53b8345f5d0900000297dce90101ffdbdbe90101e0a1fdebee1103f65a2fb2c2a0d85d111a904ccb19c270b4ff8cfaa83becfeb11444b90a9acc34ae3401488476ac7508633587b1fb28c84accb5e5ddcde44fa56c67e92930694d27619a02110a9cc7942fe44400000000000000000000004e69cb17a0f863cbceda8eb9d3bbc80bb7b1867d8af916d117da0ed4102fe1ad0e1424227645d3289b5b8d8759675f6e1f6cfa705a81fc7f058049816dc986e5a59875a56e2c44ac6f94119a79509e16249cd51966b6f7ebeb0aa7fab9771c3442f2203ec10b142f62e88c12ea9be5cbb968607f1147490517e9d986e1c3b2a3058bb404785b65a02921c10c037a78572307c908ff141402d143078022780d5a779ed4e4a06786d8dde4f239e1c16f0f7226415f3398185467143aaf8459393aee67463c82c95ebbdf37737ea9926f516fa9f419dc75c73725101c624c5694ef2ca8f66a09ec92a7057d7317d7297de9709cbc9d8057d96f440d6a926d32e1bcfb1006cc41a91f8e2afef1673e7439b0cbab57d8c52a32a1b6541693bb83180f3135dfea50a7a33351323a86253f396fa63d67fa3dddd6f2bc3ea154478335ef4556b272c8c29877d23d8a0c8967d5296ec51600d306d8b1e0f11bfd95200905f132f6e8fdb2fbec89ea1543dce1b7db35c52fdd8f6123335e90986ff6aadbce7073983e6cdf2f04835329c1a6e31c2472a239d3f7a0ce49b177565616ca699878b7bf43d4df0fef4909c5d3c53b0c54f57a49875cc4d76292bbc8d78b7d2cb3bef40baf0323082da105236a952c910758bbfb06eb749fcd7f2f1f3fb8fc825c67b42801a47cc1b80d328217d2d9acc78c95b525eb46126562497238143c8c85665260e430e2485fe558fe11ff029e1a3d8fb8f545128c4bd14431c2fbcc124fda77a81d61d1c1afeb08b5817419aeda353aff876d35fc2645eb9a1b3e00e558d0e7fc552d2114ec421ca8a279718994508a1ded80d7e86b15682ce5ee2011abcf1f56b2b5cdb5d49d43cc5b87a7e1725859689ce0f89633c046e6b231aa0149999a98e737264e6b670234ccc53d71608000b0145a8ab2c6027ae841cc1dcac5d831c3f141cd99e2941d2af9939f6b194f96e36a4e9dafebae62058ca2e6f2f50c59da936ba010f29fdfb79cd5e1cfad7ef74905608cf47c3751c0ed9ec5ee9bedc84f247e11a60ef69735702e1e6654450e4791095bc5d54cb242ec122a1b1bee323e7ec9da1af99e0ef1f70ef4d1a038212b5c53b70bd733857725dc9e3324f852be03bfccaf0cf5547f176617ca397d7dd329977f1fdaa12d9f031f1890e279f056053bbb4939ab9230a22e6222b849d98f61aca5d7f7f7e9fac97700ffe80a4b089c57f4a6ca397137014975593cfd50069a27f3cc8d0b56760714afc621895f9469aacce51fd438a6805efd050a518c3454144eb388e6e7ab5eae50fd39fd2972eb9726d3afacc18ecc159b5a783b204cfcbd7310615de1ee2e025b72dce9bd74c87e7b36ffd392fd712aa99a6ffbcde7a05987c25a17cebc2c2438321e3ae811448cefde36494d4b93fd3afd901caa146f2ba7b8917dd9618b66c27eb1fcec7ffb6b44ae9f2a2363265359d839a0715dadd26264071db00ec6a4b90cc469dc1031785c9da7a242eef0f0e7b29f7caf19d383b473f670d5237da8aacb698cd4255d0fea1cb6b1763bcb90db6557e2d1c552cd3ae716ecb8ec6eb0604e2d11116dd4f8b2551247f781fba6dbe1bed15d1876e566474364486fa35e83b4e93577572c10903c0b32aed88c738d745a6fdcae3a5cf3978df039aaf64c2575f81760ca9db8eaefcedd37ae0c74182319e5abaf176bb0230ecd6cf82260f0ea49d8f0ca45ee91b6202324de48825c5f5309fccbae31476dae837d2442b484dc677d2498c13803fd477d5b2425a341d9052794695f10828cabb69ae9bfe4dfb28737562addfbafff7a125f3290f2bf89f578886d600e051837aa9b0af1c22eb1c62d65d1636615550c218d14c0297e5df428d935726559e1cb178e42dc90cca7af22c629539386051b1af6c230dbc6b85cac7b0b0393adb3e0d505b97b9f1e683ce9c79554f2a514f405a034327363055fd46c0a8c880542a8838a0d59aca51b6959f7191cd96611d7a2c28efa6fe5ea8a27d3eedcc815665d1eb19d2cad11fbcaf95c6028e57a0617bc46d1e30b6f86165bc151ce402d8fdcc02baa957a8832979403c9aef9e089f2f37a7b0da650906be4e592c6476e24304eae4e10dbc8ad4ac588c61c170c221b320f8d3c24ac7b1447d01cee1770119757c27c22949abd0af0b0fa98ecbe94237a56b37a960c83b984b240016fb220c7d7690621123fc50a181f093a1535f3441ae0378a2b4dc62aa5a58ac56a990fd546fb7cfc3a64e59d7452b6bf184f10f80a794efa13fc957c8f4621009d249cdac886e556ec2b62ac152beb637ceefa75c37946519678aeb799c4d42d8b51344b5e6799878a7ed33a3362e88156b04e85a4e3f0b19fefc113a9d1d891f790ba6f21c4727b41e785d68d85761d80246d9cc26cd56e24663e1859fd1066f9d680c1967f9f2ee06663866def8a732f15dd4103f77753ddc57356dd0a2e49e590565f6c1775229be3b2eb67cf61c108ee3c611b7ff997def9634fb67da0aa14f084e8b1bde9c694128cc9279288aafaf3813fa49e4b89c41a98ce845c45f5479c3be7a6f947625b99e41cb7f2\u2026"
+  }
+ },
+ "get_block_count": {
+  "llamadas": 1,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000074.jsonl",
+   "ts": "2026-12-17T23:38:21.354808+00:00",
+   "params": "null",
+   "respuesta": "{\"id\": 0, \"jsonrpc\": \"2.0\", \"result\": {\"count\": 3830219, \"status\": \"OK\", \"untrusted\": false}}"
+  }
+ },
+ "get_block_header_by_hash": {
+  "llamadas": 317,
+  "errores": 12,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000009.jsonl",
+   "ts": "2026-12-17T23:30:37.327929+00:00",
+   "params": "{\"hash\": \"00\"}",
+   "respuesta": "{\"error\": {\"code\": -1, \"message\": \"Failed to parse hex representation of block hash. Hex = 00.\"}, \"id\": \"0\", \"jsonrpc\": \"2.0\"}"
+  }
+ },
+ "get_block_header_by_height": {
+  "llamadas": 5238,
+  "errores": 7,
+  "alturas": [
+   "abc",
+   -1,
+   3829098,
+   3829100,
+   3829184,
+   3829185,
+   3829186,
+   3829187,
+   3829188,
+   3829189,
+   3829190,
+   3829191,
+   3829192,
+   3829193,
+   3829194,
+   3829195,
+   3829196,
+   3829197,
+   3829198,
+   3829199,
+   3829200,
+   3829201,
+   3829202,
+   3829203,
+   3829204,
+   3829205,
+   3829206,
+   3829207,
+   3829208,
+   3829209,
+   3829210,
+   3829211,
+   3829212,
+   3829213,
+   3829214,
+   3829215,
+   3829216,
+   3829217,
+   3829218,
+   3829219,
+   3829220,
+   3829221,
+   3829222,
+   3829223,
+   3829224,
+   3829225,
+   3829226,
+   3829227,
+   3829228,
+   3829229
+  ],
+  "ejemplo": {
+   "archivo": "conexion-000005.jsonl",
+   "ts": "2026-12-17T23:30:24.053348+00:00",
+   "params": "{\"height\": 3829210}",
+   "respuesta": "{\"id\": \"0\", \"jsonrpc\": \"2.0\", \"result\": {\"block_header\": {\"block_size\": 30477, \"block_weight\": 30477, \"cumulative_difficulty\": 743135633177970776, \"cumulative_difficulty_top64\": 0, \"depth\": 1002, \"difficulty\": 764674120597, \"difficulty_top64\": 0, \"hash\": \"c5f5c5dfb435321308fae5d0d317884b8357f22808a281c6d1b73b6c53b8345f\", \"height\": 3829210, \"long_term_weight\": 176470, \"major_version\": 16, \"miner_tx_hash\": \"6cc0915256b548e9d28ea86b66b74fd02cbd3fed60b054b5c33ea74f4e5c0127\", \"minor_version\": 16, \"nonce\": 1560396686, \"num_txes\": 13, \"orphan_status\": false, \"pow_hash\": \"\", \"prev_hash\": \"120a9bf671867c8115897eea79c6cbb91d8be729470f77598965e48cb5e3b7c6\", \"reward\": 601364180000, \"timestamp\": 1797425749, \"wide_cumulative_difficulty\": \"0xa5025ebcb820858\", \"wide_difficulty\": \"0xb20a211b95\"}, \"credits\": 0, \"status\": \"OK\", \"top_hash\": \"\", \"untrusted\": false}}"
+  }
+ },
+ "get_block_headers_range": {
+  "llamadas": 8,
+  "errores": 1,
+  "alturas": [
+   3829184,
+   3829211,
+   3829710,
+   3829711,
+   3830205,
+   3830210,
+   3830211,
+   3830245,
+   3830246
+  ],
+  "ejemplo": {
+   "archivo": "conexion-000013.jsonl",
+   "ts": "2026-12-17T23:37:40.497139+00:00",
+   "params": "{\"end_height\": 3830211, \"start_height\": 3829211}",
+   "respuesta": "{\"id\": \"0\", \"jsonrpc\": \"2.0\", \"result\": {\"credits\": 0, \"headers\": [{\"block_size\": 178019, \"block_weight\": 178019, \"cumulative_difficulty\": 743136398018988202, \"cumulative_difficulty_top64\": 0, \"depth\": 1007, \"difficulty\": 764841017426, \"difficulty_top64\": 0, \"hash\": \"bcc1b58a5bcd6d3371d418506fd8827a529023e6215ac44c1ffdfa8ebf037083\", \"height\": 3829211, \"long_term_weight\": 178019, \"major_version\": 16, \"miner_tx_hash\": \"64b80efda007e158990ef9ba339236fd34d4117b85a6309c06defbc9ace6d4f8\", \"minor_version\": 16, \"nonce\": 2397, \"num_txes\": 78, \"orphan_status\": false, \"pow_hash\": \"\", \"prev_hash\": \"c5f5c5dfb435321308fae5d0d317884b8357f22808a281c6d1b73b6c53b8345f\", \"reward\": 613869900000, \"timestamp\": 1797425897, \"wide_cumulative_difficulty\": \"0xa50269ddf95c8aa\", \"wide_difficulty\": \"0xb21413c052\"}, {\"block_size\": 91180, \"block_weight\": 91180, \"cumulative_difficulty\": 743137162190984670, \"cumulative_difficulty_top64\": 0, \"depth\": 1006, \"difficulty\": 764171996468, \"difficulty_top64\": 0, \"hash\": \"f66c5a2675ae2f59fa34f8849daeb0261b5aa00a80267447923186a6a6707df1\", \"height\": 3829212, \"long_term_weight\": 176470, \"major_version\": 16, \"miner_tx_hash\": \"9c0c13358421012d5e9fdfd10f46b9bd4db3d6dd8ab4094eb590aab08026338d\", \"minor_version\": 16, \"nonce\": 2147487721, \"num_txes\": 40, \"orphan_status\": false, \"pow_hash\": \"\", \"prev_hash\": \"bcc1b58a5bcd6d3371d418506fd8827a529023e6215ac44c1ffdfa8ebf037083\", \"reward\": 605590520000, \"timestamp\": 1797426006, \"wide_cumulative_difficulty\": \"0xa50274fcbc915de\", \"wide_difficulty\": \"0xb1ec334d34\"}, {\"block_size\": 79315, \"block_weight\": 79315, \"cumulative_difficulty\": 743137927125563856, \"cumulative_difficulty_top64\": 0, \"depth\": 1005, \"difficulty\": 764934579186, \"difficulty_top64\": 0, \"hash\": \"a49777c7e9444915a8acf1ac54025e4e1f1a5598d7e4faca0e5e0b88284af099\", \"height\": 3829213, \"long_term_weight\": 176470, \"major_version\": 16, \"miner_tx_hash\": \"2d10ae843a15a2968555fa805245a3ac1a782015fc015de3bbbd271c85c58c96\", \"minor_version\": 16, \"nonce\": 1460637721, \"num_txes\": 36, \"orphan_status\": false, \"pow_hash\": \"\", \"prev_hash\": \"f66c5a2675ae2f59fa34f8849daeb0261b5aa00a80267447923186a6a6707df1\", \"reward\": 605560920000, \"timestamp\": 1797426111, \"wide_cumulative_difficulty\": \"0xa502801e57079d0\", \"wide_difficulty\": \"0xb219a763f2\"}, {\"block_size\": 114466, \"block_weight\": 114466, \"cumulative_difficulty\": 743138687607119303, \"cumulative_difficulty_top64\": 0, \"depth\": 1004, \"difficulty\": 760481555447, \"difficulty_top64\": 0, \"hash\": \"d79b7a5dfb9096580ad1916e2829ce23041a2f6568b8dd1b1ad398b46c99c25b\", \"height\": 3829214, \"long_term_weight\": 176470, \"major_version\": 16, \"miner_tx_hash\": \"a352ac71fcb30ce9bb8c0aa3ccde04d3e1d0e7da858ad10c9b734a97656c57b5\", \"minor_version\": 16, \"nonce\": 1124642519, \"num_txes\": 57, \"orphan_status\": false, \"pow_hash\": \"\", \"prev_hash\": \"a49777c7e9444915a8acf1ac54025e4e1f1a5598d7e4faca0e5e0b88284af099\", \"reward\": 616575060000, \"timestamp\": 1797426247, \"wide_cumulative_difficulty\": \"0xa5028b2f5ac1dc7\", \"wide_difficulty\": \"0xb1103ba3f7\"}, {\"block_size\": 212019, \"block_weight\": 212019, \"cumulative_difficulty\": 743139453445436264, \"cumulative_difficulty_top64\": 0, \"depth\": 1003, \"difficulty\": 765838316961, \"difficulty_top64\": 0, \"hash\": \"a26793a96520036183168b0e9becccbfed979d2480bc103b173fdd49f262c7aa\", \"height\": 3829215, \"long_term_weight\": 212019, \"major_version\": 16, \"miner_tx_hash\": \"0f13a356d457e1db84aa2b7b0dfd31a5061ea65dafa5c160855db51c5c4f0e09\", \"minor_version\": 16, \"nonce\": 7148, \"num_txes\": 87, \"orphan_status\": false, \"pow_hash\": \"\", \"prev_hash\": \"d79b7a5dfb9096580ad1916e2829ce23041a2f6568b8dd1b1ad398b46c99c25b\", \"reward\": 614936860000, \"timestamp\": 1797426457, \"wide_cumulative_difficulty\": \"0xa50296545317368\", \"wide_difficulty\": \"0xb24f8555a1\"}, {\"block_size\": 20498, \"block_weight\": 20498, \"cumulative_difficulty\": 743140212216134154, \"cumulative_difficulty_top64\": 0, \"depth\": 1002, \"difficulty\": 758770697890, \"difficulty_top64\": 0, \"hash\": \"378afceb908e448f517475b33a7d9f26e0a2ee00ac7f557d9994270bb8035375\", \"he\u2026"
+  }
+ },
+ "get_height": {
+  "llamadas": 2,
+  "errores": 2,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000069.jsonl",
+   "ts": "2026-12-17T23:38:21.292437+00:00",
+   "params": "null",
+   "respuesta": "{\"error\": {\"code\": -32601, \"message\": \"Method not found\"}, \"id\": 7, \"jsonrpc\": \"2.0\"}"
+  }
+ },
+ "get_info": {
+  "llamadas": 139,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000001.jsonl",
+   "ts": "2026-12-17T23:28:49.195333+00:00",
+   "params": "null",
+   "respuesta": "{\"id\": \"0\", \"jsonrpc\": \"2.0\", \"result\": {\"adjusted_time\": 1797549767, \"alt_blocks_count\": 0, \"block_size_limit\": 600000, \"block_size_median\": 300000, \"block_weight_limit\": 600000, \"block_weight_median\": 300000, \"bootstrap_daemon_address\": \"\", \"busy_syncing\": false, \"credits\": 0, \"cumulative_difficulty\": 743845713792246158, \"cumulative_difficulty_top64\": 0, \"database_size\": 118111600640, \"difficulty\": 705544803390, \"difficulty_top64\": 0, \"free_space\": 18446744073709551615, \"grey_peerlist_size\": 0, \"height\": 3830212, \"height_without_bootstrap\": 0, \"incoming_connections_count\": 0, \"mainnet\": true, \"nettype\": \"mainnet\", \"offline\": false, \"outgoing_connections_count\": 0, \"restricted\": true, \"rpc_connections_count\": 0, \"stagenet\": false, \"start_time\": 0, \"status\": \"OK\", \"synchronized\": true, \"target\": 120, \"target_height\": 0, \"testnet\": false, \"top_block_hash\": \"f0e4dabf50b4c752337763aa111f175962d7608f03675b96155831fa8a893360\", \"top_hash\": \"\", \"tx_count\": 66584566, \"tx_pool_size\": 12, \"untrusted\": false, \"update_available\": false, \"version\": \"\", \"was_bootstrap_ever_used\": false, \"white_peerlist_size\": 0, \"wide_cumulative_difficulty\": \"0xa52abbc5248a18e\", \"wide_difficulty\": \"0xa445bf543e\"}}"
+  }
+ },
+ "get_version": {
+  "llamadas": 1,
+  "errores": 0,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000003.jsonl",
+   "ts": "2026-12-17T23:30:20.866402+00:00",
+   "params": "{}",
+   "respuesta": "{\"id\": \"0\", \"jsonrpc\": \"2.0\", \"result\": {\"current_height\": 3830213, \"hard_forks\": [{\"height\": 1, \"hf_version\": 1}, {\"height\": 1009827, \"hf_version\": 2}, {\"height\": 1141317, \"hf_version\": 3}, {\"height\": 1220516, \"hf_version\": 4}, {\"height\": 1288616, \"hf_version\": 5}, {\"height\": 1400000, \"hf_version\": 6}, {\"height\": 1546000, \"hf_version\": 7}, {\"height\": 1685555, \"hf_version\": 8}, {\"height\": 1686275, \"hf_version\": 9}, {\"height\": 1788000, \"hf_version\": 10}, {\"height\": 1788720, \"hf_version\": 11}, {\"height\": 1978433, \"hf_version\": 12}, {\"height\": 2210000, \"hf_version\": 13}, {\"height\": 2210720, \"hf_version\": 14}, {\"height\": 2688888, \"hf_version\": 15}, {\"height\": 2689608, \"hf_version\": 16}], \"release\": true, \"status\": \"OK\", \"untrusted\": false, \"version\": 196624}}"
+  }
+ },
+ "nada": {
+  "llamadas": 1,
+  "errores": 1,
+  "alturas": [],
+  "ejemplo": {
+   "archivo": "conexion-000009.jsonl",
+   "ts": "2026-12-17T22:46:52.768706+00:00",
+   "params": "{}",
+   "respuesta": "{\"error\": {\"code\": -32601, \"message\": \"Method not found\"}, \"id\": \"0\", \"jsonrpc\": \"2.0\"}"
+  }
+ }
+}

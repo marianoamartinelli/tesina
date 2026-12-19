@@ -1,0 +1,66 @@
+{
+ "id_pedidos": {
+  "altura": 100000,
+  "id": "45eca0b6c1845c073d365fedb78ab14e4313d6392a2fde217a46882875428463"
+ },
+ "raiz_tipos": {
+  "blocks": null,
+  "current_blockchain_height": "uint64"
+ },
+ "entrada_tipada": {
+  "block": {
+   "tipo": 10,
+   "valor": "0100f9afa79d0535e61fe71bfab04ea4a015cdba17bbbd7f85146d5ae09547aff1a647550a1e5b1f57050001dc8d0601... (319 bytes)"
+  },
+  "block_weight": {
+   "tipo": 5,
+   "valor": 1534
+  },
+  "pruned": {
+   "tipo": 11,
+   "valor": true
+  },
+  "txs": {
+   "tipo": 140,
+   "valor": [
+    {
+     "blob": {
+      "tipo": 10,
+      "valor": "0100050280e497d01201e594037823440799179d53a8317789c0ae6a7e5d13a38a26c4ff59ed2eb06c1c4dac70028088... (879 bytes)"
+     },
+     "prunable_hash": {
+      "tipo": 10,
+      "valor": "0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    {
+     "blob": {
+      "tipo": 10,
+      "valor": "0100020280a0d9e61d018f90012489c0dd35d368c61d8bf7b692054cf2ecdf1d5e4c985b140a5afdf66525a97f0280c0... (444 bytes)"
+     },
+     "prunable_hash": {
+      "tipo": 10,
+      "valor": "0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   ]
+  }
+ },
+ "claves_entrada": [
+  "block",
+  "block_weight",
+  "pruned",
+  "txs"
+ ],
+ "tipos_entrada": {
+  "block": "string",
+  "block_weight": "uint64",
+  "pruned": "bool",
+  "txs": null
+ },
+ "tx_tipos": {
+  "blob": "string",
+  "prunable_hash": "string"
+ },
+ "prunable_hash_largo": 32
+}

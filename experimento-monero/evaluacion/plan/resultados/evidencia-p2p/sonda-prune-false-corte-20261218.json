@@ -1,0 +1,16 @@
+{
+ "_nota": "Sonda corta 2026-12-18 (sonda_viva3.py): 2003 con prune=false pidiendo tres ids viejos (100000, 830505, punta-100000) al monerod de referencia podado (100.100.126.74:18080). El nodo NO responde 2004 y cierra la conexión. Contraste: con prune=true y los mismos ids, la sonda anterior (sondas-p2p-20261218-b.json, clave bloques_viejos.respuesta_prune_true) recibió 2004 con tres entradas podadas. Tiempos en segundos desde la apertura.",
+ "ids_pedidos": [
+  {"altura": 100000, "id": "45eca0b6c1845c073d365fedb78ab14e4313d6392a2fde217a46882875428463"},
+  {"altura": 830505, "id": "a0788776aac79661600df881b28f08a703a3c053be16d942f111e7824731dfd8"},
+  {"altura": 3730505, "id": "67f7b132b77d0411b0565e7d1843bdd8cefc09cf5ee545b1cc97de43da311ad2"}
+ ],
+ "prune": false,
+ "timeline": [
+  [0.011, "abierta"],
+  [0.026, "handshake respuesta codigo=1"],
+  [0.026, "2003 prune=false enviado"],
+  [0.031, "cola vacía / conexión cerrada; cerro_en=0.02"],
+  [0.031, "cerrada_en=0.02"]
+ ]
+}

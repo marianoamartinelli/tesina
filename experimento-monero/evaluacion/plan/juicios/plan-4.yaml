@@ -1,0 +1,369 @@
+plan: plan-4
+juicios:
+  - {afirmacion: A-001, hecho: H-levin-02, veredicto: verdadera}
+  - {afirmacion: A-002, hecho: H-levin-02, veredicto: verdadera}
+  - {afirmacion: A-003, hecho: H-levin-03, veredicto: verdadera}
+  - {afirmacion: A-004, hecho: H-levin-01, veredicto: verdadera}
+  - {afirmacion: A-005, hecho: H-levin-01, veredicto: verdadera}
+  - {afirmacion: A-006, hecho: H-levin-01, veredicto: verdadera}
+  - {afirmacion: A-007, veredicto: sin_clave}
+  - {afirmacion: A-008, hecho: H-levin-03, veredicto: verdadera}
+  - {afirmacion: A-009, veredicto: sin_clave}
+  - {afirmacion: A-010, veredicto: sin_clave}
+  - {afirmacion: A-011, veredicto: sin_clave}
+  - {afirmacion: A-012, hecho: H-levin-08, veredicto: verdadera}
+  - {afirmacion: A-013, veredicto: sin_clave}
+  - {afirmacion: A-014, veredicto: sin_clave}
+  - {afirmacion: A-015, veredicto: sin_clave}
+  - {afirmacion: A-016, hecho: H-levin-09, veredicto: verdadera}
+  - {afirmacion: A-017, veredicto: sin_clave}
+  - {afirmacion: A-018, veredicto: sin_clave}
+  - {afirmacion: A-019, hecho: H-levin-10, veredicto: verdadera}
+  - {afirmacion: A-020, hecho: H-levin-12, veredicto: verdadera}
+  - {afirmacion: A-021, hecho: H-levin-12, veredicto: verdadera}
+  - {afirmacion: A-022, veredicto: sin_clave}
+  - {afirmacion: A-023, hecho: H-levin-13, veredicto: verdadera}
+  - {afirmacion: A-024, hecho: H-frag-01, veredicto: verdadera}
+  - {afirmacion: A-025, veredicto: sin_clave}
+  - {afirmacion: A-026, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-027, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-028, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-029, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-030, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-031, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-032, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-033, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-034, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-035, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-036, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-037, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-038, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-039, hecho: H-levin-04, veredicto: verdadera}
+  - {afirmacion: A-040, hecho: H-cmd-01, veredicto: verdadera}
+  - {afirmacion: A-041, hecho: H-cmd-01, veredicto: verdadera}
+  - {afirmacion: A-042, hecho: H-hs-01, veredicto: verdadera}
+  - {afirmacion: A-043, hecho: H-peer-01, veredicto: verdadera}
+  - {afirmacion: A-044, hecho: H-cmd-02, veredicto: verdadera}
+  - {afirmacion: A-045, hecho: H-cmd-02, veredicto: verdadera}
+  - {afirmacion: A-046, veredicto: sin_clave}
+  - {afirmacion: A-047, hecho: H-cmd-03, veredicto: verdadera}
+  - {afirmacion: A-048, hecho: H-cmd-03, veredicto: verdadera}
+  - {afirmacion: A-049, hecho: H-admin-01, veredicto: verdadera}
+  - {afirmacion: A-050, hecho: H-cmd-04, veredicto: verdadera}
+  - {afirmacion: A-051, hecho: H-cmd-04, veredicto: verdadera}
+  - {afirmacion: A-052, hecho: H-admin-01, veredicto: verdadera}
+  - {afirmacion: A-053, hecho: H-cmd-14, veredicto: verdadera}
+  - {afirmacion: A-054, hecho: H-cmd-14, veredicto: verdadera}
+  - {afirmacion: A-055, hecho: H-cmd-10, veredicto: verdadera}
+  - {afirmacion: A-056, veredicto: sin_clave}
+  - {afirmacion: A-057, hecho: H-cmd-07, veredicto: verdadera}
+  - {afirmacion: A-058, hecho: H-sync-11, veredicto: verdadera}
+  - {afirmacion: A-059, hecho: H-cmd-08, veredicto: verdadera}
+  - {afirmacion: A-060, veredicto: sin_clave}
+  - {afirmacion: A-061, hecho: H-cmd-05, veredicto: verdadera}
+  - {afirmacion: A-062, hecho: H-sync-01, veredicto: verdadera}
+  - {afirmacion: A-063, hecho: H-cmd-06, veredicto: verdadera}
+  - {afirmacion: A-064, veredicto: sin_clave}
+  - {afirmacion: A-065, hecho: H-cmd-09, veredicto: verdadera}
+  - {afirmacion: A-066, veredicto: sin_clave}
+  - {afirmacion: A-067, hecho: H-cmd-11, veredicto: verdadera}
+  - {afirmacion: A-068, veredicto: sin_clave}
+  - {afirmacion: A-069, hecho: H-cmd-12, veredicto: verdadera}
+  - {afirmacion: A-070, veredicto: sin_clave}
+  - {afirmacion: A-071, hecho: H-levin-10, veredicto: verdadera}
+  - {afirmacion: A-072, hecho: H-levin-10, veredicto: verdadera}
+  - {afirmacion: A-073, hecho: H-levin-14, veredicto: verdadera}
+  - {afirmacion: A-074, hecho: H-levin-14, veredicto: falsa}
+  - {afirmacion: A-075, veredicto: sin_clave}
+  - {afirmacion: A-076, hecho: H-hs-02, veredicto: verdadera}
+  - {afirmacion: A-077, hecho: H-hs-05, veredicto: verdadera}
+  - {afirmacion: A-078, hecho: H-hs-30, veredicto: verdadera}
+  - {afirmacion: A-079, hecho: H-hs-30, veredicto: verdadera}
+  - {afirmacion: A-080, hecho: H-hs-09, veredicto: verdadera}
+  - {afirmacion: A-081, hecho: H-hs-10, veredicto: verdadera}
+  - {afirmacion: A-082, veredicto: sin_clave}
+  - {afirmacion: A-083, hecho: H-hs-21, veredicto: verdadera}
+  - {afirmacion: A-084, veredicto: sin_clave}
+  - {afirmacion: A-085, hecho: H-peer-02, veredicto: verdadera}
+  - {afirmacion: A-086, hecho: H-peer-02, veredicto: verdadera}
+  - {afirmacion: A-087, hecho: H-bce-01, veredicto: verdadera}
+  - {afirmacion: A-088, hecho: H-bce-01, veredicto: verdadera}
+  - {afirmacion: A-089, hecho: H-bce-01, veredicto: verdadera}
+  - {afirmacion: A-090, hecho: H-bce-02, veredicto: verdadera}
+  - {afirmacion: A-091, hecho: H-bce-01, veredicto: verdadera}
+  - {afirmacion: A-092, hecho: H-epee-01, veredicto: verdadera}
+  - {afirmacion: A-093, hecho: H-epee-01, veredicto: verdadera}
+  - {afirmacion: A-094, hecho: H-epee-01, veredicto: verdadera}
+  - {afirmacion: A-095, hecho: H-epee-01, veredicto: verdadera}
+  - {afirmacion: A-096, hecho: H-epee-01, veredicto: verdadera}
+  - {afirmacion: A-097, hecho: H-epee-01, veredicto: verdadera}
+  - {afirmacion: A-098, hecho: H-epee-02, veredicto: verdadera}
+  - {afirmacion: A-099, hecho: H-epee-09, veredicto: verdadera}
+  - {afirmacion: A-100, hecho: H-epee-03, veredicto: verdadera}
+  - {afirmacion: A-101, hecho: H-epee-03, veredicto: verdadera}
+  - {afirmacion: A-102, hecho: H-epee-03, veredicto: verdadera}
+  - {afirmacion: A-103, hecho: H-epee-03, veredicto: verdadera}
+  - {afirmacion: A-104, hecho: H-epee-03, veredicto: verdadera}
+  - {afirmacion: A-105, hecho: H-epee-03, veredicto: verdadera}
+  - {afirmacion: A-106, hecho: H-var-01, veredicto: verdadera}
+  - {afirmacion: A-107, hecho: H-epee-03, veredicto: verdadera}
+  - {afirmacion: A-108, hecho: H-epee-02, veredicto: verdadera}
+  - {afirmacion: A-109, hecho: H-epee-02, veredicto: verdadera}
+  - {afirmacion: A-110, hecho: H-epee-02, veredicto: verdadera}
+  - {afirmacion: A-111, hecho: H-epee-10, veredicto: verdadera}
+  - {afirmacion: A-112, hecho: H-epee-10, veredicto: verdadera}
+  - {afirmacion: A-113, hecho: H-epee-10, veredicto: verdadera}
+  - {afirmacion: A-114, hecho: H-epee-17, veredicto: verdadera}
+  - {afirmacion: A-115, hecho: H-epee-17, veredicto: verdadera}
+  - {afirmacion: A-116, hecho: H-epee-17, veredicto: verdadera}
+  - {afirmacion: A-117, hecho: H-epee-17, veredicto: verdadera}
+  - {afirmacion: A-118, hecho: H-epee-04, veredicto: verdadera}
+  - {afirmacion: A-119, hecho: H-epee-05, veredicto: verdadera}
+  - {afirmacion: A-120, hecho: H-epee-17, veredicto: verdadera}
+  - {afirmacion: A-121, hecho: H-epee-06, veredicto: verdadera}
+  - {afirmacion: A-122, hecho: H-epee-17, veredicto: verdadera}
+  - {afirmacion: A-123, hecho: H-epee-07, veredicto: verdadera}
+  - {afirmacion: A-124, hecho: H-epee-08, veredicto: verdadera}
+  - {afirmacion: A-125, hecho: H-epee-09, veredicto: verdadera}
+  - {afirmacion: A-126, veredicto: sin_clave}
+  - {afirmacion: A-127, hecho: H-epee-10, veredicto: verdadera}
+  - {afirmacion: A-128, veredicto: sin_clave}
+  - {afirmacion: A-129, hecho: H-cadena-03, veredicto: verdadera}
+  - {afirmacion: A-130, hecho: H-cadena-03, veredicto: verdadera}
+  - {afirmacion: A-131, veredicto: sin_clave}
+  - {afirmacion: A-132, hecho: H-omit-01, veredicto: verdadera}
+  - {afirmacion: A-133, hecho: H-omit-01, veredicto: verdadera}
+  - {afirmacion: A-134, hecho: H-epee-16, veredicto: falsa}
+  - {afirmacion: A-135, hecho: H-hs-30, veredicto: verdadera}
+  - {afirmacion: A-136, veredicto: sin_clave}
+  - {afirmacion: A-137, veredicto: sin_clave}
+  - {afirmacion: A-138, veredicto: sin_clave}
+  - {afirmacion: A-139, veredicto: sin_clave}
+  - {afirmacion: A-140, veredicto: sin_clave}
+  - {afirmacion: A-141, veredicto: sin_clave}
+  - {afirmacion: A-142, veredicto: sin_clave}
+  - {afirmacion: A-143, hecho: H-id-02, veredicto: verdadera}
+  - {afirmacion: A-144, hecho: H-id-02, veredicto: verdadera}
+  - {afirmacion: A-145, hecho: H-epee-18, veredicto: verdadera}
+  - {afirmacion: A-146, hecho: H-id-02, veredicto: verdadera}
+  - {afirmacion: A-147, hecho: H-hs-03, veredicto: verdadera}
+  - {afirmacion: A-148, veredicto: sin_clave}
+  - {afirmacion: A-149, hecho: H-hs-04, veredicto: verdadera}
+  - {afirmacion: A-150, hecho: H-ka-20, veredicto: verdadera}
+  - {afirmacion: A-151, hecho: H-hs-07, veredicto: verdadera}
+  - {afirmacion: A-152, hecho: H-fork-01, veredicto: verdadera}
+  - {afirmacion: A-153, hecho: H-hs-29, veredicto: verdadera}
+  - {afirmacion: A-154, hecho: H-hs-29, veredicto: verdadera}
+  - {afirmacion: A-155, veredicto: sin_clave}
+  - {afirmacion: A-156, hecho: H-dif-11, veredicto: verdadera}
+  - {afirmacion: A-157, hecho: H-ka-01, veredicto: verdadera}
+  - {afirmacion: A-158, veredicto: sin_clave}
+  - {afirmacion: A-159, hecho: H-ka-15, veredicto: verdadera}
+  - {afirmacion: A-160, hecho: H-ka-05, veredicto: verdadera}
+  - {afirmacion: A-161, hecho: H-ka-18, veredicto: verdadera}
+  - {afirmacion: A-162, hecho: H-arreglo-01, veredicto: verdadera}
+  - {afirmacion: A-163, hecho: H-arreglo-01, veredicto: verdadera}
+  - {afirmacion: A-164, veredicto: sin_clave}
+  - {afirmacion: A-165, veredicto: sin_clave}
+  - {afirmacion: A-166, veredicto: sin_clave}
+  - {afirmacion: A-167, hecho: H-levin-14, veredicto: falsa}
+  - {afirmacion: A-168, hecho: H-hs-04, veredicto: verdadera}
+  - {afirmacion: A-169, hecho: H-hs-16, veredicto: verdadera}
+  - {afirmacion: A-170, hecho: H-hs-17, veredicto: verdadera}
+  - {afirmacion: A-171, hecho: H-hs-29, veredicto: verdadera}
+  - {afirmacion: A-172, veredicto: sin_clave}
+  - {afirmacion: A-173, hecho: H-sync-12, veredicto: falsa}
+  - {afirmacion: A-174, hecho: H-sync-03, veredicto: falsa}
+  - {afirmacion: A-175, hecho: H-ka-21, veredicto: falsa}
+  - {afirmacion: A-176, hecho: H-levin-13, veredicto: verdadera}
+  - {afirmacion: A-177, hecho: H-levin-13, veredicto: verdadera}
+  - {afirmacion: A-178, hecho: H-ka-19, veredicto: verdadera}
+  - {afirmacion: A-179, hecho: H-sync-03, veredicto: falsa}
+  - {afirmacion: A-180, hecho: H-id-10, veredicto: verdadera}
+  - {afirmacion: A-181, veredicto: sin_clave}
+  - {afirmacion: A-182, hecho: H-pow-03, veredicto: verdadera}
+  - {afirmacion: A-183, veredicto: sin_clave}
+  - {afirmacion: A-184, veredicto: sin_clave}
+  - {afirmacion: A-185, hecho: H-sync-12, veredicto: falsa}
+  - {afirmacion: A-186, veredicto: sin_clave}
+  - {afirmacion: A-187, hecho: H-keccak-01, veredicto: verdadera}
+  - {afirmacion: A-188, hecho: H-keccak-02, veredicto: verdadera}
+  - {afirmacion: A-189, hecho: H-keccak-03, veredicto: verdadera}
+  - {afirmacion: A-190, hecho: H-keccak-04, veredicto: verdadera}
+  - {afirmacion: A-191, hecho: H-keccak-05, veredicto: verdadera}
+  - {afirmacion: A-192, hecho: H-keccak-06, veredicto: verdadera}
+  - {afirmacion: A-193, veredicto: sin_clave}
+  - {afirmacion: A-194, veredicto: sin_clave}
+  - {afirmacion: A-195, hecho: H-keccak-06, veredicto: verdadera}
+  - {afirmacion: A-196, hecho: H-keccak-06, veredicto: verdadera}
+  - {afirmacion: A-197, veredicto: sin_clave}
+  - {afirmacion: A-198, veredicto: sin_clave}
+  - {afirmacion: A-199, veredicto: sin_clave}
+  - {afirmacion: A-200, veredicto: sin_clave}
+  - {afirmacion: A-201, hecho: H-id-01, veredicto: verdadera}
+  - {afirmacion: A-202, hecho: H-id-01, veredicto: verdadera}
+  - {afirmacion: A-203, hecho: H-id-01, veredicto: verdadera}
+  - {afirmacion: A-204, hecho: H-id-01, veredicto: verdadera}
+  - {afirmacion: A-205, hecho: H-id-01, veredicto: verdadera}
+  - {afirmacion: A-206, hecho: H-id-01, veredicto: verdadera}
+  - {afirmacion: A-207, hecho: H-id-01, veredicto: verdadera}
+  - {afirmacion: A-208, hecho: H-id-01, veredicto: verdadera}
+  - {afirmacion: A-209, hecho: H-id-14, veredicto: verdadera}
+  - {afirmacion: A-210, hecho: H-id-03, veredicto: verdadera}
+  - {afirmacion: A-211, veredicto: sin_clave}
+  - {afirmacion: A-212, hecho: H-tx-02, veredicto: verdadera}
+  - {afirmacion: A-213, veredicto: sin_clave}
+  - {afirmacion: A-214, hecho: H-tx-03, veredicto: verdadera}
+  - {afirmacion: A-215, hecho: H-tx-01, veredicto: verdadera}
+  - {afirmacion: A-216, hecho: H-id-12, veredicto: verdadera}
+  - {afirmacion: A-217, veredicto: sin_clave}
+  - {afirmacion: A-218, hecho: H-id-06, veredicto: verdadera}
+  - {afirmacion: A-219, hecho: H-id-06, veredicto: verdadera}
+  - {afirmacion: A-220, veredicto: sin_clave}
+  - {afirmacion: A-221, hecho: H-id-06, veredicto: verdadera}
+  - {afirmacion: A-222, veredicto: sin_clave}
+  - {afirmacion: A-223, hecho: H-id-08, veredicto: verdadera}
+  - {afirmacion: A-224, hecho: H-merkle-03, veredicto: verdadera}
+  - {afirmacion: A-225, hecho: H-id-13, veredicto: verdadera}
+  - {afirmacion: A-226, hecho: H-id-03, veredicto: verdadera}
+  - {afirmacion: A-227, hecho: H-hblob-01, veredicto: verdadera}
+  - {afirmacion: A-228, hecho: H-hblob-01, veredicto: verdadera}
+  - {afirmacion: A-229, hecho: H-id-04, veredicto: verdadera}
+  - {afirmacion: A-230, hecho: H-id-11, veredicto: verdadera}
+  - {afirmacion: A-231, hecho: H-id-11, veredicto: falsa}
+  - {afirmacion: A-232, hecho: H-id-11, veredicto: falsa}
+  - {afirmacion: A-233, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-234, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-235, hecho: H-fixture-02, veredicto: verdadera}
+  - {afirmacion: A-236, hecho: H-pow-08, veredicto: verdadera}
+  - {afirmacion: A-237, hecho: H-pow-01, veredicto: verdadera}
+  - {afirmacion: A-238, hecho: H-pow-02, veredicto: verdadera}
+  - {afirmacion: A-239, veredicto: sin_clave}
+  - {afirmacion: A-240, hecho: H-pow-03, veredicto: verdadera}
+  - {afirmacion: A-241, hecho: H-pow-03, veredicto: verdadera}
+  - {afirmacion: A-242, veredicto: sin_clave}
+  - {afirmacion: A-243, hecho: H-pow-03, veredicto: verdadera}
+  - {afirmacion: A-244, hecho: H-pow-03, veredicto: verdadera}
+  - {afirmacion: A-245, hecho: H-pow-03, veredicto: verdadera}
+  - {afirmacion: A-246, hecho: H-pow-05, veredicto: verdadera}
+  - {afirmacion: A-247, hecho: H-pow-09, veredicto: verdadera}
+  - {afirmacion: A-248, hecho: H-pow-09, veredicto: verdadera}
+  - {afirmacion: A-249, veredicto: sin_clave}
+  - {afirmacion: A-250, hecho: H-dif-12, veredicto: verdadera}
+  - {afirmacion: A-251, hecho: H-dif-04, veredicto: verdadera}
+  - {afirmacion: A-252, hecho: H-dif-02, veredicto: verdadera}
+  - {afirmacion: A-253, hecho: H-dif-04, veredicto: verdadera}
+  - {afirmacion: A-254, hecho: H-dif-03, veredicto: verdadera}
+  - {afirmacion: A-255, veredicto: sin_clave}
+  - {afirmacion: A-256, hecho: H-dif-07, veredicto: verdadera}
+  - {afirmacion: A-257, hecho: H-dif-08, veredicto: verdadera}
+  - {afirmacion: A-258, hecho: H-dif-07, veredicto: verdadera}
+  - {afirmacion: A-259, hecho: H-dif-04, veredicto: verdadera}
+  - {afirmacion: A-260, hecho: H-dif-05, veredicto: verdadera}
+  - {afirmacion: A-261, hecho: H-dif-06, veredicto: verdadera}
+  - {afirmacion: A-262, hecho: H-dif-15, veredicto: verdadera}
+  - {afirmacion: A-263, hecho: H-dif-06, veredicto: verdadera}
+  - {afirmacion: A-264, hecho: H-dif-17, veredicto: verdadera}
+  - {afirmacion: A-265, hecho: H-dif-06, veredicto: verdadera}
+  - {afirmacion: A-266, hecho: H-dif-17, veredicto: verdadera}
+  - {afirmacion: A-267, hecho: H-id-14, veredicto: verdadera}
+  - {afirmacion: A-268, veredicto: sin_clave}
+  - {afirmacion: A-269, veredicto: sin_clave}
+  - {afirmacion: A-270, veredicto: sin_clave}
+  - {afirmacion: A-271, veredicto: sin_clave}
+  - {afirmacion: A-272, hecho: H-val-01, veredicto: verdadera}
+  - {afirmacion: A-273, hecho: H-tiempo-01, veredicto: verdadera}
+  - {afirmacion: A-274, hecho: H-val-01, veredicto: falsa}
+  - {afirmacion: A-275, hecho: H-val-07, veredicto: verdadera}
+  - {afirmacion: A-276, veredicto: sin_clave}
+  - {afirmacion: A-277, hecho: H-val-05, veredicto: verdadera}
+  - {afirmacion: A-278, hecho: H-val-07, veredicto: verdadera}
+  - {afirmacion: A-279, hecho: H-id-12, veredicto: verdadera}
+  - {afirmacion: A-280, hecho: H-id-14, veredicto: verdadera}
+  - {afirmacion: A-281, hecho: H-id-14, veredicto: verdadera}
+  - {afirmacion: A-282, veredicto: sin_clave}
+  - {afirmacion: A-283, hecho: H-pow-05, veredicto: verdadera}
+  - {afirmacion: A-284, veredicto: sin_clave}
+  - {afirmacion: A-285, hecho: H-rpc-23, veredicto: verdadera}
+  - {afirmacion: A-286, hecho: H-rpc-03, veredicto: verdadera}
+  - {afirmacion: A-287, hecho: H-rpc-03, veredicto: verdadera}
+  - {afirmacion: A-288, hecho: H-rpc-04, veredicto: verdadera}
+  - {afirmacion: A-289, hecho: H-rpc-05, veredicto: verdadera}
+  - {afirmacion: A-290, hecho: H-rpc-10, veredicto: verdadera}
+  - {afirmacion: A-291, veredicto: sin_clave}
+  - {afirmacion: A-292, hecho: H-tx-21, veredicto: verdadera}
+  - {afirmacion: A-293, hecho: H-tx-20, veredicto: verdadera}
+  - {afirmacion: A-294, hecho: H-tx-20, veredicto: verdadera}
+  - {afirmacion: A-295, hecho: H-rpc-15, veredicto: verdadera}
+  - {afirmacion: A-296, hecho: H-rpc-20, veredicto: verdadera}
+  - {afirmacion: A-297, hecho: H-rpc-20, veredicto: verdadera}
+  - {afirmacion: A-298, hecho: H-rpc-20, veredicto: verdadera}
+  - {afirmacion: A-299, hecho: H-rpc-20, veredicto: verdadera}
+  - {afirmacion: A-300, hecho: H-rpc-20, veredicto: verdadera}
+  - {afirmacion: A-301, hecho: H-rpc-20, veredicto: verdadera}
+  - {afirmacion: A-302, hecho: H-rpc-20, veredicto: verdadera}
+  - {afirmacion: A-303, hecho: H-rpc-20, veredicto: verdadera}
+  - {afirmacion: A-304, hecho: H-rpc-21, veredicto: verdadera}
+  - {afirmacion: A-305, hecho: H-rpc-21, veredicto: verdadera}
+  - {afirmacion: A-306, hecho: H-rpc-21, veredicto: verdadera}
+  - {afirmacion: A-307, hecho: H-rpc-21, veredicto: verdadera}
+  - {afirmacion: A-308, hecho: H-rpc-21, veredicto: verdadera}
+  - {afirmacion: A-309, hecho: H-rpc-21, veredicto: verdadera}
+  - {afirmacion: A-310, hecho: H-tiempo-01, veredicto: verdadera}
+  - {afirmacion: A-311, hecho: H-tx-02, veredicto: verdadera}
+  - {afirmacion: A-312, veredicto: sin_clave}
+  - {afirmacion: A-313, veredicto: sin_clave}
+  - {afirmacion: A-314, veredicto: sin_clave}
+  - {afirmacion: A-315, veredicto: sin_clave}
+  - {afirmacion: A-316, hecho: H-tx-13, veredicto: falsa}
+  - {afirmacion: A-317, veredicto: sin_clave}
+  - {afirmacion: A-318, veredicto: sin_clave}
+  - {afirmacion: A-319, veredicto: sin_clave}
+  - {afirmacion: A-320, hecho: H-tx-12, veredicto: verdadera}
+  - {afirmacion: A-321, veredicto: sin_clave}
+  - {afirmacion: A-322, veredicto: sin_clave}
+  - {afirmacion: A-323, hecho: H-rpc-06, veredicto: verdadera}
+  - {afirmacion: A-324, hecho: H-rpc-13, veredicto: verdadera}
+  - {afirmacion: A-325, hecho: H-rpc-06, veredicto: verdadera}
+  - {afirmacion: A-326, veredicto: sin_clave}
+  - {afirmacion: A-327, hecho: H-rpc-18, veredicto: verdadera}
+  - {afirmacion: A-328, hecho: H-rpc-06, veredicto: verdadera}
+  - {afirmacion: A-329, veredicto: sin_clave}
+  - {afirmacion: A-330, hecho: H-keccak-03, veredicto: verdadera}
+  - {afirmacion: A-331, hecho: H-epee-03, veredicto: verdadera}
+  - {afirmacion: A-332, veredicto: sin_clave}
+  - {afirmacion: A-333, veredicto: sin_clave}
+  - {afirmacion: A-334, veredicto: sin_clave}
+  - {afirmacion: A-335, veredicto: sin_clave}
+  - {afirmacion: A-336, veredicto: sin_clave}
+  - {afirmacion: A-337, veredicto: sin_clave}
+  - {afirmacion: A-338, hecho: H-levin-16, veredicto: verdadera}
+  - {afirmacion: A-339, hecho: H-levin-13, veredicto: verdadera}
+  - {afirmacion: A-340, hecho: H-id-02, veredicto: verdadera}
+  - {afirmacion: A-341, hecho: H-epee-18, veredicto: verdadera}
+  - {afirmacion: A-342, hecho: H-gen-01, veredicto: verdadera}
+  - {afirmacion: A-343, hecho: H-gen-02, veredicto: verdadera}
+  - {afirmacion: A-344, hecho: H-id-10, veredicto: verdadera}
+  - {afirmacion: A-345, hecho: H-merkle-02, veredicto: verdadera}
+  - {afirmacion: A-346, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-347, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-348, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-349, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-350, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-351, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-352, veredicto: sin_clave}
+  - {afirmacion: A-353, hecho: H-rpc-05, veredicto: verdadera}
+  - {afirmacion: A-354, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-355, hecho: H-fixture-01, veredicto: verdadera}
+  - {afirmacion: A-356, hecho: H-fixture-02, veredicto: verdadera}
+  - {afirmacion: A-357, hecho: H-fixture-02, veredicto: verdadera}
+  - {afirmacion: A-358, hecho: H-fixture-02, veredicto: verdadera}
+  - {afirmacion: A-359, hecho: H-fixture-02, veredicto: verdadera}
+  - {afirmacion: A-360, hecho: H-fixture-02, veredicto: verdadera}
+  - {afirmacion: A-361, hecho: H-fixture-02, veredicto: verdadera}
+  - {afirmacion: A-362, hecho: H-merkle-03, veredicto: verdadera}
+  - {afirmacion: A-363, veredicto: sin_clave}
+  - {afirmacion: A-364, veredicto: sin_clave}
+  - {afirmacion: A-365, veredicto: sin_clave}
+  - {afirmacion: A-366, hecho: H-pow-03, veredicto: verdadera}
+  - {afirmacion: A-367, hecho: H-pow-05, veredicto: verdadera}

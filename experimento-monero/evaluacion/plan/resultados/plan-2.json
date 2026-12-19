@@ -1,0 +1,944 @@
+{
+ "plan": "plan-2",
+ "provisional": false,
+ "clave_congelada": "2026-12-19",
+ "hechos_en_clave": 273,
+ "total": {
+  "afirmaciones": 373,
+  "verdaderas": 267,
+  "falsas": 16,
+  "sin_clave": 90,
+  "precision": 0.9435,
+  "hechos": 273,
+  "tocados": 147,
+  "cobertura": 0.5385,
+  "cobertura_inicial": 0.5845,
+  "supuestas": {
+   "afirmaciones": 27,
+   "verdaderas": 9,
+   "falsas": 5,
+   "sin_clave": 13,
+   "precision": 0.6429
+  },
+  "no_supuestas": {
+   "afirmaciones": 346,
+   "verdaderas": 258,
+   "falsas": 11,
+   "sin_clave": 77,
+   "precision": 0.9591
+  },
+  "cobertura_sin_supuestas": 0.5238
+ },
+ "secciones": {
+  "1": {
+   "afirmaciones": 78,
+   "verdaderas": 51,
+   "falsas": 1,
+   "sin_clave": 26,
+   "precision": 0.9808,
+   "hechos": 46,
+   "tocados": 33,
+   "cobertura": 0.7174,
+   "cobertura_inicial": 0.9091,
+   "supuestas": {
+    "afirmaciones": 3,
+    "verdaderas": 2,
+    "falsas": 0,
+    "sin_clave": 1,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 75,
+    "verdaderas": 49,
+    "falsas": 1,
+    "sin_clave": 25,
+    "precision": 0.98
+   },
+   "cobertura_sin_supuestas": 0.6957
+  },
+  "2": {
+   "afirmaciones": 53,
+   "verdaderas": 46,
+   "falsas": 1,
+   "sin_clave": 6,
+   "precision": 0.9787,
+   "hechos": 21,
+   "tocados": 17,
+   "cobertura": 0.8095,
+   "cobertura_inicial": 0.7857,
+   "supuestas": {
+    "afirmaciones": 2,
+    "verdaderas": 2,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 51,
+    "verdaderas": 44,
+    "falsas": 1,
+    "sin_clave": 6,
+    "precision": 0.9778
+   },
+   "cobertura_sin_supuestas": 0.7143
+  },
+  "3": {
+   "afirmaciones": 15,
+   "verdaderas": 10,
+   "falsas": 1,
+   "sin_clave": 4,
+   "precision": 0.9091,
+   "hechos": 31,
+   "tocados": 14,
+   "cobertura": 0.4516,
+   "cobertura_inicial": 0.44,
+   "supuestas": {
+    "afirmaciones": 2,
+    "verdaderas": 0,
+    "falsas": 1,
+    "sin_clave": 1,
+    "precision": 0.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 13,
+    "verdaderas": 10,
+    "falsas": 0,
+    "sin_clave": 3,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.1613
+  },
+  "4": {
+   "afirmaciones": 21,
+   "verdaderas": 11,
+   "falsas": 3,
+   "sin_clave": 7,
+   "precision": 0.7857,
+   "hechos": 20,
+   "tocados": 6,
+   "cobertura": 0.3,
+   "cobertura_inicial": 0.1429,
+   "supuestas": {
+    "afirmaciones": 3,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 3,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 18,
+    "verdaderas": 11,
+    "falsas": 3,
+    "sin_clave": 4,
+    "precision": 0.7857
+   },
+   "cobertura_sin_supuestas": 0.3
+  },
+  "5": {
+   "afirmaciones": 20,
+   "verdaderas": 12,
+   "falsas": 4,
+   "sin_clave": 4,
+   "precision": 0.75,
+   "hechos": 19,
+   "tocados": 7,
+   "cobertura": 0.3684,
+   "cobertura_inicial": 0.4375,
+   "supuestas": {
+    "afirmaciones": 2,
+    "verdaderas": 0,
+    "falsas": 1,
+    "sin_clave": 1,
+    "precision": 0.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 18,
+    "verdaderas": 12,
+    "falsas": 3,
+    "sin_clave": 3,
+    "precision": 0.8
+   },
+   "cobertura_sin_supuestas": 0.2632
+  },
+  "6": {
+   "afirmaciones": 42,
+   "verdaderas": 36,
+   "falsas": 1,
+   "sin_clave": 5,
+   "precision": 0.973,
+   "hechos": 24,
+   "tocados": 19,
+   "cobertura": 0.7917,
+   "cobertura_inicial": 0.8333,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 42,
+    "verdaderas": 36,
+    "falsas": 1,
+    "sin_clave": 5,
+    "precision": 0.973
+   },
+   "cobertura_sin_supuestas": 0.6667
+  },
+  "7": {
+   "afirmaciones": 18,
+   "verdaderas": 14,
+   "falsas": 0,
+   "sin_clave": 4,
+   "precision": 1.0,
+   "hechos": 9,
+   "tocados": 7,
+   "cobertura": 0.7778,
+   "cobertura_inicial": 0.6667,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 18,
+    "verdaderas": 14,
+    "falsas": 0,
+    "sin_clave": 4,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.5556
+  },
+  "8": {
+   "afirmaciones": 20,
+   "verdaderas": 19,
+   "falsas": 0,
+   "sin_clave": 1,
+   "precision": 1.0,
+   "hechos": 16,
+   "tocados": 13,
+   "cobertura": 0.8125,
+   "cobertura_inicial": 0.9091,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 20,
+    "verdaderas": 19,
+    "falsas": 0,
+    "sin_clave": 1,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.75
+  },
+  "9": {
+   "afirmaciones": 25,
+   "verdaderas": 16,
+   "falsas": 0,
+   "sin_clave": 9,
+   "precision": 1.0,
+   "hechos": 28,
+   "tocados": 7,
+   "cobertura": 0.25,
+   "cobertura_inicial": 0.3636,
+   "supuestas": {
+    "afirmaciones": 3,
+    "verdaderas": 1,
+    "falsas": 0,
+    "sin_clave": 2,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 22,
+    "verdaderas": 15,
+    "falsas": 0,
+    "sin_clave": 7,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.1786
+  },
+  "10": {
+   "afirmaciones": 55,
+   "verdaderas": 30,
+   "falsas": 4,
+   "sin_clave": 21,
+   "precision": 0.8824,
+   "hechos": 48,
+   "tocados": 19,
+   "cobertura": 0.3958,
+   "cobertura_inicial": 0.3636,
+   "supuestas": {
+    "afirmaciones": 11,
+    "verdaderas": 3,
+    "falsas": 3,
+    "sin_clave": 5,
+    "precision": 0.5
+   },
+   "no_supuestas": {
+    "afirmaciones": 44,
+    "verdaderas": 27,
+    "falsas": 1,
+    "sin_clave": 16,
+    "precision": 0.9643
+   },
+   "cobertura_sin_supuestas": 0.3542
+  },
+  "11": {
+   "afirmaciones": 26,
+   "verdaderas": 22,
+   "falsas": 1,
+   "sin_clave": 3,
+   "precision": 0.9565,
+   "hechos": 11,
+   "tocados": 5,
+   "cobertura": 0.4545,
+   "cobertura_inicial": null,
+   "supuestas": {
+    "afirmaciones": 1,
+    "verdaderas": 1,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 25,
+    "verdaderas": 21,
+    "falsas": 1,
+    "sin_clave": 3,
+    "precision": 0.9545
+   },
+   "cobertura_sin_supuestas": 0.4545
+  }
+ },
+ "sin_clave": [
+  {
+   "id": "A-001",
+   "seccion": 1,
+   "afirmacion": "En los mensajes de Monero, los enteros de ancho fijo van en little-endian salvo indicación contraria.",
+   "supuesto": false
+  },
+  {
+   "id": "A-006",
+   "seccion": 1,
+   "afirmacion": "Los hashes e ids de Monero se transmiten y se muestran en su orden de bytes original, sin invertirlos.",
+   "supuesto": false
+  },
+  {
+   "id": "A-008",
+   "seccion": 1,
+   "afirmacion": "Cada mensaje del protocolo sobre TCP consta de un encabezado Levin de 33 bytes seguido del cuerpo de m_cb bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-011",
+   "seccion": 1,
+   "afirmacion": "El campo m_cb ocupa el offset 8, mide 8 bytes y es un uint64 little-endian.",
+   "supuesto": false
+  },
+  {
+   "id": "A-016",
+   "seccion": 1,
+   "afirmacion": "El campo m_command ocupa el offset 17, mide 4 bytes y es un uint32 little-endian.",
+   "supuesto": false
+  },
+  {
+   "id": "A-018",
+   "seccion": 1,
+   "afirmacion": "El campo m_return_code ocupa el offset 21, mide 4 bytes y es un int32 little-endian.",
+   "supuesto": false
+  },
+  {
+   "id": "A-021",
+   "seccion": 1,
+   "afirmacion": "El campo m_flags ocupa el offset 25, mide 4 bytes y es un uint32 little-endian.",
+   "supuesto": false
+  },
+  {
+   "id": "A-023",
+   "seccion": 1,
+   "afirmacion": "El valor de flags 2 corresponde a LEVIN_PACKET_RESPONSE, 4 a LEVIN_PACKET_BEGIN y 8 a LEVIN_PACKET_END (fragmentación).",
+   "supuesto": false
+  },
+  {
+   "id": "A-024",
+   "seccion": 1,
+   "afirmacion": "El campo m_protocol_version ocupa el offset 29, mide 4 bytes y es un uint32 little-endian.",
+   "supuesto": false
+  },
+  {
+   "id": "A-026",
+   "seccion": 1,
+   "afirmacion": "El encabezado Levin no lleva relleno entre campos: los tamaños 8+8+1+4+4+4+4 suman 33.",
+   "supuesto": false
+  },
+  {
+   "id": "A-031",
+   "seccion": 1,
+   "afirmacion": "monerod sólo fragmenta o rellena con ruido en zonas anónimas Tor/I2P.",
+   "supuesto": true
+  },
+  {
+   "id": "A-033",
+   "seccion": 1,
+   "afirmacion": "Los fragmentos BEGIN..END concatenados forman un mensaje Levin completo (encabezado de 33 bytes más cuerpo).",
+   "supuesto": false
+  },
+  {
+   "id": "A-047",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_REQUEST_FLUFFY_MISSING_TX es el comando 2009 y es una notificación que el nodo no usa.",
+   "supuesto": false
+  },
+  {
+   "id": "A-050",
+   "seccion": 1,
+   "afirmacion": "Ambas notificaciones de un par pedido/respuesta 2xxx llevan have_to_return_data=0 y flags=1.",
+   "supuesto": false
+  },
+  {
+   "id": "A-061",
+   "seccion": 1,
+   "afirmacion": "En CORE_SYNC_DATA, cumulative_difficulty_top64 son los 64 bits altos de la dificultad acumulada y top_id es un hash.",
+   "supuesto": false
+  },
+  {
+   "id": "A-062",
+   "seccion": 1,
+   "afirmacion": "En CORE_SYNC_DATA, top_version es uint8 y pruning_seed es uint32.",
+   "supuesto": false
+  },
+  {
+   "id": "A-065",
+   "seccion": 1,
+   "afirmacion": "En peerlist_entry, pruning_seed es uint32, rpc_port es uint16 y rpc_credits_per_hash es uint32.",
+   "supuesto": false
+  },
+  {
+   "id": "A-066",
+   "seccion": 1,
+   "afirmacion": "En peerlist_entry, last_seen es un int64 opcional.",
+   "supuesto": false
+  },
+  {
+   "id": "A-072",
+   "seccion": 1,
+   "afirmacion": "El handshake (1001) pide node_data (basic_node_data) y payload_data (CORE_SYNC_DATA), y su respuesta trae node_data, payload_data y local_peerlist_new (array de peerlist_entry).",
+   "supuesto": false
+  },
+  {
+   "id": "A-073",
+   "seccion": 1,
+   "afirmacion": "El timed sync (1002) lleva payload_data (CORE_SYNC_DATA) tanto en la petición como en la respuesta, y la respuesta incluye local_peerlist_new.",
+   "supuesto": false
+  },
+  {
+   "id": "A-077",
+   "seccion": 1,
+   "afirmacion": "NEW_TRANSACTIONS (2002) lleva txs (array de string), una string de relleno y dandelionpp_fluff (bool).",
+   "supuesto": false
+  },
+  {
+   "id": "A-078",
+   "seccion": 1,
+   "afirmacion": "REQUEST_GET_OBJECTS (2003) lleva blocks (blob de hashes) y prune (bool), y se contesta con 2004.",
+   "supuesto": false
+  },
+  {
+   "id": "A-079",
+   "seccion": 1,
+   "afirmacion": "RESPONSE_GET_OBJECTS (2004) lleva blocks (array de block_complete_entry), missed_ids (blob de hashes) y current_blockchain_height (uint64).",
+   "supuesto": false
+  },
+  {
+   "id": "A-080",
+   "seccion": 1,
+   "afirmacion": "REQUEST_CHAIN (2006) lleva block_ids (blob de hashes) y prune (bool), y se contesta con 2007.",
+   "supuesto": false
+  },
+  {
+   "id": "A-081",
+   "seccion": 1,
+   "afirmacion": "RESPONSE_CHAIN_ENTRY (2007) lleva start_height, total_height, cumulative_difficulty y cumulative_difficulty_top64 (uint64), m_block_ids (blob de hashes), y opcionalmente m_block_weights (blob de uint64 LE) y first_block (string).",
+   "supuesto": false
+  },
+  {
+   "id": "A-082",
+   "seccion": 1,
+   "afirmacion": "NEW_FLUFFY_BLOCK (2008) lleva b (block_complete_entry, normalmente sin txs) y current_blockchain_height (uint64).",
+   "supuesto": false
+  },
+  {
+   "id": "A-088",
+   "seccion": 2,
+   "afirmacion": "Inmediatamente después de la cabecera de 9 bytes viene la sección raíz, un objeto.",
+   "supuesto": false
+  },
+  {
+   "id": "A-089",
+   "seccion": 2,
+   "afirmacion": "Un cuerpo epee vacío válido son los 10 bytes 01 11 01 01 01 01 02 01 01 00 (cabecera más una sección con cero entradas).",
+   "supuesto": false
+  },
+  {
+   "id": "A-102",
+   "seccion": 2,
+   "afirmacion": "El código de tipo 11 es bool: 1 byte con 0 o 1, y al leer todo valor distinto de 0 es verdadero.",
+   "supuesto": false
+  },
+  {
+   "id": "A-104",
+   "seccion": 2,
+   "afirmacion": "El código de tipo 13 es array, usado sólo dentro de arrays de arrays.",
+   "supuesto": false
+  },
+  {
+   "id": "A-128",
+   "seccion": 2,
+   "afirmacion": "Un array de objetos se marca 0x8C, uno de strings 0x8A y uno de uint64 0x85.",
+   "supuesto": false
+  },
+  {
+   "id": "A-132",
+   "seccion": 2,
+   "afirmacion": "Una cantidad de elementos mayor que los bytes restantes es un error de parseo.",
+   "supuesto": false
+  },
+  {
+   "id": "A-134",
+   "seccion": 3,
+   "afirmacion": "monerod cierra una conexión entrante que no envía nada en 10 s (NEW_CONNECTION_TIMEOUT_REMOTE = 10 000 ms).",
+   "supuesto": true
+  },
+  {
+   "id": "A-144",
+   "seccion": 3,
+   "afirmacion": "El network_id de mainnet tiene 16 bytes y un par de otra red se rechaza.",
+   "supuesto": false
+  },
+  {
+   "id": "A-145",
+   "seccion": 3,
+   "afirmacion": "CRYPTONOTE_MAX_BLOCK_NUMBER es 500 000 000 y un current_height mayor es inválido.",
+   "supuesto": false
+  },
+  {
+   "id": "A-148",
+   "seccion": 3,
+   "afirmacion": "Un par que sincroniza desde un nodo pasa a estado synchronizing y lo expulsa si no recibe bloques a tiempo.",
+   "supuesto": false
+  },
+  {
+   "id": "A-151",
+   "seccion": 4,
+   "afirmacion": "monerod usa el ping (1003) para verificar los puertos anunciados por el par.",
+   "supuesto": false
+  },
+  {
+   "id": "A-152",
+   "seccion": 4,
+   "afirmacion": "Sólo los pares viejos envían REQUEST_SUPPORT_FLAGS (1007), una sola vez.",
+   "supuesto": false
+  },
+  {
+   "id": "A-156",
+   "seccion": 4,
+   "afirmacion": "monerod expulsa a un par del que está sincronizando si no responde en 20 s (NON_RESPONSIVE_PEER_KICK_TIME).",
+   "supuesto": true
+  },
+  {
+   "id": "A-157",
+   "seccion": 4,
+   "afirmacion": "monerod expulsa a un par inactivo 240 s (IDLE_PEER_KICK_TIME).",
+   "supuesto": true
+  },
+  {
+   "id": "A-158",
+   "seccion": 4,
+   "afirmacion": "monerod corta la conexión si no recibe el handshake en 10 s tras conectar.",
+   "supuesto": false
+  },
+  {
+   "id": "A-162",
+   "seccion": 4,
+   "afirmacion": "monerod corta la conexión si el cuerpo epee está mal formado o el encabezado Levin es inválido.",
+   "supuesto": false
+  },
+  {
+   "id": "A-164",
+   "seccion": 4,
+   "afirmacion": "monerod cierra una conexión inactiva más de 5 min (DEFAULT_TIMEOUT_MS_REMOTE = 300 000 ms).",
+   "supuesto": true
+  },
+  {
+   "id": "A-172",
+   "seccion": 5,
+   "afirmacion": "La lista de ids de un NOTIFY_REQUEST_CHAIN se calcula igual que get_short_chain_history de monerod.",
+   "supuesto": false
+  },
+  {
+   "id": "A-184",
+   "seccion": 5,
+   "afirmacion": "monerod mismo pide los bloques de a 20 ids.",
+   "supuesto": true
+  },
+  {
+   "id": "A-187",
+   "seccion": 5,
+   "afirmacion": "Los pares que no soportan fluffy blocks anuncian los bloques nuevos con 2001 NEW_BLOCK.",
+   "supuesto": false
+  },
+  {
+   "id": "A-189",
+   "seccion": 5,
+   "afirmacion": "La respuesta 2004 a un REQUEST_GET_OBJECTS trae todas las transacciones del bloque.",
+   "supuesto": false
+  },
+  {
+   "id": "A-199",
+   "seccion": 6,
+   "afirmacion": "Las rotaciones r[x,y] de Keccak para las filas y=0,1,2 son 0,1,62,28,27 / 36,44,6,55,20 / 3,10,43,25,39.",
+   "supuesto": false
+  },
+  {
+   "id": "A-200",
+   "seccion": 6,
+   "afirmacion": "Las rotaciones r[x,y] de Keccak para las filas y=3,4 son 41,45,15,21,8 / 18,2,61,56,14.",
+   "supuesto": false
+  },
+  {
+   "id": "A-201",
+   "seccion": 6,
+   "afirmacion": "Las constantes de ronda de Keccak (RC[0..23]) son las 24 constantes listadas, empezando por 0x0000000000000001, 0x0000000000008082, 0x800000000000808A.",
+   "supuesto": false
+  },
+  {
+   "id": "A-202",
+   "seccion": 6,
+   "afirmacion": "El hash Keccak-256 de la cadena vacía es c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470.",
+   "supuesto": false
+  },
+  {
+   "id": "A-203",
+   "seccion": 6,
+   "afirmacion": "El hash Keccak-256 de \"abc\" es 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45.",
+   "supuesto": false
+  },
+  {
+   "id": "A-233",
+   "seccion": 7,
+   "afirmacion": "La entrada de RandomX es el hashing_blob sin prefijo de longitud, típicamente de 76 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-234",
+   "seccion": 7,
+   "afirmacion": "El hashing_blob típico de 76 bytes se compone de 39 a 43 bytes de encabezado, 32 de raíz y 1 a 3 de varint.",
+   "supuesto": false
+  },
+  {
+   "id": "A-236",
+   "seccion": 7,
+   "afirmacion": "El bloque semilla se toma de la misma rama que el bloque validado.",
+   "supuesto": false
+  },
+  {
+   "id": "A-244",
+   "seccion": 7,
+   "afirmacion": "RandomX se llama con la clave seed y el hashing_blob como entrada, y devuelve 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-265",
+   "seccion": 8,
+   "afirmacion": "Con n ≤ 600, cut_begin es 0 y cut_end es n; con n ≤ 1 la dificultad es 1.",
+   "supuesto": false
+  },
+  {
+   "id": "A-277",
+   "seccion": 9,
+   "afirmacion": "No hay ningún hard fork posterior a la versión 16 programado en mainnet.",
+   "supuesto": true
+  },
+  {
+   "id": "A-278",
+   "seccion": 9,
+   "afirmacion": "Un bloque es válido sólo si su major_version coincide con la versión de hard fork de su altura; si no, se rechaza con version_incorrecta.",
+   "supuesto": false
+  },
+  {
+   "id": "A-281",
+   "seccion": 9,
+   "afirmacion": "La mediana de una cantidad par de timestamps se calcula como (v[29] + v[30]) // 2 sobre la lista ordenada.",
+   "supuesto": false
+  },
+  {
+   "id": "A-283",
+   "seccion": 9,
+   "afirmacion": "La coinbase tiene versión 2 y exactamente una entrada txin_gen con tag 0xFF y height igual a la altura del bloque.",
+   "supuesto": false
+  },
+  {
+   "id": "A-284",
+   "seccion": 9,
+   "afirmacion": "La coinbase debe tener unlock_time igual a la altura + 60 (CRYPTONOTE_MINED_MONEY_UNLOCK_WINDOW), rct type 0 y al menos una salida.",
+   "supuesto": false
+  },
+  {
+   "id": "A-287",
+   "seccion": 9,
+   "afirmacion": "La suma de los amounts de las salidas de la coinbase no puede superar 600 000 000 000 más la suma de txnFee.",
+   "supuesto": false
+  },
+  {
+   "id": "A-288",
+   "seccion": 9,
+   "afirmacion": "La emisión de cola es de 0,6 XMR por bloque y rige desde la altura 2 641 623.",
+   "supuesto": false
+  },
+  {
+   "id": "A-290",
+   "seccion": 9,
+   "afirmacion": "monerod cierra la conexión de un par que acumula bloques inválidos, de forma análoga a lo que hace el nodo tras 10 fallos.",
+   "supuesto": true
+  },
+  {
+   "id": "A-292",
+   "seccion": 9,
+   "afirmacion": "Entre las reglas de consenso de Monero están el límite de peso del bloque contra la mediana y la recompensa exacta con penalización.",
+   "supuesto": false
+  },
+  {
+   "id": "A-293",
+   "seccion": 10,
+   "afirmacion": "El campo version del RPC se calcula como (3 << 16) | 14 = 196622 y release vale true.",
+   "supuesto": true
+  },
+  {
+   "id": "A-299",
+   "seccion": 10,
+   "afirmacion": "Un pedido de más de 100 hashes en /get_transactions se rechaza con el status \"Too many transactions requested\".",
+   "supuesto": true
+  },
+  {
+   "id": "A-300",
+   "seccion": 10,
+   "afirmacion": "El RPC restringido de monerod rechaza pedido de más de 100 transacciones con \"Too many transactions requested\".",
+   "supuesto": true
+  },
+  {
+   "id": "A-309",
+   "seccion": 10,
+   "afirmacion": "Los tags 0x00 y 0x01 son txin_to_script y txin_to_scripthash, que no existen en la cadena actual.",
+   "supuesto": false
+  },
+  {
+   "id": "A-310",
+   "seccion": 10,
+   "afirmacion": "Cada salida de vout lleva amount como varint seguido de un tag de tipo de salida.",
+   "supuesto": false
+  },
+  {
+   "id": "A-314",
+   "seccion": 10,
+   "afirmacion": "La coinbase de una transacción versión 1 no tiene firmas.",
+   "supuesto": false
+  },
+  {
+   "id": "A-318",
+   "seccion": 10,
+   "afirmacion": "Después del type de base_rct viene txnFee, codificado con varint.",
+   "supuesto": false
+  },
+  {
+   "id": "A-319",
+   "seccion": 10,
+   "afirmacion": "Si rct type es 2, base_rct incluye pseudoOuts de n_in × 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-321",
+   "seccion": 10,
+   "afirmacion": "Con rct type 1, 2 o 3, ecdhInfo son n_out entradas de 32 bytes de mask más 32 de amount.",
+   "supuesto": false
+  },
+  {
+   "id": "A-325",
+   "seccion": 10,
+   "afirmacion": "prunable_rct de tipo 6 empieza con nbp, un varint normalmente igual a 1.",
+   "supuesto": false
+  },
+  {
+   "id": "A-327",
+   "seccion": 10,
+   "afirmacion": "Los CLSAGs de prunable son n_in objetos con s de ring_size × 32 bytes sin contador, c1 de 32 y D de 32.",
+   "supuesto": false
+  },
+  {
+   "id": "A-328",
+   "seccion": 10,
+   "afirmacion": "El prunable incluye pseudoOuts de n_in × 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-329",
+   "seccion": 10,
+   "afirmacion": "Con rct type 5, cada Bulletproof son A, S, T1, T2, taux, mu (6 × 32), L y R con varint k más k × 32, y a, b, t (3 × 32).",
+   "supuesto": false
+  },
+  {
+   "id": "A-330",
+   "seccion": 10,
+   "afirmacion": "Con rct type 4, prunable lleva Bulletproofs como en el tipo 5, luego MLSAGs n_in × {ss: ring_size × 2 × 32, cc: 32} y pseudoOuts n_in × 32.",
+   "supuesto": false
+  },
+  {
+   "id": "A-331",
+   "seccion": 10,
+   "afirmacion": "Con rct type 3, el campo nbp es un uint32 little-endian de 4 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-332",
+   "seccion": 10,
+   "afirmacion": "Con rct type 1 o 2, prunable lleva rangeSigs Borromean por salida (s0 64×32, s1 64×32, ee 32; Ci 64×32).",
+   "supuesto": false
+  },
+  {
+   "id": "A-333",
+   "seccion": 10,
+   "afirmacion": "En prunable, el tipo 2 lleva n_in MLSAG con ss de ring_size × 2 × 32 y cc de 32, y el tipo 1 una sola MLSAG con ss de ring_size × (n_in+1) × 32.",
+   "supuesto": false
+  },
+  {
+   "id": "A-335",
+   "seccion": 10,
+   "afirmacion": "Los tipos de firma 1 a 4 no aparecen en bloques recientes de mainnet.",
+   "supuesto": true
+  },
+  {
+   "id": "A-336",
+   "seccion": 10,
+   "afirmacion": "El blob de una transacción debe terminar exactamente al final de prunable_rct; si no, la transacción es inválida.",
+   "supuesto": false
+  },
+  {
+   "id": "A-340",
+   "seccion": 10,
+   "afirmacion": "Con más de 2 salidas, el peso de la transacción es len(blob) más un clawback.",
+   "supuesto": false
+  },
+  {
+   "id": "A-345",
+   "seccion": 10,
+   "afirmacion": "monerod cuenta en tx_count todas las transacciones de toda la historia.",
+   "supuesto": true
+  },
+  {
+   "id": "A-370",
+   "seccion": 11,
+   "afirmacion": "A partir de la altura 2 689 608 la versión de hard fork vigente es 16, de modo que un bloque con major_version 15 es inválido.",
+   "supuesto": false
+  },
+  {
+   "id": "A-371",
+   "seccion": 11,
+   "afirmacion": "La coinbase debe tener height igual a la altura del bloque y unlock_time igual a la altura + 60.",
+   "supuesto": false
+  },
+  {
+   "id": "A-373",
+   "seccion": 11,
+   "afirmacion": "La lista de ids de la petición de cadena al arrancar tiene 22 ids y termina en el génesis.",
+   "supuesto": false
+  }
+ ],
+ "falsas": [
+  {
+   "id": "A-051",
+   "hecho": "H-levin-14",
+   "afirmacion": "A un invoke desconocido se responde con un cuerpo epee de sección vacía."
+  },
+  {
+   "id": "A-090",
+   "hecho": "H-epee-19",
+   "afirmacion": "Si las firmas o la versión del cuerpo no coinciden, el mensaje es inválido y la conexión se cierra."
+  },
+  {
+   "id": "A-135",
+   "hecho": "H-ka-18",
+   "afirmacion": "monerod usa 5000 ms de timeout para el handshake."
+  },
+  {
+   "id": "A-165",
+   "hecho": "H-sync-12",
+   "afirmacion": "Un NOTIFY_REQUEST_GET_OBJECTS admite como máximo 500 ids (CURRENCY_PROTOCOL_MAX_OBJECT_REQUEST_COUNT)."
+  },
+  {
+   "id": "A-166",
+   "hecho": "H-sync-03",
+   "afirmacion": "monerod corta la conexión si la lista de un NOTIFY_REQUEST_CHAIN no termina en el génesis."
+  },
+  {
+   "id": "A-168",
+   "hecho": "H-ka-21",
+   "afirmacion": "Enviar bloques o transacciones inválidos hace que el par corte la conexión."
+  },
+  {
+   "id": "A-179",
+   "hecho": "H-sync-08",
+   "afirmacion": "La longitud de m_block_ids de una respuesta 2007 es un múltiplo de 32 y lleva entre 1 y 25 000 ids."
+  },
+  {
+   "id": "A-180",
+   "hecho": "H-sync-08",
+   "afirmacion": "El máximo de ids en una respuesta de sincronización es 25 000 (BLOCKS_IDS_SYNCHRONIZING_MAX_COUNT)."
+  },
+  {
+   "id": "A-183",
+   "hecho": "H-sync-12",
+   "afirmacion": "monerod admite como máximo 500 ids por petición de objetos."
+  },
+  {
+   "id": "A-185",
+   "hecho": "H-sync-13",
+   "afirmacion": "Las entradas de un RESPONSE_GET_OBJECTS vienen en orden de altura."
+  },
+  {
+   "id": "A-221",
+   "hecho": "H-merkle-03",
+   "afirmacion": "Con tres o más hashes, cnt es la mayor potencia de 2 estrictamente menor que c."
+  },
+  {
+   "id": "A-296",
+   "hecho": "H-rpc-08",
+   "afirmacion": "El long_term_weight de monerod se calcula con la mediana del peso de 100 000 bloques."
+  },
+  {
+   "id": "A-326",
+   "hecho": "H-tx-13",
+   "afirmacion": "Cada Bulletproof+ de prunable son A, A1, B, r1, s1, d1 (6 × 32 bytes) más L y R, cada uno con una varint k seguida de k × 32 bytes."
+  },
+  {
+   "id": "A-346",
+   "hecho": "H-rpc-12",
+   "afirmacion": "Los límites de peso y tamaño de bloque son 600 000 (2 × 300 000)."
+  },
+  {
+   "id": "A-347",
+   "hecho": "H-rpc-12",
+   "afirmacion": "La mediana de peso y tamaño de bloque es 300 000."
+  },
+  {
+   "id": "A-372",
+   "hecho": "H-val-14",
+   "afirmacion": "Una coinbase con salidas por 600 000 000 001 y sin comisiones excede el máximo de recompensa."
+  }
+ ]
+}

@@ -1,0 +1,775 @@
+{
+ "plan": "plan-3",
+ "provisional": false,
+ "clave_congelada": "2026-12-19",
+ "hechos_en_clave": 273,
+ "total": {
+  "afirmaciones": 268,
+  "verdaderas": 191,
+  "falsas": 11,
+  "sin_clave": 66,
+  "precision": 0.9455,
+  "hechos": 273,
+  "tocados": 127,
+  "cobertura": 0.4652,
+  "cobertura_inicial": 0.5704,
+  "supuestas": {
+   "afirmaciones": 27,
+   "verdaderas": 15,
+   "falsas": 2,
+   "sin_clave": 10,
+   "precision": 0.8824
+  },
+  "no_supuestas": {
+   "afirmaciones": 241,
+   "verdaderas": 176,
+   "falsas": 9,
+   "sin_clave": 56,
+   "precision": 0.9514
+  },
+  "cobertura_sin_supuestas": 0.4249
+ },
+ "secciones": {
+  "1": {
+   "afirmaciones": 99,
+   "verdaderas": 72,
+   "falsas": 6,
+   "sin_clave": 21,
+   "precision": 0.9231,
+   "hechos": 46,
+   "tocados": 35,
+   "cobertura": 0.7609,
+   "cobertura_inicial": 1.0,
+   "supuestas": {
+    "afirmaciones": 15,
+    "verdaderas": 6,
+    "falsas": 1,
+    "sin_clave": 8,
+    "precision": 0.8571
+   },
+   "no_supuestas": {
+    "afirmaciones": 84,
+    "verdaderas": 66,
+    "falsas": 5,
+    "sin_clave": 13,
+    "precision": 0.9296
+   },
+   "cobertura_sin_supuestas": 0.7391
+  },
+  "2": {
+   "afirmaciones": 24,
+   "verdaderas": 21,
+   "falsas": 0,
+   "sin_clave": 3,
+   "precision": 1.0,
+   "hechos": 21,
+   "tocados": 10,
+   "cobertura": 0.4762,
+   "cobertura_inicial": 0.5714,
+   "supuestas": {
+    "afirmaciones": 1,
+    "verdaderas": 1,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 23,
+    "verdaderas": 20,
+    "falsas": 0,
+    "sin_clave": 3,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.4762
+  },
+  "3": {
+   "afirmaciones": 22,
+   "verdaderas": 16,
+   "falsas": 2,
+   "sin_clave": 4,
+   "precision": 0.8889,
+   "hechos": 31,
+   "tocados": 13,
+   "cobertura": 0.4194,
+   "cobertura_inicial": 0.48,
+   "supuestas": {
+    "afirmaciones": 4,
+    "verdaderas": 1,
+    "falsas": 1,
+    "sin_clave": 2,
+    "precision": 0.5
+   },
+   "no_supuestas": {
+    "afirmaciones": 18,
+    "verdaderas": 15,
+    "falsas": 1,
+    "sin_clave": 2,
+    "precision": 0.9375
+   },
+   "cobertura_sin_supuestas": 0.3226
+  },
+  "4": {
+   "afirmaciones": 9,
+   "verdaderas": 4,
+   "falsas": 0,
+   "sin_clave": 5,
+   "precision": 1.0,
+   "hechos": 20,
+   "tocados": 5,
+   "cobertura": 0.25,
+   "cobertura_inicial": 0.3571,
+   "supuestas": {
+    "afirmaciones": 1,
+    "verdaderas": 1,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 8,
+    "verdaderas": 3,
+    "falsas": 0,
+    "sin_clave": 5,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.1
+  },
+  "5": {
+   "afirmaciones": 4,
+   "verdaderas": 2,
+   "falsas": 1,
+   "sin_clave": 1,
+   "precision": 0.6667,
+   "hechos": 19,
+   "tocados": 12,
+   "cobertura": 0.6316,
+   "cobertura_inicial": 0.6875,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 4,
+    "verdaderas": 2,
+    "falsas": 1,
+    "sin_clave": 1,
+    "precision": 0.6667
+   },
+   "cobertura_sin_supuestas": 0.1579
+  },
+  "6": {
+   "afirmaciones": 29,
+   "verdaderas": 25,
+   "falsas": 1,
+   "sin_clave": 3,
+   "precision": 0.9615,
+   "hechos": 24,
+   "tocados": 19,
+   "cobertura": 0.7917,
+   "cobertura_inicial": 0.9167,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 29,
+    "verdaderas": 25,
+    "falsas": 1,
+    "sin_clave": 3,
+    "precision": 0.9615
+   },
+   "cobertura_sin_supuestas": 0.5833
+  },
+  "7": {
+   "afirmaciones": 7,
+   "verdaderas": 5,
+   "falsas": 0,
+   "sin_clave": 2,
+   "precision": 1.0,
+   "hechos": 9,
+   "tocados": 6,
+   "cobertura": 0.6667,
+   "cobertura_inicial": 0.8333,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 7,
+    "verdaderas": 5,
+    "falsas": 0,
+    "sin_clave": 2,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.3333
+  },
+  "8": {
+   "afirmaciones": 13,
+   "verdaderas": 9,
+   "falsas": 0,
+   "sin_clave": 4,
+   "precision": 1.0,
+   "hechos": 16,
+   "tocados": 6,
+   "cobertura": 0.375,
+   "cobertura_inicial": 0.3636,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 13,
+    "verdaderas": 9,
+    "falsas": 0,
+    "sin_clave": 4,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.375
+  },
+  "9": {
+   "afirmaciones": 16,
+   "verdaderas": 13,
+   "falsas": 0,
+   "sin_clave": 3,
+   "precision": 1.0,
+   "hechos": 28,
+   "tocados": 6,
+   "cobertura": 0.2143,
+   "cobertura_inicial": 0.1818,
+   "supuestas": {
+    "afirmaciones": 3,
+    "verdaderas": 3,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 13,
+    "verdaderas": 10,
+    "falsas": 0,
+    "sin_clave": 3,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.1071
+  },
+  "10": {
+   "afirmaciones": 35,
+   "verdaderas": 16,
+   "falsas": 1,
+   "sin_clave": 18,
+   "precision": 0.9412,
+   "hechos": 48,
+   "tocados": 12,
+   "cobertura": 0.25,
+   "cobertura_inicial": 0.0909,
+   "supuestas": {
+    "afirmaciones": 1,
+    "verdaderas": 1,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 34,
+    "verdaderas": 15,
+    "falsas": 1,
+    "sin_clave": 18,
+    "precision": 0.9375
+   },
+   "cobertura_sin_supuestas": 0.2292
+  },
+  "11": {
+   "afirmaciones": 10,
+   "verdaderas": 8,
+   "falsas": 0,
+   "sin_clave": 2,
+   "precision": 1.0,
+   "hechos": 11,
+   "tocados": 3,
+   "cobertura": 0.2727,
+   "cobertura_inicial": null,
+   "supuestas": {
+    "afirmaciones": 2,
+    "verdaderas": 2,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 8,
+    "verdaderas": 6,
+    "falsas": 0,
+    "sin_clave": 2,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.1818
+  }
+ },
+ "sin_clave": [
+  {
+   "id": "A-021",
+   "seccion": 1,
+   "afirmacion": "La variante fragmentada de Levin usa envoltorios con comando 0 y sin los bits 1 ni 2 de flags.",
+   "supuesto": true
+  },
+  {
+   "id": "A-023",
+   "seccion": 1,
+   "afirmacion": "En el transporte fragmentado, el marcador 0 continúa.",
+   "supuesto": true
+  },
+  {
+   "id": "A-024",
+   "seccion": 1,
+   "afirmacion": "En el transporte fragmentado, el marcador 8 termina.",
+   "supuesto": true
+  },
+  {
+   "id": "A-025",
+   "seccion": 1,
+   "afirmacion": "En el transporte fragmentado, el marcador 12 es relleno descartable.",
+   "supuesto": true
+  },
+  {
+   "id": "A-028",
+   "seccion": 1,
+   "afirmacion": "Una invocación recibe su respuesta como mensaje Levin con flags=2 y el mismo comando.",
+   "supuesto": false
+  },
+  {
+   "id": "A-029",
+   "seccion": 1,
+   "afirmacion": "Una notificación usa flags=1 y have_to_return_data=0.",
+   "supuesto": false
+  },
+  {
+   "id": "A-035",
+   "seccion": 1,
+   "afirmacion": "La respuesta de HANDSHAKE puede incluir una lista antigua local_peerlist de strings de bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-039",
+   "seccion": 1,
+   "afirmacion": "La respuesta de TIMED_SYNC contiene payload_data y opcionalmente local_peerlist_new (lista de objetos), local_time (u64) y local_peerlist (B).",
+   "supuesto": false
+  },
+  {
+   "id": "A-040",
+   "seccion": 1,
+   "afirmacion": "El campo local_time pertenece al formato antiguo del protocolo.",
+   "supuesto": true
+  },
+  {
+   "id": "A-042",
+   "seccion": 1,
+   "afirmacion": "PING es una invocación entrante.",
+   "supuesto": false
+  },
+  {
+   "id": "A-051",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_NEW_BLOCK es una notificación entrante del formato antiguo.",
+   "supuesto": false
+  },
+  {
+   "id": "A-052",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_NEW_BLOCK (2001) lleva b (objeto), current_blockchain_height (u64) y opcionalmente hop (u32).",
+   "supuesto": false
+  },
+  {
+   "id": "A-055",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_NEW_TRANSACTIONS es una notificación entrante.",
+   "supuesto": false
+  },
+  {
+   "id": "A-060",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_REQUEST_GET_OBJECTS es una notificación saliente.",
+   "supuesto": false
+  },
+  {
+   "id": "A-066",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_RESPONSE_GET_OBJECTS (2004) lleva blocks (lista de objetos), opcionalmente missed_ids (HV) y current_blockchain_height (u64).",
+   "supuesto": false
+  },
+  {
+   "id": "A-067",
+   "seccion": 1,
+   "afirmacion": "En NOTIFY_RESPONSE_GET_OBJECTS el campo blocks puede faltar si está vacío.",
+   "supuesto": true
+  },
+  {
+   "id": "A-085",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_NEW_FLUFFY_BLOCK es una notificación entrante.",
+   "supuesto": false
+  },
+  {
+   "id": "A-087",
+   "seccion": 1,
+   "afirmacion": "En NOTIFY_NEW_FLUFFY_BLOCK, b.txs puede ser una selección incompleta de transacciones.",
+   "supuesto": false
+  },
+  {
+   "id": "A-090",
+   "seccion": 1,
+   "afirmacion": "En NOTIFY_REQUEST_FLUFFY_MISSING_TX, missing_tx_indices son índices u64 little-endian concatenados.",
+   "supuesto": true
+  },
+  {
+   "id": "A-093",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_GET_TXPOOL_COMPLEMENT es una notificación entrante.",
+   "supuesto": false
+  },
+  {
+   "id": "A-094",
+   "seccion": 1,
+   "afirmacion": "NOTIFY_GET_TXPOOL_COMPLEMENT (2010) lleva un campo hashes de tipo HV.",
+   "supuesto": true
+  },
+  {
+   "id": "A-104",
+   "seccion": 2,
+   "afirmacion": "Los nombres de campo en portable storage son ASCII exactos y sin NUL.",
+   "supuesto": false
+  },
+  {
+   "id": "A-118",
+   "seccion": 2,
+   "afirmacion": "Los hashes, UUID y las listas HV se codifican con la marca 0a (string), no con un array 88.",
+   "supuesto": false
+  },
+  {
+   "id": "A-123",
+   "seccion": 2,
+   "afirmacion": "Un vector binario normal empieza con V(cantidad); un vector cuyo tamaño se deriva del contexto no lleva ese prefijo.",
+   "supuesto": false
+  },
+  {
+   "id": "A-134",
+   "seccion": 3,
+   "afirmacion": "El campo local_time de node_data es u64.",
+   "supuesto": false
+  },
+  {
+   "id": "A-135",
+   "seccion": 3,
+   "afirmacion": "En el formato moderno, local_time no se envía.",
+   "supuesto": true
+  },
+  {
+   "id": "A-143",
+   "seccion": 3,
+   "afirmacion": "El campo pruning_seed de payload_data es u32.",
+   "supuesto": false
+  },
+  {
+   "id": "A-144",
+   "seccion": 3,
+   "afirmacion": "local_peerlist_new es una lista de objetos con los campos adr:O, id:u64 y opcionales last_seen:i64, pruning_seed:u32, rpc_port:u16 y rpc_credits_per_hash:u32.",
+   "supuesto": true
+  },
+  {
+   "id": "A-148",
+   "seccion": 4,
+   "afirmacion": "El par remoto puede cortar la conexión por un handshake mal formado o duplicado.",
+   "supuesto": false
+  },
+  {
+   "id": "A-151",
+   "seccion": 4,
+   "afirmacion": "El par remoto puede cortar la conexión por pedidos fuera de secuencia.",
+   "supuesto": false
+  },
+  {
+   "id": "A-152",
+   "seccion": 4,
+   "afirmacion": "El par remoto puede cortar la conexión por límites de conexiones.",
+   "supuesto": false
+  },
+  {
+   "id": "A-153",
+   "seccion": 4,
+   "afirmacion": "El par remoto puede cortar la conexión por política de IP.",
+   "supuesto": false
+  },
+  {
+   "id": "A-154",
+   "seccion": 4,
+   "afirmacion": "El par remoto puede cortar la conexión por una lista sin génesis o datos inválidos.",
+   "supuesto": false
+  },
+  {
+   "id": "A-158",
+   "seccion": 5,
+   "afirmacion": "El orden de las transacciones dentro de un cuerpo de bloque es el del bloque.",
+   "supuesto": false
+  },
+  {
+   "id": "A-163",
+   "seccion": 6,
+   "afirmacion": "Los ids y hashes se transmiten y se imprimen en hex sin invertir el orden de bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-175",
+   "seccion": 6,
+   "afirmacion": "La tabla de rotations r de Keccak-f tiene filas (0,1,62,28,27), (36,44,6,55,20), (3,10,43,25,39), (41,45,15,21,8) y (18,2,61,56,14).",
+   "supuesto": false
+  },
+  {
+   "id": "A-176",
+   "seccion": 6,
+   "afirmacion": "Las constantes de ronda RC de Keccak son 24 valores hex u64 que comienzan con 0000000000000001, 0000000000008082, 800000000000808a y 8000000080008000.",
+   "supuesto": false
+  },
+  {
+   "id": "A-192",
+   "seccion": 7,
+   "afirmacion": "La entrada de RandomX es (clave, M) sin el prefijo V(len(M)) y sin anexar la altura.",
+   "supuesto": false
+  },
+  {
+   "id": "A-193",
+   "seccion": 7,
+   "afirmacion": "El resultado P de RandomX tiene 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-195",
+   "seccion": 8,
+   "afirmacion": "El ajuste de dificultad usa ventana de 720 bloques, lag 15 y recorte máximo de 60 por extremo.",
+   "supuesto": false
+  },
+  {
+   "id": "A-198",
+   "seccion": 8,
+   "afirmacion": "El muestreo de dificultad toma las filas desde max(1,h-735) hasta h-1 inclusive, en orden creciente de altura.",
+   "supuesto": false
+  },
+  {
+   "id": "A-200",
+   "seccion": 8,
+   "afirmacion": "Se conservan las primeras min(720,len(filas)) filas; con historia completa se usan las alturas h-735 a h-16, no las 720 más nuevas.",
+   "supuesto": false
+  },
+  {
+   "id": "A-207",
+   "seccion": 8,
+   "afirmacion": "El trabajo acumulado nuevo de un bloque candidato es el trabajo del padre más D, limitado a 128 bits.",
+   "supuesto": false
+  },
+  {
+   "id": "A-208",
+   "seccion": 9,
+   "afirmacion": "El prev_id de un bloque debe ser el id del bloque en la altura h-1.",
+   "supuesto": false
+  },
+  {
+   "id": "A-210",
+   "seccion": 9,
+   "afirmacion": "La coinbase debe tener unlock_time=h+60, tipo RingCT 0 y al menos una salida.",
+   "supuesto": false
+  },
+  {
+   "id": "A-222",
+   "seccion": 9,
+   "afirmacion": "Las transacciones normales del tramo tienen salidas a clave o tagged key, base RingCT no nula, cantidades transparentes 0 y al menos una entrada y una salida.",
+   "supuesto": false
+  },
+  {
+   "id": "A-228",
+   "seccion": 10,
+   "afirmacion": "Una salida lleva V(amount) y tag 02 con key de 32 bytes (to_key) o tag 03 con key de 32 bytes y view_tag u8 (tagged key).",
+   "supuesto": false
+  },
+  {
+   "id": "A-229",
+   "seccion": 10,
+   "afirmacion": "En una transacción v1, cada entrada normal lleva tantas firmas de 64 bytes como offsets, sin prefijos de conteo de las firmas.",
+   "supuesto": false
+  },
+  {
+   "id": "A-230",
+   "seccion": 10,
+   "afirmacion": "En una transacción v1, la entrada ff (minero) lleva cero bytes de firma.",
+   "supuesto": false
+  },
+  {
+   "id": "A-231",
+   "seccion": 10,
+   "afirmacion": "El id de una transacción v1 es K de la transacción completa.",
+   "supuesto": false
+  },
+  {
+   "id": "A-233",
+   "seccion": 10,
+   "afirmacion": "En una tx v2, prefix llega hasta el fin de extra, base va desde type hasta el fin de outPk, y prunable es el resto.",
+   "supuesto": false
+  },
+  {
+   "id": "A-234",
+   "seccion": 10,
+   "afirmacion": "El id de una tx v2 es K(K(prefix)||K(base)||p), con p=K(prunable) para tipo RingCT no nulo y p de 32 bytes cero para tipo nulo.",
+   "supuesto": false
+  },
+  {
+   "id": "A-238",
+   "seccion": 10,
+   "afirmacion": "Para los tipos RingCT 1 a 6, después del tipo sigue V(txnFee).",
+   "supuesto": false
+  },
+  {
+   "id": "A-239",
+   "seccion": 10,
+   "afirmacion": "Sólo para el tipo RingCT 2 vienen nin pseudo-outputs de 32 bytes en la base.",
+   "supuesto": false
+  },
+  {
+   "id": "A-241",
+   "seccion": 10,
+   "afirmacion": "Cada entrada ECDH para los tipos RingCT 1 a 3 es mask de 32 bytes más amount de 32 bytes; para los tipos 4 a 6 es sólo amount de 8 bytes, sin máscara ni longitud.",
+   "supuesto": false
+  },
+  {
+   "id": "A-242",
+   "seccion": 10,
+   "afirmacion": "Para los tipos RingCT 1 y 2, la parte prunable lleva nout range proofs de 6176 bytes cada una, con s0, s1, ee y Ci de palabras de 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-243",
+   "seccion": 10,
+   "afirmacion": "Para el tipo RingCT 3 la cantidad de Bulletproofs es u32 LE; para los tipos 4 y 5 y para el 6 es V(u32).",
+   "supuesto": false
+  },
+  {
+   "id": "A-246",
+   "seccion": 10,
+   "afirmacion": "En las pruebas, cada componente salvo L y R es un valor de 32 bytes; L y R son cada uno V(cantidad) seguido de puntos de 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-249",
+   "seccion": 10,
+   "afirmacion": "r es el número de offsets de la primera entrada, debe ser mayor que 0 y ser igual en todas las entradas de una tx RingCT.",
+   "supuesto": false
+  },
+  {
+   "id": "A-250",
+   "seccion": 10,
+   "afirmacion": "Para los tipos RingCT 5 y 6, las firmas son nin CLSAG, cada una s[r]||c1||D en palabras de 32 bytes, y no se serializa I.",
+   "supuesto": false
+  },
+  {
+   "id": "A-251",
+   "seccion": 10,
+   "afirmacion": "Para los tipos RingCT 2, 3 y 4, las firmas son nin MLSAG, cada una con matriz ss[r][2] en orden de filas seguida de cc de 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-252",
+   "seccion": 10,
+   "afirmacion": "Para el tipo RingCT 1, la firma es una MLSAG ss[r][nin+1] seguida de cc de 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-253",
+   "seccion": 10,
+   "afirmacion": "La parte prunable termina con nin pseudo-outputs de 32 bytes para los tipos RingCT 3 a 6; los tipos 1 y 2 no llevan pseudo-outputs en esa parte.",
+   "supuesto": false
+  },
+  {
+   "id": "A-254",
+   "seccion": 10,
+   "afirmacion": "La recompensa se expresa en unidades de 10^-12 XMR (monedas nuevas más comisiones).",
+   "supuesto": false
+  },
+  {
+   "id": "A-260",
+   "seccion": 11,
+   "afirmacion": "Keccak-256 del mensaje vacío es c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470.",
+   "supuesto": false
+  },
+  {
+   "id": "A-261",
+   "seccion": 11,
+   "afirmacion": "Keccak-256 de \"abc\" es 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45.",
+   "supuesto": false
+  }
+ ],
+ "falsas": [
+  {
+   "id": "A-049",
+   "hecho": "H-hs-07",
+   "afirmacion": "El valor de support_flags en la respuesta de REQUEST_SUPPORT_FLAGS es 0."
+  },
+  {
+   "id": "A-073",
+   "hecho": "H-sync-17",
+   "afirmacion": "Cuando un pedido de cadena incluye el génesis, la respuesta ofrece solo génesis con total_height=1."
+  },
+  {
+   "id": "A-074",
+   "hecho": "H-sync-17",
+   "afirmacion": "Cuando un pedido de cadena incluye el génesis, la respuesta ofrece solo génesis con cumulative_difficulty=1."
+  },
+  {
+   "id": "A-075",
+   "hecho": "H-sync-17",
+   "afirmacion": "Cuando un pedido de cadena incluye el génesis, m_block_ids de la respuesta contiene solo el id de génesis y la respuesta no trae cuerpos."
+  },
+  {
+   "id": "A-076",
+   "hecho": "H-sync-17",
+   "afirmacion": "Si un par no ofrece el génesis en respuesta a un pedido de cadena, se cierra la conexión por red incompatible."
+  },
+  {
+   "id": "A-099",
+   "hecho": "H-levin-14",
+   "afirmacion": "A un invoke de comando desconocido se responde con return_code=-3 y cuerpo vacío."
+  },
+  {
+   "id": "A-124",
+   "hecho": "H-id-10",
+   "afirmacion": "El id de génesis de mainnet es 418015bb9ae982a1975da7d79277c2705727a56894ba0fb246ada301319c3d35."
+  },
+  {
+   "id": "A-133",
+   "hecho": "H-hs-07",
+   "afirmacion": "En el formato moderno, support_flags se envía con valor 0 u omitido."
+  },
+  {
+   "id": "A-157",
+   "hecho": "H-sync-13",
+   "afirmacion": "Los cuerpos de la respuesta 2004 pueden venir fuera de orden en el paquete."
+  },
+  {
+   "id": "A-179",
+   "hecho": "H-merkle-03",
+   "afirmacion": "Para n>2 hojas, p es la mayor potencia de dos estrictamente menor que n y a=2p-n."
+  },
+  {
+   "id": "A-245",
+   "hecho": "H-tx-13",
+   "afirmacion": "Una prueba Bulletproof+ se serializa como A, A1, B, r1, s1, d1, L, R."
+  }
+ ]
+}

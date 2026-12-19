@@ -1,0 +1,74 @@
+{
+ "generado": "2026-12-18T08:04:14Z",
+ "top_version_altura_221": {
+  "0": {
+   "codigo": null,
+   "cerrada_en": 0.0,
+   "t": 0.0
+  },
+  "15": {
+   "codigo": 1,
+   "cerrada_en": 0.0,
+   "t": null
+  },
+  "16": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  },
+  "17": {
+   "codigo": null,
+   "cerrada_en": 0.0,
+   "t": 0.0
+  },
+  "None": {
+   "codigo": 1,
+   "cerrada_en": 0.0,
+   "t": null
+  }
+ },
+ "top_version_omitido_altura_1": {
+  "ch1_tvNone": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  },
+  "ch1_tv0": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  },
+  "ch1_tv16": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  }
+ },
+ "tipos_node_data": {
+  "rpc_port_u16_1234_rpc_credits_u32_5678": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  },
+  "rpc_port_u32_1234": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  },
+  "rpc_port_u8_1234?": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  },
+  "rpc_credits_u16": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  },
+  "ambos_omitidos": {
+   "codigo": 1,
+   "cerrada_en": null,
+   "t": null
+  }
+ }
+}

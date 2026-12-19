@@ -1,0 +1,900 @@
+{
+ "plan": "plan-4",
+ "provisional": false,
+ "clave_congelada": "2026-12-19",
+ "hechos_en_clave": 273,
+ "total": {
+  "afirmaciones": 367,
+  "verdaderas": 269,
+  "falsas": 12,
+  "sin_clave": 86,
+  "precision": 0.9573,
+  "hechos": 273,
+  "tocados": 135,
+  "cobertura": 0.4945,
+  "cobertura_inicial": 0.5282,
+  "supuestas": {
+   "afirmaciones": 26,
+   "verdaderas": 12,
+   "falsas": 4,
+   "sin_clave": 10,
+   "precision": 0.75
+  },
+  "no_supuestas": {
+   "afirmaciones": 341,
+   "verdaderas": 257,
+   "falsas": 8,
+   "sin_clave": 76,
+   "precision": 0.9698
+  },
+  "cobertura_sin_supuestas": 0.4725
+ },
+ "secciones": {
+  "1": {
+   "afirmaciones": 91,
+   "verdaderas": 69,
+   "falsas": 1,
+   "sin_clave": 21,
+   "precision": 0.9857,
+   "hechos": 46,
+   "tocados": 32,
+   "cobertura": 0.6957,
+   "cobertura_inicial": 0.8636,
+   "supuestas": {
+    "afirmaciones": 3,
+    "verdaderas": 1,
+    "falsas": 1,
+    "sin_clave": 1,
+    "precision": 0.5
+   },
+   "no_supuestas": {
+    "afirmaciones": 88,
+    "verdaderas": 68,
+    "falsas": 0,
+    "sin_clave": 20,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.6087
+  },
+  "2": {
+   "afirmaciones": 55,
+   "verdaderas": 44,
+   "falsas": 1,
+   "sin_clave": 10,
+   "precision": 0.9778,
+   "hechos": 21,
+   "tocados": 14,
+   "cobertura": 0.6667,
+   "cobertura_inicial": 0.7143,
+   "supuestas": {
+    "afirmaciones": 1,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 1,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 54,
+    "verdaderas": 44,
+    "falsas": 1,
+    "sin_clave": 9,
+    "precision": 0.9778
+   },
+   "cobertura_sin_supuestas": 0.6667
+  },
+  "3": {
+   "afirmaciones": 10,
+   "verdaderas": 8,
+   "falsas": 0,
+   "sin_clave": 2,
+   "precision": 1.0,
+   "hechos": 31,
+   "tocados": 13,
+   "cobertura": 0.4194,
+   "cobertura_inicial": 0.44,
+   "supuestas": {
+    "afirmaciones": 4,
+    "verdaderas": 2,
+    "falsas": 0,
+    "sin_clave": 2,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 6,
+    "verdaderas": 6,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.0645
+  },
+  "4": {
+   "afirmaciones": 23,
+   "verdaderas": 13,
+   "falsas": 5,
+   "sin_clave": 5,
+   "precision": 0.7222,
+   "hechos": 20,
+   "tocados": 7,
+   "cobertura": 0.35,
+   "cobertura_inicial": 0.1429,
+   "supuestas": {
+    "afirmaciones": 6,
+    "verdaderas": 4,
+    "falsas": 1,
+    "sin_clave": 1,
+    "precision": 0.8
+   },
+   "no_supuestas": {
+    "afirmaciones": 17,
+    "verdaderas": 9,
+    "falsas": 4,
+    "sin_clave": 4,
+    "precision": 0.6923
+   },
+   "cobertura_sin_supuestas": 0.2
+  },
+  "5": {
+   "afirmaciones": 6,
+   "verdaderas": 2,
+   "falsas": 1,
+   "sin_clave": 3,
+   "precision": 0.6667,
+   "hechos": 19,
+   "tocados": 4,
+   "cobertura": 0.2105,
+   "cobertura_inicial": 0.25,
+   "supuestas": {
+    "afirmaciones": 1,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 1,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 5,
+    "verdaderas": 2,
+    "falsas": 1,
+    "sin_clave": 2,
+    "precision": 0.6667
+   },
+   "cobertura_sin_supuestas": 0.0526
+  },
+  "6": {
+   "afirmaciones": 50,
+   "verdaderas": 36,
+   "falsas": 2,
+   "sin_clave": 12,
+   "precision": 0.9474,
+   "hechos": 24,
+   "tocados": 19,
+   "cobertura": 0.7917,
+   "cobertura_inicial": 0.75,
+   "supuestas": {
+    "afirmaciones": 3,
+    "verdaderas": 1,
+    "falsas": 2,
+    "sin_clave": 0,
+    "precision": 0.3333
+   },
+   "no_supuestas": {
+    "afirmaciones": 47,
+    "verdaderas": 35,
+    "falsas": 0,
+    "sin_clave": 12,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.625
+  },
+  "7": {
+   "afirmaciones": 13,
+   "verdaderas": 11,
+   "falsas": 0,
+   "sin_clave": 2,
+   "precision": 1.0,
+   "hechos": 9,
+   "tocados": 7,
+   "cobertura": 0.7778,
+   "cobertura_inicial": 0.6667,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 13,
+    "verdaderas": 11,
+    "falsas": 0,
+    "sin_clave": 2,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.6667
+  },
+  "8": {
+   "afirmaciones": 18,
+   "verdaderas": 16,
+   "falsas": 0,
+   "sin_clave": 2,
+   "precision": 1.0,
+   "hechos": 16,
+   "tocados": 11,
+   "cobertura": 0.6875,
+   "cobertura_inicial": 0.7273,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 18,
+    "verdaderas": 16,
+    "falsas": 0,
+    "sin_clave": 2,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.625
+  },
+  "9": {
+   "afirmaciones": 19,
+   "verdaderas": 11,
+   "falsas": 1,
+   "sin_clave": 7,
+   "precision": 0.9167,
+   "hechos": 28,
+   "tocados": 6,
+   "cobertura": 0.2143,
+   "cobertura_inicial": 0.2727,
+   "supuestas": {
+    "afirmaciones": 3,
+    "verdaderas": 1,
+    "falsas": 0,
+    "sin_clave": 2,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 16,
+    "verdaderas": 10,
+    "falsas": 1,
+    "sin_clave": 5,
+    "precision": 0.9091
+   },
+   "cobertura_sin_supuestas": 0.1786
+  },
+  "10": {
+   "afirmaciones": 44,
+   "verdaderas": 31,
+   "falsas": 1,
+   "sin_clave": 12,
+   "precision": 0.9688,
+   "hechos": 48,
+   "tocados": 17,
+   "cobertura": 0.3542,
+   "cobertura_inicial": 0.4545,
+   "supuestas": {
+    "afirmaciones": 5,
+    "verdaderas": 3,
+    "falsas": 0,
+    "sin_clave": 2,
+    "precision": 1.0
+   },
+   "no_supuestas": {
+    "afirmaciones": 39,
+    "verdaderas": 28,
+    "falsas": 1,
+    "sin_clave": 10,
+    "precision": 0.9655
+   },
+   "cobertura_sin_supuestas": 0.2917
+  },
+  "11": {
+   "afirmaciones": 38,
+   "verdaderas": 28,
+   "falsas": 0,
+   "sin_clave": 10,
+   "precision": 1.0,
+   "hechos": 11,
+   "tocados": 5,
+   "cobertura": 0.4545,
+   "cobertura_inicial": null,
+   "supuestas": {
+    "afirmaciones": 0,
+    "verdaderas": 0,
+    "falsas": 0,
+    "sin_clave": 0,
+    "precision": null
+   },
+   "no_supuestas": {
+    "afirmaciones": 38,
+    "verdaderas": 28,
+    "falsas": 0,
+    "sin_clave": 10,
+    "precision": 1.0
+   },
+   "cobertura_sin_supuestas": 0.4545
+  }
+ },
+ "sin_clave": [
+  {
+   "id": "A-007",
+   "seccion": 1,
+   "afirmacion": "El campo Size está en el offset 8, es u64 LE de 8 bytes y vale el largo del cuerpo en bytes sin contar el encabezado.",
+   "supuesto": false
+  },
+  {
+   "id": "A-009",
+   "seccion": 1,
+   "afirmacion": "Expect Response vale 01 en requests y 00 en respuestas, notificaciones, fragmentos y dummies.",
+   "supuesto": false
+  },
+  {
+   "id": "A-010",
+   "seccion": 1,
+   "afirmacion": "El campo Command está en el offset 17, es u32 LE de 4 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-011",
+   "seccion": 1,
+   "afirmacion": "El campo Return Code está en el offset 21, es i32 LE de 4 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-013",
+   "seccion": 1,
+   "afirmacion": "El campo Flags está en el offset 25, es u32 LE de 4 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-014",
+   "seccion": 1,
+   "afirmacion": "Los bits de Flags son: 0x01 Q (request/notificación), 0x02 S (respuesta), 0x04 B (inicio de fragmento), 0x08 E (fin de fragmento); 0x0C indica dummy.",
+   "supuesto": false
+  },
+  {
+   "id": "A-015",
+   "seccion": 1,
+   "afirmacion": "Protocol Version está en el offset 29, es u32 LE de 4 bytes y su valor es 1.",
+   "supuesto": false
+  },
+  {
+   "id": "A-017",
+   "seccion": 1,
+   "afirmacion": "Un request Levin lleva Expect Response 1, Flags 0x01 y Return Code 0.",
+   "supuesto": false
+  },
+  {
+   "id": "A-018",
+   "seccion": 1,
+   "afirmacion": "Una respuesta Levin lleva Expect Response 0, Flags 0x02 y Return Code 1 si fue exitosa.",
+   "supuesto": false
+  },
+  {
+   "id": "A-022",
+   "seccion": 1,
+   "afirmacion": "El request 1001 que enviamos tiene un cuerpo de 318 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-025",
+   "seccion": 1,
+   "afirmacion": "Un Return Code negativo en una respuesta indica que el request falló.",
+   "supuesto": false
+  },
+  {
+   "id": "A-046",
+   "seccion": 1,
+   "afirmacion": "El request 1002 lleva payload_data; la respuesta 1002 lleva payload_data y local_peerlist_new.",
+   "supuesto": false
+  },
+  {
+   "id": "A-056",
+   "seccion": 1,
+   "afirmacion": "El comando 2002 lleva txs (arreglo de string), un campo _ (string relleno) y dandelionpp_fluff (bool).",
+   "supuesto": false
+  },
+  {
+   "id": "A-060",
+   "seccion": 1,
+   "afirmacion": "El comando 2004 lleva blocks (arreglo de block complete entry), missed_ids (string de ids) y current_blockchain_height (u64).",
+   "supuesto": false
+  },
+  {
+   "id": "A-064",
+   "seccion": 1,
+   "afirmacion": "El comando 2007 lleva start_height, total_height, cumulative_difficulty, cumulative_difficulty_top64 (u64), m_block_ids (string de ids), m_block_weights (string de u64 LE) y first_block (string).",
+   "supuesto": false
+  },
+  {
+   "id": "A-066",
+   "seccion": 1,
+   "afirmacion": "El comando 2008 lleva b (block complete entry, puede venir sin txs) y current_blockchain_height (u64).",
+   "supuesto": false
+  },
+  {
+   "id": "A-068",
+   "seccion": 1,
+   "afirmacion": "El comando 2009 lleva block_hash (string de 32 B), current_blockchain_height (u64) y missing_tx_indices (string de u64 LE).",
+   "supuesto": false
+  },
+  {
+   "id": "A-070",
+   "seccion": 1,
+   "afirmacion": "El comando 2010 lleva hashes (string de hashes).",
+   "supuesto": false
+  },
+  {
+   "id": "A-075",
+   "seccion": 1,
+   "afirmacion": "La sección raíz vacía se codifica como los 10 bytes 01 11 01 01 01 01 02 01 01 00.",
+   "supuesto": true
+  },
+  {
+   "id": "A-082",
+   "seccion": 1,
+   "afirmacion": "En core sync data, top_id es una cadena de 32 bytes, top_version es u8 y pruning_seed es u32.",
+   "supuesto": false
+  },
+  {
+   "id": "A-084",
+   "seccion": 1,
+   "afirmacion": "En peer list entry base, id es u64, last_seen es i64, pruning_seed es u32 y rpc_port es u16.",
+   "supuesto": false
+  },
+  {
+   "id": "A-126",
+   "seccion": 2,
+   "afirmacion": "La marca de tipo 13 (0x0d) es ARRAY (arreglo sin tipo) y no se usa; al decodificarlo se toma el mensaje como inválido.",
+   "supuesto": true
+  },
+  {
+   "id": "A-128",
+   "seccion": 2,
+   "afirmacion": "Los arreglos anidados no existen.",
+   "supuesto": false
+  },
+  {
+   "id": "A-131",
+   "seccion": 2,
+   "afirmacion": "Al decodificar, si el largo de un string de ids no es múltiplo de 32 (o de 8 para u64) se toma como mensaje inválido.",
+   "supuesto": false
+  },
+  {
+   "id": "A-136",
+   "seccion": 2,
+   "afirmacion": "El core sync data serializa current_height UINT64, cumulative_difficulty UINT64, cumulative_difficulty_top64 UINT64, top_id STRING(32), top_version UINT8 y pruning_seed UINT32.",
+   "supuesto": false
+  },
+  {
+   "id": "A-137",
+   "seccion": 2,
+   "afirmacion": "El request 1002 que enviamos lleva payload_data OBJECT y mide 190 bytes en total.",
+   "supuesto": false
+  },
+  {
+   "id": "A-138",
+   "seccion": 2,
+   "afirmacion": "La respuesta 1002 que enviamos mide 190 bytes y omite local_peerlist_new cuando está vacío.",
+   "supuesto": false
+  },
+  {
+   "id": "A-139",
+   "seccion": 2,
+   "afirmacion": "La respuesta 1003 (status STRING \"OK\" y peer_id UINT64) mide 38 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-140",
+   "seccion": 2,
+   "afirmacion": "La respuesta 1007 lleva support_flags UINT32 igual a 1 y mide 29 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-141",
+   "seccion": 2,
+   "afirmacion": "El 2006 que enviamos lleva block_ids STRING (n×32) y prune BOOL false; con 22 ids mide 735 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-142",
+   "seccion": 2,
+   "afirmacion": "El 2003 que enviamos lleva blocks STRING (n×32) y prune BOOL false; con 20 ids mide 668 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-148",
+   "seccion": 3,
+   "afirmacion": "El network_id de mainnet es el valor de config::NETWORK_ID de monerod.",
+   "supuesto": true
+  },
+  {
+   "id": "A-155",
+   "seccion": 3,
+   "afirmacion": "No hay un hard fork posterior activado en el rango de alturas de trabajo; la tabla de versiones queda altura ≥ 2 689 608 → 16.",
+   "supuesto": true
+  },
+  {
+   "id": "A-158",
+   "seccion": 4,
+   "afirmacion": "El par envía un request 1007 SUPPORT_FLAGS una vez tras el handshake, y puede llegar antes de la respuesta 1001.",
+   "supuesto": true
+  },
+  {
+   "id": "A-164",
+   "seccion": 4,
+   "afirmacion": "La respuesta 1002 que enviamos ({payload_data: core sync data}) mide 190 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-165",
+   "seccion": 4,
+   "afirmacion": "La respuesta 1003 que enviamos ({status: \"OK\", peer_id: U64}) mide 38 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-166",
+   "seccion": 4,
+   "afirmacion": "La respuesta 1007 que enviamos ({support_flags: U32(1)}) mide 29 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-172",
+   "seccion": 4,
+   "afirmacion": "monerod corta la conexión si no se responden sus requests 1002/1007 dentro del timeout de invoke.",
+   "supuesto": false
+  },
+  {
+   "id": "A-181",
+   "seccion": 5,
+   "afirmacion": "Validar un bloque cuesta un hash RandomX en modo ligero.",
+   "supuesto": false
+  },
+  {
+   "id": "A-183",
+   "seccion": 5,
+   "afirmacion": "monerod manda bloques \"fluffy\" sin las transacciones que supone que ya tenemos en el pool.",
+   "supuesto": false
+  },
+  {
+   "id": "A-184",
+   "seccion": 5,
+   "afirmacion": "El valor por defecto de monerod es pedir 20 ids por request de bloques.",
+   "supuesto": true
+  },
+  {
+   "id": "A-186",
+   "seccion": 6,
+   "afirmacion": "Monero usa Keccak-256 original (relleno 0x01), no SHA3-256 (relleno 0x06).",
+   "supuesto": false
+  },
+  {
+   "id": "A-193",
+   "seccion": 6,
+   "afirmacion": "Los offsets de rotación son R[0]=[0,36,3,41,18], R[1]=[1,44,10,45,2], R[2]=[62,6,43,15,61].",
+   "supuesto": false
+  },
+  {
+   "id": "A-194",
+   "seccion": 6,
+   "afirmacion": "R[3]=[28,55,25,21,56], R[4]=[27,20,39,8,14]; es la tabla 2 de FIPS 202 reducida mod 64.",
+   "supuesto": false
+  },
+  {
+   "id": "A-197",
+   "seccion": 6,
+   "afirmacion": "Las constantes de ronda RC de Keccak empiezan con 0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000, ... (24 valores listados en el plan).",
+   "supuesto": false
+  },
+  {
+   "id": "A-198",
+   "seccion": 6,
+   "afirmacion": "Keccak-256 del string vacío es c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470.",
+   "supuesto": false
+  },
+  {
+   "id": "A-199",
+   "seccion": 6,
+   "afirmacion": "Keccak-256 de \"abc\" es 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45.",
+   "supuesto": false
+  },
+  {
+   "id": "A-200",
+   "seccion": 6,
+   "afirmacion": "Keccak-256 del byte 0x00 es bc36789e7a1e281436464229828f817d6612f7b477d66591ff96a9e064bcc98a.",
+   "supuesto": false
+  },
+  {
+   "id": "A-211",
+   "seccion": 6,
+   "afirmacion": "El prefijo de una transacción lleva version (varint; vale 2 en v16), unlock_time (varint) y vin_count (varint).",
+   "supuesto": false
+  },
+  {
+   "id": "A-213",
+   "seccion": 6,
+   "afirmacion": "Cada transacción lleva vout_count (varint) y por cada salida amount (varint) más un tipo de destino.",
+   "supuesto": false
+  },
+  {
+   "id": "A-217",
+   "seccion": 6,
+   "afirmacion": "Para version 1, la coinbase no tiene parte RingCT y las firmas de txin_gen son vacías.",
+   "supuesto": false
+  },
+  {
+   "id": "A-220",
+   "seccion": 6,
+   "afirmacion": "El prefijo son los bytes desde version hasta el final de extra; base_rct son los bytes desde rct_type hasta el final de la base RingCT.",
+   "supuesto": false
+  },
+  {
+   "id": "A-222",
+   "seccion": 6,
+   "afirmacion": "H_prunable son 32 bytes en cero si rct_type == 0; si no, H de los bytes desde el fin de la base hasta el fin del blob.",
+   "supuesto": false
+  },
+  {
+   "id": "A-239",
+   "seccion": 7,
+   "afirmacion": "RandomX se usa en modo ligero, con una caché de 256 MiB y sin el dataset de 2 GiB del modo completo.",
+   "supuesto": false
+  },
+  {
+   "id": "A-242",
+   "seccion": 7,
+   "afirmacion": "La clave del bloque h es el id del bloque en su altura semilla, en la misma rama que h.",
+   "supuesto": false
+  },
+  {
+   "id": "A-249",
+   "seccion": 8,
+   "afirmacion": "El tiempo objetivo T es de 120 s desde el hard fork 2 en adelante.",
+   "supuesto": false
+  },
+  {
+   "id": "A-255",
+   "seccion": 8,
+   "afirmacion": "La dificultad del bloque de altura h usa los timestamps y las CD de los bloques de alturas max(1, h−735) … h−1 de su rama, en orden de altura.",
+   "supuesto": false
+  },
+  {
+   "id": "A-268",
+   "seccion": 9,
+   "afirmacion": "Se rechaza un bloque con padre a más de 720 bloques por debajo de la punta principal (rama_demasiado_profunda).",
+   "supuesto": true
+  },
+  {
+   "id": "A-269",
+   "seccion": 9,
+   "afirmacion": "Un bloque válido debe tener major_version 16 y minor_version ≥ 16 (versión del hard fork para esa altura); si no, version_invalida.",
+   "supuesto": false
+  },
+  {
+   "id": "A-270",
+   "seccion": 9,
+   "afirmacion": "El timestamp de un bloque debe ser mayor o igual que la mediana de los timestamps de los 60 bloques anteriores de la rama; si no, timestamp_antiguo.",
+   "supuesto": false
+  },
+  {
+   "id": "A-271",
+   "seccion": 9,
+   "afirmacion": "La mediana de 60 valores se calcula ordenando y promediando con entero los valores en las posiciones 29 y 30.",
+   "supuesto": false
+  },
+  {
+   "id": "A-276",
+   "seccion": 9,
+   "afirmacion": "La coinbase debe tener exactamente 1 entrada, de tipo 0xff (txin_gen), con height igual a la altura del bloque.",
+   "supuesto": false
+  },
+  {
+   "id": "A-282",
+   "seccion": 9,
+   "afirmacion": "La dificultad D calculada para la altura del bloque en la rama del padre debe ser mayor que 0; si no, dificultad_invalida.",
+   "supuesto": false
+  },
+  {
+   "id": "A-284",
+   "seccion": 9,
+   "afirmacion": "Mainnet produce aproximadamente 720 bloques por día.",
+   "supuesto": true
+  },
+  {
+   "id": "A-291",
+   "seccion": 10,
+   "afirmacion": "target_height es el máximo current_height informado por los pares conectados, o 0 si no hay ninguno.",
+   "supuesto": false
+  },
+  {
+   "id": "A-312",
+   "seccion": 10,
+   "afirmacion": "Una entrada txin_to_key lleva k_image (32 B); la base RingCT empieza con rct_type (1 B) y, si rct_type ≠ 0, lleva txnFee (varint).",
+   "supuesto": false
+  },
+  {
+   "id": "A-313",
+   "seccion": 10,
+   "afirmacion": "Si rct_type == 2, la base RingCT lleva pseudoOuts (n_entradas × 32 B); para ecdhInfo, los tipos 4, 5 y 6 ocupan n_salidas × 8 bytes (amount).",
+   "supuesto": false
+  },
+  {
+   "id": "A-314",
+   "seccion": 10,
+   "afirmacion": "Para ecdhInfo, los tipos 1, 2 y 3 ocupan n_salidas × (32 B de mask + 32 B de amount); outPk ocupa n_salidas × 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-315",
+   "seccion": 10,
+   "afirmacion": "La parte podable de una transacción RingCT es todo lo que sigue hasta el fin del blob.",
+   "supuesto": false
+  },
+  {
+   "id": "A-317",
+   "seccion": 10,
+   "afirmacion": "En BP+, L y R llevan un varint de cantidad seguido de esa cantidad de elementos de 32 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-318",
+   "seccion": 10,
+   "afirmacion": "En BP+, el campo s de cada CLSAG ocupa anillo_i × 32 bytes sin prefijo de cantidad, con anillo_i = key_offsets_count de la entrada i.",
+   "supuesto": false
+  },
+  {
+   "id": "A-319",
+   "seccion": 10,
+   "afirmacion": "Cada CLSAG lleva c1 (32 B) y D (32 B), y luego van los pseudoOuts (n_entradas × 32 B).",
+   "supuesto": false
+  },
+  {
+   "id": "A-321",
+   "seccion": 10,
+   "afirmacion": "En BP, cada prueba lleva además a, b, t (32 bytes cada uno); los CLSAGs y pseudoOuts son como en el tipo 6.",
+   "supuesto": false
+  },
+  {
+   "id": "A-322",
+   "seccion": 10,
+   "afirmacion": "prunable_hash es H de la parte podable en hex, o 64 ceros si rct_type == 0 o version == 1.",
+   "supuesto": false
+  },
+  {
+   "id": "A-326",
+   "seccion": 10,
+   "afirmacion": "on_get_block_hash con params inválidos devuelve el error -1 con mensaje \"Wrong parameters, expected height\".",
+   "supuesto": true
+  },
+  {
+   "id": "A-329",
+   "seccion": 10,
+   "afirmacion": "Un rango de más de 1000 cabeceras se rechaza con el error -1 y mensaje \"Too many block headers requested.\".",
+   "supuesto": true
+  },
+  {
+   "id": "A-332",
+   "seccion": 11,
+   "afirmacion": "El cuerpo del request 1001 que enviamos mide 318 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-333",
+   "seccion": 11,
+   "afirmacion": "El cuerpo del 1002 que enviamos mide 190 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-334",
+   "seccion": 11,
+   "afirmacion": "El cuerpo de la respuesta 1003 que enviamos mide 38 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-335",
+   "seccion": 11,
+   "afirmacion": "El cuerpo de la respuesta 1007 que enviamos mide 29 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-336",
+   "seccion": 11,
+   "afirmacion": "El 2006 con 22 ids que enviamos mide 735 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-337",
+   "seccion": 11,
+   "afirmacion": "El 2003 con 20 ids que enviamos mide 668 bytes.",
+   "supuesto": false
+  },
+  {
+   "id": "A-352",
+   "seccion": 11,
+   "afirmacion": "El block_weight del bloque 2751506 es 106.",
+   "supuesto": false
+  },
+  {
+   "id": "A-363",
+   "seccion": 11,
+   "afirmacion": "El blockhashing_blob del ejemplo de get_block_template (altura 2286447) es 0e0ed286da8006ecdc1aab…8bcc06.",
+   "supuesto": false
+  },
+  {
+   "id": "A-364",
+   "seccion": 11,
+   "afirmacion": "Ese blockhashing_blob mide 76 bytes y termina en 06, que codifica 6 txs.",
+   "supuesto": false
+  },
+  {
+   "id": "A-365",
+   "seccion": 11,
+   "afirmacion": "Con clave d432f499205150873b2572b5f033c9c6e4b7c6f3394bd2dd93822cd7085e7307 y ese hashing blob de entrada, RandomX produce d0402d6834e26fb94a9ce38c6424d27d2069896a9b8b1ce685d79936bca6e0a8 (ejemplo de calc_pow).",
+   "supuesto": false
+  }
+ ],
+ "falsas": [
+  {
+   "id": "A-074",
+   "hecho": "H-levin-14",
+   "afirmacion": "El Return Code -6 se llama LEVIN_ERROR_CONNECTION_HANDLER_NOT_DEFINED y el cuerpo de la respuesta es una sección raíz vacía de 10 bytes."
+  },
+  {
+   "id": "A-134",
+   "hecho": "H-epee-16",
+   "afirmacion": "El objeto de ejemplo de la documentación de portable storage empieza con esos bytes (encabezado, varint de 1 entrada, nombre \"short_quote\", tipo STRING con bit de arreglo)."
+  },
+  {
+   "id": "A-167",
+   "hecho": "H-levin-14",
+   "afirmacion": "A un request con comando desconocido se le responde con Return Code −6 y una sección vacía."
+  },
+  {
+   "id": "A-173",
+   "hecho": "H-sync-12",
+   "afirmacion": "Existe un límite de 500 objetos por request 2003."
+  },
+  {
+   "id": "A-174",
+   "hecho": "H-sync-03",
+   "afirmacion": "monerod corta la conexión si un 2006 llega con la lista vacía o sin el génesis al final."
+  },
+  {
+   "id": "A-175",
+   "hecho": "H-ka-21",
+   "afirmacion": "monerod corta la conexión si se le envían 2004/2007 no solicitados o bloques/txs inválidos."
+  },
+  {
+   "id": "A-179",
+   "hecho": "H-sync-03",
+   "afirmacion": "monerod corta la conexión si se le pide la cadena y no puede servirla."
+  },
+  {
+   "id": "A-185",
+   "hecho": "H-sync-12",
+   "afirmacion": "La cantidad de objetos pedidos en un 2003 nunca excede 500."
+  },
+  {
+   "id": "A-231",
+   "hecho": "H-id-11",
+   "afirmacion": "En la altura 202612 de mainnet, el id calculado bbd604d2ba11ba27935e006ed39c9bfdd99b76bf4a50654bc1e1e61217962698 se reemplaza."
+  },
+  {
+   "id": "A-232",
+   "hecho": "H-id-11",
+   "afirmacion": "El id que reemplaza al calculado en la altura 202612 es 3a8a2b3a29b50fc86ff73dd087ea43c6f0d6b8f936c849194d5c84c737903966."
+  },
+  {
+   "id": "A-274",
+   "hecho": "H-val-01",
+   "afirmacion": "La regla del timestamp futuro rige desde el hard fork 13 y sólo usa datos de la cadena."
+  },
+  {
+   "id": "A-316",
+   "hecho": "H-tx-13",
+   "afirmacion": "El tipo 6 (Bulletproof+ con CLSAG) lleva nbp (varint) y por cada prueba los campos A, A1, B, r1, s1, d1 (32 bytes cada uno)."
+  }
+ ]
+}

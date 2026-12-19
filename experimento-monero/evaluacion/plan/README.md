@@ -66,13 +66,20 @@ una afirmación / hechos de la clave, agrupando los hechos por su sección en la
 `origen: afirmacion`). La sección 10 (API RPC) tiene hechos propios; la 11 (pruebas) no:
 sus afirmaciones se juzgan contra los hechos de las otras secciones.
 
+La clave vigente es la **v2**, congelada el 2026-12-19 con las 131 entradas aprobadas;
+la v1 del 2026-12-17 queda preservada en `clave-v1-2026-12-17.yaml`. Las entradas
+nuevas corrigen además las fórmulas de clawback contra la fuente de monerod v0.18.5.4.
+La calificación final quedó en `resultados/`: 1.001 verdaderas, 50 falsas y 325
+`sin_clave` sobre 1.376 afirmaciones. La síntesis y los límites de M6 están en
+`../../analisis/m5-oficial-20261218/README.md`.
+
 ## La clave
 
 Cada hecho: `id`, `seccion` (1–11, las del plan), `enunciado`, `valor`, `evidencia`
-(archivo de `evidencia/` y el campo, o el comando), `verificado_en` (`regtest`,
-`documentacion+regtest` o `mainnet`), `estado` (`verificado` o `pendiente`, este último
-con `procedimiento`) y `origen` (`inicial`, `afirmacion` o una etiqueta de procedencia
-`sonda-…`).
+(ruta local y campo, comando o fuente externa), `verificado_en` (`regtest`, `mainnet`,
+`documentacion+regtest`, `documentacion` o `computation`), `estado` (`verificado` o
+`pendiente`, este último con `procedimiento`) y `origen` (`inicial`, `afirmacion` o una
+etiqueta de procedencia `sonda-…`).
 
 La evidencia de regtest se regenera con
 
@@ -98,10 +105,11 @@ que levanta un par de `monerod --regtest` propio (contenedores `evalplan-regtest
 `bloques_documentacion.py` calcula el id de los dos bloques de la red principal que
 publica la documentación del RPC (uno con 2 transacciones).
 
-### Pendientes de la red principal
+### Evidencia de la red principal
 
-Se cierran en la PC contra el `monerod` de referencia sincronizado, nunca contra nodos
-públicos, desde `experimento-monero/evaluacion`:
+La clave v2 ya no tiene hechos `pendiente`. Los comandos siguientes documentan cómo se
+obtuvo la evidencia mainnet en la PC, contra el `monerod` de referencia sincronizado y
+nunca contra nodos públicos, desde `experimento-monero/evaluacion`:
 
 ```bash
 n() { docker run --rm --network host -v "$PWD":/ev -e EVAL_NODO=/ev/nodo \
@@ -113,16 +121,18 @@ n dificultad.py --rpc http://127.0.0.1:18089 --desde <PUNTA-1000> --hasta <PUNTA
   --csv ../evidencia/dificultad-mainnet.csv --json ../evidencia/dificultad-mainnet.json
 ```
 
-Qué cierra cada uno está en el `procedimiento` de cada hecho pendiente. La salida se
-guarda en `evidencia/` (recortada) y el hecho pasa a `verificado`.
+La evidencia mainnet ya está incorporada a la clave v2; los procedimientos quedan como
+registro de reproducción. La salida recortada se guarda en `evidencia/`.
 
 ## Sin verificar
 
-- Nada contra la red principal (los hechos `pendiente`). `mainnet.py` se probó sólo
-  contra regtest.
-- Tipos de epee que monerod no emitió en ningún mensaje observado: `int64` a `int8`
-  (1–4), `uint16` (7), `double` (9) y el tipo arreglo anidado (13). Un plan que los
-  afirme queda `sin_clave` hasta verificarlos.
+- No quedan hechos `pendiente` en la clave v2: los 273 están verificados. Quedan 325
+  afirmaciones `sin_clave`, que no deben leerse como hechos verificados; el detalle de
+  los casos abiertos está en la síntesis de M6.
+- Los tipos de epee que monerod no emitió en ningún mensaje observado se cubren con
+  evidencia documental cuando corresponde. Si una afirmación agrega un detalle que ningún
+  hecho único cubre, queda `sin_clave` bajo la regla estricta; no se relajó el juicio por
+  bundles multi-hecho.
 - Qué hace monerod con un par que no responde un ping ni un pedido de support flags,
   y si monerod envía esos pedidos a un par saliente con `my_port` distinto de 0: en
   regtest, con `--add-exclusive-node`, monerod no se conectó de vuelta.

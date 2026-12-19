@@ -1,0 +1,163 @@
+{
+ "sin_datos": {
+  "sin_nada": {
+   "cerrada_en": null,
+   "t_espera": null
+  },
+  "header_parcial": {
+   "cerrada_en": null
+  }
+ },
+ "inactivo_300": {
+  "handshake": {
+   "comando": 1001,
+   "tam": 295,
+   "cb": 262,
+   "espera": 0,
+   "codigo": 1,
+   "flags": 2,
+   "version": 1,
+   "cuerpo_hex": "01110101010102010108096e6f64655f646174610c10076d795f706f727406a04600000a6e6574776f726b5f69640a401230f171610441611731008216a1a11007706565725f6964056cfbd9fee9e44fde0d737570706f72745f666c61677306"
+  },
+  "timed_syncs_recibidos_en_s": [
+   36.5
+  ],
+  "cerrada_en": 44.53,
+  "marcos_recibidos": [
+   1001,
+   2006,
+   2006,
+   1002
+  ]
+ },
+ "sync_sin_respuesta": {
+  "handshake": {
+   "comando": 1001,
+   "tam": 295,
+   "cb": 262,
+   "espera": 0,
+   "codigo": 1,
+   "flags": 2,
+   "version": 1,
+   "cuerpo_hex": "01110101010102010108096e6f64655f646174610c10076d795f706f727406a04600000a6e6574776f726b5f69640a401230f171610441611731008216a1a11007706565725f6964056cfbd9fee9e44fde0d737570706f72745f666c61677306"
+  },
+  "pedido_2006_en_s": 0.5,
+  "cerrada_en": 24.01,
+  "t_cierre_despues_del_2006": 23.51,
+  "marcos_despues": [
+   1001,
+   2006
+  ]
+ },
+ "idle_240": {
+  "handshake": {
+   "comando": 1001,
+   "tam": 295,
+   "cb": 262,
+   "espera": 0,
+   "codigo": 1,
+   "flags": 2,
+   "version": 1,
+   "cuerpo_hex": "01110101010102010108096e6f64655f646174610c10076d795f706f727406a04600000a6e6574776f726b5f69640a401230f171610441611731008216a1a11007706565725f6964056cfbd9fee9e44fde0d737570706f72745f666c61677306"
+  },
+  "ids_sirvidos": [
+   "d741da2055ef",
+   "cf3eb1069b5d",
+   "64732ca20356",
+   "640b9a403e02",
+   "8e88d8952423",
+   "5998875e6811",
+   "344ba818aeed",
+   "6e8cceeeba29",
+   "895401238770",
+   "ad44b2bce5c2"
+  ],
+  "recibio_2006": true,
+  "envio_2007_en_s": 0.51,
+  "cerrada_en": 0.51,
+  "comandos_recibidos": [
+   1001,
+   2006
+  ]
+ },
+ "my_port": {
+  "handshake": {
+   "comando": 1001,
+   "tam": 295,
+   "cb": 262,
+   "espera": 0,
+   "codigo": 1,
+   "flags": 2,
+   "version": 1,
+   "cuerpo_hex": "01110101010102010108096e6f64655f646174610c10076d795f706f727406a04600000a6e6574776f726b5f69640a401230f171610441611731008216a1a11007706565725f69640584ff8d7d5581fdb80d737570706f72745f666c61677306"
+  },
+  "puerto_anunciado": 31880,
+  "monerod_se_conecto_de_vuelta": true,
+  "conexiones_de_vuelta_en_s": [
+   0.0
+  ],
+  "comandos_en_la_conexion": [
+   1001,
+   2006
+  ],
+  "cerrada_en": 23.29,
+  "control_my_port_0": {
+   "handshake": {
+    "comando": 1001,
+    "tam": 295,
+    "cb": 262,
+    "espera": 0,
+    "codigo": 1,
+    "flags": 2,
+    "version": 1,
+    "cuerpo_hex": "01110101010102010108096e6f64655f646174610c10076d795f706f727406a04600000a6e6574776f726b5f69640a401230f171610441611731008216a1a11007706565725f69640584ff8d7d5581fdb80d737570706f72745f666c61677306"
+   },
+   "monerod_se_conecto_de_vuelta": false,
+   "comandos_en_la_conexion": [
+    1001,
+    2006
+   ],
+   "cerrada_en": 21.6
+  }
+ },
+ "conexiones_ip": {
+  "suelto_default": {
+   "conexiones": [
+    {
+     "handshake": 1,
+     "t": 0.5
+    },
+    {
+     "handshake": null,
+     "t": 0.0
+    }
+   ],
+   "errores": [],
+   "cerradas_en": [
+    null,
+    0.0
+   ]
+  },
+  "nodo_64": {
+   "conexiones": [
+    {
+     "handshake": 1,
+     "t": 0.5
+    },
+    {
+     "handshake": 1,
+     "t": 0.5
+    }
+   ],
+   "errores": [],
+   "cerradas_en": [
+    null,
+    null
+   ]
+  }
+ },
+ "bloques_invalidos": {
+  "error": "ConnectionResetError: [Errno 104] Connection reset by peer"
+ },
+ "generado": "2026-12-18T07:50:35Z"
+}

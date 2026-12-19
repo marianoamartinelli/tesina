@@ -1,0 +1,1353 @@
+plan: plan-3
+afirmaciones:
+  # Sección 1
+  - id: A-001
+    seccion: 1
+    cita: "Levin usa TCP y un encabezado de **33 bytes**, sin alineación"
+    afirmacion: "El encabezado Levin de los mensajes P2P mide 33 bytes y no tiene alineación."
+    supuesto: false
+  - id: A-002
+    seccion: 1
+    cita: "Todos los números de más de un byte son little-endian"
+    afirmacion: "En los mensajes Levin, los números de más de un byte van en little-endian."
+    supuesto: false
+  - id: A-003
+    seccion: 1
+    cita: "| 0 | 8 | `signature`, u64 |"
+    afirmacion: "El campo signature del encabezado Levin está en el offset 0 y es u64 de 8 bytes."
+    supuesto: false
+  - id: A-004
+    seccion: 1
+    cita: "`0x0101010101012101`, bytes `01 21 01 01 01 01 01 01`"
+    afirmacion: "La firma del encabezado Levin es el valor fijo 0x0101010101012101 (bytes 01 21 01 01 01 01 01 01)."
+    supuesto: false
+  - id: A-005
+    seccion: 1
+    cita: "| 8 | 8 | `cb`, u64 |"
+    afirmacion: "El campo cb del encabezado Levin está en el offset 8 y es u64 de 8 bytes."
+    supuesto: false
+  - id: A-006
+    seccion: 1
+    cita: "Número de bytes del cuerpo; no incluye los 33 del encabezado"
+    afirmacion: "El campo cb es el número de bytes del cuerpo y no incluye los 33 bytes del encabezado."
+    supuesto: false
+  - id: A-007
+    seccion: 1
+    cita: "| 16 | 1 | `have_to_return_data` |"
+    afirmacion: "El campo have_to_return_data del encabezado Levin está en el offset 16 y ocupa 1 byte."
+    supuesto: false
+  - id: A-008
+    seccion: 1
+    cita: "`01` para invocación, `00` para respuesta o notificación"
+    afirmacion: "have_to_return_data vale 01 en una invocación."
+    supuesto: false
+  - id: A-009
+    seccion: 1
+    cita: "`01` para invocación, `00` para respuesta o notificación"
+    afirmacion: "have_to_return_data vale 00 en una respuesta o notificación."
+    supuesto: false
+  - id: A-010
+    seccion: 1
+    cita: "| 17 | 4 | `command`, u32 |"
+    afirmacion: "El campo command del encabezado Levin está en el offset 17 y es u32 de 4 bytes."
+    supuesto: false
+  - id: A-011
+    seccion: 1
+    cita: "| 21 | 4 | `return_code`, i32 |"
+    afirmacion: "El campo return_code del encabezado Levin está en el offset 21 y es i32 de 4 bytes."
+    supuesto: false
+  - id: A-012
+    seccion: 1
+    cita: "`0` al enviar peticiones/notificaciones, `1` al responder con éxito"
+    afirmacion: "return_code vale 0 al enviar peticiones o notificaciones."
+    supuesto: false
+  - id: A-013
+    seccion: 1
+    cita: "`0` al enviar peticiones/notificaciones, `1` al responder con éxito"
+    afirmacion: "return_code vale 1 al responder con éxito."
+    supuesto: false
+  - id: A-014
+    seccion: 1
+    cita: "| 25 | 4 | `flags`, u32 |"
+    afirmacion: "El campo flags del encabezado Levin está en el offset 25 y es u32 de 4 bytes."
+    supuesto: false
+  - id: A-015
+    seccion: 1
+    cita: "`1` petición/notificación, `2` respuesta; `4` inicio y `8` fin en el transporte fragmentado"
+    afirmacion: "El bit 1 de flags indica petición o notificación."
+    supuesto: false
+  - id: A-016
+    seccion: 1
+    cita: "`1` petición/notificación, `2` respuesta; `4` inicio y `8` fin en el transporte fragmentado"
+    afirmacion: "El bit 2 de flags indica respuesta."
+    supuesto: false
+  - id: A-017
+    seccion: 1
+    cita: "`1` petición/notificación, `2` respuesta; `4` inicio y `8` fin en el transporte fragmentado"
+    afirmacion: "En el transporte fragmentado, el bit 4 indica inicio."
+    supuesto: false
+  - id: A-018
+    seccion: 1
+    cita: "`1` petición/notificación, `2` respuesta; `4` inicio y `8` fin en el transporte fragmentado"
+    afirmacion: "En el transporte fragmentado, el bit 8 indica fin."
+    supuesto: false
+  - id: A-019
+    seccion: 1
+    cita: "| 29 | 4 | `protocol_version`, u32 |"
+    afirmacion: "El campo protocol_version del encabezado Levin está en el offset 29 y es u32 de 4 bytes."
+    supuesto: false
+  - id: A-020
+    seccion: 1
+    cita: "`protocol_version`, u32 | `1` |"
+    afirmacion: "El valor de protocol_version en el encabezado Levin es 1."
+    supuesto: false
+  - id: A-021
+    seccion: 1
+    cita: "La variante fragmentada usa envoltorios de comando `0` sin bits `1` ni `2`"
+    afirmacion: "La variante fragmentada de Levin usa envoltorios con comando 0 y sin los bits 1 ni 2 de flags."
+    supuesto: true
+  - id: A-022
+    seccion: 1
+    cita: "`4` inicia, `0` continúa, `8` termina y `12` es relleno descartable (supuesto)"
+    afirmacion: "En el transporte fragmentado, el marcador 4 inicia."
+    supuesto: true
+  - id: A-023
+    seccion: 1
+    cita: "`4` inicia, `0` continúa, `8` termina y `12` es relleno descartable (supuesto)"
+    afirmacion: "En el transporte fragmentado, el marcador 0 continúa."
+    supuesto: true
+  - id: A-024
+    seccion: 1
+    cita: "`4` inicia, `0` continúa, `8` termina y `12` es relleno descartable (supuesto)"
+    afirmacion: "En el transporte fragmentado, el marcador 8 termina."
+    supuesto: true
+  - id: A-025
+    seccion: 1
+    cita: "`4` inicia, `0` continúa, `8` termina y `12` es relleno descartable (supuesto)"
+    afirmacion: "En el transporte fragmentado, el marcador 12 es relleno descartable."
+    supuesto: true
+  - id: A-026
+    seccion: 1
+    cita: "Concatenar los cuerpos hasta `8`, extraer del resultado un encabezado Levin interior"
+    afirmacion: "Los cuerpos de los fragmentos se concatenan hasta el fragmento que termina (marcador 8)."
+    supuesto: true
+  - id: A-027
+    seccion: 1
+    cita: "extraer del resultado un encabezado Levin interior y sus `cb` bytes, y descartar el relleno posterior (supuesto)"
+    afirmacion: "Del resultado de concatenar los fragmentos se extrae un encabezado Levin interior con sus cb bytes, descartando el relleno posterior."
+    supuesto: true
+  - id: A-028
+    seccion: 1
+    cita: "Un `invoke` recibe un mensaje Levin `flags=2` con el mismo comando"
+    afirmacion: "Una invocación recibe su respuesta como mensaje Levin con flags=2 y el mismo comando."
+    supuesto: false
+  - id: A-029
+    seccion: 1
+    cita: "Una notificación usa `flags=1, have_to_return_data=0`"
+    afirmacion: "Una notificación usa flags=1 y have_to_return_data=0."
+    supuesto: false
+  - id: A-030
+    seccion: 1
+    cita: "cuando tiene respuesta de aplicación, ésta es **otra notificación**, con su propio ID, no un `flags=2`"
+    afirmacion: "Cuando una notificación tiene respuesta de aplicación, ésta es otra notificación con su propio ID, no un flags=2."
+    supuesto: false
+  - id: A-031
+    seccion: 1
+    cita: "| 1001 | `HANDSHAKE`, invocación saliente |"
+    afirmacion: "HANDSHAKE es el comando 1001."
+    supuesto: false
+  - id: A-032
+    seccion: 1
+    cita: "| 1001 | `HANDSHAKE`, invocación saliente |"
+    afirmacion: "HANDSHAKE se envía como invocación saliente."
+    supuesto: false
+  - id: A-033
+    seccion: 1
+    cita: "Petición `{node_data:O,payload_data:O}`"
+    afirmacion: "La petición de HANDSHAKE (1001) contiene los objetos node_data y payload_data."
+    supuesto: false
+  - id: A-034
+    seccion: 1
+    cita: "respuesta mismos objetos y `[local_peerlist_new:A(O)]`"
+    afirmacion: "La respuesta de HANDSHAKE contiene los mismos objetos node_data y payload_data más opcionalmente local_peerlist_new (lista de objetos)."
+    supuesto: false
+  - id: A-035
+    seccion: 1
+    cita: "admitir lista antigua `[local_peerlist:B]` sin usarla"
+    afirmacion: "La respuesta de HANDSHAKE puede incluir una lista antigua local_peerlist de strings de bytes."
+    supuesto: false
+  - id: A-036
+    seccion: 1
+    cita: "| 1002 | `TIMED_SYNC`, invocación en ambos sentidos |"
+    afirmacion: "TIMED_SYNC es el comando 1002."
+    supuesto: false
+  - id: A-037
+    seccion: 1
+    cita: "| 1002 | `TIMED_SYNC`, invocación en ambos sentidos |"
+    afirmacion: "TIMED_SYNC es una invocación que se usa en ambos sentidos (entrante y saliente)."
+    supuesto: false
+  - id: A-038
+    seccion: 1
+    cita: "Petición `{payload_data:O}`"
+    afirmacion: "La petición de TIMED_SYNC (1002) contiene el objeto payload_data."
+    supuesto: false
+  - id: A-039
+    seccion: 1
+    cita: "respuesta `{payload_data:O,[local_peerlist_new:A(O)],[local_time:u64],[local_peerlist:B]}`"
+    afirmacion: "La respuesta de TIMED_SYNC contiene payload_data y opcionalmente local_peerlist_new (lista de objetos), local_time (u64) y local_peerlist (B)."
+    supuesto: false
+  - id: A-040
+    seccion: 1
+    cita: "El `local_time` pertenece al formato antiguo (supuesto)"
+    afirmacion: "El campo local_time pertenece al formato antiguo del protocolo."
+    supuesto: true
+  - id: A-041
+    seccion: 1
+    cita: "| 1003 | `PING`, invocación entrante |"
+    afirmacion: "PING es el comando 1003."
+    supuesto: false
+  - id: A-042
+    seccion: 1
+    cita: "| 1003 | `PING`, invocación entrante |"
+    afirmacion: "PING es una invocación entrante."
+    supuesto: false
+  - id: A-043
+    seccion: 1
+    cita: "Petición `{}`; respuesta `{status:B(\"OK\"),peer_id:u64}`"
+    afirmacion: "La petición de PING lleva cuerpo vacío."
+    supuesto: false
+  - id: A-044
+    seccion: 1
+    cita: "Petición `{}`; respuesta `{status:B(\"OK\"),peer_id:u64}`"
+    afirmacion: "La respuesta de PING incluye un campo status de tipo B con valor \"OK\"."
+    supuesto: false
+  - id: A-045
+    seccion: 1
+    cita: "Petición `{}`; respuesta `{status:B(\"OK\"),peer_id:u64}`"
+    afirmacion: "La respuesta de PING incluye un campo peer_id de tipo u64."
+    supuesto: false
+  - id: A-046
+    seccion: 1
+    cita: "| 1007 | `REQUEST_SUPPORT_FLAGS`, invocación entrante |"
+    afirmacion: "REQUEST_SUPPORT_FLAGS es el comando 1007."
+    supuesto: false
+  - id: A-047
+    seccion: 1
+    cita: "| 1007 | `REQUEST_SUPPORT_FLAGS`, invocación entrante |"
+    afirmacion: "REQUEST_SUPPORT_FLAGS es una invocación entrante."
+    supuesto: false
+  - id: A-048
+    seccion: 1
+    cita: "Petición `{}`; respuesta `{support_flags:u32(0)}`"
+    afirmacion: "La respuesta de REQUEST_SUPPORT_FLAGS incluye un campo support_flags de tipo u32."
+    supuesto: false
+  - id: A-049
+    seccion: 1
+    cita: "Petición `{}`; respuesta `{support_flags:u32(0)}`"
+    afirmacion: "El valor de support_flags en la respuesta de REQUEST_SUPPORT_FLAGS es 0."
+    supuesto: false
+  - id: A-050
+    seccion: 1
+    cita: "| 2001 | `NOTIFY_NEW_BLOCK`, notificación entrante antigua |"
+    afirmacion: "NOTIFY_NEW_BLOCK es el comando 2001."
+    supuesto: false
+  - id: A-051
+    seccion: 1
+    cita: "| 2001 | `NOTIFY_NEW_BLOCK`, notificación entrante antigua |"
+    afirmacion: "NOTIFY_NEW_BLOCK es una notificación entrante del formato antiguo."
+    supuesto: false
+  - id: A-052
+    seccion: 1
+    cita: "`{b:O,current_blockchain_height:u64,[hop:u32]}`"
+    afirmacion: "NOTIFY_NEW_BLOCK (2001) lleva b (objeto), current_blockchain_height (u64) y opcionalmente hop (u32)."
+    supuesto: false
+  - id: A-053
+    seccion: 1
+    cita: "sin respuesta; no retransmitir"
+    afirmacion: "NOTIFY_NEW_BLOCK (2001) no espera respuesta."
+    supuesto: false
+  - id: A-054
+    seccion: 1
+    cita: "| 2002 | `NOTIFY_NEW_TRANSACTIONS`, notificación entrante |"
+    afirmacion: "NOTIFY_NEW_TRANSACTIONS es el comando 2002."
+    supuesto: false
+  - id: A-055
+    seccion: 1
+    cita: "| 2002 | `NOTIFY_NEW_TRANSACTIONS`, notificación entrante |"
+    afirmacion: "NOTIFY_NEW_TRANSACTIONS es una notificación entrante."
+    supuesto: false
+  - id: A-056
+    seccion: 1
+    cita: "`{txs:A(B),[dandelionpp_fluff:bool],[_:B]}`"
+    afirmacion: "NOTIFY_NEW_TRANSACTIONS (2002) lleva txs (lista de B) y opcionalmente dandelionpp_fluff (bool) y un campo extra de tipo B."
+    supuesto: false
+  - id: A-057
+    seccion: 1
+    cita: "(`_` es relleno, supuesto)"
+    afirmacion: "El campo extra `_` de NOTIFY_NEW_TRANSACTIONS es relleno."
+    supuesto: true
+  - id: A-058
+    seccion: 1
+    cita: "ignorar, sin mempool ni respuesta"
+    afirmacion: "NOTIFY_NEW_TRANSACTIONS (2002) no espera respuesta."
+    supuesto: false
+  - id: A-059
+    seccion: 1
+    cita: "| 2003 | `NOTIFY_REQUEST_GET_OBJECTS`, notificación saliente |"
+    afirmacion: "NOTIFY_REQUEST_GET_OBJECTS es el comando 2003."
+    supuesto: false
+  - id: A-060
+    seccion: 1
+    cita: "| 2003 | `NOTIFY_REQUEST_GET_OBJECTS`, notificación saliente |"
+    afirmacion: "NOTIFY_REQUEST_GET_OBJECTS es una notificación saliente."
+    supuesto: false
+  - id: A-061
+    seccion: 1
+    cita: "`{blocks:HV,prune:bool(false)}`"
+    afirmacion: "NOTIFY_REQUEST_GET_OBJECTS (2003) lleva blocks (HV) y prune (bool)."
+    supuesto: false
+  - id: A-062
+    seccion: 1
+    cita: "`{blocks:HV,prune:bool(false)}`; espera `2004`"
+    afirmacion: "NOTIFY_REQUEST_GET_OBJECTS (2003) espera como respuesta NOTIFY_RESPONSE_GET_OBJECTS (2004)."
+    supuesto: false
+  - id: A-063
+    seccion: 1
+    cita: "Una petición entrante no obtiene bloques; responder `2004` vacío, indicando todos los ids pedidos en `missed_ids`"
+    afirmacion: "Cuando se recibe un pedido de objetos que no se puede atender, se responde 2004 vacío indicando todos los ids pedidos en missed_ids."
+    supuesto: false
+  - id: A-064
+    seccion: 1
+    cita: "| 2004 | `NOTIFY_RESPONSE_GET_OBJECTS`, notificación en respuesta a `2003` |"
+    afirmacion: "NOTIFY_RESPONSE_GET_OBJECTS es el comando 2004."
+    supuesto: false
+  - id: A-065
+    seccion: 1
+    cita: "| 2004 | `NOTIFY_RESPONSE_GET_OBJECTS`, notificación en respuesta a `2003` |"
+    afirmacion: "NOTIFY_RESPONSE_GET_OBJECTS es la respuesta a NOTIFY_REQUEST_GET_OBJECTS (2003)."
+    supuesto: false
+  - id: A-066
+    seccion: 1
+    cita: "`{blocks:A(O),[missed_ids:HV],current_blockchain_height:u64}`"
+    afirmacion: "NOTIFY_RESPONSE_GET_OBJECTS (2004) lleva blocks (lista de objetos), opcionalmente missed_ids (HV) y current_blockchain_height (u64)."
+    supuesto: false
+  - id: A-067
+    seccion: 1
+    cita: "`blocks` puede faltar si está vacío (supuesto)"
+    afirmacion: "En NOTIFY_RESPONSE_GET_OBJECTS el campo blocks puede faltar si está vacío."
+    supuesto: true
+  - id: A-068
+    seccion: 1
+    cita: "| 2006 | `NOTIFY_REQUEST_CHAIN`, notificación saliente |"
+    afirmacion: "NOTIFY_REQUEST_CHAIN es el comando 2006."
+    supuesto: false
+  - id: A-069
+    seccion: 1
+    cita: "| 2006 | `NOTIFY_REQUEST_CHAIN`, notificación saliente |"
+    afirmacion: "NOTIFY_REQUEST_CHAIN es una notificación saliente."
+    supuesto: false
+  - id: A-070
+    seccion: 1
+    cita: "`{block_ids:HV,[prune:bool(false)]}`"
+    afirmacion: "NOTIFY_REQUEST_CHAIN (2006) lleva block_ids (HV) y opcionalmente prune (bool)."
+    supuesto: false
+  - id: A-071
+    seccion: 1
+    cita: "`{block_ids:HV,[prune:bool(false)]}`; espera `2007`"
+    afirmacion: "NOTIFY_REQUEST_CHAIN (2006) espera como respuesta NOTIFY_RESPONSE_CHAIN_ENTRY (2007)."
+    supuesto: false
+  - id: A-072
+    seccion: 1
+    cita: "la única coincidencia que se ofrece es génesis: `start_height=0,total_height=1,cumulative_difficulty=1,m_block_ids=HV([génesis])`, sin cuerpos"
+    afirmacion: "Cuando un pedido de cadena incluye el génesis, la respuesta ofrece solo génesis con start_height=0."
+    supuesto: false
+  - id: A-073
+    seccion: 1
+    cita: "la única coincidencia que se ofrece es génesis: `start_height=0,total_height=1,cumulative_difficulty=1,m_block_ids=HV([génesis])`, sin cuerpos"
+    afirmacion: "Cuando un pedido de cadena incluye el génesis, la respuesta ofrece solo génesis con total_height=1."
+    supuesto: false
+  - id: A-074
+    seccion: 1
+    cita: "la única coincidencia que se ofrece es génesis: `start_height=0,total_height=1,cumulative_difficulty=1,m_block_ids=HV([génesis])`, sin cuerpos"
+    afirmacion: "Cuando un pedido de cadena incluye el génesis, la respuesta ofrece solo génesis con cumulative_difficulty=1."
+    supuesto: false
+  - id: A-075
+    seccion: 1
+    cita: "la única coincidencia que se ofrece es génesis: `start_height=0,total_height=1,cumulative_difficulty=1,m_block_ids=HV([génesis])`, sin cuerpos"
+    afirmacion: "Cuando un pedido de cadena incluye el génesis, m_block_ids de la respuesta contiene solo el id de génesis y la respuesta no trae cuerpos."
+    supuesto: false
+  - id: A-076
+    seccion: 1
+    cita: "Si no ofrece génesis, cerrar por red incompatible"
+    afirmacion: "Si un par no ofrece el génesis en respuesta a un pedido de cadena, se cierra la conexión por red incompatible."
+    supuesto: false
+  - id: A-077
+    seccion: 1
+    cita: "| 2007 | `NOTIFY_RESPONSE_CHAIN_ENTRY`, notificación en respuesta a `2006` |"
+    afirmacion: "NOTIFY_RESPONSE_CHAIN_ENTRY es el comando 2007."
+    supuesto: false
+  - id: A-078
+    seccion: 1
+    cita: "| 2007 | `NOTIFY_RESPONSE_CHAIN_ENTRY`, notificación en respuesta a `2006` |"
+    afirmacion: "NOTIFY_RESPONSE_CHAIN_ENTRY es la respuesta a NOTIFY_REQUEST_CHAIN (2006)."
+    supuesto: false
+  - id: A-079
+    seccion: 1
+    cita: "`{start_height:u64,total_height:u64,cumulative_difficulty:u64,[cumulative_difficulty_top64:u64],m_block_ids:HV,[m_block_weights:B],[first_block:B]}`"
+    afirmacion: "NOTIFY_RESPONSE_CHAIN_ENTRY (2007) lleva start_height, total_height y cumulative_difficulty como u64."
+    supuesto: false
+  - id: A-080
+    seccion: 1
+    cita: "`{start_height:u64,total_height:u64,cumulative_difficulty:u64,[cumulative_difficulty_top64:u64],m_block_ids:HV,[m_block_weights:B],[first_block:B]}`"
+    afirmacion: "NOTIFY_RESPONSE_CHAIN_ENTRY (2007) lleva opcionalmente cumulative_difficulty_top64 como u64."
+    supuesto: false
+  - id: A-081
+    seccion: 1
+    cita: "`{start_height:u64,total_height:u64,cumulative_difficulty:u64,[cumulative_difficulty_top64:u64],m_block_ids:HV,[m_block_weights:B],[first_block:B]}`"
+    afirmacion: "NOTIFY_RESPONSE_CHAIN_ENTRY (2007) lleva m_block_ids de tipo HV."
+    supuesto: false
+  - id: A-082
+    seccion: 1
+    cita: "`m_block_weights` es u64 LE concatenados (supuesto)"
+    afirmacion: "En NOTIFY_RESPONSE_CHAIN_ENTRY, m_block_weights son u64 little-endian concatenados en un B."
+    supuesto: true
+  - id: A-083
+    seccion: 1
+    cita: "`first_block` es un blob de bloque (supuesto)"
+    afirmacion: "En NOTIFY_RESPONSE_CHAIN_ENTRY, first_block es un blob de bloque."
+    supuesto: true
+  - id: A-084
+    seccion: 1
+    cita: "| 2008 | `NOTIFY_NEW_FLUFFY_BLOCK`, notificación entrante |"
+    afirmacion: "NOTIFY_NEW_FLUFFY_BLOCK es el comando 2008."
+    supuesto: false
+  - id: A-085
+    seccion: 1
+    cita: "| 2008 | `NOTIFY_NEW_FLUFFY_BLOCK`, notificación entrante |"
+    afirmacion: "NOTIFY_NEW_FLUFFY_BLOCK es una notificación entrante."
+    supuesto: false
+  - id: A-086
+    seccion: 1
+    cita: "`{b:O,current_blockchain_height:u64}`"
+    afirmacion: "NOTIFY_NEW_FLUFFY_BLOCK (2008) lleva b (objeto) y current_blockchain_height (u64)."
+    supuesto: false
+  - id: A-087
+    seccion: 1
+    cita: "`b.txs` puede ser una selección incompleta"
+    afirmacion: "En NOTIFY_NEW_FLUFFY_BLOCK, b.txs puede ser una selección incompleta de transacciones."
+    supuesto: false
+  - id: A-088
+    seccion: 1
+    cita: "| 2009 | `NOTIFY_REQUEST_FLUFFY_MISSING_TX`, notificación |"
+    afirmacion: "NOTIFY_REQUEST_FLUFFY_MISSING_TX es el comando 2009."
+    supuesto: false
+  - id: A-089
+    seccion: 1
+    cita: "`{block_hash:H,current_blockchain_height:u64,missing_tx_indices:B}`"
+    afirmacion: "NOTIFY_REQUEST_FLUFFY_MISSING_TX (2009) lleva block_hash (H), current_blockchain_height (u64) y missing_tx_indices (B)."
+    supuesto: false
+  - id: A-090
+    seccion: 1
+    cita: "(índices u64 LE concatenados, supuesto)"
+    afirmacion: "En NOTIFY_REQUEST_FLUFFY_MISSING_TX, missing_tx_indices son índices u64 little-endian concatenados."
+    supuesto: true
+  - id: A-091
+    seccion: 1
+    cita: "La respuesta normal es otro `2008`"
+    afirmacion: "La respuesta normal a NOTIFY_REQUEST_FLUFFY_MISSING_TX (2009) es otro NOTIFY_NEW_FLUFFY_BLOCK (2008)."
+    supuesto: false
+  - id: A-092
+    seccion: 1
+    cita: "| 2010 | `NOTIFY_GET_TXPOOL_COMPLEMENT`, notificación entrante |"
+    afirmacion: "NOTIFY_GET_TXPOOL_COMPLEMENT es el comando 2010."
+    supuesto: false
+  - id: A-093
+    seccion: 1
+    cita: "| 2010 | `NOTIFY_GET_TXPOOL_COMPLEMENT`, notificación entrante |"
+    afirmacion: "NOTIFY_GET_TXPOOL_COMPLEMENT es una notificación entrante."
+    supuesto: false
+  - id: A-094
+    seccion: 1
+    cita: "`{hashes:HV}` (supuesto)"
+    afirmacion: "NOTIFY_GET_TXPOOL_COMPLEMENT (2010) lleva un campo hashes de tipo HV."
+    supuesto: true
+  - id: A-095
+    seccion: 1
+    cita: "La entrada `b` de bloque es `{block:B,[pruned:bool],[block_weight:u64],[txs:A(B)]}` en el caso completo"
+    afirmacion: "La entrada b de bloque en el caso completo es {block:B, pruned:bool opcional, block_weight:u64 opcional, txs:A(B) opcional}."
+    supuesto: false
+  - id: A-096
+    seccion: 1
+    cita: "(`pruned` ausente equivale a `false`)"
+    afirmacion: "En la entrada b de bloque, pruned ausente equivale a false."
+    supuesto: false
+  - id: A-097
+    seccion: 1
+    cita: "cuando `pruned=true`, `txs` pasa a `A(O)` de `{blob:B,prunable_hash:H}`"
+    afirmacion: "Cuando pruned=true, txs de la entrada b de bloque pasa a ser una lista de objetos {blob:B, prunable_hash:H}."
+    supuesto: false
+  - id: A-098
+    seccion: 1
+    cita: "Una lista omitida equivale a vacía"
+    afirmacion: "En la serialización de los cuerpos, una lista omitida equivale a una lista vacía."
+    supuesto: false
+  - id: A-099
+    seccion: 1
+    cita: "si pide `invoke` desconocido, responder con `return_code=-3` y cuerpo vacío (comando no encontrado, supuesto)"
+    afirmacion: "A un invoke de comando desconocido se responde con return_code=-3 y cuerpo vacío."
+    supuesto: true
+  # Sección 2
+  - id: A-100
+    seccion: 2
+    cita: "Prefijo de 9 bytes: u32 LE `0x01011101`, u32 LE `0x01020101`, u8 `1`; hex `01 11 01 01 01 01 02 01 01`"
+    afirmacion: "El prefijo de portable storage binario mide 9 bytes."
+    supuesto: false
+  - id: A-101
+    seccion: 2
+    cita: "Prefijo de 9 bytes: u32 LE `0x01011101`, u32 LE `0x01020101`, u8 `1`; hex `01 11 01 01 01 01 02 01 01`"
+    afirmacion: "Los dos primeros campos del prefijo de portable storage son u32 little-endian con valores 0x01011101 y 0x01020101."
+    supuesto: false
+  - id: A-102
+    seccion: 2
+    cita: "Prefijo de 9 bytes: u32 LE `0x01011101`, u32 LE `0x01020101`, u8 `1`; hex `01 11 01 01 01 01 02 01 01`"
+    afirmacion: "El tercer campo del prefijo de portable storage es un u8 con valor 1."
+    supuesto: false
+  - id: A-103
+    seccion: 2
+    cita: "Cada sección es `cantidad PS` y luego, por campo, `longitud_nombre:u8 | nombre | tipo:u8 | valor`"
+    afirmacion: "Cada sección de portable storage lleva una cantidad PS y luego, por campo, longitud_nombre:u8, nombre, tipo:u8 y valor."
+    supuesto: false
+  - id: A-104
+    seccion: 2
+    cita: "Usar los nombres ASCII exactos de las tablas, sin `NUL`"
+    afirmacion: "Los nombres de campo en portable storage son ASCII exactos y sin NUL."
+    supuesto: false
+  - id: A-105
+    seccion: 2
+    cita: "Un objeto anidado tiene una sección, no repite los 9 bytes"
+    afirmacion: "Un objeto anidado en portable storage es una sección que no repite el prefijo de 9 bytes."
+    supuesto: false
+  - id: A-106
+    seccion: 2
+    cita: "`PS` codifica un natural de hasta `2^62-1`"
+    afirmacion: "PS codifica un natural de hasta 2^62-1."
+    supuesto: false
+  - id: A-107
+    seccion: 2
+    cita: "elegir el ancho mínimo `1,2,4,8` para `n<2^6,2^14,2^30,2^62`, respectivamente"
+    afirmacion: "PS elige el ancho mínimo 1, 2, 4 u 8 bytes para n<2^6, n<2^14, n<2^30 y n<2^62 respectivamente."
+    supuesto: false
+  - id: A-108
+    seccion: 2
+    cita: "emitir `(n<<2)|marca` en ese ancho LE, con marcas `0,1,2,3`"
+    afirmacion: "PS emite (n<<2)|marca en ese ancho little-endian, con marcas 0, 1, 2 y 3."
+    supuesto: false
+  - id: A-109
+    seccion: 2
+    cita: "Ejemplos: `0→00`, `1→04`, `63→fc`, `64→01 01`, `16384→02 00 01 00`"
+    afirmacion: "La codificación PS produce 00 para 0, 04 para 1, fc para 63, 01 01 para 64 y 02 00 01 00 para 16384."
+    supuesto: false
+  - id: A-110
+    seccion: 2
+    cita: "| `01,02,03,04` | i64, i32, i16, i8 en complemento a dos, de 8, 4, 2, 1 bytes |"
+    afirmacion: "Las marcas de tipo 01, 02, 03 y 04 de portable storage codifican i64, i32, i16 e i8 en complemento a dos, de 8, 4, 2 y 1 bytes."
+    supuesto: false
+  - id: A-111
+    seccion: 2
+    cita: "| `05,06,07,08` | u64, u32, u16, u8, de 8, 4, 2, 1 bytes |"
+    afirmacion: "Las marcas de tipo 05, 06, 07 y 08 de portable storage codifican u64, u32, u16 y u8, de 8, 4, 2 y 1 bytes."
+    supuesto: false
+  - id: A-112
+    seccion: 2
+    cita: "| `09` | `double` IEEE 754 binary64, 8 bytes LE |"
+    afirmacion: "La marca de tipo 09 de portable storage es un double IEEE 754 binary64 de 8 bytes little-endian."
+    supuesto: false
+  - id: A-113
+    seccion: 2
+    cita: "| `0a` | String: `longitud PS` y exactamente esa cantidad de bytes, sin terminador ni exigencia de UTF-8 |"
+    afirmacion: "La marca de tipo 0a de portable storage es un String: longitud PS seguida de exactamente esa cantidad de bytes, sin terminador y sin exigencia de UTF-8."
+    supuesto: false
+  - id: A-114
+    seccion: 2
+    cita: "| `0b` | Booleano: un byte `00` o `01` |"
+    afirmacion: "La marca de tipo 0b de portable storage es un Booleano de un byte, 00 o 01."
+    supuesto: false
+  - id: A-115
+    seccion: 2
+    cita: "| `0c` | Objeto: la sección anidada |"
+    afirmacion: "La marca de tipo 0c de portable storage es un Objeto: la sección anidada."
+    supuesto: false
+  - id: A-116
+    seccion: 2
+    cita: "| `0d` | Tipo reservado para array como elemento (supuesto); este perfil no usa ni admite listas de listas |"
+    afirmacion: "La marca de tipo 0d de portable storage está reservada para array como elemento."
+    supuesto: true
+  - id: A-117
+    seccion: 2
+    cita: "| `0x80 OR t` | Array tipado: `cantidad PS`, luego valores del tipo `t` sin repetir la marca; `8a` para strings, `8c` para objetos |"
+    afirmacion: "Un array tipado en portable storage se codifica como 0x80 OR t con cantidad PS y luego los valores del tipo t sin repetir la marca; 8a para strings y 8c para objetos."
+    supuesto: false
+  - id: A-118
+    seccion: 2
+    cita: "Hashes, UUID y listas `HV` usan `0a`, no un array `88`"
+    afirmacion: "Los hashes, UUID y las listas HV se codifican con la marca 0a (string), no con un array 88."
+    supuesto: false
+  - id: A-119
+    seccion: 2
+    cita: "hashes de 32 bytes, múltiplos de 32 para `HV`"
+    afirmacion: "Los hashes de portable storage son de 32 bytes y las listas HV son múltiplos de 32."
+    supuesto: false
+  - id: A-120
+    seccion: 2
+    cita: "`V(n)` será **ULEB128** canónico: grupos de 7 bits menos significativos primero y bit `0x80` en todos salvo el último"
+    afirmacion: "V(n) es ULEB128 canónico: grupos de 7 bits menos significativos primero y bit 0x80 en todos salvo el último."
+    supuesto: false
+  - id: A-121
+    seccion: 2
+    cita: "`0→00`, `127→7f`, `128→80 01`"
+    afirmacion: "La codificación ULEB128 produce 00 para 0, 7f para 127 y 80 01 para 128."
+    supuesto: false
+  - id: A-122
+    seccion: 2
+    cita: "u64 tiene hasta 10 bytes, décimo `00` o `01`, y no se permite una representación redundante"
+    afirmacion: "Un u64 en ULEB128 tiene hasta 10 bytes, con décimo byte 00 o 01, y no se permite representación redundante."
+    supuesto: false
+  - id: A-123
+    seccion: 2
+    cita: "Un vector binario normal empieza con `V(cantidad)`; un vector cuyo tamaño se deriva del contexto no tiene ese prefijo"
+    afirmacion: "Un vector binario normal empieza con V(cantidad); un vector cuyo tamaño se deriva del contexto no lleva ese prefijo."
+    supuesto: false
+  # Sección 3
+  - id: A-124
+    seccion: 3
+    cita: "e `id_genesis=\"418015bb9ae982a1975da7d79277c2705727a56894ba0fb246ada301319c3d35\"`"
+    afirmacion: "El id de génesis de mainnet es 418015bb9ae982a1975da7d79277c2705727a56894ba0fb246ada301319c3d35."
+    supuesto: false
+  - id: A-125
+    seccion: 3
+    cita: "entero `1978433 ≤ H < 2^64`; se soporta el tramo RandomX de mainnet, no CryptoNight"
+    afirmacion: "El tramo que el nodo soporta es el tramo RandomX de mainnet (no CryptoNight), con altura inicial al menos 1978433."
+    supuesto: false
+  - id: A-126
+    seccion: 3
+    cita: "| `network_id` | `B` de 16 bytes |"
+    afirmacion: "El campo network_id de node_data es un B de 16 bytes."
+    supuesto: false
+  - id: A-127
+    seccion: 3
+    cita: "`12 30 f1 71 61 04 41 61 17 31 00 82 16 a1 a1 10`; exigir coincidencia exacta"
+    afirmacion: "El network_id de mainnet es 12 30 f1 71 61 04 41 61 17 31 00 82 16 a1 a1 10."
+    supuesto: false
+  - id: A-128
+    seccion: 3
+    cita: "| `peer_id` | u64 |"
+    afirmacion: "El campo peer_id de node_data es u64."
+    supuesto: false
+  - id: A-129
+    seccion: 3
+    cita: "| `my_port` | u32 |"
+    afirmacion: "El campo my_port de node_data es u32."
+    supuesto: false
+  - id: A-130
+    seccion: 3
+    cita: "| `rpc_port` | u16 |"
+    afirmacion: "El campo rpc_port de node_data es u16."
+    supuesto: false
+  - id: A-131
+    seccion: 3
+    cita: "| `rpc_credits_per_hash` | u32 |"
+    afirmacion: "El campo rpc_credits_per_hash de node_data es u32."
+    supuesto: false
+  - id: A-132
+    seccion: 3
+    cita: "| `support_flags` | u32 |"
+    afirmacion: "El campo support_flags de node_data es u32."
+    supuesto: false
+  - id: A-133
+    seccion: 3
+    cita: "| `0` u omitido (supuesto); tampoco afirmar soporte de relé en `1007` |"
+    afirmacion: "En el formato moderno, support_flags se envía con valor 0 u omitido."
+    supuesto: true
+  - id: A-134
+    seccion: 3
+    cita: "| `local_time` | u64 |"
+    afirmacion: "El campo local_time de node_data es u64."
+    supuesto: false
+  - id: A-135
+    seccion: 3
+    cita: "No enviarlo en el formato moderno (supuesto)"
+    afirmacion: "En el formato moderno, local_time no se envía."
+    supuesto: true
+  - id: A-136
+    seccion: 3
+    cita: "| `current_height` | u64 |"
+    afirmacion: "El campo current_height de payload_data es u64."
+    supuesto: false
+  - id: A-137
+    seccion: 3
+    cita: "`1`: número de bloques en la vista P2P, no índice del último"
+    afirmacion: "El campo current_height es el número de bloques de la vista P2P, no el índice del último bloque."
+    supuesto: false
+  - id: A-138
+    seccion: 3
+    cita: "| `cumulative_difficulty` | u64 |"
+    afirmacion: "El campo cumulative_difficulty de payload_data es u64."
+    supuesto: false
+  - id: A-139
+    seccion: 3
+    cita: "`1`: 64 bits bajos del trabajo de génesis"
+    afirmacion: "El campo cumulative_difficulty transporta los 64 bits bajos del trabajo acumulado."
+    supuesto: false
+  - id: A-140
+    seccion: 3
+    cita: "| `cumulative_difficulty_top64` | u64 |"
+    afirmacion: "El campo cumulative_difficulty_top64 de payload_data es u64."
+    supuesto: false
+  - id: A-141
+    seccion: 3
+    cita: "| `top_id` | `H` | ID de génesis en bytes, sin invertir |"
+    afirmacion: "El campo top_id de payload_data es un H de 32 bytes con el id en bytes sin invertir el orden."
+    supuesto: false
+  - id: A-142
+    seccion: 3
+    cita: "| `top_version` | u8 |"
+    afirmacion: "El campo top_version de payload_data es u8."
+    supuesto: false
+  - id: A-143
+    seccion: 3
+    cita: "| `pruning_seed` | u32 |"
+    afirmacion: "El campo pruning_seed de payload_data es u32."
+    supuesto: false
+  - id: A-144
+    seccion: 3
+    cita: "es una lista de objetos con `adr:O`, `id:u64`, `[last_seen:i64]`, `[pruning_seed:u32]`, `[rpc_port:u16]`, `[rpc_credits_per_hash:u32]` (supuesto)"
+    afirmacion: "local_peerlist_new es una lista de objetos con los campos adr:O, id:u64 y opcionales last_seen:i64, pruning_seed:u32, rpc_port:u16 y rpc_credits_per_hash:u32."
+    supuesto: true
+  - id: A-145
+    seccion: 3
+    cita: "`adr` contiene `type:u8` y `addr:O` (supuesto)"
+    afirmacion: "El campo adr de un elemento de local_peerlist_new contiene type:u8 y addr:O."
+    supuesto: true
+  # Sección 4
+  - id: A-146
+    seccion: 4
+    cita: "El intervalo habitual del remoto es 60 s (supuesto)"
+    afirmacion: "El intervalo habitual con el que un par remoto envía TIMED_SYNC es de 60 segundos."
+    supuesto: true
+  - id: A-147
+    seccion: 4
+    cita: "Del lado remoto pueden cortar por UUID de red incorrecto"
+    afirmacion: "El par remoto puede cortar la conexión por un UUID de red incorrecto."
+    supuesto: false
+  - id: A-148
+    seccion: 4
+    cita: "handshake mal formado/duplicado"
+    afirmacion: "El par remoto puede cortar la conexión por un handshake mal formado o duplicado."
+    supuesto: false
+  - id: A-149
+    seccion: 4
+    cita: "una invocación sin respuesta"
+    afirmacion: "El par remoto puede cortar la conexión por una invocación sin respuesta."
+    supuesto: false
+  - id: A-150
+    seccion: 4
+    cita: "framing inválido"
+    afirmacion: "El par remoto puede cortar la conexión por framing inválido."
+    supuesto: false
+  - id: A-151
+    seccion: 4
+    cita: "pedidos fuera de secuencia"
+    afirmacion: "El par remoto puede cortar la conexión por pedidos fuera de secuencia."
+    supuesto: false
+  - id: A-152
+    seccion: 4
+    cita: "límites de conexiones"
+    afirmacion: "El par remoto puede cortar la conexión por límites de conexiones."
+    supuesto: false
+  - id: A-153
+    seccion: 4
+    cita: "política de IP"
+    afirmacion: "El par remoto puede cortar la conexión por política de IP."
+    supuesto: false
+  - id: A-154
+    seccion: 4
+    cita: "una lista sin génesis o datos inválidos"
+    afirmacion: "El par remoto puede cortar la conexión por una lista sin génesis o datos inválidos."
+    supuesto: false
+  # Sección 5
+  - id: A-155
+    seccion: 5
+    cita: "Bajo la semántica de mainnet, el primer id es el ancestro común en `s`, incluido en la respuesta"
+    afirmacion: "Bajo la semántica de mainnet, en la respuesta 2007 el primer id de m_block_ids es el ancestro común en start_height, y está incluido en la respuesta."
+    supuesto: false
+  - id: A-156
+    seccion: 5
+    cita: "Exigir `1≤len(ids)≤10000`, `0≤s<T`, `len(ids)≤T-s`"
+    afirmacion: "La respuesta 2007 contiene entre 1 y 10000 ids de bloque."
+    supuesto: false
+  - id: A-157
+    seccion: 5
+    cita: "Pueden venir fuera de orden en el paquete"
+    afirmacion: "Los cuerpos de la respuesta 2004 pueden venir fuera de orden en el paquete."
+    supuesto: false
+  - id: A-158
+    seccion: 5
+    cita: "el orden de las transacciones *dentro* de un cuerpo sí es el del bloque"
+    afirmacion: "El orden de las transacciones dentro de un cuerpo de bloque es el del bloque."
+    supuesto: false
+  # Sección 6
+  - id: A-159
+    seccion: 6
+    cita: "El blob binario de `b.block` es `encabezado || miner_tx || V(cantidad_tx_normales) || ids_tx_normales`"
+    afirmacion: "El blob binario de b.block es encabezado, miner_tx, V(cantidad_tx_normales) e ids_tx_normales."
+    supuesto: false
+  - id: A-160
+    seccion: 6
+    cita: "con exactamente 32 bytes por id y sin cuerpos de transacciones normales al final"
+    afirmacion: "En el blob de bloque, cada id de transacción normal ocupa exactamente 32 bytes y no hay cuerpos de transacciones normales al final."
+    supuesto: false
+  - id: A-161
+    seccion: 6
+    cita: "El encabezado es `V(major_version:u8) || V(minor_version:u8) || V(timestamp:u64) || prev_id[32] || nonce:u32 LE`"
+    afirmacion: "El encabezado de bloque es V(major_version:u8), V(minor_version:u8), V(timestamp:u64), prev_id de 32 bytes y nonce u32 little-endian."
+    supuesto: false
+  - id: A-162
+    seccion: 6
+    cita: "`miner_tx` es una transacción inline de §10, **sin** longitud previa"
+    afirmacion: "En el blob de bloque, miner_tx es una transacción inline sin longitud previa."
+    supuesto: false
+  - id: A-163
+    seccion: 6
+    cita: "Para IDs y hashes no invertir el orden de bytes al transmitir ni al imprimir hex"
+    afirmacion: "Los ids y hashes se transmiten y se imprimen en hex sin invertir el orden de bytes."
+    supuesto: false
+  - id: A-164
+    seccion: 6
+    cita: "`K` es Keccak-256 **original**, no `hashlib.sha3_256`"
+    afirmacion: "La función de hash K usada para ids y árbol es Keccak-256 original, no SHA3-256."
+    supuesto: false
+  - id: A-165
+    seccion: 6
+    cita: "Keccak-f[1600], 25 palabras u64 LE `A[x,y]` con índice `x+5*y`, estado inicial cero, rate 136 bytes y capacidad 64"
+    afirmacion: "Keccak usa Keccak-f[1600] con 25 palabras u64 little-endian indexadas como x+5*y, estado inicial cero, rate de 136 bytes y capacidad 64."
+    supuesto: false
+  - id: A-166
+    seccion: 6
+    cita: "Rellenar a múltiplo de 136 poniendo `01` en el primer byte de relleno y haciendo XOR `80` en el último (`81` si son el mismo)"
+    afirmacion: "El relleno de Keccak lleva 01 en el primer byte de relleno y XOR 80 en el último (81 si coinciden)."
+    supuesto: false
+  - id: A-167
+    seccion: 6
+    cita: "Por cada bloque hacer XOR de sus 17 palabras LE en las primeras 17 del estado y aplicar 24 rondas"
+    afirmacion: "Keccak absorbe 17 palabras little-endian por bloque en las primeras 17 posiciones del estado y aplica 24 rondas."
+    supuesto: false
+  - id: A-168
+    seccion: 6
+    cita: "Resultado: primeras cuatro palabras del estado como bytes LE"
+    afirmacion: "El resultado de Keccak-256 son las primeras cuatro palabras del estado como bytes little-endian (32 bytes)."
+    supuesto: false
+  - id: A-169
+    seccion: 6
+    cita: "En una ronda, con índices módulo 5: `C[x]=xor_y A[x,y]`"
+    afirmacion: "En cada ronda de Keccak-f, C[x] es el XOR de A[x,y] sobre y (índices módulo 5)."
+    supuesto: false
+  - id: A-170
+    seccion: 6
+    cita: "`A[x,y]^=C[x-1]^rot(C[x+1],1)`"
+    afirmacion: "En cada ronda de Keccak-f, A[x,y] se actualiza con XOR de C[x-1] y rotación de C[x+1] en 1."
+    supuesto: false
+  - id: A-171
+    seccion: 6
+    cita: "`B[y,2*x+3*y]=rot(A[x,y],r[x,y])`"
+    afirmacion: "En cada ronda de Keccak-f, B[y,2x+3y] es la rotación de A[x,y] por r[x,y]."
+    supuesto: false
+  - id: A-172
+    seccion: 6
+    cita: "`A[x,y]=B[x,y]^((~B[x+1,y])&B[x+2,y])`"
+    afirmacion: "En cada ronda de Keccak-f, A[x,y] pasa a ser B[x,y] XOR ((NOT B[x+1,y]) AND B[x+2,y])."
+    supuesto: false
+  - id: A-173
+    seccion: 6
+    cita: "`A[0,0]^=RC`"
+    afirmacion: "En cada ronda de Keccak-f, A[0,0] se actualiza con XOR de la constante de ronda RC."
+    supuesto: false
+  - id: A-174
+    seccion: 6
+    cita: "Las rotaciones y el complemento son sobre 64 bits"
+    afirmacion: "Las rotaciones y el complemento de la ronda de Keccak-f son sobre 64 bits."
+    supuesto: false
+  - id: A-175
+    seccion: 6
+    cita: "Tabla `r`, filas `y`, columnas `x`: `(0,1,62,28,27); (36,44,6,55,20); (3,10,43,25,39); (41,45,15,21,8); (18,2,61,56,14)`"
+    afirmacion: "La tabla de rotations r de Keccak-f tiene filas (0,1,62,28,27), (36,44,6,55,20), (3,10,43,25,39), (41,45,15,21,8) y (18,2,61,56,14)."
+    supuesto: false
+  - id: A-176
+    seccion: 6
+    cita: "0000000000000001 0000000000008082 800000000000808a 8000000080008000"
+    afirmacion: "Las constantes de ronda RC de Keccak son 24 valores hex u64 que comienzan con 0000000000000001, 0000000000008082, 800000000000808a y 8000000080008000."
+    supuesto: false
+  - id: A-177
+    seccion: 6
+    cita: "Para el árbol, colocar `id(miner_tx)` primero y después los ids normales en el orden del blob"
+    afirmacion: "En el árbol de Merkle, la primera hoja es id(miner_tx) y luego los ids normales en el orden del blob."
+    supuesto: false
+  - id: A-178
+    seccion: 6
+    cita: "Con una hoja, la raíz es la hoja; con dos, `K(hoja0||hoja1)`"
+    afirmacion: "Con una hoja, la raíz del árbol de Merkle es la hoja; con dos hojas, K(hoja0||hoja1)."
+    supuesto: false
+  - id: A-179
+    seccion: 6
+    cita: "Con `n>2`, sea `p` la mayor potencia de dos estrictamente menor que `n`, y `a=2p-n`"
+    afirmacion: "Para n>2 hojas, p es la mayor potencia de dos estrictamente menor que n y a=2p-n."
+    supuesto: false
+  - id: A-180
+    seccion: 6
+    cita: "Formar `p` nodos copiando las primeras `a` hojas y reduciendo las restantes de a pares con `K(izquierda||derecha)`"
+    afirmacion: "Con n>2, se forman p nodos copiando las primeras a hojas y reduciendo las restantes de a pares con K(izquierda||derecha)."
+    supuesto: false
+  - id: A-181
+    seccion: 6
+    cita: "Reducir los `p` nodos de a pares con la misma función hasta una raíz"
+    afirmacion: "Los p nodos se reducen de a pares con K(izquierda||derecha) hasta obtener una raíz."
+    supuesto: false
+  - id: A-182
+    seccion: 6
+    cita: "No duplicar la última hoja"
+    afirmacion: "En la construcción del árbol de Merkle no se duplica la última hoja."
+    supuesto: false
+  - id: A-183
+    seccion: 6
+    cita: "El **hashing blob** `M` es `encabezado_serializado || raíz[32] || V(n)`, donde `n=1+cantidad_tx_normales`"
+    afirmacion: "El hashing blob M es encabezado_serializado, raíz de 32 bytes y V(n), donde n es 1 más la cantidad de tx normales."
+    supuesto: false
+  - id: A-184
+    seccion: 6
+    cita: "No incluye las tx completas, el prefijo portable storage ni los 33 bytes Levin"
+    afirmacion: "El hashing blob M no incluye las tx completas, el prefijo portable storage ni los 33 bytes Levin."
+    supuesto: false
+  - id: A-185
+    seccion: 6
+    cita: "El id de bloque es **`K(V(len(M)) || M)`**: el prefijo es la longitud del hashing blob en bytes, no el número de tx"
+    afirmacion: "El id de bloque es K(V(len(M)) || M), donde el prefijo es la longitud del hashing blob en bytes, no el número de tx."
+    supuesto: false
+  - id: A-186
+    seccion: 6
+    cita: "Esa longitud no se antepone para RandomX"
+    afirmacion: "La longitud del hashing blob no se antepone a la entrada de RandomX."
+    supuesto: false
+  - id: A-187
+    seccion: 6
+    cita: "No aplicar la excepción histórica del id en altura 202612 a las alturas soportadas"
+    afirmacion: "Existe una excepción histórica en el cálculo del id de bloque en la altura 202612, que no aplica a las alturas soportadas por el nodo."
+    supuesto: false
+  # Sección 7
+  - id: A-188
+    seccion: 7
+    cita: "`seed_height=0` si `h≤2112`"
+    afirmacion: "Para un bloque de altura h≤2112, seed_height es 0."
+    supuesto: false
+  - id: A-189
+    seccion: 7
+    cita: "si no, `seed_height=((h-65)//2048)*2048`"
+    afirmacion: "Para un bloque de altura h>2112, seed_height es ((h-65)//2048)*2048."
+    supuesto: false
+  - id: A-190
+    seccion: 7
+    cita: "La laguna es de 64 bloques y el cambio ocurre en el bloque siguiente a ese margen"
+    afirmacion: "La laguna de la semilla de RandomX es de 64 bloques y el cambio de semilla ocurre en el bloque siguiente a ese margen."
+    supuesto: false
+  - id: A-191
+    seccion: 7
+    cita: "La clave de RandomX son **los 32 bytes crudos del id** en `seed_height` de la rama que se está extendiendo"
+    afirmacion: "La clave de RandomX son los 32 bytes crudos del id de bloque en seed_height de la rama que se está extendiendo."
+    supuesto: false
+  - id: A-192
+    seccion: 7
+    cita: "Llamar a la biblioteca con `(clave, M)` de §6, sin `V(len(M))`, sin anexar altura"
+    afirmacion: "La entrada de RandomX es (clave, M) sin el prefijo V(len(M)) y sin anexar la altura."
+    supuesto: false
+  - id: A-193
+    seccion: 7
+    cita: "El resultado `P` debe tener 32 bytes"
+    afirmacion: "El resultado P de RandomX tiene 32 bytes."
+    supuesto: false
+  - id: A-194
+    seccion: 7
+    cita: "Sea `x=int_LE(P)`, sin signo; PoW válido si `D≥1` y `x*D≤2^256-1`"
+    afirmacion: "Siendo x el entero little-endian sin signo de P, el PoW es válido si D≥1 y x*D≤2^256-1."
+    supuesto: false
+  # Sección 8
+  - id: A-195
+    seccion: 8
+    cita: "Ventana `720`, lag `15`, recorte máximo `60` por extremo, objetivo `120` s"
+    afirmacion: "El ajuste de dificultad usa ventana de 720 bloques, lag 15 y recorte máximo de 60 por extremo."
+    supuesto: false
+  - id: A-196
+    seccion: 8
+    cita: "objetivo `120` s (mainnet desde v2; v1 usaba `60` s y no se calcula aquí)"
+    afirmacion: "El objetivo de tiempo por bloque en mainnet es de 120 segundos."
+    supuesto: false
+  - id: A-197
+    seccion: 8
+    cita: "v1 usaba `60` s y no se calcula aquí"
+    afirmacion: "La versión 1 del protocolo usaba un objetivo de 60 segundos."
+    supuesto: false
+  - id: A-198
+    seccion: 8
+    cita: "Tomar las filas de `max(1,h-735)` hasta `h-1` inclusive, en orden creciente de altura"
+    afirmacion: "El muestreo de dificultad toma las filas desde max(1,h-735) hasta h-1 inclusive, en orden creciente de altura."
+    supuesto: false
+  - id: A-199
+    seccion: 8
+    cita: "No incluir génesis en este muestreo"
+    afirmacion: "El muestreo de dificultad no incluye el bloque génesis."
+    supuesto: false
+  - id: A-200
+    seccion: 8
+    cita: "Conservar las **primeras** `min(720,len(filas))`: con historia completa se usan `h-735,…,h-16`, no las 720 más nuevas"
+    afirmacion: "Se conservan las primeras min(720,len(filas)) filas; con historia completa se usan las alturas h-735 a h-16, no las 720 más nuevas."
+    supuesto: false
+  - id: A-201
+    seccion: 8
+    cita: "si `n≤1`, devolver `1`"
+    afirmacion: "Si el tamaño n del muestreo es ≤1, la dificultad devuelta es 1."
+    supuesto: false
+  - id: A-202
+    seccion: 8
+    cita: "Hacer un vector `S` copiando y ordenando **sólo** timestamps. El vector `W` se queda en orden de altura"
+    afirmacion: "El vector S se obtiene copiando y ordenando sólo los timestamps; el vector W se queda en orden de altura."
+    supuesto: false
+  - id: A-203
+    seccion: 8
+    cita: "Si `n≤600`, `lo=0,hi=n`; en otro caso, `lo=(n-600+1)//2`, `hi=lo+600`"
+    afirmacion: "Si n≤600, la ventana es lo=0 y hi=n; en otro caso lo=(n-600+1)//2 y hi=lo+600, con hi exclusivo."
+    supuesto: false
+  - id: A-204
+    seccion: 8
+    cita: "`dt=max(1,S[hi-1]-S[lo])`"
+    afirmacion: "dt es max(1, S[hi-1]-S[lo])."
+    supuesto: false
+  - id: A-205
+    seccion: 8
+    cita: "`dw=W[hi-1]-W[lo]`. Exigir `dw>0`"
+    afirmacion: "dw es W[hi-1]-W[lo] y debe ser mayor que 0."
+    supuesto: false
+  - id: A-206
+    seccion: 8
+    cita: "`D=(dw*120 + dt - 1)//dt`"
+    afirmacion: "La dificultad se calcula como D=(dw*120 + dt - 1)//dt."
+    supuesto: false
+  - id: A-207
+    seccion: 8
+    cita: "su trabajo acumulado nuevo es `W_padre+D`, también limitado a 128 bits"
+    afirmacion: "El trabajo acumulado nuevo de un bloque candidato es el trabajo del padre más D, limitado a 128 bits."
+    supuesto: false
+  # Sección 9
+  - id: A-208
+    seccion: 9
+    cita: "Exigir `prev_id=id(h-1)` y que `h` sea la altura asignada en §5"
+    afirmacion: "El prev_id de un bloque debe ser el id del bloque en la altura h-1."
+    supuesto: false
+  - id: A-209
+    seccion: 9
+    cita: "La transacción minero debe ser v2 con exactamente una entrada `0xff` de altura `h`"
+    afirmacion: "La transacción minero (coinbase) debe ser v2 con exactamente una entrada de tag 0xff con la altura h."
+    supuesto: false
+  - id: A-210
+    seccion: 9
+    cita: "`unlock_time=h+60`, tipo RingCT `0`, y al menos una salida"
+    afirmacion: "La coinbase debe tener unlock_time=h+60, tipo RingCT 0 y al menos una salida."
+    supuesto: false
+  - id: A-211
+    seccion: 9
+    cita: "No debe repetirse el id de minero entre los ids normales"
+    afirmacion: "El id de la transacción minero no debe repetirse entre los ids de transacciones normales del bloque."
+    supuesto: false
+  - id: A-212
+    seccion: 9
+    cita: "Versión mayor esperada a partir de las alturas inclusivas `1978433→12`, `2210000→13`, `2210720→14`, `2688888→15`, `2689608→16`"
+    afirmacion: "La versión mayor esperada es 12 a partir de la altura 1978433."
+    supuesto: false
+  - id: A-213
+    seccion: 9
+    cita: "Versión mayor esperada a partir de las alturas inclusivas `1978433→12`, `2210000→13`, `2210720→14`, `2688888→15`, `2689608→16`"
+    afirmacion: "La versión mayor esperada es 13 a partir de la altura 2210000."
+    supuesto: false
+  - id: A-214
+    seccion: 9
+    cita: "Versión mayor esperada a partir de las alturas inclusivas `1978433→12`, `2210000→13`, `2210720→14`, `2688888→15`, `2689608→16`"
+    afirmacion: "La versión mayor esperada es 14 a partir de la altura 2210720."
+    supuesto: false
+  - id: A-215
+    seccion: 9
+    cita: "Versión mayor esperada a partir de las alturas inclusivas `1978433→12`, `2210000→13`, `2210720→14`, `2688888→15`, `2689608→16`"
+    afirmacion: "La versión mayor esperada es 15 a partir de la altura 2688888."
+    supuesto: false
+  - id: A-216
+    seccion: 9
+    cita: "Versión mayor esperada a partir de las alturas inclusivas `1978433→12`, `2210000→13`, `2210720→14`, `2688888→15`, `2689608→16`"
+    afirmacion: "La versión mayor esperada es 16 a partir de la altura 2689608."
+    supuesto: false
+  - id: A-217
+    seccion: 9
+    cita: "El voto de versión es `minor_version` salvo `0→1`; exigir voto no menor que la mayor (supuesto)"
+    afirmacion: "El voto de versión es minor_version, salvo que 0 vota por 1."
+    supuesto: true
+  - id: A-218
+    seccion: 9
+    cita: "Exigir `timestamp≥floor((S60[29]+S60[30])/2)` donde `S60` ordena los timestamps de los 60 bloques previos"
+    afirmacion: "El timestamp de un bloque debe ser mayor o igual a floor((S60[29]+S60[30])/2), donde S60 ordena los timestamps de los 60 bloques previos."
+    supuesto: true
+  - id: A-219
+    seccion: 9
+    cita: "y `timestamp≤reloj_unix_local+7200` (supuesto para v12–16)"
+    afirmacion: "El timestamp de un bloque debe ser menor o igual al reloj unix local más 7200 segundos."
+    supuesto: true
+  - id: A-220
+    seccion: 9
+    cita: "Parsear y verificar `id(tx_i)==ids[i]`, sin duplicados ni bytes sobrantes"
+    afirmacion: "El id de cada transacción normal i debe coincidir con el i-ésimo id del vector del bloque, sin duplicados."
+    supuesto: false
+  - id: A-221
+    seccion: 9
+    cita: "Las normales de este tramo tienen versión `2`, entradas `0x02`, sin entradas generadoras"
+    afirmacion: "Las transacciones normales del tramo soportado tienen versión 2 y entradas con tag 0x02, sin entradas generadoras."
+    supuesto: false
+  - id: A-222
+    seccion: 9
+    cita: "salidas a clave/tagged key, base RingCT no nula, cantidades transparentes `0` y al menos una entrada y salida"
+    afirmacion: "Las transacciones normales del tramo tienen salidas a clave o tagged key, base RingCT no nula, cantidades transparentes 0 y al menos una entrada y una salida."
+    supuesto: false
+  - id: A-223
+    seccion: 9
+    cita: "Exigir offsets acumulables en u64 y estrictamente crecientes salvo que el primer offset sea `0`"
+    afirmacion: "Los offsets de las entradas son acumulables en u64 y estrictamente crecientes, salvo que el primer offset sea 0."
+    supuesto: false
+  # Sección 10
+  - id: A-224
+    seccion: 10
+    cita: "Prefijo de tx: `V(version) || V(unlock_time) || V(nin) || vin[nin] || V(nout) || vout[nout] || V(len(extra)) || extra`"
+    afirmacion: "El prefijo de una transacción es V(version), V(unlock_time), V(nin), vin[nin], V(nout), vout[nout], V(len(extra)) y extra."
+    supuesto: false
+  - id: A-225
+    seccion: 10
+    cita: "Entradas: tag `ff` y `V(height)` para minero"
+    afirmacion: "La entrada de la transacción minero tiene tag ff seguida de V(height)."
+    supuesto: false
+  - id: A-226
+    seccion: 10
+    cita: "o tag `02`, `V(amount)`, `V(n_offsets)`, `V(offset_0)…`, `k_image[32]` para `to_key`"
+    afirmacion: "Una entrada normal tiene tag 02, V(amount), V(n_offsets), los offsets y k_image de 32 bytes para to_key."
+    supuesto: false
+  - id: A-227
+    seccion: 10
+    cita: "Cada offset relativo se suma al anterior para índices absolutos"
+    afirmacion: "Los offsets de las entradas son relativos y se suman al anterior para obtener índices absolutos."
+    supuesto: false
+  - id: A-228
+    seccion: 10
+    cita: "Salida: `V(amount)` y tag `02 || key[32]` o `03 || key[32] || view_tag:u8`"
+    afirmacion: "Una salida lleva V(amount) y tag 02 con key de 32 bytes (to_key) o tag 03 con key de 32 bytes y view_tag u8 (tagged key)."
+    supuesto: false
+  - id: A-229
+    seccion: 10
+    cita: "tras el prefijo, para cada entrada normal hay tantas firmas de 64 bytes como offsets, sin prefijos de conteo de las firmas"
+    afirmacion: "En una transacción v1, cada entrada normal lleva tantas firmas de 64 bytes como offsets, sin prefijos de conteo de las firmas."
+    supuesto: false
+  - id: A-230
+    seccion: 10
+    cita: "para `ff` hay cero bytes"
+    afirmacion: "En una transacción v1, la entrada ff (minero) lleva cero bytes de firma."
+    supuesto: false
+  - id: A-231
+    seccion: 10
+    cita: "Su id es `K(tx_completa)`"
+    afirmacion: "El id de una transacción v1 es K de la transacción completa."
+    supuesto: false
+  - id: A-232
+    seccion: 10
+    cita: "La coinbase v2 termina tras el tipo RingCT nulo de un byte"
+    afirmacion: "La coinbase v2 termina después del tipo RingCT nulo de un byte."
+    supuesto: false
+  - id: A-233
+    seccion: 10
+    cita: "En v2, separar `prefix` (hasta fin de `extra`), `base` (desde `type` hasta fin de `outPk`) y `prunable` (resto)"
+    afirmacion: "En una tx v2, prefix llega hasta el fin de extra, base va desde type hasta el fin de outPk, y prunable es el resto."
+    supuesto: false
+  - id: A-234
+    seccion: 10
+    cita: "`id=K(K(prefix)||K(base)||p)` con `p=K(prunable)` para tipo no nulo y `p=32` bytes cero para tipo nulo"
+    afirmacion: "El id de una tx v2 es K(K(prefix)||K(base)||p), con p=K(prunable) para tipo RingCT no nulo y p de 32 bytes cero para tipo nulo."
+    supuesto: false
+  - id: A-235
+    seccion: 10
+    cita: "La base nula contiene el byte `00`; no sustituir `K(00)` por cero"
+    afirmacion: "La base nula de una tx v2 contiene el byte 00, y su contribución al id es K(00), no cero."
+    supuesto: false
+  - id: A-236
+    seccion: 10
+    cita: "Base RingCT: `type:u8`; `0` no lleva más datos"
+    afirmacion: "La base RingCT empieza con type:u8; el tipo 0 no lleva más datos."
+    supuesto: false
+  - id: A-237
+    seccion: 10
+    cita: "Tipos `1=Full,2=Simple,3=Bulletproof,4=Bulletproof2,5=CLSAG,6=BulletproofPlus`"
+    afirmacion: "Los tipos RingCT son 1=Full, 2=Simple, 3=Bulletproof, 4=Bulletproof2, 5=CLSAG y 6=BulletproofPlus."
+    supuesto: false
+  - id: A-238
+    seccion: 10
+    cita: "Para `1…6` sigue `V(txnFee)`"
+    afirmacion: "Para los tipos RingCT 1 a 6, después del tipo sigue V(txnFee)."
+    supuesto: false
+  - id: A-239
+    seccion: 10
+    cita: "sólo para `2` vienen `nin` pseudo-outputs de 32 bytes"
+    afirmacion: "Sólo para el tipo RingCT 2 vienen nin pseudo-outputs de 32 bytes en la base."
+    supuesto: false
+  - id: A-240
+    seccion: 10
+    cita: "Siguen `nout` ECDH y `nout` compromisos de 32 bytes (`outPk`, sólo el compromiso, no la clave destino)"
+    afirmacion: "Después de txnFee siguen nout entradas ECDH y nout compromisos de 32 bytes (outPk), que son sólo el compromiso, no la clave destino."
+    supuesto: false
+  - id: A-241
+    seccion: 10
+    cita: "Cada ECDH para tipos `1…3` es `mask[32]||amount[32]`; para `4…6` es sólo `amount[8]`, sin máscara ni longitud"
+    afirmacion: "Cada entrada ECDH para los tipos RingCT 1 a 3 es mask de 32 bytes más amount de 32 bytes; para los tipos 4 a 6 es sólo amount de 8 bytes, sin máscara ni longitud."
+    supuesto: false
+  - id: A-242
+    seccion: 10
+    cita: "Tipos `1,2`: `nout` range proofs de 6176 bytes cada una (`s0[64]`, `s1[64]`, `ee`, `Ci[64]`, cada palabra de 32 bytes)"
+    afirmacion: "Para los tipos RingCT 1 y 2, la parte prunable lleva nout range proofs de 6176 bytes cada una, con s0, s1, ee y Ci de palabras de 32 bytes."
+    supuesto: false
+  - id: A-243
+    seccion: 10
+    cita: "Tipo `3`: cantidad de Bulletproofs como u32 LE; `4,5`: cantidad como `V(u32)`; `6`: cantidad como `V(u32)` de Bulletproof+"
+    afirmacion: "Para el tipo RingCT 3 la cantidad de Bulletproofs es u32 LE; para los tipos 4 y 5 y para el 6 es V(u32)."
+    supuesto: false
+  - id: A-244
+    seccion: 10
+    cita: "Una Bulletproof es `A,S,T1,T2,taux,mu,L,R,a,b,t`"
+    afirmacion: "Una prueba Bulletproof se serializa como A, S, T1, T2, taux, mu, L, R, a, b, t."
+    supuesto: false
+  - id: A-245
+    seccion: 10
+    cita: "una Bulletproof+ es `A,A1,B,r1,s1,d1,L,R`"
+    afirmacion: "Una prueba Bulletproof+ se serializa como A, A1, B, r1, s1, d1, L, R."
+    supuesto: false
+  - id: A-246
+    seccion: 10
+    cita: "Cada letra salvo `L,R` es un valor de 32 bytes; `L,R` son cada uno `V(cantidad)||puntos[32]*cantidad`"
+    afirmacion: "En las pruebas, cada componente salvo L y R es un valor de 32 bytes; L y R son cada uno V(cantidad) seguido de puntos de 32 bytes."
+    supuesto: false
+  - id: A-247
+    seccion: 10
+    cita: "Exigir `len(L)=len(R)` y `6≤len(L)≤10`"
+    afirmacion: "En las pruebas Bulletproof/Bulletproof+, len(L)=len(R) y 6≤len(L)≤10."
+    supuesto: false
+  - id: A-248
+    seccion: 10
+    cita: "la capacidad de una prueba es `2^(len(L)-6)` salidas"
+    afirmacion: "La capacidad de una prueba Bulletproof/Bulletproof+ es 2^(len(L)-6) salidas."
+    supuesto: false
+  - id: A-249
+    seccion: 10
+    cita: "Sea `r=numero_de_offsets` de la primera entrada; exigir `r>0` e igual en todas las entradas de una tx RingCT"
+    afirmacion: "r es el número de offsets de la primera entrada, debe ser mayor que 0 y ser igual en todas las entradas de una tx RingCT."
+    supuesto: false
+  - id: A-250
+    seccion: 10
+    cita: "Tipos `5,6`: `nin` CLSAG, cada una `s[r]||c1||D`, todo en palabras de 32 bytes; no se serializa `I`"
+    afirmacion: "Para los tipos RingCT 5 y 6, las firmas son nin CLSAG, cada una s[r]||c1||D en palabras de 32 bytes, y no se serializa I."
+    supuesto: false
+  - id: A-251
+    seccion: 10
+    cita: "Tipos `2,3,4`: `nin` MLSAG, cada una con matriz `ss[r][2]` en orden de filas, seguida por `cc[32]`"
+    afirmacion: "Para los tipos RingCT 2, 3 y 4, las firmas son nin MLSAG, cada una con matriz ss[r][2] en orden de filas seguida de cc de 32 bytes."
+    supuesto: false
+  - id: A-252
+    seccion: 10
+    cita: "Tipo `1`: una MLSAG `ss[r][nin+1]||cc[32]`"
+    afirmacion: "Para el tipo RingCT 1, la firma es una MLSAG ss[r][nin+1] seguida de cc de 32 bytes."
+    supuesto: false
+  - id: A-253
+    seccion: 10
+    cita: "Terminar con `nin` pseudo-outputs de 32 bytes para tipos `3…6`; `1,2` no llevan pseudo-outputs **en esta parte**"
+    afirmacion: "La parte prunable termina con nin pseudo-outputs de 32 bytes para los tipos RingCT 3 a 6; los tipos 1 y 2 no llevan pseudo-outputs en esa parte."
+    supuesto: false
+  - id: A-254
+    seccion: 10
+    cita: "en unidades de `10^-12 XMR` (monedas nuevas más comisiones)"
+    afirmacion: "La recompensa se expresa en unidades de 10^-12 XMR (monedas nuevas más comisiones)."
+    supuesto: false
+  - id: A-255
+    seccion: 10
+    cita: "sumar el peso de la coinbase y de cada tx normal (no sumar encabezado ni vector de hashes)"
+    afirmacion: "El peso de bloque se calcula sumando el peso de la coinbase y de cada tx normal, sin sumar encabezado ni vector de hashes."
+    supuesto: false
+  - id: A-256
+    seccion: 10
+    cita: "Un peso de tx parte de `len(blob_tx)`"
+    afirmacion: "El peso de una transacción parte de la longitud de su blob."
+    supuesto: false
+  - id: A-257
+    seccion: 10
+    cita: "si `padded>2`, sumar `floor(4*(base*padded-size)/5)` con `q=6` para tipo 6 y `q=9` para tipos 3–5, `base=32*(q+14)/2`, `size=32*(q+2*len(L))`"
+    afirmacion: "Para una prueba agregada con padded=2^(len(L)-6)>2, el peso suma floor(4*(base*padded-size)/5), con q=6 para el tipo 6 y q=9 para los tipos 3 a 5, base=32*(q+14)/2 y size=32*(q+2*len(L))."
+    supuesto: false
+  - id: A-258
+    seccion: 10
+    cita: "`block_size` es un alias legado de ese peso (supuesto)"
+    afirmacion: "El campo block_size es un alias legado del peso de bloque."
+    supuesto: true
+  # Sección 11
+  - id: A-259
+    seccion: 11
+    cita: "Fixture de `PING` vacío: encabezado `01 21 01 01 01 01 01 01 | 0a 00 00 00 00 00 00 00 | 01 | eb 03 00 00 | 00 00 00 00 | 01 00 00 00 | 01 00 00 00`, cuerpo `01 11 01 01 01 01 02 01 01 00`"
+    afirmacion: "El mensaje PING vacío tiene encabezado 01 21 01 01 01 01 01 01 | 0a 00 00 00 00 00 00 00 | 01 | eb 03 00 00 | 00 00 00 00 | 01 00 00 00 | 01 00 00 00 y cuerpo de 10 bytes 01 11 01 01 01 01 02 01 01 00."
+    supuesto: false
+  - id: A-260
+    seccion: 11
+    cita: "`K(\"\")=c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470`"
+    afirmacion: "Keccak-256 del mensaje vacío es c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470."
+    supuesto: false
+  - id: A-261
+    seccion: 11
+    cita: "`K(\"abc\")=4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45`"
+    afirmacion: "Keccak-256 de \"abc\" es 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45."
+    supuesto: false
+  - id: A-262
+    seccion: 11
+    cita: "de 135 bytes se pasa a 136 con `81`"
+    afirmacion: "Un mensaje de 135 bytes se completa a 136 con un byte de relleno 0x81."
+    supuesto: false
+  - id: A-263
+    seccion: 11
+    cita: "raíz para tres `K(A||K(B||C))`"
+    afirmacion: "La raíz de Merkle de tres hojas A, B, C es K(A||K(B||C))."
+    supuesto: false
+  - id: A-264
+    seccion: 11
+    cita: "para cinco `K(K(A||B)||K(C||K(D||E)))`"
+    afirmacion: "La raíz de Merkle de cinco hojas A, B, C, D, E es K(K(A||B)||K(C||K(D||E)))."
+    supuesto: false
+  - id: A-265
+    seccion: 11
+    cita: "Fixture de génesis: encabezado `01 00 00 || 00×32 || 10 27 00 00`"
+    afirmacion: "El encabezado del bloque génesis es 01 00 00, 32 bytes cero y 10 27 00 00."
+    supuesto: false
+  - id: A-266
+    seccion: 11
+    cita: "coinbase `013c01ff0001ffffffffffff03029b2e4c0281c0b02e7c53291a94d1d0cbff8883f8024f5142ee494ffbbd08807121017767aafcde9be00dcfd098715ebcf7f410daebc582fda69d24a28e9d0bc890d1` (supuesto)"
+    afirmacion: "La transacción coinbase del bloque génesis tiene el hex dado."
+    supuesto: true
+  - id: A-267
+    seccion: 11
+    cita: "contador de normales `00`"
+    afirmacion: "El contador de transacciones normales del bloque génesis es 00."
+    supuesto: false
+  - id: A-268
+    seccion: 11
+    cita: "clave ASCII `test key 000`, entrada ASCII `This is a test`, digest de 32 bytes que empieza por `639183aae1bf4c9a` (supuesto)"
+    afirmacion: "Con clave ASCII \"test key 000\" y entrada ASCII \"This is a test\", el digest de RandomX de 32 bytes empieza por 639183aae1bf4c9a."
+    supuesto: true

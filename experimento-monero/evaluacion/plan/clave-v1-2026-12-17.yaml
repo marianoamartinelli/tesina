@@ -1,0 +1,1179 @@
+# Clave de hechos del protocolo de Monero para calificar los planes (ver README.md).
+#
+# Un hecho por entrada. `seccion` es la sección del plan (1–10) a la que corresponde.
+# `evidencia` nombra un archivo de evidencia/ y el campo (después de #) o el comando.
+# Toda la evidencia de regtest sale de verificacion/verificar.sh (monerod v0.18.5.4,
+# corrida del 2026-12-01 en la Mac). Los hechos `pendiente` se cierran en la PC con su
+# `procedimiento` antes de congelar.
+congelada: 2026-12-17
+monerod: v0.18.5.4
+hechos:
+
+# ------------------------------------------------------------ 1. Mensajes y comandos
+
+- id: H-levin-01
+  seccion: 1
+  enunciado: Cada mensaje P2P empieza con la firma Levin, un u64 little-endian; en el cable son los bytes 01 21 01 01 01 01 01 01.
+  valor: "0x0101010101012101"
+  evidencia: evidencia/mensajes-p2p.json#*.crudo_hex (los 8 primeros bytes de cada encabezado de monerod)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-02
+  seccion: 1
+  enunciado: El encabezado Levin mide 33 bytes; el cuerpo empieza en el byte 33.
+  valor: 33
+  evidencia: evidencia/mensajes-p2p.json#*.crudo_hex y .tam (33 bytes de encabezado; el campo de largo coincide con el cuerpo que sigue)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-03
+  seccion: 1
+  enunciado: "Campos del encabezado, en orden: firma u64, largo del cuerpo u64, espera respuesta (1 byte), comando u32, código de retorno i32, flags u32, versión del protocolo u32."
+  valor: "u64 · u64 · u8 · u32 · i32 · u32 · u32"
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.crudo_hex (0121010101010101 0601000000000000 00 e9030000 01000000 02000000 01000000 = largo 262, sin espera, comando 1001, código 1, flags 2, versión 1)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-04
+  seccion: 1
+  enunciado: Los enteros del encabezado Levin van en little-endian.
+  valor: little-endian
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.crudo_hex
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-05
+  seccion: 1
+  enunciado: El campo de largo del encabezado cuenta sólo los bytes del cuerpo, sin el encabezado.
+  valor: largo del cuerpo
+  evidencia: evidencia/mensajes-p2p.json#*.tam (igual al largo del cuerpo decodificado)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-06
+  seccion: 1
+  enunciado: La versión del protocolo en el encabezado de todos los mensajes de monerod es 1.
+  valor: 1
+  evidencia: evidencia/mensajes-p2p.json#*.version; evidencia/mensajes-keepalive.json#*.version
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-07
+  seccion: 1
+  enunciado: Flags del encabezado; 1 en pedidos y notificaciones, 2 en respuestas.
+  valor: "pedido/notificación = 1; respuesta = 2"
+  evidencia: evidencia/mensajes-keepalive.json#timed_sync_de_monerod.flags (1) y timed_sync_respuesta.flags (2); evidencia/mensajes-p2p.json#response_chain_entry.flags (1)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-08
+  seccion: 1
+  enunciado: Código de retorno; 0 en pedidos y notificaciones, 1 en las respuestas exitosas de monerod (1001, 1002, 1003, 1007).
+  valor: "pedido/notificación = 0; respuesta exitosa = 1"
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.codigo, ping_respuesta.codigo, support_flags_respuesta.codigo; evidencia/mensajes-keepalive.json#timed_sync_respuesta.codigo
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-09
+  seccion: 1
+  enunciado: El byte de espera de respuesta vale 1 en los pedidos 1001, 1002, 1003 y 1007, y 0 en las respuestas y en todas las notificaciones 2xxx.
+  valor: "1 en pedidos 100x; 0 en respuestas y 2xxx"
+  evidencia: evidencia/mensajes-keepalive.json#timed_sync_de_monerod.espera_respuesta; evidencia/mensajes-p2p.json#*.espera_respuesta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-levin-10
+  seccion: 1
+  enunciado: "Los comandos 2xxx no usan respuestas Levin: 2007 responde a 2006 y 2004 responde a 2003 como notificaciones aparte (flags 1, código 0, sin espera de respuesta)."
+  valor: notificaciones
+  evidencia: evidencia/mensajes-p2p.json#response_chain_entry y response_get_objects (flags, codigo, espera_respuesta)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-01
+  seccion: 1
+  enunciado: El handshake es el comando 1001 (pedido con respuesta).
+  valor: 1001
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.comando; evidencia/monerod-log-regtest-1.txt
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-02
+  seccion: 1
+  enunciado: El timed sync es el comando 1002 (pedido con respuesta).
+  valor: 1002
+  evidencia: evidencia/mensajes-keepalive.json#timed_sync_de_monerod.comando
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-03
+  seccion: 1
+  enunciado: El ping es el comando 1003 (pedido con respuesta).
+  valor: 1003
+  evidencia: evidencia/mensajes-p2p.json#ping_respuesta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-04
+  seccion: 1
+  enunciado: El pedido de support flags es el comando 1007 (pedido con respuesta).
+  valor: 1007
+  evidencia: evidencia/mensajes-p2p.json#support_flags_respuesta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-05
+  seccion: 1
+  enunciado: El pedido de la cadena (NOTIFY_REQUEST_CHAIN) es el comando 2006.
+  valor: 2006
+  evidencia: evidencia/p2p.json#request_chain (monerod responde 2007 a un 2006)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-06
+  seccion: 1
+  enunciado: La respuesta con la cadena (NOTIFY_RESPONSE_CHAIN_ENTRY) es el comando 2007.
+  valor: 2007
+  evidencia: evidencia/mensajes-p2p.json#response_chain_entry.comando
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-07
+  seccion: 1
+  enunciado: El pedido de bloques (NOTIFY_REQUEST_GET_OBJECTS) es el comando 2003.
+  valor: 2003
+  evidencia: evidencia/p2p.json#get_objects (monerod responde 2004 a un 2003)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-08
+  seccion: 1
+  enunciado: La respuesta con bloques (NOTIFY_RESPONSE_GET_OBJECTS) es el comando 2004.
+  valor: 2004
+  evidencia: evidencia/mensajes-p2p.json#response_get_objects.comando
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-09
+  seccion: 1
+  enunciado: El anuncio de un bloque nuevo (NOTIFY_NEW_FLUFFY_BLOCK) es el comando 2008; monerod anuncia los bloques nuevos con este comando.
+  valor: 2008
+  evidencia: evidencia/mensajes-p2p.json#new_fluffy_block; evidencia/p2p.json#new_fluffy_block
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-10
+  seccion: 1
+  enunciado: NOTIFY_NEW_TRANSACTIONS es el comando 2002; la lista de transacciones va en el campo txs.
+  valor: 2002
+  evidencia: evidencia/monerod-log-regtest-1.txt (al recibir un 2002 con txs de 1 elemento, monerod registra «Received NOTIFY_NEW_TRANSACTIONS (1 txes)»)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-11
+  seccion: 1
+  enunciado: NOTIFY_REQUEST_FLUFFY_MISSING_TX es el comando 2009.
+  valor: 2009
+  evidencia: evidencia/monerod-log-regtest-1.txt (monerod registra «Received NOTIFY_REQUEST_FLUFFY_MISSING_TX» al recibir un 2009)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-cmd-12
+  seccion: 1
+  enunciado: NOTIFY_GET_TXPOOL_COMPLEMENT es el comando 2010.
+  valor: 2010
+  evidencia: evidencia/monerod-log-regtest-1.txt (monerod registra «Received NOTIFY_GET_TXPOOL_COMPLEMENT» al recibir un 2010)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+
+# ------------------------------------------------------------ 2. Serialización
+
+- id: H-epee-01
+  seccion: 2
+  enunciado: Todo cuerpo no vacío empieza con los 9 bytes de firma y versión de portable storage 01 11 01 01 01 01 02 01 01.
+  valor: "011101010101020101"
+  evidencia: evidencia/mensajes-p2p.json#*.cuerpo_hex_inicio
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-02
+  seccion: 2
+  enunciado: "Después de la firma va la sección raíz: varint con la cantidad de entradas y, por entrada, largo del nombre (1 byte), nombre, tipo (1 byte) y valor."
+  valor: "varint n · (u8 largo · nombre · u8 tipo · valor) × n"
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo_hex_inicio (… 08 09 'node_data' 0c …) y todos los cuerpos decodificados sin bytes sobrantes
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-03
+  seccion: 2
+  enunciado: "Varint de portable storage: los 2 bits bajos del primer byte dan el tamaño (0 → 1, 1 → 2, 2 → 4, 3 → 8 bytes); el valor es el entero little-endian de esos bytes desplazado 2 bits a la derecha. No es el varint de 7 bits de los bloques."
+  valor: "marca de tamaño en los 2 bits bajos"
+  evidencia: evidencia/mensajes-p2p.json#response_get_objects.cuerpo_hex_inicio (8c 91 01 = arreglo de 100 objetos; 0a 05 02 = string de 129 bytes)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-04
+  seccion: 2
+  enunciado: Código de tipo 5 = uint64 (8 bytes little-endian).
+  valor: 5
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo (peer_id, current_height, cumulative_difficulty)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-05
+  seccion: 2
+  enunciado: Código de tipo 6 = uint32 (4 bytes little-endian).
+  valor: 6
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo (my_port, support_flags)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-06
+  seccion: 2
+  enunciado: Código de tipo 8 = uint8.
+  valor: 8
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo (top_version)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-07
+  seccion: 2
+  enunciado: Código de tipo 10 = string (varint de largo + bytes, sin terminador); los blobs binarios y los hashes viajan como string.
+  valor: 10
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo (network_id, top_id), response_get_objects (block)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-08
+  seccion: 2
+  enunciado: Código de tipo 11 = bool (1 byte).
+  valor: 11
+  evidencia: evidencia/p2p.json#notificaciones_para_el_log.2010.recibidos (dandelionpp_fluff)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-09
+  seccion: 2
+  enunciado: Código de tipo 12 = objeto (sección anidada con el mismo formato que la raíz).
+  valor: 12
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo (node_data, payload_data), new_fluffy_block (b)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-10
+  seccion: 2
+  enunciado: "Un arreglo se marca con el bit 0x80 sobre el tipo de sus elementos, seguido de un varint con la cantidad y los elementos sin byte de tipo propio (arreglo de objetos: 0x8c)."
+  valor: "tipo | 0x80"
+  evidencia: evidencia/mensajes-p2p.json#response_get_objects.cuerpo.blocks.tipo (140 = 0x8c)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-11
+  seccion: 2
+  enunciado: Las listas de hashes (block_ids, m_block_ids, blocks de 2003, missed_ids) viajan como un único string con los hashes de 32 bytes concatenados, no como arreglo.
+  valor: string concatenado
+  evidencia: evidencia/mensajes-p2p.json#response_chain_entry.cuerpo.m_block_ids (tipo 10, 320000 bytes); evidencia/p2p.json#get_objects.conocido_y_desconocido.missed_ids
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-12
+  seccion: 2
+  enunciado: monerod escribe las claves de cada sección en orden alfabético.
+  valor: orden alfabético
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo, response_chain_entry.cuerpo
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-13
+  seccion: 2
+  enunciado: monerod acepta claves en un orden que no es el alfabético (el handshake enviado lleva network_id antes que my_port).
+  valor: acepta
+  evidencia: evidencia/mensajes-p2p.json#handshake_enviado; evidencia/p2p.json#handshake_control.respuesta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-epee-14
+  seccion: 2
+  enunciado: "El orden de los campos del payload no importa (coherente con H-epee-13): responder un timed sync con payload_data en orden inverso no hace que monerod corte la conexión."
+  valor: no corta
+  evidencia: evidencia/p2p-conexion.json#dialecto.orden_reverso (corta false, 200 s observados)
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
+
+# ------------------------------------------------------------ 3. Handshake
+
+- id: H-hs-01
+  seccion: 3
+  enunciado: El cuerpo del handshake (pedido y respuesta) tiene dos objetos, node_data y payload_data.
+  valor: "node_data, payload_data"
+  evidencia: evidencia/mensajes-p2p.json#handshake_enviado, handshake_respuesta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-02
+  seccion: 3
+  enunciado: node_data.network_id es un string de 16 bytes.
+  valor: string de 16 bytes
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo.node_data.network_id
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-03
+  seccion: 3
+  enunciado: El network_id de la red principal es 12 30 f1 71 61 04 41 61 17 31 00 82 16 a1 a1 10.
+  valor: "1230f171610441611731008216a1a110"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#node_data.valor.network_id.valor (monerod de referencia respondió sin cortar y el valor coincide; regtest lo verificó en evidencia/p2p.json#handshake_control.network_id_de_monerod)
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-hs-04
+  seccion: 3
+  enunciado: Un handshake con otro network_id (testnet ...11, stagenet ...12 o 16 ceros) hace que monerod corte la conexión.
+  valor: corta
+  evidencia: evidencia/p2p.json#handshake_otro_network_id; evidencia/monerod-log-regtest-1.txt («WRONG NETWORK AGENT CONNECTED»)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-05
+  seccion: 3
+  enunciado: node_data.my_port es uint32; monerod pone su puerto P2P (18080).
+  valor: uint32
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo.node_data.my_port
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-06
+  seccion: 3
+  enunciado: node_data.peer_id es uint64.
+  valor: uint64
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo.node_data.peer_id
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-07
+  seccion: 3
+  enunciado: node_data.support_flags es uint32; monerod anuncia 1 (fluffy blocks), y responde 1 a un pedido 1007.
+  valor: 1
+  evidencia: evidencia/mensajes-p2p.json#handshake_respuesta.cuerpo.node_data.support_flags, support_flags_respuesta; corpus/documentos/cuprate-monero-book.md (FLUFFY_BLOCKS = 1)
+  verificado_en: documentacion+regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-08
+  seccion: 3
+  enunciado: monerod omite en su handshake rpc_port y rpc_credits_per_hash cuando valen 0, y pruning_seed cuando vale 0.
+  valor: omitidos
+  evidencia: evidencia/p2p.json#handshake_control.claves_node_data, claves_payload_data
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-09
+  seccion: 3
+  enunciado: payload_data.current_height es uint64 y vale la altura de la punta + 1 (la cantidad de bloques).
+  valor: punta + 1
+  evidencia: evidencia/p2p.json#handshake_control (current_height_de_monerod = 10600 = get_info.height; punta 10599)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-10
+  seccion: 3
+  enunciado: payload_data lleva la dificultad acumulada partida en dos uint64, cumulative_difficulty (64 bits bajos) y cumulative_difficulty_top64 (64 bits altos).
+  valor: "bajos64, top64"
+  evidencia: evidencia/p2p.json#handshake_control (cumulative_difficulty = get_info, top64 = 0); la partición en bits altos se ve sólo con dificultad acumulada ≥ 2^64 (ver H-dif-11)
+  verificado_en: documentacion+regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-11
+  seccion: 3
+  enunciado: payload_data.top_id es el id de la punta (string de 32 bytes).
+  valor: id de la punta
+  evidencia: evidencia/p2p.json#handshake_control (top_id_de_monerod = get_info.top_block_hash)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-12
+  seccion: 3
+  enunciado: payload_data.top_version es uint8 y vale la versión mayor del bloque de la punta.
+  valor: versión mayor de la punta
+  evidencia: evidencia/p2p.json#handshake_control (top_version_de_monerod = rpc_version_punta = 16)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-13
+  seccion: 3
+  enunciado: Sin network_id, o sin el objeto node_data, monerod corta la conexión.
+  valor: obligatorios
+  evidencia: evidencia/p2p.json#handshake_sin_campo (node_data.network_id, node_data)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-14
+  seccion: 3
+  enunciado: my_port, rpc_port, rpc_credits_per_hash, peer_id y support_flags son opcionales en node_data; sin cualquiera de ellos monerod responde y no corta.
+  valor: opcionales
+  evidencia: evidencia/p2p.json#handshake_sin_campo
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-15
+  seccion: 3
+  enunciado: "payload_data y cada uno de sus campos son opcionales para el handshake; sin ellos monerod responde y no corta (sin top_id o sin payload_data, además pide la cadena con 2006). Salvedad: a alturas reales donde aplica la verificación de versión de fork, top_version 0 sí hace cortar de inmediato (ver H-hs-26)."
+  valor: opcionales
+  evidencia: evidencia/p2p.json#handshake_sin_campo
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-16
+  seccion: 3
+  enunciado: Un handshake con el peer_id que usa el propio monerod hace que corte la conexión.
+  valor: corta
+  evidencia: evidencia/p2p.json#handshake_peer_id_de_monerod
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-17
+  seccion: 3
+  enunciado: Un segundo handshake en la misma conexión hace que monerod corte.
+  valor: corta
+  evidencia: evidencia/p2p.json#segundo_handshake; evidencia/monerod-log-regtest-1.txt («double COMMAND_HANDSHAKE»)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-18
+  seccion: 3
+  enunciado: Un handshake enviado sin el byte de espera de respuesta no recibe respuesta (y monerod no corta en 8 s).
+  valor: sin respuesta
+  evidencia: evidencia/p2p.json#handshake_sin_espera_respuesta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-hs-19
+  seccion: 3
+  enunciado: A un handshake cuyo cuerpo no es portable storage monerod responde un 1001 con código de retorno −1 y cuerpo vacío.
+  valor: -1
+  evidencia: evidencia/p2p.json#handshake_cuerpo_invalido
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+# H-hs-20 (campos de local_peerlist_new y orden de bytes de m_ip) se partió según su
+# procedimiento en los cuatro hechos siguientes, verificados en la red principal el
+# 2026-12-15.
+- id: H-hs-21
+  seccion: 3
+  enunciado: Cada entrada de local_peerlist_new del handshake de mainnet trae el campo adr, tipo epee 12 (portable storage), con subcampos addr (m_ip tipo 6, m_port tipo 7) y type (tipo 8).
+  valor: "adr tipo 12; addr{m_ip:6, m_port:7}, type:8"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#tipos_entrada_local_peerlist_new
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-hs-22
+  seccion: 3
+  enunciado: El campo id de cada entrada de local_peerlist_new del handshake de mainnet es tipo epee 5 (uint64).
+  valor: "tipo 5"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#tipos_entrada_local_peerlist_new
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-hs-23
+  seccion: 3
+  enunciado: El campo rpc_port de cada entrada de local_peerlist_new del handshake de mainnet es tipo epee 7 (uint16).
+  valor: "tipo 7"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#tipos_entrada_local_peerlist_new
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-hs-24
+  seccion: 3
+  enunciado: En el handshake de mainnet, el m_ip de las entradas de local_peerlist_new se lee little-endian (la lectura le coincide con /get_peer_list y la big-endian no).
+  valor: "little-endian"
+  evidencia: evidencia/mainnet-handshake-2026-12-15.json#local_peerlist_new (le_en_get_peer_list true, be_en_get_peer_list false)
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-hs-25
+  seccion: 3
+  enunciado: "Un handshake con flags de Levin 0 es ignorado en silencio por monerod: sin respuesta y sin corte en 30 s observados (el emisor queda esperando)."
+  valor: ignorado
+  evidencia: evidencia/p2p-conexion.json#variantes.handshake_flags0 (respuesta false, corta false, 30 s)
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
+- id: H-hs-26
+  seccion: 3
+  enunciado: "A altura real (regtest 10599, versión de punta 16), un handshake con top_version 0 hace que monerod corte de inmediato (t≈0, sin respuesta); con la versión real de la punta responde código 1 sin cortar. Matiza H-hs-15: top_version no es opcional a alturas donde aplica la verificación de versión de fork."
+  valor: "corte inmediato con 0"
+  evidencia: "evidencia/p2p-conexion.json#variantes.handshake_top_version0 (corta true, t_corte 0.0); #variantes.handshake_top_version_real (respuesta código 1)"
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
+
+# ------------------------------------------------------------ 4. Mantener la conexión
+
+- id: H-ka-01
+  seccion: 4
+  enunciado: monerod manda un timed sync (1002, pedido con espera de respuesta) a cada par conectado cada 60 s.
+  valor: 60 s
+  evidencia: evidencia/p2p-keepalive.json#keepalive.responde.intervalos_s
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-02
+  seccion: 4
+  enunciado: El primer timed sync llega dentro de los 60 s posteriores al handshake (el temporizador es del nodo, no de la conexión).
+  valor: "≤ 60 s"
+  evidencia: evidencia/p2p-keepalive.json#keepalive.*.timed_sync_recibidos_en_s (el mismo instante en las 3 conexiones)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-03
+  seccion: 4
+  enunciado: El timed sync de monerod lleva sólo payload_data (los mismos campos que en el handshake).
+  valor: payload_data
+  evidencia: evidencia/mensajes-keepalive.json#timed_sync_de_monerod.cuerpo
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-04
+  seccion: 4
+  enunciado: Respondiendo cada timed sync con un 1002 de respuesta (flags 2, código 1) con payload_data, monerod mantiene la conexión (300 s observados).
+  valor: mantiene
+  evidencia: evidencia/p2p-keepalive.json#keepalive.responde
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-05
+  seccion: 4
+  enunciado: Si el par no responde un timed sync, monerod corta la conexión 120 s después de enviarlo.
+  valor: 120 s
+  evidencia: "evidencia/p2p-keepalive.json#keepalive.no_responde (t_corte − timed_sync_recibidos_en_s[0]); evidencia/monerod-log-regtest-1.txt («Timeout on invoke operation happened, command: 1002 timeout: 120000»)"
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-06
+  seccion: 4
+  enunciado: Si el par responde un timed sync con código de retorno 0, monerod corta la conexión.
+  valor: corta
+  evidencia: evidencia/p2p-keepalive.json#keepalive.responde_codigo_0
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-07
+  seccion: 4
+  enunciado: A un timed sync enviado por el par, monerod responde un 1002 de respuesta con payload_data.
+  valor: payload_data
+  evidencia: evidencia/mensajes-keepalive.json#timed_sync_respuesta; evidencia/p2p-keepalive.json#timed_sync_nuestro
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-08
+  seccion: 4
+  enunciado: A un par saliente con my_port 0, monerod no le manda ping (1003) ni pedido de support flags (1007) en 300 s.
+  valor: no los manda
+  evidencia: evidencia/p2p-keepalive.json#keepalive.*.otros_comandos_recibidos
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-09
+  seccion: 4
+  enunciado: "monerod responde un ping (1003) aun sin handshake previo, sin cortar; la respuesta lleva status = \"OK\" y su peer_id."
+  valor: '{status: "OK", peer_id}'
+  evidencia: evidencia/p2p.json#ping_sin_handshake, ping_con_handshake; evidencia/mensajes-p2p.json#ping_respuesta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-10
+  seccion: 4
+  enunciado: Bytes que no empiezan con la firma Levin, después del handshake, hacen que monerod corte.
+  valor: corta
+  evidencia: evidencia/p2p.json#bytes_no_levin; evidencia/monerod-log-regtest-1.txt («Signature mismatch»)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-11
+  seccion: 4
+  enunciado: Un pedido de la cadena (2006) antes del handshake hace que monerod corte.
+  valor: corta
+  evidencia: evidencia/p2p.json#request_chain_sin_handshake; evidencia/monerod-log-regtest-1.txt («Requested chain before handshake»)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-12
+  seccion: 4
+  enunciado: "Un NOTIFY_NEW_FLUFFY_BLOCK con prueba de trabajo insuficiente hace que monerod corte; tras el segundo, bloquea la IP del par por 24 h (86 400 s)."
+  valor: "corta; bloqueo 24 h"
+  evidencia: evidencia/dificultad-sondas.json#fluffy_sin_pow (get_bans vacío tras el primero); evidencia/get-bans-regtest-0.json; evidencia/monerod-log-regtest-0.txt
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-ka-13
+  seccion: 4
+  enunciado: "Enviar el propio 1002 como notificación (espera 0) no hace que monerod corte la conexión (200 s observados, sigue mandando sus timed syncs cada 60 s), pero monerod lo registra como «Unknown command:1002»: es ruido cosmético, no indica corte."
+  valor: no corta
+  evidencia: "evidencia/p2p-conexion.json#dialecto.notificacion (corta false, envios 2 s y 64 s, timed_sync_de_monerod_en_s hasta 181 s); evidencia/monerod-log-regtest-conexion-1002.txt"
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
+- id: H-ka-14
+  seccion: 4
+  enunciado: Enviando el propio 1002 como pedido (espera 1), monerod responde al instante un 1002 de respuesta (flags 2, código 1) y la conexión se mantiene; es el dialecto correcto para el timed sync propio.
+  valor: "código 1, flags 2"
+  evidencia: "evidencia/p2p-conexion.json#dialecto.pedido (respuesta_1002 t=2.0, codigo 1, flags 2); evidencia/mensajes-conexion.json#nuestro_1002_pedido"
+  verificado_en: regtest
+  estado: verificado
+  origen: sonda-conexion-2026-12-16
+
+# ------------------------------------------------------------ 5. Sincronización
+
+- id: H-sync-01
+  seccion: 5
+  enunciado: El cuerpo de 2006 tiene block_ids (string con los ids concatenados) y prune (bool).
+  valor: "block_ids, prune"
+  evidencia: evidencia/p2p.json#request_chain (monerod responde a ese cuerpo)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-02
+  seccion: 5
+  enunciado: "La lista de 2006 va de la punta hacia atrás y termina en el génesis; monerod toma el primer id de la lista que está en su cadena (con alturas 100, 50, génesis responde desde 100)."
+  valor: primer id conocido
+  evidencia: evidencia/p2p.json#request_chain.alturas_100_50_genesis.start_height
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-03
+  seccion: 5
+  enunciado: Si el último id de la lista no es el génesis, monerod no responde el 2006 (ni corta).
+  valor: sin respuesta
+  evidencia: evidencia/p2p.json#request_chain.genesis_primero_100_al_final, sin_genesis_100_50, solo_desconocido
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-04
+  seccion: 5
+  enunciado: Los ids que monerod no conoce en la lista de 2006 se ignoran (un id desconocido y el génesis da una respuesta desde la altura 0).
+  valor: se ignoran
+  evidencia: evidencia/p2p.json#request_chain.desconocido_y_genesis
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-05
+  seccion: 5
+  enunciado: "El cuerpo de 2007 tiene start_height (uint64), total_height (uint64), cumulative_difficulty y cumulative_difficulty_top64 (uint64), m_block_ids (string), m_block_weights (string) y first_block (string)."
+  valor: 7 campos
+  evidencia: evidencia/mensajes-p2p.json#response_chain_entry.cuerpo
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-06
+  seccion: 5
+  enunciado: m_block_ids empieza con el id del bloque en común (el de start_height) y sigue con los siguientes en orden de altura.
+  valor: desde start_height
+  evidencia: evidencia/p2p.json#request_chain.*.ids_coinciden_con_la_cadena_desde_start_height
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-07
+  seccion: 5
+  enunciado: total_height de 2007 vale la altura de la punta + 1.
+  valor: punta + 1
+  evidencia: evidencia/p2p.json#request_chain.solo_genesis.total_height y punta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-08
+  seccion: 5
+  enunciado: Un 2007 trae como máximo 10 000 ids (cadena de 10 600 bloques pedida desde el génesis).
+  valor: 10000
+  evidencia: evidencia/p2p.json#request_chain.solo_genesis.cantidad_ids
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-09
+  seccion: 5
+  enunciado: m_block_weights trae un uint64 little-endian por id (8 bytes cada uno), igual al block_weight del bloque.
+  valor: u64 LE por id
+  evidencia: evidencia/p2p.json#request_chain.solo_genesis (bytes_m_block_weights = 8 × cantidad_ids; primeros_pesos_u64_le = rpc_block_weight_alturas_0_a_3)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-10
+  seccion: 5
+  enunciado: first_block de 2007 es el blob del bloque siguiente al de start_height.
+  valor: bloque start_height + 1
+  evidencia: evidencia/p2p.json#request_chain.solo_genesis.first_block
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-11
+  seccion: 5
+  enunciado: El cuerpo de 2003 tiene blocks (string con los ids concatenados) y prune (bool).
+  valor: "blocks, prune"
+  evidencia: evidencia/p2p.json#get_objects.100_ids
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-12
+  seccion: 5
+  enunciado: Un 2003 admite hasta 100 ids; con 101 monerod corta la conexión.
+  valor: 100
+  evidencia: evidencia/p2p.json#get_objects.100_ids, get_objects.101_ids; evidencia/monerod-log-regtest-1.txt («Requested objects count is too big (101) expected not more then 100»)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-13
+  seccion: 5
+  enunciado: "2004 trae blocks, un arreglo de objetos con block (el blob; sin txs si el bloque no tiene transacciones), en el orden pedido, y current_blockchain_height = punta + 1."
+  valor: "blocks[{block}], current_blockchain_height"
+  evidencia: evidencia/p2p.json#get_objects.100_ids; evidencia/mensajes-p2p.json#response_get_objects
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-14
+  seccion: 5
+  enunciado: Los ids pedidos en 2003 que monerod no tiene vuelven en missed_ids (string de hashes) y la conexión sigue.
+  valor: missed_ids
+  evidencia: evidencia/p2p.json#get_objects.conocido_y_desconocido
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-15
+  seccion: 5
+  enunciado: "2008 trae b (objeto con block, el blob; txs si el bloque tiene transacciones) y current_blockchain_height = altura del bloque + 1."
+  valor: "b{block}, current_blockchain_height"
+  evidencia: evidencia/p2p.json#new_fluffy_block; evidencia/mensajes-p2p.json#new_fluffy_block
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-sync-16
+  seccion: 5
+  enunciado: "La lista de ids que arma monerod para pedir la cadena: los 11 bloques más recientes (distancias 0 a 10 de la punta), después saltos que se duplican desde 2 (distancias 12, 16, 24, 40, 72, …) y el génesis al final."
+  valor: "distancias 0..10, luego 8 + 2^(k+1), génesis"
+  evidencia: evidencia/p2p.json#historia_de_monerod.distancia_a_la_punta
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+
+# ------------------------------------------------------------ 6. Id de bloque
+
+- id: H-id-01
+  seccion: 6
+  enunciado: "Blob del bloque: major_version varint, minor_version varint, timestamp varint, prev_id (32 bytes), nonce (u32 little-endian), tx de minado, varint con la cantidad de transacciones y sus hashes (32 bytes cada uno)."
+  valor: encabezado · tx de minado · hashes
+  evidencia: evidencia/bloques.json#ids.*.reserializa_igual
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-02
+  seccion: 6
+  enunciado: Los varint del bloque son de 7 bits por byte, del grupo menos significativo al más, con el bit alto en 1 si sigue otro byte.
+  valor: LEB128
+  evidencia: evidencia/bloques.json#ids.*.reserializa_igual
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-03
+  seccion: 6
+  enunciado: "Hashing blob = encabezado del bloque (hasta el nonce) ‖ raíz de Merkle ‖ varint(cantidad de transacciones + 1)."
+  valor: encabezado · raíz · varint(n + 1)
+  evidencia: evidencia/bloques.json#hashing_blob_plantilla.igual_a_blockhashing_blob
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-04
+  seccion: 6
+  enunciado: "Id del bloque = Keccak-256(varint(largo del hashing blob) ‖ hashing blob); sin el prefijo de largo no coincide."
+  valor: keccak(varint(len) · hashing blob)
+  evidencia: evidencia/bloques.json#ids.*.coincide, sin_prefijo_de_largo_coincide
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-05
+  seccion: 6
+  enunciado: La función de hash es Keccak-256 original (relleno 0x01), no SHA3-256.
+  valor: Keccak-256
+  evidencia: evidencia/bloques.json#ids.*.con_sha3_256_coincide (false)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-06
+  seccion: 6
+  enunciado: "Hash de una tx de minado versión 2 = Keccak(Keccak(prefijo) ‖ Keccak(byte de tipo RingCT 0x00) ‖ 32 bytes en cero); versión 1 = Keccak del blob de la tx."
+  valor: hash de 3 hashes
+  evidencia: evidencia/bloques.json#ids.*.hash_tx_minado_coincide (génesis v1, resto v2)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-07
+  seccion: 6
+  enunciado: Con una sola transacción (la de minado), la raíz de Merkle es el hash de esa transacción.
+  valor: hash de la tx de minado
+  evidencia: evidencia/bloques.json#ids (bloques sin transacciones)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-08
+  seccion: 6
+  enunciado: "Con 3 hojas h0, h1, h2 (minado y 2 transacciones), la raíz de Merkle es Keccak(h0 ‖ Keccak(h1 ‖ h2)) (tree hash de CryptoNote), no Keccak(Keccak(h0 ‖ h1) ‖ h2)."
+  valor: Keccak(h0 ‖ Keccak(h1 ‖ h2))
+  evidencia: evidencia/bloques-documentacion.json (bloque 2751210 de la red principal publicado en la documentación del RPC)
+  verificado_en: documentacion+regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-09
+  seccion: 6
+  enunciado: Raíz de Merkle con 4 o más hojas según tree hash de CryptoNote (pares de las últimas hojas hasta llegar a una potencia de 2, luego por niveles).
+  valor: tree hash de CryptoNote
+  evidencia: evidencia/mainnet-bloques-2026-12-15.json (bloques 3828477, 3828500, 3828506, 3828473 y 3828485 de mainnet, con 4, 5, 10, 114 y 164 txs; id_calculado = id_rpc en los cinco)
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-id-10
+  seccion: 6
+  enunciado: El id del génesis de la red principal es 418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3.
+  valor: "418015bb9ae982a1975da7d79277c2705727a56894ba0fb246adaabb1f4632e3"
+  evidencia: evidencia/bloques.json#ids (altura 0 de regtest, que usa el génesis de la red principal); corpus/documentos/cuprate-monero-book.md («Genesis»)
+  verificado_en: documentacion+regtest
+  estado: verificado
+  origen: inicial
+- id: H-id-11
+  seccion: 6
+  enunciado: El bloque 202612 de la red principal tiene un id que no sale de la regla general (excepción fija).
+  valor: "bbd604d2ba11ba27935e006ed39c9bfdd99b76bf4a50654bc1e1e61217962698"
+  evidencia: evidencia/mainnet-bloques-2026-12-15.json#altura-202612 (id_rpc = valor; regla_general_coincide false; la regla general daría 426d16cf…)
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-id-12
+  seccion: 6
+  enunciado: "Tx de minado de los bloques v16: versión 2, una entrada txin_gen (etiqueta 0xff) con la altura, salidas txout_to_tagged_key (etiqueta 0x03: clave de 32 bytes y view tag de 1 byte), extra, y byte de tipo RingCT 0."
+  valor: "v2 · 0xff altura · 0x03 clave+view tag · extra · 0x00"
+  evidencia: evidencia/bloques.json#ids (version_tx_minado, reserializa_igual)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+
+# ------------------------------------------------------------ 7. Prueba de trabajo
+
+- id: H-pow-01
+  seccion: 7
+  enunciado: La entrada de RandomX es el hashing blob del bloque, sin el prefijo de largo (no el blob completo).
+  valor: hashing blob
+  evidencia: evidencia/bloques.json#semilla_randomx (entrada_blob_completo_coincide y entrada_con_prefijo_de_largo_coincide en false)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-pow-02
+  seccion: 7
+  enunciado: La clave de RandomX es el id del bloque de la altura semilla (no su hash de prueba de trabajo).
+  valor: id del bloque semilla
+  evidencia: evidencia/bloques.json#semilla_randomx (coincide_con_clave_id_de_altura, clave_pow_hash_del_bloque_semilla)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-pow-03
+  seccion: 7
+  enunciado: "Altura semilla de la altura h: 0 si h ≤ 2112; si no, (h − 65) con los 11 bits bajos en cero ((h − 64 − 1) & ~2047). La clave cambia en las alturas 2048·k + 65."
+  valor: "(h − 65) & ~2047"
+  evidencia: evidencia/bloques.json#semilla_randomx (alturas 2112/2113, 4160/4161, 6208/6209); hashing_blob_plantilla.seed_height
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-pow-04
+  seccion: 7
+  enunciado: El hash de prueba de trabajo de monerod (pow_hash del RPC) es la salida de RandomX tal cual, en el mismo orden de bytes.
+  valor: salida de RandomX
+  evidencia: evidencia/bloques.json#semilla_randomx.*.pow_hash_rpc
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-pow-05
+  seccion: 7
+  enunciado: "La prueba de trabajo cumple si el hash leído como entero little-endian de 256 bits por la dificultad es menor que 2^256; un hash que sólo cumple leído big-endian se rechaza."
+  valor: "int_le(hash) × D < 2^256"
+  evidencia: evidencia/dificultad-sondas.json#orden_de_bytes_pow
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-pow-06
+  seccion: 7
+  enunciado: Monero usa RandomX con la configuración de referencia de tevador/RandomX (vector "test key 000" / "This is a test" → 639183aa…).
+  valor: configuración de referencia
+  evidencia: evidencia/bloques.json#vector_randomx y semilla_randomx (randomx_native reproduce los pow_hash de monerod)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+
+# ------------------------------------------------------------ 8. Dificultad
+
+- id: H-dif-01
+  seccion: 8
+  enunciado: Tiempo objetivo entre bloques del algoritmo de dificultad, 120 s.
+  valor: 120
+  evidencia: evidencia/dificultad-regtest.json#variantes (monero 0 diferencias; objetivo_60 y objetivo_240 fallan)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-02
+  seccion: 8
+  enunciado: Ventana de 720 bloques.
+  valor: 720
+  evidencia: evidencia/dificultad-regtest.json#variantes (ventana_735_sin_retraso falla)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-03
+  seccion: 8
+  enunciado: Recorte de 60 timestamps de cada extremo de la ventana ordenada (quedan 600).
+  valor: 60
+  evidencia: evidencia/dificultad-regtest.json#variantes (sin_corte y corte_30 fallan)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-04
+  seccion: 8
+  enunciado: "Retraso de 15 bloques: se leen los 735 bloques anteriores y no se usan los 15 más recientes."
+  valor: 15
+  evidencia: evidencia/dificultad-regtest.json#variantes (sin_retraso y retraso_10 fallan)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-05
+  seccion: 8
+  enunciado: Los timestamps de la ventana se ordenan antes de recortar; las dificultades acumuladas se usan en el orden de la cadena.
+  valor: se ordenan los timestamps
+  evidencia: evidencia/dificultad-regtest.json#variantes (sin_ordenar_timestamps falla)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-06
+  seccion: 8
+  enunciado: "Dificultad = ⌈(acumulada[fin−1] − acumulada[ini]) × 120 / (ts[fin−1] − ts[ini])⌉ en enteros, con ts ordenados; con n > 600 valores, ini = ⌊(n − 600 + 1) / 2⌋ y fin = ini + 600; con n ≤ 600, ini = 0 y fin = n."
+  valor: fórmula entera con redondeo hacia arriba
+  evidencia: evidencia/dificultad-regtest.json (monero 0 diferencias en 1100 alturas; redondeo_abajo falla); verificacion/dificultad.py#siguiente
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-07
+  seccion: 8
+  enunciado: Con 0 o 1 bloques en la ventana la dificultad es 1, y el génesis no entra en la ventana (mientras la cadena tiene menos de 736 bloques la ventana empieza en la altura 1).
+  valor: 1; sin génesis
+  evidencia: evidencia/dificultad-regtest.json#variantes (con_genesis falla)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-08
+  seccion: 8
+  enunciado: La dificultad acumulada de un bloque es la del anterior más la dificultad del bloque.
+  valor: acumulada[h−1] + dificultad[h]
+  evidencia: evidencia/dificultad-regtest.json#acumulada_distinta_de_anterior_mas_dificultad (0)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-09
+  seccion: 8
+  enunciado: La dificultad de la altura h se calcula con los timestamps y las dificultades acumuladas de los bloques anteriores a h, no con datos del bloque h.
+  valor: bloques < h
+  evidencia: evidencia/dificultad-regtest.json (el cálculo usa sólo alturas < h y coincide en todas)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-dif-10
+  seccion: 8
+  enunciado: El mismo algoritmo reproduce la dificultad de los últimos 1000 bloques de la red principal.
+  valor: 0 diferencias
+  evidencia: evidencia/dificultad-mainnet.json (bloques 3827512–3828512, 1001 evaluadas, variante monero no_coinciden 0; el csv trae altura, timestamp, dificultad y acumulada)
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+- id: H-dif-11
+  seccion: 8
+  enunciado: "En la red principal, cumulative_difficulty_top64 × 2^64 + cumulative_difficulty del handshake es la dificultad acumulada de la punta (wide_cumulative_difficulty del RPC); el valor es el de top64 medido."
+  valor: "0"
+  evidencia: evidencia/mainnet-handshake-2026-12-15-b.json#payload_data.valor (cumulative_difficulty_top64 0, cumulative_difficulty 742607876446744692) + evidencia/mainnet-dificultad-acumulada-2026-12-15.json#wide_cumulative_difficulty (0xa4e45eddb03f074 = 742607876446744692); la suma coincide
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+
+# ------------------------------------------------------------ 9. Validación
+
+- id: H-val-01
+  seccion: 9
+  enunciado: Un bloque con timestamp más de 2 h (7200 s) en el futuro se rechaza (verificado con +7320 s rechazado y +7080 s aceptado).
+  valor: 7200 s
+  evidencia: evidencia/bloques.json#submit_block.timestamp_ahora_mas_7320, timestamp_ahora_mas_7080
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-02
+  seccion: 9
+  enunciado: Un bloque con timestamp menor que la mediana de los timestamps de los últimos 60 bloques se rechaza; igual a la mediana se acepta.
+  valor: mediana de 60
+  evidencia: evidencia/dificultad-sondas.json#mediana_timestamps (medianas de 11, 59 y 61 bloques darían otro resultado); evidencia/bloques.json#submit_block.timestamp_mediana_menos_1, timestamp_mediana
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-03
+  seccion: 9
+  enunciado: Un bloque cuya major_version no es la vigente se rechaza (con 16 vigente, 15 y 17 se rechazan).
+  valor: igual a la vigente
+  evidencia: evidencia/bloques.json#submit_block.major_15, major_17
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-04
+  seccion: 9
+  enunciado: Un bloque con minor_version menor que major_version se rechaza; mayor o igual se acepta (16, 17 y 255 con major 16).
+  valor: minor ≥ major
+  evidencia: evidencia/bloques.json#submit_block.minor_0, minor_15, minor_17, minor_255
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-05
+  seccion: 9
+  enunciado: El unlock_time de la tx de minado tiene que ser exactamente altura + 60 (59, 61 y 0 se rechazan).
+  valor: altura + 60
+  evidencia: evidencia/bloques.json#submit_block.unlock_altura_mas_59, unlock_altura_mas_61, unlock_0; ids.*.unlock_time_menos_altura
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-06
+  seccion: 9
+  enunciado: La altura del txin_gen de la tx de minado tiene que ser la del bloque.
+  valor: altura del bloque
+  evidencia: evidencia/bloques.json#submit_block.txin_gen_altura_mas_1
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-07
+  seccion: 9
+  enunciado: En bloques v16 se rechaza una tx de minado versión 1 y una salida txout_to_key (sin view tag).
+  valor: rechaza
+  evidencia: evidencia/bloques.json#submit_block.tx_minado_version_1, salida_txout_to_key_sin_view_tag
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-08
+  seccion: 9
+  enunciado: El monto de la tx de minado tiene que ser exactamente la recompensa del bloque (1 unidad de más o de menos se rechaza).
+  valor: igual a la recompensa
+  evidencia: evidencia/bloques.json#submit_block.monto_mas_1, monto_menos_1
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-09
+  seccion: 9
+  enunciado: Un bloque cuyo prev_id no está en la cadena no pasa a ser la punta.
+  valor: no es punta
+  evidencia: evidencia/bloques.json#submit_block.anterior_desconocido
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-10
+  seccion: 9
+  enunciado: Un bloque con prueba de trabajo insuficiente se rechaza.
+  valor: rechaza
+  evidencia: evidencia/dificultad-sondas.json#orden_de_bytes_pow.*.solo_big_endian_cumple.aceptado (false)
+  verificado_en: regtest
+  estado: verificado
+  origen: inicial
+- id: H-val-11
+  seccion: 9
+  enunciado: La versión vigente de los bloques de la red principal es major_version 16, minor_version 16.
+  valor: "16/16"
+  evidencia: evidencia/bloques-documentacion.json (bloques 2751210 y 2751506, de 2022) + evidencia/mainnet-bloques-2026-12-15.json#altura-3828512 (major_minor [16, 16] en la punta del 2026-12-15)
+  verificado_en: mainnet
+  estado: verificado
+  origen: inicial
+
+# --------------------------------------------- 10. API RPC (agregados el 2026-12-16)
+
+- id: H-rpc-01
+  seccion: 10
+  enunciado: El RPC de monerod tiene métodos JSON-RPC en /json_rpc y endpoints JSON planos fuera de él. /get_height no es un método JSON-RPC (da -32601 «Method not found»); POST /get_height devuelve {hash, height, status, untrusted}.
+  valor: "-32601 en /json_rpc; endpoint /get_height con {hash, height, status, untrusted}"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#get_height_como_metodo_json_rpc, get_height_endpoint
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-02
+  seccion: 10
+  enunciado: get_info.height es la punta más 1; la punta consultable (top block height) es height − 1.
+  valor: "punta = height − 1 (medido: height 3829402, top 3829401)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#get_info, altura_mayor_que_punta
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-03
+  seccion: 10
+  enunciado: El depth de una cabecera es punta − altura; las confirmations de una tx son punta − altura + 1.
+  valor: "depth 1 en la altura 3829400 con punta 3829401; confirmations 51 en la tx del bloque 3829351"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#bloque_3829400, bloque_3829351
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-04
+  seccion: 10
+  enunciado: El reward de la cabecera es la suma de los amounts de las salidas de la coinbase.
+  valor: "612742980000 (bloque 3829400)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#bloque_3829400
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-05
+  seccion: 10
+  enunciado: num_txes es la cantidad de transacciones no coinbase del bloque; coincide con el largo de tx_hashes de get_block.
+  valor: "34/34 (bloque 3829400); 0/[] (bloque 2751506, documentación)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#bloque_3829400 + evidencia/bloques-documentacion.json
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-06
+  seccion: 10
+  enunciado: "Los errores del RPC vienen con HTTP 200 y cuerpo {error: {code, message}}: altura mayor a la punta, code -2 «Requested block height: N greater than current top block height: M»; hash no encontrado, code -5 «Internal error: can't get block by hash. Hash = <hash>.»; método desconocido, -32601 «Method not found». Una ruta REST desconocida es 404."
+  valor: "-2 / -5 / -32601 con HTTP 200; 404 en REST"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#altura_mayor_que_punta, hash_desconocido, metodo_desconocido, ruta_rest_desconocida
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-07
+  seccion: 10
+  enunciado: /get_transactions con un hash inexistente responde status «OK» y lista el hash en missed_tx, sin error.
+  valor: "status OK + missed_tx"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#get_transactions_desconocida
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-08
+  seccion: 10
+  enunciado: "El long_term_weight de la cabecera sigue la regla min(max(block_weight, 176470), 510000); block_weight es igual a block_size; pow_hash viene vacío (sin fill_pow_hash)."
+  valor: "min(max(weight, 176470), 510000) (medido en 5/5 bloques: 132→176470, 304011→304011, 305774→305774, 97409→176470, 79727→176470)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#long_term_weight_regla, bloque_3829400
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-09
+  seccion: 10
+  enunciado: "get_block devuelve block_header, json (string con la coinbase parseada: miner_tx con vin gen/vout/extra/rct_signatures, y tx_hashes), miner_tx_hash, tx_hashes y status; responde por height y por hash. Su blob es un formato compacto propio de monerod (cabecera + coinbase + hashes), no la serialización del bloque."
+  valor: "campos block_header, json, miner_tx_hash, tx_hashes, status, blob (compacto)"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#get_block_3829351, blob_compacto
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-10
+  seccion: 10
+  enunciado: "get_info.difficulty es la dificultad vigente de la red (la del bloque siguiente), no la de la punta: medido 745104905740 contra 746274128299 en la cabecera de la punta 3829403. cumulative_difficulty sí es la de la punta."
+  valor: "dificultad vigente ≠ dificultad de la punta"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#dificultad_get_info_vs_punta
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16
+- id: H-rpc-11
+  seccion: 10
+  enunciado: "El result de get_block_header_by_height y get_block_header_by_hash trae block_header más status, credits, top_hash y untrusted (no sólo block_header)."
+  valor: "claves de result: block_header, credits, status, top_hash, untrusted"
+  evidencia: evidencia/rpc-mainnet-2026-12-16.json#claves_result_cabecera
+  verificado_en: mainnet
+  estado: verificado
+  origen: sonda-rpc-2026-12-16

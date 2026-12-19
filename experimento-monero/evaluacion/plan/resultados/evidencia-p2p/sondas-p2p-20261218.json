@@ -1,0 +1,369 @@
+{
+ "ping": {
+  "descripcion": "handshake + 1003 de cuerpo vacío; respuesta esperada: status OK y peer_id",
+  "handshake_respuesta": {
+   "comando": 1001,
+   "nombre": "handshake",
+   "crudo_hex": "0121010101010101f04200000000000000e9030000010000000200000001000000",
+   "tam": 17136,
+   "espera_respuesta": false,
+   "codigo": 1,
+   "flags": 2,
+   "version": 1,
+   "cuerpo": {
+    "local_peerlist_new": {
+     "tipo": 140,
+     "valor": [
+      {
+       "adr": {
+        "tipo": 12,
+        "valor": {
+         "addr": {
+          "tipo": 12,
+          "valor": {
+           "m_ip": {
+            "tipo": 6,
+            "valor": 572417938
+           },
+           "m_port": {
+            "tipo": 7,
+            "valor": 18081
+           }
+          }
+         },
+         "type": {
+          "tipo": 8,
+          "valor": 1
+         }
+        }
+       },
+       "id": {
+        "tipo": 5,
+        "valor": 6248499323440604709
+       }
+      },
+      {
+       "adr": {
+        "tipo": 12,
+        "valor": {
+         "addr": {
+          "tipo": 12,
+          "valor": {
+           "m_ip": {
+            "tipo": 6,
+            "valor": 3157755487
+           },
+           "m_port": {
+            "tipo": 7,
+            "valor": 18180
+           }
+          }
+         },
+         "type": {
+          "tipo": 8,
+          "valor": 1
+         }
+        }
+       },
+       "id": {
+        "tipo": 5,
+        "valor": 4383692439320824353
+       }
+      },
+      {
+       "adr": {
+        "tipo": 12,
+        "valor": {
+         "addr": {
+          "tipo": 12,
+          "valor": {
+           "m_ip": {
+            "tipo": 6,
+            "valor": 245438035
+           },
+           "m_port": {
+            "tipo": 7,
+            "valor": 18080
+           }
+          }
+         },
+         "type": {
+          "tipo": 8,
+          "valor": 1
+         }
+        }
+       },
+       "id": {
+        "tipo": 5,
+        "valor": 17382980680699269929
+       },
+       "pruning_seed": {
+        "tipo": 6,
+        "valor": 386
+       }
+      },
+      "... 250 elementos"
+     ]
+    },
+    "node_data": {
+     "tipo": 12,
+     "valor": {
+      "my_port": {
+       "tipo": 6,
+       "valor": 18080
+      },
+      "network_id": {
+       "tipo": 10,
+       "valor": "1230f171610441611731008216a1a110"
+      },
+      "peer_id": {
+       "tipo": 5,
+       "valor": 14348585767561385188
+      },
+      "support_flags": {
+       "tipo": 6,
+       "valor": 1
+      }
+     }
+    },
+    "payload_data": {
+     "tipo": 12,
+     "valor": {
+      "cumulative_difficulty": {
+       "tipo": 5,
+       "valor": 744057675893088333
+      },
+      "cumulative_difficulty_top64": {
+       "tipo": 5,
+       "valor": 0
+      },
+      "current_height": {
+       "tipo": 5,
+       "valor": 3830505
+      },
+      "pruning_seed": {
+       "tipo": 6,
+       "valor": 389
+      },
+      "top_id": {
+       "tipo": 10,
+       "valor": "442d5c3503072c3d7e8b75eafa06caaa08400e56313baac7468efd5f294ebaa4"
+      },
+      "top_version": {
+       "tipo": 8,
+       "valor": 16
+      }
+     }
+    }
+   },
+   "cuerpo_hex_inicio": "0111010101010201010c126c6f63616c5f706565726c6973745f6e65778ce90308036164720c0804616464720c08046d"
+  },
+  "t_handshake": 0.02,
+  "ping_pedido_crudo_hex": "0121010101010101000000000000000001eb030000000000000100000001000000",
+  "ping_respuesta": {
+   "comando": 1003,
+   "nombre": "ping",
+   "crudo_hex": "0121010101010101000000000000000000eb030000ffffffff0200000001000000",
+   "tam": 0,
+   "espera_respuesta": false,
+   "codigo": -1,
+   "flags": 2,
+   "version": 1
+  },
+  "cerro_desde": null
+ },
+ "support_flags_1007": {
+  "descripcion": "1001 y 1007 (cuerpo vacío) enviados sin esperar la respuesta 1001; se registra el orden de llegada y los códigos",
+  "orden_envio": [
+   "1001",
+   "1007"
+  ],
+  "t_envios": 0.0,
+  "recibidos": [
+   {
+    "comando": 1001,
+    "nombre": "handshake",
+    "crudo_hex": "0121010101010101034400000000000000e9030000010000000200000001000000",
+    "tam": 17411,
+    "espera_respuesta": false,
+    "codigo": 1,
+    "flags": 2,
+    "version": 1,
+    "cuerpo": {
+     "local_peerlist_new": {
+      "tipo": 140,
+      "valor": [
+       {
+        "adr": {
+         "tipo": 12,
+         "valor": {
+          "addr": {
+           "tipo": 12,
+           "valor": {
+            "m_ip": {
+             "tipo": 6,
+             "valor": 54829096
+            },
+            "m_port": {
+             "tipo": 7,
+             "valor": 18080
+            }
+           }
+          },
+          "type": {
+           "tipo": 8,
+           "valor": 1
+          }
+         }
+        },
+        "id": {
+         "tipo": 5,
+         "valor": 17427817975845456557
+        },
+        "rpc_port": {
+         "tipo": 7,
+         "valor": 18081
+        }
+       },
+       {
+        "adr": {
+         "tipo": 12,
+         "valor": {
+          "addr": {
+           "tipo": 12,
+           "valor": {
+            "m_ip": {
+             "tipo": 6,
+             "valor": 4181165663
+            },
+            "m_port": {
+             "tipo": 7,
+             "valor": 18083
+            }
+           }
+          },
+          "type": {
+           "tipo": 8,
+           "valor": 1
+          }
+         }
+        },
+        "id": {
+         "tipo": 5,
+         "valor": 7596045516754762160
+        },
+        "pruning_seed": {
+         "tipo": 6,
+         "valor": 387
+        },
+        "rpc_port": {
+         "tipo": 7,
+         "valor": 19083
+        }
+       },
+       {
+        "adr": {
+         "tipo": 12,
+         "valor": {
+          "addr": {
+           "tipo": 12,
+           "valor": {
+            "m_ip": {
+             "tipo": 6,
+             "valor": 3401277905
+            },
+            "m_port": {
+             "tipo": 7,
+             "valor": 18080
+            }
+           }
+          },
+          "type": {
+           "tipo": 8,
+           "valor": 1
+          }
+         }
+        },
+        "id": {
+         "tipo": 5,
+         "valor": 10186340536138538793
+        },
+        "rpc_port": {
+         "tipo": 7,
+         "valor": 18081
+        }
+       },
+       "... 250 elementos"
+      ]
+     },
+     "node_data": {
+      "tipo": 12,
+      "valor": {
+       "my_port": {
+        "tipo": 6,
+        "valor": 18080
+       },
+       "network_id": {
+        "tipo": 10,
+        "valor": "1230f171610441611731008216a1a110"
+       },
+       "peer_id": {
+        "tipo": 5,
+        "valor": 14348585767561385188
+       },
+       "support_flags": {
+        "tipo": 6,
+        "valor": 1
+       }
+      }
+     },
+     "payload_data": {
+      "tipo": 12,
+      "valor": {
+       "cumulative_difficulty": {
+        "tipo": 5,
+        "valor": 744057675893088333
+       },
+       "cumulative_difficulty_top64": {
+        "tipo": 5,
+        "valor": 0
+       },
+       "current_height": {
+        "tipo": 5,
+        "valor": 3830505
+       },
+       "pruning_seed": {
+        "tipo": 6,
+        "valor": 389
+       },
+       "top_id": {
+        "tipo": 10,
+        "valor": "442d5c3503072c3d7e8b75eafa06caaa08400e56313baac7468efd5f294ebaa4"
+       },
+       "top_version": {
+        "tipo": 8,
+        "valor": 16
+       }
+      }
+     }
+    },
+    "cuerpo_hex_inicio": "0111010101010201010c126c6f63616c5f706565726c6973745f6e65778ce9030c036164720c0804616464720c08046d"
+   },
+   {
+    "comando": 1007,
+    "nombre": "request_support_flags",
+    "crudo_hex": "0121010101010101000000000000000000ef030000ffffffff0200000001000000",
+    "tam": 0,
+    "espera_respuesta": false,
+    "codigo": -1,
+    "flags": 2,
+    "version": 1
+   }
+  ],
+  "orden_llegada": [
+   1001,
+   1007
+  ],
+  "cerro_desde": null
+ }
+}

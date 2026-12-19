@@ -1,0 +1,11 @@
+{
+ "generado": "2026-12-18T07:48:08Z",
+ "muda_320s": {
+  "corte_en_s": null,
+  "recibidos": [],
+  "esperado_s": 300.0
+ },
+ "header_parcial_70s": {
+  "corte_en_s": null
+ }
+}

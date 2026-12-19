@@ -149,6 +149,15 @@ def test_anonimizar(tmp_path):
 
 # ---------------------------------------------------------------- clave real
 
+def _rutas_evidencia(texto: str):
+    """Rutas locales con extensión; las fuentes C/C++ y los nombres sueltos no son rutas."""
+    for token in re.findall(r"[^\s;()]+?\.(?:json|md|py|txt|csv)", texto):
+        token = token.strip("\"'([{<").split("#", 1)[0].rstrip(".,;)}]>")
+        if "://" in token or "/" not in token:
+            continue
+        yield token
+
+
 def test_clave_real_bien_formada():
     clave = yaml.safe_load((AQUI / "clave.yaml").read_text())
     hechos = calificar.validar_clave(clave, provisional=True)
@@ -157,11 +166,16 @@ def test_clave_real_bien_formada():
         if h["estado"] == "pendiente":
             assert h["verificado_en"] == "mainnet", h["id"]
         else:
-            # toda evidencia de un hecho verificado nombra un archivo de evidencia/ que existe
-            rutas = re.findall(r"evidencia/[\w.\-]+", h["evidencia"])
-            assert rutas, h["id"]
+            rutas = list(_rutas_evidencia(h["evidencia"]))
             for r in rutas:
-                assert (AQUI / r).exists(), (h["id"], r)
+                candidatos = [AQUI / r]
+                if r.startswith("corpus/"):
+                    candidatos.append(AQUI.parents[1] / r)
+                assert any(p.exists() for p in candidatos), (h["id"], r)
+            # Los hechos medidos y los iniciales conservan evidencia local; una
+            # fuente documental o de computación puede ser externa al repo.
+            if h["origen"] == "inicial" or h["verificado_en"] in ("mainnet", "regtest"):
+                assert rutas, h["id"]
 
 
 def test_dificultad_reproduce_regtest():

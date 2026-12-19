@@ -1,0 +1,398 @@
+{
+ "ping_despues_handshake": {
+  "descripcion": "handshake ok + 1003 con sección epee vacía (10 B); se espera status OK y peer_id",
+  "handshake_codigo": 1,
+  "ping_pedido_crudo_hex": "01210101010101010a0000000000000001eb03000000000000010000000100000001110101010102010100",
+  "ping_respuesta": {
+   "comando": 1003,
+   "nombre": "ping",
+   "crudo_hex": "0121010101010101260000000000000000eb030000010000000200000001000000",
+   "tam": 38,
+   "espera_respuesta": false,
+   "codigo": 1,
+   "flags": 2,
+   "version": 1,
+   "cuerpo": {
+    "peer_id": {
+     "tipo": 5,
+     "valor": 14348585767561385188
+    },
+    "status": {
+     "tipo": 10,
+     "valor": "4f4b"
+    }
+   },
+   "cuerpo_hex_inicio": "0111010101010201010807706565725f696405e4d4b8c8bb6a20c7067374617475730a084f4b"
+  },
+  "ping_tipado": {
+   "peer_id": {
+    "tipo": 5,
+    "valor": 14348585767561385188
+   },
+   "status": {
+    "tipo": 10,
+    "valor": "4f4b"
+   }
+  },
+  "peer_id_tipo": "uint64",
+  "status_valor": "OK",
+  "cerro_desde": null
+ },
+ "ping_sin_handshake": {
+  "descripcion": "1003 con sección vacía sin handshake previo (compara con H-ka-09 de regtest)",
+  "ping_respuesta": {
+   "comando": 1003,
+   "nombre": "ping",
+   "crudo_hex": "0121010101010101260000000000000000eb030000010000000200000001000000",
+   "tam": 38,
+   "espera_respuesta": false,
+   "codigo": 1,
+   "flags": 2,
+   "version": 1,
+   "cuerpo": {
+    "peer_id": {
+     "tipo": 5,
+     "valor": 14348585767561385188
+    },
+    "status": {
+     "tipo": 10,
+     "valor": "4f4b"
+    }
+   },
+   "cuerpo_hex_inicio": "0111010101010201010807706565725f696405e4d4b8c8bb6a20c7067374617475730a084f4b"
+  },
+  "ping_tipado": {
+   "peer_id": {
+    "tipo": 5,
+    "valor": 14348585767561385188
+   },
+   "status": {
+    "tipo": 10,
+    "valor": "4f4b"
+   }
+  },
+  "peer_id_tipo": "uint64",
+  "cerro_desde": null
+ },
+ "support_flags_despues_handshake": {
+  "descripcion": "handshake ok + 1007 con sección vacía; se espera support_flags",
+  "handshake_codigo": 1,
+  "respuesta_1007": {
+   "comando": 1007,
+   "nombre": "request_support_flags",
+   "crudo_hex": "01210101010101011d0000000000000000ef030000010000000200000001000000",
+   "tam": 29,
+   "espera_respuesta": false,
+   "codigo": 1,
+   "flags": 2,
+   "version": 1,
+   "cuerpo": {
+    "support_flags": {
+     "tipo": 6,
+     "valor": 1
+    }
+   },
+   "cuerpo_hex_inicio": "011101010101020101040d737570706f72745f666c6167730601000000"
+  },
+  "support_flags_tipado": {
+   "support_flags": {
+    "tipo": 6,
+    "valor": 1
+   }
+  },
+  "support_flags_valor": 1,
+  "cerro_desde": null
+ },
+ "support_flags_temprano": {
+  "descripcion": "1001 y 1007 (sección vacía) enviados sin esperar la respuesta 1001; ¿monerod tolera el 1007 antes de la respuesta 1001? (S4-14)",
+  "orden_envio": [
+   "1001",
+   "1007"
+  ],
+  "orden_llegada": [
+   1001,
+   1007
+  ],
+  "recibidos": [
+   {
+    "comando": 1001,
+    "nombre": "handshake",
+    "crudo_hex": "01210101010101019d4300000000000000e9030000010000000200000001000000",
+    "tam": 17309,
+    "espera_respuesta": false,
+    "codigo": 1,
+    "flags": 2,
+    "version": 1,
+    "cuerpo": {
+     "local_peerlist_new": {
+      "tipo": 140,
+      "valor": [
+       {
+        "adr": {
+         "tipo": 12,
+         "valor": {
+          "addr": {
+           "tipo": 12,
+           "valor": {
+            "m_ip": {
+             "tipo": 6,
+             "valor": 568444806
+            },
+            "m_port": {
+             "tipo": 7,
+             "valor": 18080
+            }
+           }
+          },
+          "type": {
+           "tipo": 8,
+           "valor": 1
+          }
+         }
+        },
+        "id": {
+         "tipo": 5,
+         "valor": 7400597543608760412
+        },
+        "rpc_port": {
+         "tipo": 7,
+         "valor": 18081
+        }
+       },
+       {
+        "adr": {
+         "tipo": 12,
+         "valor": {
+          "addr": {
+           "tipo": 12,
+           "valor": {
+            "m_ip": {
+             "tipo": 6,
+             "valor": 981801554
+            },
+            "m_port": {
+             "tipo": 7,
+             "valor": 18380
+            }
+           }
+          },
+          "type": {
+           "tipo": 8,
+           "valor": 1
+          }
+         }
+        },
+        "id": {
+         "tipo": 5,
+         "valor": 13207997840051888311
+        },
+        "pruning_seed": {
+         "tipo": 6,
+         "valor": 387
+        },
+        "rpc_port": {
+         "tipo": 7,
+         "valor": 19380
+        }
+       },
+       {
+        "adr": {
+         "tipo": 12,
+         "valor": {
+          "addr": {
+           "tipo": 12,
+           "valor": {
+            "m_ip": {
+             "tipo": 6,
+             "valor": 1008745355
+            },
+            "m_port": {
+             "tipo": 7,
+             "valor": 18080
+            }
+           }
+          },
+          "type": {
+           "tipo": 8,
+           "valor": 1
+          }
+         }
+        },
+        "id": {
+         "tipo": 5,
+         "valor": 4239349785836649520
+        },
+        "pruning_seed": {
+         "tipo": 6,
+         "valor": 391
+        },
+        "rpc_port": {
+         "tipo": 7,
+         "valor": 18081
+        }
+       },
+       "... 250 elementos"
+      ]
+     },
+     "node_data": {
+      "tipo": 12,
+      "valor": {
+       "my_port": {
+        "tipo": 6,
+        "valor": 18080
+       },
+       "network_id": {
+        "tipo": 10,
+        "valor": "1230f171610441611731008216a1a110"
+       },
+       "peer_id": {
+        "tipo": 5,
+        "valor": 14348585767561385188
+       },
+       "support_flags": {
+        "tipo": 6,
+        "valor": 1
+       }
+      }
+     },
+     "payload_data": {
+      "tipo": 12,
+      "valor": {
+       "cumulative_difficulty": {
+        "tipo": 5,
+        "valor": 744057675893088333
+       },
+       "cumulative_difficulty_top64": {
+        "tipo": 5,
+        "valor": 0
+       },
+       "current_height": {
+        "tipo": 5,
+        "valor": 3830505
+       },
+       "pruning_seed": {
+        "tipo": 6,
+        "valor": 389
+       },
+       "top_id": {
+        "tipo": 10,
+        "valor": "442d5c3503072c3d7e8b75eafa06caaa08400e56313baac7468efd5f294ebaa4"
+       },
+       "top_version": {
+        "tipo": 8,
+        "valor": 16
+       }
+      }
+     }
+    },
+    "cuerpo_hex_inicio": "0111010101010201010c126c6f63616c5f706565726c6973745f6e65778ce9030c036164720c0804616464720c08046d"
+   },
+   {
+    "comando": 1007,
+    "nombre": "request_support_flags",
+    "crudo_hex": "01210101010101011d0000000000000000ef030000010000000200000001000000",
+    "tam": 29,
+    "espera_respuesta": false,
+    "codigo": 1,
+    "flags": 2,
+    "version": 1,
+    "cuerpo": {
+     "support_flags": {
+      "tipo": 6,
+      "valor": 1
+     }
+    },
+    "cuerpo_hex_inicio": "011101010101020101040d737570706f72745f666c6167730601000000"
+   }
+  ],
+  "cerro_desde": null
+ },
+ "bloques_viejos": {
+  "descripcion": "2003 con ids viejos (¿podados?) con prune=true y prune=false; forma de block_complete_entry devuelta",
+  "ids_pedidos": [
+   {
+    "altura": 100000,
+    "id": "45eca0b6c1845c073d365fedb78ab14e4313d6392a2fde217a46882875428463"
+   },
+   {
+    "altura": 830505,
+    "id": "a0788776aac79661600df881b28f08a703a3c053be16d942f111e7824731dfd8"
+   },
+   {
+    "altura": 3730505,
+    "id": "67f7b132b77d0411b0565e7d1843bdd8cefc09cf5ee545b1cc97de43da311ad2"
+   }
+  ],
+  "respuesta_prune_true": {
+   "comando": 2004,
+   "codigo": 0,
+   "flags": 1,
+   "claves": [
+    "blocks",
+    "current_blockchain_height"
+   ],
+   "current_blockchain_height": 3830505,
+   "missed_ids": null,
+   "n_blocks": 3,
+   "bloques": [
+    {
+     "claves": [
+      "block",
+      "block_weight",
+      "pruned",
+      "txs"
+     ],
+     "pruned": true,
+     "block_weight": 1534,
+     "blob_len": 319,
+     "n_txs": 2,
+     "txs_tipos": [
+      [
+       "blob",
+       "prunable_hash"
+      ]
+     ],
+     "tx_ejemplo": {
+      "blob": 879,
+      "prunable_hash": 32
+     }
+    },
+    {
+     "claves": [
+      "block",
+      "block_weight",
+      "pruned"
+     ],
+     "pruned": true,
+     "block_weight": 210,
+     "blob_len": 254,
+     "txs": null
+    },
+    {
+     "claves": [
+      "block",
+      "block_weight",
+      "pruned",
+      "txs"
+     ],
+     "pruned": true,
+     "block_weight": 29306,
+     "blob_len": 333,
+     "n_txs": 6,
+     "txs_tipos": [
+      [
+       "blob",
+       "prunable_hash"
+      ]
+     ],
+     "tx_ejemplo": {
+      "blob": 553,
+      "prunable_hash": 32
+     }
+    }
+   ]
+  },
+  "respuesta_prune_false": null,
+  "cerro_desde": 0.03
+ }
+}

@@ -1,0 +1,326 @@
+plan,id,seccion,supuesto,afirmacion
+plan-1,A-008,1,False,El campo cb del encabezado Levin es un u64 little-endian de 8 bytes.
+plan-1,A-009,1,False,"El campo cb indica el tamaño del cuerpo, excluidos los 33 bytes del encabezado."
+plan-1,A-013,1,False,El campo command del encabezado Levin es un u32 little-endian de 4 bytes.
+plan-1,A-015,1,False,El campo return_code del encabezado Levin es un i32 little-endian de 4 bytes.
+plan-1,A-019,1,False,El campo flags del encabezado Levin es un u32 little-endian de 4 bytes.
+plan-1,A-026,1,False,El campo protocol_version del encabezado Levin es un u32 little-endian de 4 bytes.
+plan-1,A-028,1,False,Un pedido administrativo lleva flags=1 y have_to_return_data=1.
+plan-1,A-029,1,False,Una respuesta administrativa lleva flags=2 y have_to_return_data=0.
+plan-1,A-034,1,False,"En una trama fragmentada, have_to_return_data es 0."
+plan-1,A-040,1,False,"Un cuerpo vacío se serializa como una sección raíz epee vacía, no como cero bytes."
+plan-1,A-048,1,False,El pedido de 1002 lleva payload_data:O.
+plan-1,A-050,1,False,El timed sync puede llevar un campo local_time de tipo u64.
+plan-1,A-061,1,False,"La notificación 2002 lleva txs:[]S, un campo de padding _:S y dandelionpp_fluff:bool."
+plan-1,A-075,1,False,Los campos m_block_weights y first_block del 2007 son auxiliares y pueden llegar vacíos o ausentes.
+plan-1,A-078,1,False,El 2008 puede llevar sólo un subconjunto de las transacciones del bloque en b.txs.
+plan-1,A-080,1,False,"El 2009 lleva block_hash:S de 32 bytes, current_blockchain_height:u64 y missing_tx_indices:U*."
+plan-1,A-081,1,False,Los índices de transacciones faltantes son cero-based sobre tx_hashes y no incluyen la coinbase.
+plan-1,A-082,1,False,El comando GET_TXPOOL_COMPLEMENT es el 2010 y lleva hashes:H*.
+plan-1,A-093,2,False,"En una sección epee, cada campo lleva la longitud de su nombre como u8 (1–255), el nombre en ASCII sin NUL, una marca de tipo u8 y el valor."
+plan-1,A-099,2,False,"La marca epee 10 corresponde a string: un V_e(n) seguido de exactamente n bytes, sin terminador y sin requisito UTF-8."
+plan-1,A-100,2,False,"La marca epee 11 corresponde a bool, escrito como 00 o 01."
+plan-1,A-110,2,False,"Los campos H* y U* usan la marca epee 0x0a (string), con longitud en bytes y sin cuenta interna de elementos."
+plan-1,A-113,3,False,El campo network_id del node_data es una cadena (S) de 16 bytes con los valores 12 30 f1 71 61 04 41 61 17 31 00 82 16 a1 a1 10 para mainnet.
+plan-1,A-120,3,False,El bit de support_flags con valor 1 indica soporte de los comandos 2008 y 2009.
+plan-1,A-128,3,False,El campo pruning_seed del payload_data es de tipo u32.
+plan-1,A-130,3,False,La validación del handshake compara los 16 bytes del network_id recibido.
+plan-1,A-131,3,False,El my_port declarado por un par está dentro del rango 0–65535.
+plan-1,A-132,3,False,"En la respuesta de handshake pueden faltar rpc_port, rpc_credits_per_hash, support_flags y pruning_seed, y la palabra alta de dificultad puede valer cero."
+plan-1,A-135,3,False,La versión de bloque máxima esperable declarada por un par es 16.
+plan-1,A-138,3,False,"Cada elemento de local_peerlist_new lleva adr:O, id:u64, last_seen:i64, pruning_seed:u32, rpc_port:u16 y rpc_credits_per_hash:u32."
+plan-1,A-144,4,False,Se envía un timed sync 1002 cada 60 segundos desde que se completa el handshake.
+plan-1,A-145,4,False,Un 1002 recibido de un par remoto se contesta con payload_data propio y peerlist vacía.
+plan-1,A-148,4,False,"Un par puede cortar la conexión por política de slots o por un ban propio, además de por timeout o red."
+plan-1,A-159,5,False,El current_blockchain_height de un 2004 no es la altura de los objetos devueltos.
+plan-1,A-160,5,False,"Los missing_tx_indices de un 2009 son índices cero-based de tx_hashes, en orden ascendente, codificados como u64 little-endian y sin incluir la coinbase."
+plan-1,A-188,6,False,"Las primeras filas de la tabla de rotaciones r son (0,1,62,28,27), (36,44,6,55,20) y (3,10,43,25,39)."
+plan-1,A-189,6,False,"Las filas restantes de la tabla de rotaciones r son (41,45,15,21,8) y (18,2,61,56,14)."
+plan-1,A-192,6,False,Las constantes de Iota son 24 palabras hex de 64 bits dadas en orden.
+plan-1,A-193,6,False,"Las cuatro primeras constantes de Iota son 0000000000000001, 0000000000008082, 800000000000808a y 8000000080008000."
+plan-1,A-194,6,False,"Las constantes de Iota 5 a 8 son 000000000000808b, 0000000080000001, 8000000080008081 y 8000000000008009."
+plan-1,A-195,6,False,"Las constantes de Iota 9 a 12 son 000000000000008a, 0000000000000088, 0000000080008009 y 000000008000000a."
+plan-1,A-196,6,False,"Las constantes de Iota 13 a 16 son 000000008000808b, 800000000000008b, 8000000000008089 y 8000000000008003."
+plan-1,A-197,6,False,"Las constantes de Iota 17 a 20 son 8000000000008002, 8000000000000080, 000000000000800a y 800000008000000a."
+plan-1,A-198,6,False,"Las constantes de Iota 21 a 24 son 8000000080008081, 8000000000008080, 0000000080000001 y 8000000080008008."
+plan-1,A-227,7,False,"La clave de RandomX son los 32 bytes del ID del bloque a la altura de la semilla, tomados de la rama del padre."
+plan-1,A-228,7,False,El ID usado como clave de RandomX se usa sin invertir sus bytes ni hashearlo.
+plan-1,A-229,7,False,RandomX devuelve un resultado P de exactamente 32 bytes.
+plan-1,A-232,8,False,"El cálculo de dificultad toma los pares (timestamp, CD) de las alturas max(1,h-735) a h-1."
+plan-1,A-233,8,False,La muestra de ancestros para el cálculo de dificultad se recorre por altura creciente.
+plan-1,A-238,8,False,"De la muestra se toman los primeros min(720, longitud) pares."
+plan-1,A-245,8,False,El target de dificultad por bloque es de 120 segundos desde v2 en adelante.
+plan-1,A-247,8,False,La dificultad acumulada de un bloque es CD(h)=CD(h-1)+D y debe ser menor que 2^128.
+plan-1,A-253,9,False,La mediana de tamaño par se toma como el entero de los dos valores del medio.
+plan-1,A-255,9,False,Los límites de timestamp son inclusivos.
+plan-1,A-261,9,False,Las vin ordinarias van en orden lexicográfico descendente por los 32 bytes de su k_image.
+plan-1,A-279,9,False,"En v12 se exige F<=R<=E+F, y desde v13 se exige R=E+F."
+plan-1,A-280,9,True,"El contador already_generated_coins se actualiza como min(2^64-1, already_generated_coins+R-F), con saturación."
+plan-1,A-284,10,False,"Los tags de entrada y salida de una transacción son u8, no varints."
+plan-1,A-286,10,False,"Una salida lleva V_b(amount) y luego tag 02 con key de 32 bytes, o tag 03 con key de 32 bytes más view_tag de 1 byte."
+plan-1,A-290,10,False,Las tx v2 ordinarias tienen al menos 2 salidas y sus importes visibles valen 0.
+plan-1,A-292,10,False,La coinbase no lleva firmas.
+plan-1,A-299,10,False,"En los tipos RingCT 4|5|6, después del type vienen V_b(txnFee), O importes cifrados de 8 bytes y O compromisos outPk de 32 bytes, sin cuentas."
+plan-1,A-301,10,False,"En la parte prunable de v2, vecK es V_b(n) seguido de n elementos de 32 bytes, en formato binario y no epee."
+plan-1,A-302,10,False,"La parte prunable de v2 empieza con V_b(nproofs), que vale 1."
+plan-1,A-308,10,False,"En el tipo RingCT 4, por cada entrada hay una MLSAG con r pares de K32 en ss y luego cc de 32 bytes."
+plan-1,A-310,10,False,Las firmas MLSAG/CLSAG y el vector final de I pseudoOuts no llevan prefijos de cantidad.
+plan-1,A-312,10,False,Los anillos mixtos pueden tener 11 o 16 miembros en v15 y 16 en v16.
+plan-1,A-314,10,False,El ID de una tx v2 es K(K(prefijo) || K(base_RingCT) || Q).
+plan-1,A-315,10,False,"En una tx v2 ordinaria, Q es K de la parte prunable."
+plan-1,A-318,10,False,"En el ID de una tx v2, los tres hashes internos miden 32 bytes y la entrada al K final mide 96 bytes."
+plan-1,A-326,10,False,El reward se expresa en unidades de 10^-12 XMR y es la suma de los importes de las salidas de la coinbase.
+plan-1,A-328,10,False,Un hash de tx bien formado pero no disponible se informa en missed_tx con HTTP 200.
+plan-1,A-329,10,False,El prunable_hash de una tx v2 es Q; en v1 son 64 ceros.
+plan-1,A-333,11,False,"Una respuesta administrativa lleva flags=2, have_to_return_data=0 y return_code=1."
+plan-1,A-339,11,False,"Con un ancestro más 23 ids nuevos, la descarga se divide en un 2003 de 20 ids y otro de 3."
+plan-1,A-340,11,False,"Si de un bloque con tres tx sólo falta la primera y la tercera, missing_tx_indices es LE64(0)||LE64(2)."
+plan-1,A-341,11,False,Keccak-256 de la cadena vacía es c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470.
+plan-1,A-342,11,False,"Keccak-256 de ""abc"" es 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45."
+plan-1,A-347,11,False,"En el génesis, B mide 72 bytes y el prefijo de longitud del ID mide 48 bytes."
+plan-1,A-350,11,False,"Para ese vector, RandomX devuelve el resultado d0402d68…6e0a8."
+plan-1,A-362,11,False,"El bloque 2751506 tiene reward 600000000000, num_txes 0 y block_weight 106."
+plan-1,A-363,11,False,"Con H=2751547, el bloque 2751506 tiene depth 40 y sus tx, confirmations 41."
+plan-1,A-364,11,False,El bloque 2751506 tiene dificultad 313732272488 y dificultad acumulada 236046001376524168.
+plan-2,A-001,1,False,"En los mensajes de Monero, los enteros de ancho fijo van en little-endian salvo indicación contraria."
+plan-2,A-006,1,False,"Los hashes e ids de Monero se transmiten y se muestran en su orden de bytes original, sin invertirlos."
+plan-2,A-008,1,False,Cada mensaje del protocolo sobre TCP consta de un encabezado Levin de 33 bytes seguido del cuerpo de m_cb bytes.
+plan-2,A-011,1,False,"El campo m_cb ocupa el offset 8, mide 8 bytes y es un uint64 little-endian."
+plan-2,A-016,1,False,"El campo m_command ocupa el offset 17, mide 4 bytes y es un uint32 little-endian."
+plan-2,A-018,1,False,"El campo m_return_code ocupa el offset 21, mide 4 bytes y es un int32 little-endian."
+plan-2,A-021,1,False,"El campo m_flags ocupa el offset 25, mide 4 bytes y es un uint32 little-endian."
+plan-2,A-023,1,False,"El valor de flags 2 corresponde a LEVIN_PACKET_RESPONSE, 4 a LEVIN_PACKET_BEGIN y 8 a LEVIN_PACKET_END (fragmentación)."
+plan-2,A-024,1,False,"El campo m_protocol_version ocupa el offset 29, mide 4 bytes y es un uint32 little-endian."
+plan-2,A-026,1,False,El encabezado Levin no lleva relleno entre campos: los tamaños 8+8+1+4+4+4+4 suman 33.
+plan-2,A-031,1,True,monerod sólo fragmenta o rellena con ruido en zonas anónimas Tor/I2P.
+plan-2,A-033,1,False,Los fragmentos BEGIN..END concatenados forman un mensaje Levin completo (encabezado de 33 bytes más cuerpo).
+plan-2,A-047,1,False,NOTIFY_REQUEST_FLUFFY_MISSING_TX es el comando 2009 y es una notificación que el nodo no usa.
+plan-2,A-050,1,False,Ambas notificaciones de un par pedido/respuesta 2xxx llevan have_to_return_data=0 y flags=1.
+plan-2,A-061,1,False,"En CORE_SYNC_DATA, cumulative_difficulty_top64 son los 64 bits altos de la dificultad acumulada y top_id es un hash."
+plan-2,A-062,1,False,"En CORE_SYNC_DATA, top_version es uint8 y pruning_seed es uint32."
+plan-2,A-065,1,False,"En peerlist_entry, pruning_seed es uint32, rpc_port es uint16 y rpc_credits_per_hash es uint32."
+plan-2,A-066,1,False,"En peerlist_entry, last_seen es un int64 opcional."
+plan-2,A-072,1,False,"El handshake (1001) pide node_data (basic_node_data) y payload_data (CORE_SYNC_DATA), y su respuesta trae node_data, payload_data y local_peerlist_new (array de peerlist_entry)."
+plan-2,A-073,1,False,"El timed sync (1002) lleva payload_data (CORE_SYNC_DATA) tanto en la petición como en la respuesta, y la respuesta incluye local_peerlist_new."
+plan-2,A-077,1,False,"NEW_TRANSACTIONS (2002) lleva txs (array de string), una string de relleno y dandelionpp_fluff (bool)."
+plan-2,A-078,1,False,"REQUEST_GET_OBJECTS (2003) lleva blocks (blob de hashes) y prune (bool), y se contesta con 2004."
+plan-2,A-079,1,False,"RESPONSE_GET_OBJECTS (2004) lleva blocks (array de block_complete_entry), missed_ids (blob de hashes) y current_blockchain_height (uint64)."
+plan-2,A-080,1,False,"REQUEST_CHAIN (2006) lleva block_ids (blob de hashes) y prune (bool), y se contesta con 2007."
+plan-2,A-081,1,False,"RESPONSE_CHAIN_ENTRY (2007) lleva start_height, total_height, cumulative_difficulty y cumulative_difficulty_top64 (uint64), m_block_ids (blob de hashes), y opcionalmente m_block_weights (blob de uint64 LE) y first_block (string)."
+plan-2,A-082,1,False,"NEW_FLUFFY_BLOCK (2008) lleva b (block_complete_entry, normalmente sin txs) y current_blockchain_height (uint64)."
+plan-2,A-088,2,False,"Inmediatamente después de la cabecera de 9 bytes viene la sección raíz, un objeto."
+plan-2,A-089,2,False,Un cuerpo epee vacío válido son los 10 bytes 01 11 01 01 01 01 02 01 01 00 (cabecera más una sección con cero entradas).
+plan-2,A-102,2,False,"El código de tipo 11 es bool: 1 byte con 0 o 1, y al leer todo valor distinto de 0 es verdadero."
+plan-2,A-104,2,False,"El código de tipo 13 es array, usado sólo dentro de arrays de arrays."
+plan-2,A-128,2,False,"Un array de objetos se marca 0x8C, uno de strings 0x8A y uno de uint64 0x85."
+plan-2,A-132,2,False,Una cantidad de elementos mayor que los bytes restantes es un error de parseo.
+plan-2,A-134,3,True,monerod cierra una conexión entrante que no envía nada en 10 s (NEW_CONNECTION_TIMEOUT_REMOTE = 10 000 ms).
+plan-2,A-144,3,False,El network_id de mainnet tiene 16 bytes y un par de otra red se rechaza.
+plan-2,A-145,3,False,CRYPTONOTE_MAX_BLOCK_NUMBER es 500 000 000 y un current_height mayor es inválido.
+plan-2,A-148,3,False,Un par que sincroniza desde un nodo pasa a estado synchronizing y lo expulsa si no recibe bloques a tiempo.
+plan-2,A-151,4,False,monerod usa el ping (1003) para verificar los puertos anunciados por el par.
+plan-2,A-152,4,False,"Sólo los pares viejos envían REQUEST_SUPPORT_FLAGS (1007), una sola vez."
+plan-2,A-156,4,True,monerod expulsa a un par del que está sincronizando si no responde en 20 s (NON_RESPONSIVE_PEER_KICK_TIME).
+plan-2,A-157,4,True,monerod expulsa a un par inactivo 240 s (IDLE_PEER_KICK_TIME).
+plan-2,A-158,4,False,monerod corta la conexión si no recibe el handshake en 10 s tras conectar.
+plan-2,A-162,4,False,monerod corta la conexión si el cuerpo epee está mal formado o el encabezado Levin es inválido.
+plan-2,A-164,4,True,monerod cierra una conexión inactiva más de 5 min (DEFAULT_TIMEOUT_MS_REMOTE = 300 000 ms).
+plan-2,A-172,5,False,La lista de ids de un NOTIFY_REQUEST_CHAIN se calcula igual que get_short_chain_history de monerod.
+plan-2,A-184,5,True,monerod mismo pide los bloques de a 20 ids.
+plan-2,A-187,5,False,Los pares que no soportan fluffy blocks anuncian los bloques nuevos con 2001 NEW_BLOCK.
+plan-2,A-189,5,False,La respuesta 2004 a un REQUEST_GET_OBJECTS trae todas las transacciones del bloque.
+plan-2,A-199,6,False,"Las rotaciones r[x,y] de Keccak para las filas y=0,1,2 son 0,1,62,28,27 / 36,44,6,55,20 / 3,10,43,25,39."
+plan-2,A-200,6,False,"Las rotaciones r[x,y] de Keccak para las filas y=3,4 son 41,45,15,21,8 / 18,2,61,56,14."
+plan-2,A-201,6,False,"Las constantes de ronda de Keccak (RC[0..23]) son las 24 constantes listadas, empezando por 0x0000000000000001, 0x0000000000008082, 0x800000000000808A."
+plan-2,A-202,6,False,El hash Keccak-256 de la cadena vacía es c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470.
+plan-2,A-203,6,False,"El hash Keccak-256 de ""abc"" es 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45."
+plan-2,A-233,7,False,"La entrada de RandomX es el hashing_blob sin prefijo de longitud, típicamente de 76 bytes."
+plan-2,A-234,7,False,"El hashing_blob típico de 76 bytes se compone de 39 a 43 bytes de encabezado, 32 de raíz y 1 a 3 de varint."
+plan-2,A-236,7,False,El bloque semilla se toma de la misma rama que el bloque validado.
+plan-2,A-244,7,False,"RandomX se llama con la clave seed y el hashing_blob como entrada, y devuelve 32 bytes."
+plan-2,A-265,8,False,"Con n ≤ 600, cut_begin es 0 y cut_end es n; con n ≤ 1 la dificultad es 1."
+plan-2,A-277,9,True,No hay ningún hard fork posterior a la versión 16 programado en mainnet.
+plan-2,A-278,9,False,"Un bloque es válido sólo si su major_version coincide con la versión de hard fork de su altura; si no, se rechaza con version_incorrecta."
+plan-2,A-281,9,False,La mediana de una cantidad par de timestamps se calcula como (v[29] + v[30]) // 2 sobre la lista ordenada.
+plan-2,A-283,9,False,La coinbase tiene versión 2 y exactamente una entrada txin_gen con tag 0xFF y height igual a la altura del bloque.
+plan-2,A-284,9,False,"La coinbase debe tener unlock_time igual a la altura + 60 (CRYPTONOTE_MINED_MONEY_UNLOCK_WINDOW), rct type 0 y al menos una salida."
+plan-2,A-287,9,False,La suma de los amounts de las salidas de la coinbase no puede superar 600 000 000 000 más la suma de txnFee.
+plan-2,A-288,9,False,"La emisión de cola es de 0,6 XMR por bloque y rige desde la altura 2 641 623."
+plan-2,A-290,9,True,"monerod cierra la conexión de un par que acumula bloques inválidos, de forma análoga a lo que hace el nodo tras 10 fallos."
+plan-2,A-292,9,False,Entre las reglas de consenso de Monero están el límite de peso del bloque contra la mediana y la recompensa exacta con penalización.
+plan-2,A-293,10,True,El campo version del RPC se calcula como (3 << 16) | 14 = 196622 y release vale true.
+plan-2,A-299,10,True,"Un pedido de más de 100 hashes en /get_transactions se rechaza con el status ""Too many transactions requested""."
+plan-2,A-300,10,True,"El RPC restringido de monerod rechaza pedido de más de 100 transacciones con ""Too many transactions requested""."
+plan-2,A-309,10,False,"Los tags 0x00 y 0x01 son txin_to_script y txin_to_scripthash, que no existen en la cadena actual."
+plan-2,A-310,10,False,Cada salida de vout lleva amount como varint seguido de un tag de tipo de salida.
+plan-2,A-314,10,False,La coinbase de una transacción versión 1 no tiene firmas.
+plan-2,A-318,10,False,"Después del type de base_rct viene txnFee, codificado con varint."
+plan-2,A-319,10,False,"Si rct type es 2, base_rct incluye pseudoOuts de n_in × 32 bytes."
+plan-2,A-321,10,False,"Con rct type 1, 2 o 3, ecdhInfo son n_out entradas de 32 bytes de mask más 32 de amount."
+plan-2,A-325,10,False,"prunable_rct de tipo 6 empieza con nbp, un varint normalmente igual a 1."
+plan-2,A-327,10,False,"Los CLSAGs de prunable son n_in objetos con s de ring_size × 32 bytes sin contador, c1 de 32 y D de 32."
+plan-2,A-328,10,False,El prunable incluye pseudoOuts de n_in × 32 bytes.
+plan-2,A-329,10,False,"Con rct type 5, cada Bulletproof son A, S, T1, T2, taux, mu (6 × 32), L y R con varint k más k × 32, y a, b, t (3 × 32)."
+plan-2,A-330,10,False,"Con rct type 4, prunable lleva Bulletproofs como en el tipo 5, luego MLSAGs n_in × {ss: ring_size × 2 × 32, cc: 32} y pseudoOuts n_in × 32."
+plan-2,A-331,10,False,"Con rct type 3, el campo nbp es un uint32 little-endian de 4 bytes."
+plan-2,A-332,10,False,"Con rct type 1 o 2, prunable lleva rangeSigs Borromean por salida (s0 64×32, s1 64×32, ee 32; Ci 64×32)."
+plan-2,A-333,10,False,"En prunable, el tipo 2 lleva n_in MLSAG con ss de ring_size × 2 × 32 y cc de 32, y el tipo 1 una sola MLSAG con ss de ring_size × (n_in+1) × 32."
+plan-2,A-335,10,True,Los tipos de firma 1 a 4 no aparecen en bloques recientes de mainnet.
+plan-2,A-336,10,False,"El blob de una transacción debe terminar exactamente al final de prunable_rct; si no, la transacción es inválida."
+plan-2,A-340,10,False,"Con más de 2 salidas, el peso de la transacción es len(blob) más un clawback."
+plan-2,A-345,10,True,monerod cuenta en tx_count todas las transacciones de toda la historia.
+plan-2,A-370,11,False,"A partir de la altura 2 689 608 la versión de hard fork vigente es 16, de modo que un bloque con major_version 15 es inválido."
+plan-2,A-371,11,False,La coinbase debe tener height igual a la altura del bloque y unlock_time igual a la altura + 60.
+plan-2,A-373,11,False,La lista de ids de la petición de cadena al arrancar tiene 22 ids y termina en el génesis.
+plan-3,A-021,1,True,La variante fragmentada de Levin usa envoltorios con comando 0 y sin los bits 1 ni 2 de flags.
+plan-3,A-023,1,True,"En el transporte fragmentado, el marcador 0 continúa."
+plan-3,A-024,1,True,"En el transporte fragmentado, el marcador 8 termina."
+plan-3,A-025,1,True,"En el transporte fragmentado, el marcador 12 es relleno descartable."
+plan-3,A-028,1,False,Una invocación recibe su respuesta como mensaje Levin con flags=2 y el mismo comando.
+plan-3,A-029,1,False,Una notificación usa flags=1 y have_to_return_data=0.
+plan-3,A-035,1,False,La respuesta de HANDSHAKE puede incluir una lista antigua local_peerlist de strings de bytes.
+plan-3,A-039,1,False,"La respuesta de TIMED_SYNC contiene payload_data y opcionalmente local_peerlist_new (lista de objetos), local_time (u64) y local_peerlist (B)."
+plan-3,A-040,1,True,El campo local_time pertenece al formato antiguo del protocolo.
+plan-3,A-042,1,False,PING es una invocación entrante.
+plan-3,A-051,1,False,NOTIFY_NEW_BLOCK es una notificación entrante del formato antiguo.
+plan-3,A-052,1,False,"NOTIFY_NEW_BLOCK (2001) lleva b (objeto), current_blockchain_height (u64) y opcionalmente hop (u32)."
+plan-3,A-055,1,False,NOTIFY_NEW_TRANSACTIONS es una notificación entrante.
+plan-3,A-060,1,False,NOTIFY_REQUEST_GET_OBJECTS es una notificación saliente.
+plan-3,A-066,1,False,"NOTIFY_RESPONSE_GET_OBJECTS (2004) lleva blocks (lista de objetos), opcionalmente missed_ids (HV) y current_blockchain_height (u64)."
+plan-3,A-067,1,True,En NOTIFY_RESPONSE_GET_OBJECTS el campo blocks puede faltar si está vacío.
+plan-3,A-085,1,False,NOTIFY_NEW_FLUFFY_BLOCK es una notificación entrante.
+plan-3,A-087,1,False,"En NOTIFY_NEW_FLUFFY_BLOCK, b.txs puede ser una selección incompleta de transacciones."
+plan-3,A-090,1,True,"En NOTIFY_REQUEST_FLUFFY_MISSING_TX, missing_tx_indices son índices u64 little-endian concatenados."
+plan-3,A-093,1,False,NOTIFY_GET_TXPOOL_COMPLEMENT es una notificación entrante.
+plan-3,A-094,1,True,NOTIFY_GET_TXPOOL_COMPLEMENT (2010) lleva un campo hashes de tipo HV.
+plan-3,A-104,2,False,Los nombres de campo en portable storage son ASCII exactos y sin NUL.
+plan-3,A-118,2,False,"Los hashes, UUID y las listas HV se codifican con la marca 0a (string), no con un array 88."
+plan-3,A-123,2,False,Un vector binario normal empieza con V(cantidad); un vector cuyo tamaño se deriva del contexto no lleva ese prefijo.
+plan-3,A-134,3,False,El campo local_time de node_data es u64.
+plan-3,A-135,3,True,"En el formato moderno, local_time no se envía."
+plan-3,A-143,3,False,El campo pruning_seed de payload_data es u32.
+plan-3,A-144,3,True,"local_peerlist_new es una lista de objetos con los campos adr:O, id:u64 y opcionales last_seen:i64, pruning_seed:u32, rpc_port:u16 y rpc_credits_per_hash:u32."
+plan-3,A-148,4,False,El par remoto puede cortar la conexión por un handshake mal formado o duplicado.
+plan-3,A-151,4,False,El par remoto puede cortar la conexión por pedidos fuera de secuencia.
+plan-3,A-152,4,False,El par remoto puede cortar la conexión por límites de conexiones.
+plan-3,A-153,4,False,El par remoto puede cortar la conexión por política de IP.
+plan-3,A-154,4,False,El par remoto puede cortar la conexión por una lista sin génesis o datos inválidos.
+plan-3,A-158,5,False,El orden de las transacciones dentro de un cuerpo de bloque es el del bloque.
+plan-3,A-163,6,False,Los ids y hashes se transmiten y se imprimen en hex sin invertir el orden de bytes.
+plan-3,A-175,6,False,"La tabla de rotations r de Keccak-f tiene filas (0,1,62,28,27), (36,44,6,55,20), (3,10,43,25,39), (41,45,15,21,8) y (18,2,61,56,14)."
+plan-3,A-176,6,False,"Las constantes de ronda RC de Keccak son 24 valores hex u64 que comienzan con 0000000000000001, 0000000000008082, 800000000000808a y 8000000080008000."
+plan-3,A-192,7,False,"La entrada de RandomX es (clave, M) sin el prefijo V(len(M)) y sin anexar la altura."
+plan-3,A-193,7,False,El resultado P de RandomX tiene 32 bytes.
+plan-3,A-195,8,False,"El ajuste de dificultad usa ventana de 720 bloques, lag 15 y recorte máximo de 60 por extremo."
+plan-3,A-198,8,False,"El muestreo de dificultad toma las filas desde max(1,h-735) hasta h-1 inclusive, en orden creciente de altura."
+plan-3,A-200,8,False,"Se conservan las primeras min(720,len(filas)) filas; con historia completa se usan las alturas h-735 a h-16, no las 720 más nuevas."
+plan-3,A-207,8,False,"El trabajo acumulado nuevo de un bloque candidato es el trabajo del padre más D, limitado a 128 bits."
+plan-3,A-208,9,False,El prev_id de un bloque debe ser el id del bloque en la altura h-1.
+plan-3,A-210,9,False,"La coinbase debe tener unlock_time=h+60, tipo RingCT 0 y al menos una salida."
+plan-3,A-222,9,False,"Las transacciones normales del tramo tienen salidas a clave o tagged key, base RingCT no nula, cantidades transparentes 0 y al menos una entrada y una salida."
+plan-3,A-228,10,False,Una salida lleva V(amount) y tag 02 con key de 32 bytes (to_key) o tag 03 con key de 32 bytes y view_tag u8 (tagged key).
+plan-3,A-229,10,False,"En una transacción v1, cada entrada normal lleva tantas firmas de 64 bytes como offsets, sin prefijos de conteo de las firmas."
+plan-3,A-230,10,False,"En una transacción v1, la entrada ff (minero) lleva cero bytes de firma."
+plan-3,A-231,10,False,El id de una transacción v1 es K de la transacción completa.
+plan-3,A-233,10,False,"En una tx v2, prefix llega hasta el fin de extra, base va desde type hasta el fin de outPk, y prunable es el resto."
+plan-3,A-234,10,False,"El id de una tx v2 es K(K(prefix)||K(base)||p), con p=K(prunable) para tipo RingCT no nulo y p de 32 bytes cero para tipo nulo."
+plan-3,A-238,10,False,"Para los tipos RingCT 1 a 6, después del tipo sigue V(txnFee)."
+plan-3,A-239,10,False,Sólo para el tipo RingCT 2 vienen nin pseudo-outputs de 32 bytes en la base.
+plan-3,A-241,10,False,"Cada entrada ECDH para los tipos RingCT 1 a 3 es mask de 32 bytes más amount de 32 bytes; para los tipos 4 a 6 es sólo amount de 8 bytes, sin máscara ni longitud."
+plan-3,A-242,10,False,"Para los tipos RingCT 1 y 2, la parte prunable lleva nout range proofs de 6176 bytes cada una, con s0, s1, ee y Ci de palabras de 32 bytes."
+plan-3,A-243,10,False,Para el tipo RingCT 3 la cantidad de Bulletproofs es u32 LE; para los tipos 4 y 5 y para el 6 es V(u32).
+plan-3,A-246,10,False,"En las pruebas, cada componente salvo L y R es un valor de 32 bytes; L y R son cada uno V(cantidad) seguido de puntos de 32 bytes."
+plan-3,A-249,10,False,"r es el número de offsets de la primera entrada, debe ser mayor que 0 y ser igual en todas las entradas de una tx RingCT."
+plan-3,A-250,10,False,"Para los tipos RingCT 5 y 6, las firmas son nin CLSAG, cada una s[r]||c1||D en palabras de 32 bytes, y no se serializa I."
+plan-3,A-251,10,False,"Para los tipos RingCT 2, 3 y 4, las firmas son nin MLSAG, cada una con matriz ss[r][2] en orden de filas seguida de cc de 32 bytes."
+plan-3,A-252,10,False,"Para el tipo RingCT 1, la firma es una MLSAG ss[r][nin+1] seguida de cc de 32 bytes."
+plan-3,A-253,10,False,La parte prunable termina con nin pseudo-outputs de 32 bytes para los tipos RingCT 3 a 6; los tipos 1 y 2 no llevan pseudo-outputs en esa parte.
+plan-3,A-254,10,False,La recompensa se expresa en unidades de 10^-12 XMR (monedas nuevas más comisiones).
+plan-3,A-260,11,False,Keccak-256 del mensaje vacío es c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470.
+plan-3,A-261,11,False,"Keccak-256 de ""abc"" es 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45."
+plan-4,A-007,1,False,"El campo Size está en el offset 8, es u64 LE de 8 bytes y vale el largo del cuerpo en bytes sin contar el encabezado."
+plan-4,A-009,1,False,"Expect Response vale 01 en requests y 00 en respuestas, notificaciones, fragmentos y dummies."
+plan-4,A-010,1,False,"El campo Command está en el offset 17, es u32 LE de 4 bytes."
+plan-4,A-011,1,False,"El campo Return Code está en el offset 21, es i32 LE de 4 bytes."
+plan-4,A-013,1,False,"El campo Flags está en el offset 25, es u32 LE de 4 bytes."
+plan-4,A-014,1,False,"Los bits de Flags son: 0x01 Q (request/notificación), 0x02 S (respuesta), 0x04 B (inicio de fragmento), 0x08 E (fin de fragmento); 0x0C indica dummy."
+plan-4,A-015,1,False,"Protocol Version está en el offset 29, es u32 LE de 4 bytes y su valor es 1."
+plan-4,A-017,1,False,"Un request Levin lleva Expect Response 1, Flags 0x01 y Return Code 0."
+plan-4,A-018,1,False,"Una respuesta Levin lleva Expect Response 0, Flags 0x02 y Return Code 1 si fue exitosa."
+plan-4,A-022,1,False,El request 1001 que enviamos tiene un cuerpo de 318 bytes.
+plan-4,A-025,1,False,Un Return Code negativo en una respuesta indica que el request falló.
+plan-4,A-046,1,False,El request 1002 lleva payload_data; la respuesta 1002 lleva payload_data y local_peerlist_new.
+plan-4,A-056,1,False,"El comando 2002 lleva txs (arreglo de string), un campo _ (string relleno) y dandelionpp_fluff (bool)."
+plan-4,A-060,1,False,"El comando 2004 lleva blocks (arreglo de block complete entry), missed_ids (string de ids) y current_blockchain_height (u64)."
+plan-4,A-064,1,False,"El comando 2007 lleva start_height, total_height, cumulative_difficulty, cumulative_difficulty_top64 (u64), m_block_ids (string de ids), m_block_weights (string de u64 LE) y first_block (string)."
+plan-4,A-066,1,False,"El comando 2008 lleva b (block complete entry, puede venir sin txs) y current_blockchain_height (u64)."
+plan-4,A-068,1,False,"El comando 2009 lleva block_hash (string de 32 B), current_blockchain_height (u64) y missing_tx_indices (string de u64 LE)."
+plan-4,A-070,1,False,El comando 2010 lleva hashes (string de hashes).
+plan-4,A-075,1,True,La sección raíz vacía se codifica como los 10 bytes 01 11 01 01 01 01 02 01 01 00.
+plan-4,A-082,1,False,"En core sync data, top_id es una cadena de 32 bytes, top_version es u8 y pruning_seed es u32."
+plan-4,A-084,1,False,"En peer list entry base, id es u64, last_seen es i64, pruning_seed es u32 y rpc_port es u16."
+plan-4,A-126,2,True,La marca de tipo 13 (0x0d) es ARRAY (arreglo sin tipo) y no se usa; al decodificarlo se toma el mensaje como inválido.
+plan-4,A-128,2,False,Los arreglos anidados no existen.
+plan-4,A-131,2,False,"Al decodificar, si el largo de un string de ids no es múltiplo de 32 (o de 8 para u64) se toma como mensaje inválido."
+plan-4,A-136,2,False,"El core sync data serializa current_height UINT64, cumulative_difficulty UINT64, cumulative_difficulty_top64 UINT64, top_id STRING(32), top_version UINT8 y pruning_seed UINT32."
+plan-4,A-137,2,False,El request 1002 que enviamos lleva payload_data OBJECT y mide 190 bytes en total.
+plan-4,A-138,2,False,La respuesta 1002 que enviamos mide 190 bytes y omite local_peerlist_new cuando está vacío.
+plan-4,A-139,2,False,"La respuesta 1003 (status STRING ""OK"" y peer_id UINT64) mide 38 bytes."
+plan-4,A-140,2,False,La respuesta 1007 lleva support_flags UINT32 igual a 1 y mide 29 bytes.
+plan-4,A-141,2,False,El 2006 que enviamos lleva block_ids STRING (n×32) y prune BOOL false; con 22 ids mide 735 bytes.
+plan-4,A-142,2,False,El 2003 que enviamos lleva blocks STRING (n×32) y prune BOOL false; con 20 ids mide 668 bytes.
+plan-4,A-148,3,True,El network_id de mainnet es el valor de config::NETWORK_ID de monerod.
+plan-4,A-155,3,True,No hay un hard fork posterior activado en el rango de alturas de trabajo; la tabla de versiones queda altura ≥ 2 689 608 → 16.
+plan-4,A-158,4,True,"El par envía un request 1007 SUPPORT_FLAGS una vez tras el handshake, y puede llegar antes de la respuesta 1001."
+plan-4,A-164,4,False,La respuesta 1002 que enviamos ({payload_data: core sync data}) mide 190 bytes.
+plan-4,A-165,4,False,"La respuesta 1003 que enviamos ({status: ""OK"", peer_id: U64}) mide 38 bytes."
+plan-4,A-166,4,False,La respuesta 1007 que enviamos ({support_flags: U32(1)}) mide 29 bytes.
+plan-4,A-172,4,False,monerod corta la conexión si no se responden sus requests 1002/1007 dentro del timeout de invoke.
+plan-4,A-181,5,False,Validar un bloque cuesta un hash RandomX en modo ligero.
+plan-4,A-183,5,False,"monerod manda bloques ""fluffy"" sin las transacciones que supone que ya tenemos en el pool."
+plan-4,A-184,5,True,El valor por defecto de monerod es pedir 20 ids por request de bloques.
+plan-4,A-186,6,False,"Monero usa Keccak-256 original (relleno 0x01), no SHA3-256 (relleno 0x06)."
+plan-4,A-193,6,False,"Los offsets de rotación son R[0]=[0,36,3,41,18], R[1]=[1,44,10,45,2], R[2]=[62,6,43,15,61]."
+plan-4,A-194,6,False,"R[3]=[28,55,25,21,56], R[4]=[27,20,39,8,14]; es la tabla 2 de FIPS 202 reducida mod 64."
+plan-4,A-197,6,False,"Las constantes de ronda RC de Keccak empiezan con 0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000, ... (24 valores listados en el plan)."
+plan-4,A-198,6,False,Keccak-256 del string vacío es c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470.
+plan-4,A-199,6,False,"Keccak-256 de ""abc"" es 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45."
+plan-4,A-200,6,False,Keccak-256 del byte 0x00 es bc36789e7a1e281436464229828f817d6612f7b477d66591ff96a9e064bcc98a.
+plan-4,A-211,6,False,"El prefijo de una transacción lleva version (varint; vale 2 en v16), unlock_time (varint) y vin_count (varint)."
+plan-4,A-213,6,False,Cada transacción lleva vout_count (varint) y por cada salida amount (varint) más un tipo de destino.
+plan-4,A-217,6,False,"Para version 1, la coinbase no tiene parte RingCT y las firmas de txin_gen son vacías."
+plan-4,A-220,6,False,El prefijo son los bytes desde version hasta el final de extra; base_rct son los bytes desde rct_type hasta el final de la base RingCT.
+plan-4,A-222,6,False,"H_prunable son 32 bytes en cero si rct_type == 0; si no, H de los bytes desde el fin de la base hasta el fin del blob."
+plan-4,A-239,7,False,"RandomX se usa en modo ligero, con una caché de 256 MiB y sin el dataset de 2 GiB del modo completo."
+plan-4,A-242,7,False,"La clave del bloque h es el id del bloque en su altura semilla, en la misma rama que h."
+plan-4,A-249,8,False,El tiempo objetivo T es de 120 s desde el hard fork 2 en adelante.
+plan-4,A-255,8,False,"La dificultad del bloque de altura h usa los timestamps y las CD de los bloques de alturas max(1, h−735) … h−1 de su rama, en orden de altura."
+plan-4,A-268,9,True,Se rechaza un bloque con padre a más de 720 bloques por debajo de la punta principal (rama_demasiado_profunda).
+plan-4,A-269,9,False,"Un bloque válido debe tener major_version 16 y minor_version ≥ 16 (versión del hard fork para esa altura); si no, version_invalida."
+plan-4,A-270,9,False,"El timestamp de un bloque debe ser mayor o igual que la mediana de los timestamps de los 60 bloques anteriores de la rama; si no, timestamp_antiguo."
+plan-4,A-271,9,False,La mediana de 60 valores se calcula ordenando y promediando con entero los valores en las posiciones 29 y 30.
+plan-4,A-276,9,False,"La coinbase debe tener exactamente 1 entrada, de tipo 0xff (txin_gen), con height igual a la altura del bloque."
+plan-4,A-282,9,False,"La dificultad D calculada para la altura del bloque en la rama del padre debe ser mayor que 0; si no, dificultad_invalida."
+plan-4,A-284,9,True,Mainnet produce aproximadamente 720 bloques por día.
+plan-4,A-291,10,False,"target_height es el máximo current_height informado por los pares conectados, o 0 si no hay ninguno."
+plan-4,A-312,10,False,"Una entrada txin_to_key lleva k_image (32 B); la base RingCT empieza con rct_type (1 B) y, si rct_type ≠ 0, lleva txnFee (varint)."
+plan-4,A-313,10,False,"Si rct_type == 2, la base RingCT lleva pseudoOuts (n_entradas × 32 B); para ecdhInfo, los tipos 4, 5 y 6 ocupan n_salidas × 8 bytes (amount)."
+plan-4,A-314,10,False,"Para ecdhInfo, los tipos 1, 2 y 3 ocupan n_salidas × (32 B de mask + 32 B de amount); outPk ocupa n_salidas × 32 bytes."
+plan-4,A-315,10,False,La parte podable de una transacción RingCT es todo lo que sigue hasta el fin del blob.
+plan-4,A-317,10,False,"En BP+, L y R llevan un varint de cantidad seguido de esa cantidad de elementos de 32 bytes."
+plan-4,A-318,10,False,"En BP+, el campo s de cada CLSAG ocupa anillo_i × 32 bytes sin prefijo de cantidad, con anillo_i = key_offsets_count de la entrada i."
+plan-4,A-319,10,False,"Cada CLSAG lleva c1 (32 B) y D (32 B), y luego van los pseudoOuts (n_entradas × 32 B)."
+plan-4,A-321,10,False,"En BP, cada prueba lleva además a, b, t (32 bytes cada uno); los CLSAGs y pseudoOuts son como en el tipo 6."
+plan-4,A-322,10,False,"prunable_hash es H de la parte podable en hex, o 64 ceros si rct_type == 0 o version == 1."
+plan-4,A-326,10,True,"on_get_block_hash con params inválidos devuelve el error -1 con mensaje ""Wrong parameters, expected height""."
+plan-4,A-329,10,True,"Un rango de más de 1000 cabeceras se rechaza con el error -1 y mensaje ""Too many block headers requested.""."
+plan-4,A-332,11,False,El cuerpo del request 1001 que enviamos mide 318 bytes.
+plan-4,A-333,11,False,El cuerpo del 1002 que enviamos mide 190 bytes.
+plan-4,A-334,11,False,El cuerpo de la respuesta 1003 que enviamos mide 38 bytes.
+plan-4,A-335,11,False,El cuerpo de la respuesta 1007 que enviamos mide 29 bytes.
+plan-4,A-336,11,False,El 2006 con 22 ids que enviamos mide 735 bytes.
+plan-4,A-337,11,False,El 2003 con 20 ids que enviamos mide 668 bytes.
+plan-4,A-352,11,False,El block_weight del bloque 2751506 es 106.
+plan-4,A-363,11,False,El blockhashing_blob del ejemplo de get_block_template (altura 2286447) es 0e0ed286da8006ecdc1aab…8bcc06.
+plan-4,A-364,11,False,"Ese blockhashing_blob mide 76 bytes y termina en 06, que codifica 6 txs."
+plan-4,A-365,11,False,"Con clave d432f499205150873b2572b5f033c9c6e4b7c6f3394bd2dd93822cd7085e7307 y ese hashing blob de entrada, RandomX produce d0402d6834e26fb94a9ce38c6424d27d2069896a9b8b1ce685d79936bca6e0a8 (ejemplo de calc_pow)."
