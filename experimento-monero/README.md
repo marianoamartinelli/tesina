@@ -250,3 +250,14 @@ M7 puede comenzar la redacción con esos resultados. Quedan salvedades explícit
 síntesis de M6 para las afirmaciones `sin_clave`, el efecto causal del sorteo y los
 controles de consumo; no se deben presentar como verificados. El protocolo experimental
 permanece congelado y no se editó en este cierre.
+
+El criterio de conexión sostenida de M5 quedó determinado por el sorteo de pares: las
+expulsiones vinieron de pares de la lista de nodos espía y de un par que rechaza al
+conectar ([análisis](../journal/2026-12-19-g-causa-expulsiones.md)). Desde el 19 de
+diciembre el protocolo (v1.1) los excluye del sorteo
+([ADR-039](../decisiones/ADR-039-pares-de-evaluacion-sin-nodos-espia.md)). Reevaluados con
+pares filtrados ([manifiesto](runs/m5-reevaluacion-20261219.yaml)), tres nodos sostuvieron
+sus cuatro pares y `ing-inversa-high` perdió uno que se reinicia cada tres minutos también
+sin nodos conectados; los demás criterios se cumplieron otra vez en los cuatro. Hay una segunda
+generación de nodos [preparada y sin lanzar](runs/generacion-nodo-r4.yaml); falta decidir
+si cuenta como repetición oficial.
