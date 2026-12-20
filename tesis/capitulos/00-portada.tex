@@ -1,0 +1,92 @@
+% Portada según el Formulario 4 y la plantilla visual de la Facultad.
+% Verificación automática: tesis/verificar_latex.sh.
+% El tesista confirmó que la Dra. Claudia Pons y el Dr. Matías Urbieta figuran
+% como directores. El asesor profesional no aplica y MES Y AÑO queda vacío.
+\newfontfamily\coverfont{Arial}
+\definecolor{unlpRojo}{HTML}{A6363E}
+\definecolor{unlpGris}{HTML}{E6E7E8}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture,overlay]
+    % Escudos de la Facultad y de la Universidad.
+    \node[anchor=north] at ([xshift=10.5cm,yshift=-0.35cm]current page.north west)
+      {\includegraphics[width=5.4cm]{figs/escudos-unlp.png}};
+
+    % Banda institucional.
+    \fill[unlpRojo]
+      ([xshift=0cm,yshift=-2.85cm]current page.north west) rectangle
+      ([xshift=21cm,yshift=-3.65cm]current page.north west);
+    \node[anchor=center,text=white,
+      font=\coverfont\fontsize{14}{16}\selectfont\bfseries]
+      at ([xshift=10.5cm,yshift=-3.25cm]current page.north west)
+      {FACULTAD DE INFORMÁTICA};
+
+    % Título del tipo de trabajo.
+    \node[anchor=north,font=\coverfont\fontsize{20}{24}\selectfont\bfseries]
+      at ([xshift=10.5cm,yshift=-4.15cm]current page.north west)
+      {TESINA DE LICENCIATURA};
+    \draw[unlpGris,line width=1pt]
+      ([xshift=0cm,yshift=-5.05cm]current page.north west) --
+      ([xshift=21cm,yshift=-5.05cm]current page.north west);
+
+    % Bloque gris de los campos del formulario.
+    \fill[unlpGris]
+      ([xshift=0cm,yshift=-5.25cm]current page.north west) rectangle
+      ([xshift=21cm,yshift=-13.25cm]current page.north west);
+    \begin{scope}
+      \clip
+        ([xshift=0cm,yshift=-5.25cm]current page.north west) rectangle
+        ([xshift=21cm,yshift=-13.25cm]current page.north west);
+      \fill[unlpRojo,draw=white,line width=1.2pt]
+        ([xshift=22cm,yshift=-9.1cm]current page.north west) circle (5cm);
+    \end{scope}
+
+    \node[anchor=north west,text width=13.2cm,align=left,inner sep=0pt,
+      font=\coverfont\fontsize{12}{14.4}\selectfont]
+      at ([xshift=1.25cm,yshift=-5.85cm]current page.north west)
+      {%
+        \textbf{TÍTULO:} Modelo vs.\ contexto: estudio comparativo del impacto del LLM y del conocimiento de dominio en la generación de código por agentes de IA\par
+        \vspace{0.22cm}
+        \textbf{AUTORES:} Mariano Martinelli\par
+        \vspace{0.18cm}
+        \textbf{DIRECTOR/A:} Dra. Claudia Pons y Dr. Matías Urbieta\par
+        \vspace{0.18cm}
+        \textbf{CODIRECTOR/A:} No aplica\par
+        \vspace{0.18cm}
+        \textbf{ASESOR/A PROFESIONAL:} No aplica\par
+        \vspace{0.18cm}
+        \textbf{CARRERA:} Licenciatura en Sistemas\par
+      };
+
+    % Secciones preimpresas de la plantilla de referencia.
+    \node[anchor=north west,font=\coverfont\fontsize{11}{13}\selectfont\bfseries]
+      at ([xshift=1.25cm,yshift=-14.2cm]current page.north west) {Resumen};
+    \draw[unlpGris,line width=0.8pt]
+      ([xshift=4cm,yshift=-17cm]current page.north west) --
+      ([xshift=17cm,yshift=-17cm]current page.north west);
+    \node[anchor=north west,font=\coverfont\fontsize{11}{13}\selectfont\bfseries]
+      at ([xshift=1.25cm,yshift=-18.2cm]current page.north west) {Palabras Clave};
+    \node[anchor=north west,font=\coverfont\fontsize{11}{13}\selectfont\bfseries]
+      at ([xshift=11cm,yshift=-18.2cm]current page.north west) {Conclusiones};
+    \node[anchor=north west,font=\coverfont\fontsize{11}{13}\selectfont\bfseries]
+      at ([xshift=1.25cm,yshift=-23.2cm]current page.north west) {Trabajos Realizados};
+    \node[anchor=north west,font=\coverfont\fontsize{11}{13}\selectfont\bfseries]
+      at ([xshift=11cm,yshift=-23.2cm]current page.north west) {Trabajos Futuros};
+
+    % Pie con la fecha de presentación.
+    \fill[unlpGris]
+      ([xshift=0cm,yshift=-28.65cm]current page.north west) rectangle
+      ([xshift=21cm,yshift=-29.7cm]current page.north west);
+    \begin{scope}
+      \clip
+        ([xshift=0cm,yshift=-28.65cm]current page.north west) rectangle
+        ([xshift=21cm,yshift=-29.7cm]current page.north west);
+      \fill[unlpRojo]
+        ([xshift=-1.2cm,yshift=-29.15cm]current page.north west) circle (1.6cm);
+    \end{scope}
+    \node[anchor=east,font=\coverfont\fontsize{10}{12}\selectfont]
+      at ([xshift=19.5cm,yshift=-29.15cm]current page.north west)
+      {MES Y AÑO:};
+  \end{tikzpicture}
+\end{titlepage}

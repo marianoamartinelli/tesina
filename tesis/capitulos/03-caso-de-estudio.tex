@@ -1,15 +1,24 @@
-\chapter{Caso de estudio: un exchange con capa on-chain mínima}\label{cap:caso-de-estudio}
+\chapter{Experimento original: un exchange de criptomonedas}\label{cap:exchange-original}
 
-% Depende de H1 (spec freeze) para citar la versión final de la spec.
+\section{Propuesta aprobada y justificación del dominio}
+% Recuperar del Formulario 1: exchange centralizado simplificado con una capa
+% on-chain mínima sobre Ethereum en red de testing.
 
-\section{Alcance y justificación del dominio}
-% Por qué un exchange; dentro/fuera de alcance; par único ETH/USDC-mock, Sepolia.
+\section{Alcance y entregables}
+% Detallar matching engine, reglas de negocio, wallet HD, firma y broadcast,
+% detección de depósitos y clientes web/mobile; enumerar también los entregables
+% previstos: especificación y conjunto de evaluación, corpus, harness,
+% implementaciones y conjunto de datos comparativo.
 
-\section{Arquitectura de referencia}
-% Matching engine, reglas de negocio, capa on-chain, clientes web/mobile.
+\section{Diseño factorial y evaluación}
+% Modelo × RAG (2×2), tests de aceptación, intervenciones, alucinaciones de dominio,
+% métricas estáticas y adherencia a estándares.
 
-\section{La especificación funcional y su doble rol}
-% Input común de las corridas + holdout de evaluación; épicas y HUs; AT-ids estables.
+\section{Ejecución y resultados disponibles}
+% Describir las pilotos como evidencia disponible y dejar explícito que las corridas
+% oficiales H7 y su evaluación H8 no se ejecutaron; el diseño posterior lo reemplazó.
 
-\section{Convenciones normativas}
-% Dinero en enteros, redondeo determinista, modelo de errores, invariantes INV-1..8.
+\section{Limitaciones encontradas}
+% Registrar las limitaciones observadas: uso desigual del corpus, dependencias y
+% acceso a internet en las pilotos, alcance simplificado y ausencia del factorial oficial.
+% No presentar los resultados de las pilotos como una comparación causal completa.

@@ -1,21 +1,22 @@
 \chapter{Diseño experimental}\label{cap:diseno-experimental}
 
-% Depende de H2 (protocolo pre-registrado). Fuente: "Marco metodológico" de la propuesta.
+\section{Evolución del diseño y preguntas de investigación}
+% Explicar el paso del factorial modelo × RAG al diseño vigente de ADR-034 y
+% las preguntas sobre corpus, esfuerzo y diferencias entre modelos.
 
-\section{Marco metodológico}
-% Design Science Research (Hevner et al. 2004) + estudio de caso (Yin 2018).
+\section{Nuevo experimento: diseño de un nodo Monero}
+% Alcance de solo lectura: red/Levin, sincronización de bloques recientes y
+% validación de id, prueba de trabajo RandomX y dificultad.
 
-\section{Diseño factorial 2×2}
-% Factores: modelo (A/B) × RAG (sin/con); las cuatro celdas.
+\section{Factores, celdas y entregables}
+% Codificación: un modelo × contexto (con corpus/ingeniería inversa) × esfuerzo
+% (low/high), con cuatro nodos como entregables. Planificación: dos modelos ×
+% con/sin corpus, esfuerzo high, con planes como entregables.
 
-\section{Variables dependientes}
-% Tasa de ATs superados (holdout), intervenciones por causa raíz, alucinaciones de
-% dominio, métricas estáticas, adherencia a estándares; rol desarrollador vs. revisor.
-
-\section{Variables controladas y protocolo de corrida}
-% Spec pinneada, corpus congelado, evaluador único, criterios de intervención
-% pre-registrados, presupuestos, orden de construcción.
+\section{Protocolo de ejecución y evaluación}
+% Resumen del protocolo congelado: corridas paralelas, nodo de referencia,
+% captura de tráfico, criterios de la red y evaluación de afirmaciones de planes.
 
 \section{Amenazas a la validez}
-% n=1 por celda (sin inferencia estadística), deriva de modelos comerciales, sesgo
-% del evaluador (mitigado por harness pre-construido), generalización del caso único.
+% Una repetición por celda, pares distintos entre nodos, control cruzado de tokens
+% no homogéneo y afirmaciones sin clave: delimitar las conclusiones posibles.

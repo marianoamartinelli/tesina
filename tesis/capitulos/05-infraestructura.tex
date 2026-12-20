@@ -1,16 +1,21 @@
-\chapter{Infraestructura del experimento}\label{cap:infraestructura}
+\chapter{Infraestructura y evaluación del experimento}\label{cap:infraestructura}
 
-% Depende de H3–H5.
+\section{Corpus y herramientas de conocimiento}
+% Documentos, manifest y hashes del corpus de Monero; diferencia entre documentación
+% e ingeniería inversa sin código de referencia.
 
-\section{Corpus de conocimiento de dominio}
-% Curaduría de BIPs/EIPs, manifest, congelamiento.
+\section{Harness de agentes y aislamiento}
+% OpenCode, modelos y variantes de esfuerzo; contenedores, proxy y restricciones
+% de red que hacen distingubles las condiciones.
 
-\section{Harness de agentes}
-% Claude Agent SDK y OpenAI Agents SDK; paridad entre condiciones; RAG conmutable.
+\section{Nodo de referencia y red principal}
+% monerod sincronizado, puntos P2P/RPC, arranque desde una cadena de confianza y
+% captura del tráfico para comparar contra la red.
 
-\section{Harness de evaluación}
-% Suite black-box por AT-id contra el contrato HTTP/WS; rúbricas web/mobile;
-% detección de alucinaciones; métricas estáticas.
+\section{Contrato y evaluación de los nodos}
+% Salidas, API RPC de solo lectura, criterios de conexión, cadena, validación,
+% rechazo de bloques inválidos y comparación RPC.
 
-\section{Registro y trazabilidad}
-% Manifests por corrida, log de intervenciones, journal y ADRs; repos por corrida.
+\section{Evaluación de planes y trazabilidad}
+% Clave congelada, extracción y calificación de afirmaciones, manifests, consumo
+% e integridad; señalar las salvedades que acompañan los resultados.
