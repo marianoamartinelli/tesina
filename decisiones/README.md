@@ -57,6 +57,7 @@ cambia, se escribe un ADR nuevo que la reemplaza y se actualiza el estado del vi
 | [ADR-037](ADR-037-cierre-m4-repeticiones-tope-y-congelado-del-protocolo.md) | Cierra M4 con decisiones del tesista: una repetición por celda (8 corridas `-r1`), sin tope por sesión (monitoreo externo; el orquestador no corta por tiempo), fx extrae y juzga las afirmaciones de los planes con revisión del tesista, el libro de Cuprate se queda en el corpus (24 docs); protocolo congelado (v1) y clave de planes congelada (142 hechos verificados) | Aceptado |
 | [ADR-038](ADR-038-comunicacion-con-el-tesista.md) | Comunicación con el tesista y apertura de la bitácora | Aceptado |
 | [ADR-039](ADR-039-pares-de-evaluacion-sin-nodos-espia.md) | Enmienda el protocolo congelado por ADR-037 (v1.1): la preparación de una tanda descarta del sorteo los pares de la lista de nodos espía del Monero Research Lab | Aceptado |
+| [ADR-040](ADR-040-verificacion-automatica-latex.md) | Verificación automática de documentos LaTeX | Aceptado |
 
 > **Nota (2026-07-07):** las referencias textuales a `spec-v1.0` como input de las
 > corridas en ADR-001, ADR-005 y `evaluacion/protocolo.md` §2.1 y §3 paso 1 quedan
