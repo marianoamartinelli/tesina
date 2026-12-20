@@ -31,3 +31,6 @@ experimento-wallet/pipeline/contenedores/.env
 evaluacion/suite-at/entorno/entorno*.env
 evaluacion/suite-at/entorno/usdc-mock*.address
 experimento-wallet/corpus/_descargas/
+
+# Habilidades locales generadas por orx
+.opencode/skills/

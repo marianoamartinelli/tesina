@@ -21,6 +21,16 @@ ni los árboles del exchange en la raíz (`spec/`, `corpus/`, `pipeline/`, `eval
 [su guía](asistencia/exchange.md). Los Word de `propuesta/` sólo se leen extrayendo
 el texto de `word/document.xml`.
 
+## Compilación de LaTeX
+
+- Después de crear o editar cualquier `.tex`, verificá que compile con
+  `tesis/verificar_latex.sh`; el hook local de `.opencode/plugins/latex-check.js`
+  lo ejecuta automáticamente después de `write`, `edit`, `apply_patch` y comandos
+  shell que mencionen `.tex`.
+- No entregues un documento LaTeX que no compile.
+- Para la tesina, los capítulos se compilan mediante `tesis/main.tex`; un `.tex`
+  independiente se compila por sí mismo.
+
 ## Registro y precisión
 
 - Verificá cifras y afirmaciones en fuentes primarias. Marcá u omití lo no verificado.
